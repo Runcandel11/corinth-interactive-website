@@ -278,57 +278,106 @@ footer.utama address b{color:#fff}
 }
 
 /* ---------- Saham ---------- */
-.saham-ringkasan{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
-.saham-ringkasan article{border:1px solid var(--garis);border-radius:var(--radius);padding:26px}
+/* Halaman keterangan resmi: satu panel ringkasan bergaris, satu panel
+   diagram, lalu tabel. Di HP tabel berubah jadi kartu per pemegang
+   (label dari data-label, ikut diterjemahkan) — tidak ada kolom yang
+   terjepit atau terpotong. */
+.saham-atas{padding-block:clamp(36px,5vw,52px) clamp(44px,6vw,64px)}
+.saham-seksi{padding-block:clamp(48px,6vw,72px)}
+.saham-seksi .kepala{margin-bottom:32px}
+.saham-ringkasan{display:grid;grid-template-columns:repeat(4,1fr);
+  border:1px solid var(--garis);border-radius:var(--radius);overflow:hidden;background:var(--putih)}
+.saham-ringkasan article{padding:26px 28px 24px;min-width:0}
+.saham-ringkasan article+article{border-left:1px solid var(--garis)}
 .saham-label{font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--samar);margin-bottom:12px}
-.saham-angka{font-size:2.15rem;font-weight:800;letter-spacing:-.025em;line-height:1.1;color:var(--navy);margin-bottom:8px}
-.saham-angka-kecil{font-size:1.65rem;padding-top:7px}
-.saham-ket{color:var(--redup);font-size:14.5px}
-.saham-diagram{display:grid;grid-template-columns:minmax(280px,430px) 1fr;gap:clamp(40px,7vw,88px);align-items:center}
-.saham-donat-kartu{text-align:center}
-.saham-donat{width:min(100%,360px);height:auto}
-.saham-donat-angka{font-size:27px;font-weight:800;fill:#10141F;letter-spacing:-.02em}
-.saham-donat-ket{font-size:12px;font-weight:700;fill:#7A808C;letter-spacing:.08em;text-transform:uppercase}
-.saham-donat-kartu figcaption{margin-top:14px;color:var(--samar);font-size:13.5px}
-.saham-batang h3{font-size:1.2rem;margin-bottom:30px}
-.saham-legenda{margin-bottom:30px}
-.saham-legenda>p:first-child{display:flex;align-items:center;gap:11px;margin-bottom:11px}
-.saham-legenda b{color:var(--navy)}
-.saham-persen{margin-left:auto;font-size:1.35rem;font-weight:800;color:var(--navy)}
-.saham-warna{display:inline-block;width:13px;height:13px;border-radius:3px;flex:none;vertical-align:-1px}
+.saham-angka{font-size:2rem;font-weight:800;letter-spacing:-.025em;line-height:1.15;
+  color:var(--navy);margin-bottom:7px;min-height:37px;display:flex;align-items:center;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.saham-angka-kecil{font-size:1.5rem}
+.saham-ket{color:var(--redup);font-size:14px}
+.saham-diagram{display:grid;grid-template-columns:minmax(260px,360px) 1fr;
+  border:1px solid var(--garis);border-radius:var(--radius);padding:clamp(32px,4.5vw,48px);
+  align-items:center}
+.saham-donat-kartu{text-align:center;padding-right:clamp(32px,4.5vw,56px)}
+.saham-donat{width:min(100%,300px);height:auto}
+.saham-donat-angka{font-size:26px;font-weight:800;fill:#10141F;letter-spacing:-.02em}
+.saham-donat-ket{font-size:11.5px;font-weight:700;fill:#7A808C;letter-spacing:.1em;text-transform:uppercase}
+.saham-donat-kartu figcaption{margin-top:16px;color:var(--samar);font-size:13.5px;line-height:1.55}
+.saham-batang{border-left:1px solid var(--garis);padding-left:clamp(32px,4.5vw,56px);min-width:0}
+.saham-batang h3{font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:28px}
+.saham-legenda{margin-bottom:28px}
+.saham-legenda>p:first-child{display:grid;grid-template-columns:13px 1fr auto;
+  gap:12px;align-items:start;margin-bottom:12px}
+.saham-legenda b{color:var(--navy);line-height:1.4;font-size:15.5px}
+.saham-legenda .saham-warna{margin-top:5px}
+.saham-persen{font-size:1.5rem;font-weight:800;color:var(--navy);line-height:1;
+  font-variant-numeric:tabular-nums}
+.saham-warna{display:inline-block;width:13px;height:13px;border-radius:3px;flex:none}
 .saham-warna.emas{background:var(--emas)} .saham-warna.navy{background:var(--navy)}
-.saham-jalur{height:18px;background:var(--abu);border:1px solid var(--garis);border-radius:5px;overflow:hidden}
+.saham-jalur{height:12px;background:#EEF0F2;border-radius:3px;overflow:hidden}
 .saham-jalur span{display:block;height:100%}
 .saham-jalur .emas{background:var(--emas)} .saham-jalur .navy{background:var(--navy)}
-.saham-rinci{color:var(--redup);font-size:14.5px;margin-top:9px}
-.saham-skala{display:flex;justify-content:space-between;color:var(--samar);font-size:12px;font-weight:700;border-top:1px solid var(--garis);padding-top:8px}
+.saham-rinci{color:var(--redup);font-size:14px;margin-top:10px;font-variant-numeric:tabular-nums}
+.saham-skala{display:grid;grid-template-columns:1fr auto 1fr;color:var(--samar);font-size:12px;
+  font-weight:700;border-top:1px solid var(--garis);padding-top:9px}
+.saham-skala span:last-child{text-align:right}
 .saham-gulir{overflow-x:auto;border:1px solid var(--garis);border-radius:var(--radius)}
-.saham-tabel{width:100%;min-width:680px;border-collapse:collapse;font-size:15.5px}
-.saham-tabel th,.saham-tabel td{text-align:right;padding:19px 24px;border-top:1px solid var(--garis2);vertical-align:middle;white-space:nowrap}
-.saham-tabel th:first-child{text-align:left;white-space:normal}
-.saham-tabel thead th{border-top:0;background:var(--abu);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--samar)}
-.saham-tabel tbody th{color:var(--navy)}
-.saham-tabel tbody th .saham-warna{margin-right:11px}
+.saham-tabel{width:100%;border-collapse:collapse;font-size:15.5px;font-variant-numeric:tabular-nums}
+.saham-tabel th,.saham-tabel td{text-align:right;padding:20px 26px;border-top:1px solid var(--garis2);vertical-align:middle;white-space:nowrap}
+.saham-tabel th:first-child{text-align:left;white-space:normal;width:44%}
+.saham-tabel thead th{border-top:0;background:var(--abu);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--samar);padding-block:15px}
+.saham-tabel tbody th{color:var(--navy);font-size:16px;line-height:1.4;text-wrap:balance}
+.saham-tabel tbody th .saham-warna{margin-right:11px;vertical-align:-1px}
 .saham-tabel small{display:block;color:var(--samar);font-size:13px;font-weight:600;margin:4px 0 0 24px}
-.saham-tabel tfoot th,.saham-tabel tfoot td{font-weight:800;color:var(--navy);border-top:2px solid var(--navy)}
-.saham-catatan{display:grid;grid-template-columns:repeat(3,1fr);gap:36px;margin-top:56px}
-.saham-catatan article{border-top:2px solid var(--navy);padding-top:20px}
-.saham-catatan h3{font-size:1.08rem;margin-bottom:10px}
+.saham-tabel tfoot th,.saham-tabel tfoot td{font-weight:800;color:var(--navy);border-top:2px solid var(--navy);background:var(--abu)}
+.saham-catatan{display:grid;grid-template-columns:repeat(3,1fr);gap:36px;margin-top:52px}
+.saham-catatan article{border-top:2px solid var(--navy);padding-top:18px}
+.saham-catatan h3{font-size:1.05rem;margin-bottom:9px}
 .saham-catatan p{color:var(--redup);font-size:15px}
-.saham-kontak{color:var(--redup);margin-top:40px}
+.saham-kontak{color:var(--redup);margin-top:38px}
 .saham-kontak a{font-weight:700;overflow-wrap:anywhere}
-@media (max-width:980px){.saham-ringkasan{grid-template-columns:1fr 1fr}
-  .saham-diagram{grid-template-columns:1fr}.saham-catatan{grid-template-columns:1fr}}
-@media (max-width:520px){.saham-ringkasan{grid-template-columns:1fr 1fr;gap:14px}
-  .saham-ringkasan article{padding:20px}.saham-angka{font-size:1.7rem}
-  .saham-angka-kecil{font-size:1.12rem;padding-top:10px}
-  .saham-legenda>p:first-child{align-items:flex-start}}
+/* 8 menu + bahasa + CTA tidak muat di bawah ~1020px: CTA mundur,
+   menu Game tetap terlihat (di bawah 981px hamburger yang bekerja). */
+@media (max-width:1020px){.cta-header{display:none}}
+@media (max-width:980px){
+  .saham-ringkasan{grid-template-columns:1fr 1fr}
+  .saham-ringkasan article:nth-child(3){border-left:0}
+  .saham-ringkasan article:nth-child(n+3){border-top:1px solid var(--garis)}
+  .saham-diagram{grid-template-columns:1fr}
+  .saham-donat-kartu{padding:0 0 30px}
+  .saham-donat{width:min(100%,240px)}
+  .saham-batang{border-left:0;border-top:1px solid var(--garis);padding:30px 0 0}
+  .saham-catatan{grid-template-columns:1fr;gap:28px}
+}
 @media (max-width:700px){
-  .saham-tabel{min-width:0;font-size:13.5px}
-  .saham-tabel th,.saham-tabel td{padding:15px 8px}
-  .saham-tabel th:first-child{padding-left:14px}
-  .saham-tabel td:last-child,.saham-tabel th:last-child{padding-right:14px}
-  .saham-tabel thead th{font-size:10px;letter-spacing:.03em}
-  .saham-tabel tbody th .saham-warna{margin-right:7px}
-  .saham-tabel small{margin-left:20px;font-size:11.5px}
+  .saham-seksi .kepala{margin-bottom:26px;gap:14px}
+  .saham-diagram{padding:28px 22px}
+  /* Tabel -> kartu: nama penuh di atas, lalu label + angka per baris */
+  .saham-gulir{overflow:visible;border:0;border-radius:0}
+  .saham-tabel,.saham-tabel tbody,.saham-tabel tfoot{display:block}
+  .saham-tabel thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .saham-tabel tr{display:block;border:1px solid var(--garis);border-radius:var(--radius);
+    padding:4px 20px 10px;margin-bottom:14px;background:var(--putih)}
+  .saham-tabel th,.saham-tabel td{display:block;width:auto;padding:0;border-top:0;white-space:normal}
+  .saham-tabel th:first-child{width:auto}
+  .saham-tabel tbody th,.saham-tabel tfoot th{padding:17px 0 14px;border-bottom:1px solid var(--garis)}
+  .saham-tabel td{display:flex;align-items:baseline;justify-content:space-between;gap:20px;
+    padding:12px 0;text-align:right;font-size:15.5px}
+  .saham-tabel td+td{border-top:1px solid var(--garis2)}
+  .saham-tabel td::before{content:attr(data-label);font-size:11px;font-weight:700;
+    letter-spacing:.07em;text-transform:uppercase;color:var(--samar);text-align:left}
+  .saham-tabel tfoot tr{background:var(--navy);border-color:var(--navy);margin-bottom:0}
+  .saham-tabel tfoot th,.saham-tabel tfoot td{color:#fff;background:none}
+  .saham-tabel tfoot th{border-bottom-color:rgba(255,255,255,.18);font-size:16px}
+  .saham-tabel tfoot td+td{border-top-color:rgba(255,255,255,.13)}
+  .saham-tabel tfoot td::before{color:#9AA3B8}
+  .saham-catatan{margin-top:40px}
+}
+@media (max-width:520px){
+  .saham-ringkasan article{padding:20px 18px 18px}
+  .saham-label{font-size:10.5px;margin-bottom:9px}
+  .saham-angka{font-size:1.55rem;min-height:30px;margin-bottom:5px}
+  .saham-angka-kecil{font-size:1.08rem}
+  .saham-ket{font-size:13px;line-height:1.45}
+  .saham-persen{font-size:1.35rem}
 }
