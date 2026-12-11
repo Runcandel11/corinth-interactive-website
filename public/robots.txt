@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://corinthinteractive.my.id/sitemap.xml

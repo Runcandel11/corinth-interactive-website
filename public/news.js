@@ -1,0 +1,25 @@
+// ============================================================
+//  BERITA CORINTH INTERACTIVE — sumber tunggal berita.
+//  Dirender ringkas di beranda dan lengkap di berita.html.
+//
+//  Berita baru? Tambahkan satu blok di PALING ATAS daftar ini.
+//  tanggal : "2026-12-11" (ISO) — tampilan diformat otomatis.
+//  tautan  : halaman tujuan di situs ini, atau null.
+//  Hanya berita yang benar-benar terjadi. Jangan mengarang.
+// ============================================================
+window.CORINTH_NEWS = [
+  {
+    tanggal: "2026-12-11",
+    kategori: "Rilis Game",
+    judul: "CIVITAS: DYNASTIES resmi dirilis",
+    ringkas: "Grand strategy dinasti kami kini dapat dimainkan di civitasdynasties.my.id — 90 provinsi, kerajaan AI yang hidup, enam hukum suksesi, ekonomi komoditas, rapat singgasana terdubbing, dan tiga bahasa: Indonesia, English, dan 中文. Dimainkan di browser, offline-first, dengan mode tamu, akun, dan leaderboard.",
+    tautan: "civitas-dynasties.html"
+  },
+  {
+    tanggal: "2026-12-11",
+    kategori: "Pembaruan",
+    judul: "Parlementer v8.1.94 live",
+    ringkas: "Versi terbaru Parlementer sudah berjalan di server: label perangkat dan notifikasi saat akun masuk dari perangkat baru, sebagai bagian dari pengamanan akun pemain. Parlementer terus diperbarui, dan setiap pembaruan diumumkan di dalam game.",
+    tautan: "parlementer.html"
+  }
+];
