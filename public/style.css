@@ -276,3 +276,59 @@ footer.utama address b{color:#fff}
   .footer-atas{grid-template-columns:1fr;gap:38px} .footer-bawah nav{margin-left:0}
   .tabel-perusahaan{padding:4px 20px} .tabel-perusahaan .tabel-fakta th{width:34%}
 }
+
+/* ---------- Saham ---------- */
+.saham-ringkasan{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.saham-ringkasan article{border:1px solid var(--garis);border-radius:var(--radius);padding:26px}
+.saham-label{font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--samar);margin-bottom:12px}
+.saham-angka{font-size:2.15rem;font-weight:800;letter-spacing:-.025em;line-height:1.1;color:var(--navy);margin-bottom:8px}
+.saham-angka-kecil{font-size:1.65rem;padding-top:7px}
+.saham-ket{color:var(--redup);font-size:14.5px}
+.saham-diagram{display:grid;grid-template-columns:minmax(280px,430px) 1fr;gap:clamp(40px,7vw,88px);align-items:center}
+.saham-donat-kartu{text-align:center}
+.saham-donat{width:min(100%,360px);height:auto}
+.saham-donat-angka{font-size:27px;font-weight:800;fill:#10141F;letter-spacing:-.02em}
+.saham-donat-ket{font-size:12px;font-weight:700;fill:#7A808C;letter-spacing:.08em;text-transform:uppercase}
+.saham-donat-kartu figcaption{margin-top:14px;color:var(--samar);font-size:13.5px}
+.saham-batang h3{font-size:1.2rem;margin-bottom:30px}
+.saham-legenda{margin-bottom:30px}
+.saham-legenda>p:first-child{display:flex;align-items:center;gap:11px;margin-bottom:11px}
+.saham-legenda b{color:var(--navy)}
+.saham-persen{margin-left:auto;font-size:1.35rem;font-weight:800;color:var(--navy)}
+.saham-warna{display:inline-block;width:13px;height:13px;border-radius:3px;flex:none;vertical-align:-1px}
+.saham-warna.emas{background:var(--emas)} .saham-warna.navy{background:var(--navy)}
+.saham-jalur{height:18px;background:var(--abu);border:1px solid var(--garis);border-radius:5px;overflow:hidden}
+.saham-jalur span{display:block;height:100%}
+.saham-jalur .emas{background:var(--emas)} .saham-jalur .navy{background:var(--navy)}
+.saham-rinci{color:var(--redup);font-size:14.5px;margin-top:9px}
+.saham-skala{display:flex;justify-content:space-between;color:var(--samar);font-size:12px;font-weight:700;border-top:1px solid var(--garis);padding-top:8px}
+.saham-gulir{overflow-x:auto;border:1px solid var(--garis);border-radius:var(--radius)}
+.saham-tabel{width:100%;min-width:680px;border-collapse:collapse;font-size:15.5px}
+.saham-tabel th,.saham-tabel td{text-align:right;padding:19px 24px;border-top:1px solid var(--garis2);vertical-align:middle;white-space:nowrap}
+.saham-tabel th:first-child{text-align:left;white-space:normal}
+.saham-tabel thead th{border-top:0;background:var(--abu);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--samar)}
+.saham-tabel tbody th{color:var(--navy)}
+.saham-tabel tbody th .saham-warna{margin-right:11px}
+.saham-tabel small{display:block;color:var(--samar);font-size:13px;font-weight:600;margin:4px 0 0 24px}
+.saham-tabel tfoot th,.saham-tabel tfoot td{font-weight:800;color:var(--navy);border-top:2px solid var(--navy)}
+.saham-catatan{display:grid;grid-template-columns:repeat(3,1fr);gap:36px;margin-top:56px}
+.saham-catatan article{border-top:2px solid var(--navy);padding-top:20px}
+.saham-catatan h3{font-size:1.08rem;margin-bottom:10px}
+.saham-catatan p{color:var(--redup);font-size:15px}
+.saham-kontak{color:var(--redup);margin-top:40px}
+.saham-kontak a{font-weight:700;overflow-wrap:anywhere}
+@media (max-width:980px){.saham-ringkasan{grid-template-columns:1fr 1fr}
+  .saham-diagram{grid-template-columns:1fr}.saham-catatan{grid-template-columns:1fr}}
+@media (max-width:520px){.saham-ringkasan{grid-template-columns:1fr 1fr;gap:14px}
+  .saham-ringkasan article{padding:20px}.saham-angka{font-size:1.7rem}
+  .saham-angka-kecil{font-size:1.12rem;padding-top:10px}
+  .saham-legenda>p:first-child{align-items:flex-start}}
+@media (max-width:700px){
+  .saham-tabel{min-width:0;font-size:13.5px}
+  .saham-tabel th,.saham-tabel td{padding:15px 8px}
+  .saham-tabel th:first-child{padding-left:14px}
+  .saham-tabel td:last-child,.saham-tabel th:last-child{padding-right:14px}
+  .saham-tabel thead th{font-size:10px;letter-spacing:.03em}
+  .saham-tabel tbody th .saham-warna{margin-right:7px}
+  .saham-tabel small{margin-left:20px;font-size:11.5px}
+}

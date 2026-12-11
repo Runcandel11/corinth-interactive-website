@@ -60,6 +60,16 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://corinthinteractive.my.id/en/studio.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://corinthinteractive.my.id/studio.html"/>
   </url>
+  <url><loc>https://corinthinteractive.my.id/saham.html</loc><lastmod>2026-12-11</lastmod>
+    <xhtml:link rel="alternate" hreflang="id" href="https://corinthinteractive.my.id/saham.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://corinthinteractive.my.id/en/saham.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://corinthinteractive.my.id/saham.html"/>
+  </url>
+  <url><loc>https://corinthinteractive.my.id/en/saham.html</loc><lastmod>2026-12-11</lastmod>
+    <xhtml:link rel="alternate" hreflang="id" href="https://corinthinteractive.my.id/saham.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://corinthinteractive.my.id/en/saham.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://corinthinteractive.my.id/saham.html"/>
+  </url>
   <url><loc>https://corinthinteractive.my.id/khalid-talal-muhammad-zain-al-ghunaim.html</loc><lastmod>2026-12-11</lastmod>
     <xhtml:link rel="alternate" hreflang="id" href="https://corinthinteractive.my.id/khalid-talal-muhammad-zain-al-ghunaim.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://corinthinteractive.my.id/en/khalid-talal-muhammad-zain-al-ghunaim.html"/>
