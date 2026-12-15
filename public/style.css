@@ -314,10 +314,10 @@ footer.utama address b{color:#fff}
 .saham-persen{font-size:1.5rem;font-weight:800;color:var(--navy);line-height:1;
   font-variant-numeric:tabular-nums}
 .saham-warna{display:inline-block;width:13px;height:13px;border-radius:3px;flex:none}
-.saham-warna.emas{background:var(--emas)} .saham-warna.navy{background:var(--navy)}
+.saham-warna.emas{background:var(--emas)} .saham-warna.navy{background:var(--navy)} .saham-warna.hijau{background:var(--hijau)}
 .saham-jalur{height:12px;background:#EEF0F2;border-radius:3px;overflow:hidden}
 .saham-jalur span{display:block;height:100%}
-.saham-jalur .emas{background:var(--emas)} .saham-jalur .navy{background:var(--navy)}
+.saham-jalur .emas{background:var(--emas)} .saham-jalur .navy{background:var(--navy)} .saham-jalur .hijau{background:var(--hijau)}
 .saham-rinci{color:var(--redup);font-size:14px;margin-top:10px;font-variant-numeric:tabular-nums}
 .saham-skala{display:grid;grid-template-columns:1fr auto 1fr;color:var(--samar);font-size:12px;
   font-weight:700;border-top:1px solid var(--garis);padding-top:9px}
