@@ -11,6 +11,13 @@ window.CORINTH_NEWS = [
   {
     tanggal: "2026-12-15",
     kategori: "Rilis Game",
+    judul: "THE MERCHANT'S LEGACY resmi dirilis",
+    ringkas: "Simulasi bisnis dan tycoon dagang medieval fantasy kami kini live di themerchantslegacy.my.id dalam Bahasa Indonesia — 12 kota, 36 komoditas, 17 bangunan, 38 resep, dan 8 kompetitor AI yang dapat bangkrut. Single-player dan offline-first di browser, dengan autosave dan ekspor-impor save.",
+    tautan: "the-merchants-legacy.html"
+  },
+  {
+    tanggal: "2026-12-15",
+    kategori: "Rilis Game",
     judul: "Kode Cinta resmi dirilis",
     ringkas: "Visual novel sekolah kami kini live di kode-cinta.my.id dalam Bahasa Indonesia — 24 chapter, 360 adegan, dan 361 ilustrasi termasuk cover, termasuk 8 chapter baru arsip sekolah platonis. Dilengkapi mode Normal dan Hard, galeri, pencapaian, statistik, bookmark, pengaturan aksesibilitas, ekspor-impor save, dan PWA offline.",
     tautan: "kode-cinta.html"

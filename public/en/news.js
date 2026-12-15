@@ -3,6 +3,13 @@ window.CORINTH_NEWS = [
   {
     tanggal: "2026-12-15",
     kategori: "Game Release",
+    judul: "THE MERCHANT'S LEGACY officially released",
+    ringkas: "Our medieval-fantasy business and trading tycoon simulation is now live at themerchantslegacy.my.id in Indonesian — 12 cities, 36 commodities, 17 buildings, 38 recipes, and 8 AI competitors that can go bankrupt. Single-player and offline-first in the browser, with autosave and save export/import.",
+    tautan: "the-merchants-legacy.html"
+  },
+  {
+    tanggal: "2026-12-15",
+    kategori: "Game Release",
     judul: "Kode Cinta officially released",
     ringkas: "Our school visual novel is now live at kode-cinta.my.id in Indonesian — 24 chapters, 360 scenes, and 361 illustrations including the cover, including 8 new platonic school-archive chapters. It features Normal and Hard modes, a gallery, achievements, statistics, bookmarks, accessibility settings, save export and import, and an offline PWA. The game itself is in Indonesian.",
     tautan: "kode-cinta.html"
