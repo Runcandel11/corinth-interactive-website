@@ -153,6 +153,7 @@ a.berita:hover h3{color:var(--emas-tua)}
 .hero-game .wadah{padding-block:clamp(40px,5vw,64px) clamp(48px,6vw,72px)}
 .hero-game .tagline{font-size:18px;font-weight:700;color:var(--emas-tua);margin:14px 0 0}
 .hero-game .lead{margin:16px 0 30px}
+.logo-game{width:112px;height:112px;display:block;margin:22px 0 6px}
 .keyart{margin-top:44px}
 .keyart img{width:100%;border-radius:var(--radius)}
 .keyart figcaption,.galeri figcaption{margin-top:10px;font-size:13px;color:var(--samar)}

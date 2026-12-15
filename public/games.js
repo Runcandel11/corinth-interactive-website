@@ -61,7 +61,7 @@ window.CORINTH_GAMES = [
     genre: "Simulasi Bisnis & Tycoon",
     status: "live",
     halaman: "the-merchants-legacy.html",
-    gambar: "assets/keyart-merchant.jpg", lebar: 1200, tinggi: 630,
+    gambar: "assets/keyart-merchant-v2.jpg", lebar: 1200, tinggi: 630,
     alt: "Key art THE MERCHANT'S LEGACY — kota dagang medieval fantasy",
     ringkas: "Tycoon dagang medieval fantasy: dari toko kecil menjadi penguasa ekonomi di 12 kota, melawan 8 kompetitor AI.",
     fitur: ["12 kota · 36 komoditas", "Produksi & karyawan", "8 kompetitor AI", "Offline-first"],
