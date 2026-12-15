@@ -1,0 +1,29 @@
+{
+  "name": "Kode Cinta — Anak SMP ke Kakak SMA",
+  "short_name": "Kode Cinta",
+  "lang": "id",
+  "description": "Kode Cinta — visual novel romansa sekolah dari Corinth Interactive, dikembangkan oleh Khalid Talal Muhammad Zain Al-Ghunaim bersama Angelica. Baca ceritanya, pecahkan kode di tiap adegan, buka galeri dan pencapaian.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7e8c9",
+  "theme_color": "#ff8c00",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

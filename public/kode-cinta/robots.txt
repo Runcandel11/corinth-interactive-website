@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+
+# Berlaku penuh saat paket ini di akar domain; di subfolder,
+# yang dibaca crawler adalah robots.txt akar domain.
+Sitemap: https://corinthinteractive.my.id/kode-cinta/sitemap.xml

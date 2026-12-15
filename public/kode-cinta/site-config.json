@@ -1,0 +1,13 @@
+{
+  "_catatan": "SATU base/canonical paket ini. Ganti domain: ubah base_url lalu jalankan ulang docs/build/build_web_package.py, atau langsung --base-url https://domain-baru/ . Path aset relatif, tidak perlu diubah. Lihat docs/DOMAIN_SENDIRI.md.",
+  "base_url": "https://corinthinteractive.my.id/kode-cinta/",
+  "canonical": "https://corinthinteractive.my.id/kode-cinta/",
+  "name": "Kode Cinta — Anak SMP ke Kakak SMA",
+  "chapters": 24,
+  "scenes": 360,
+  "images": 361,
+  "build_hash": "adc44041df98",
+  "built_at": "2026-12-15",
+  "publisher": "Corinth Interactive",
+  "founder": "Khalid Talal Muhammad Zain Al-Ghunaim"
+}

@@ -32,14 +32,14 @@ window.CORINTH_GAMES = [
     id: "kode-cinta",
     nama: "Kode Cinta",
     genre: "Visual Novel",
-    status: "segera",
+    status: "live",
     halaman: "kode-cinta.html",
     gambar: "assets/keyart-kode-cinta.jpg", lebar: 1200, tinggi: 630,
     alt: "Kode Cinta Anak SMP ke Kakak SMA key art",
-    ringkas: "A school visual novel with 12 chapters and 180 scenes, where nearly every choice feels like the right one.",
-    fitur: ["12 chapters", "180 scenes", "Normal & Hard modes", "Offline"],
-    platform: "Offline",
-    link: null,
+    ringkas: "A school visual novel with 24 chapters and 360 scenes, where nearly every choice feels like the right one. The game is in Indonesian.",
+    fitur: ["24 chapters", "360 scenes", "Normal & Hard modes", "PWA offline"],
+    platform: "Browser · Offline PWA · Indonesian",
+    link: "/kode-cinta/",
     linkKedua: null
   }
 ];
