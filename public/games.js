@@ -52,7 +52,7 @@ window.CORINTH_GAMES = [
     ringkas: "Visual novel sekolah 24 chapter dan 360 adegan, dengan pilihan-pilihan yang nyaris semuanya terasa benar.",
     fitur: ["24 chapter", "360 adegan", "Mode Normal & Hard", "PWA offline"],
     platform: "Browser · PWA offline · Bahasa Indonesia",
-    link: "/kode-cinta/",
+    link: "https://kode-cinta.my.id/",
     linkKedua: null
   }
 ];

@@ -4,7 +4,7 @@ window.CORINTH_NEWS = [
     tanggal: "2026-12-15",
     kategori: "Game Release",
     judul: "Kode Cinta officially released",
-    ringkas: "Our school visual novel is now live at corinthinteractive.my.id/kode-cinta/ in Indonesian — 24 chapters, 360 scenes, and 361 illustrations including the cover, including 8 new platonic school-archive chapters. It features Normal and Hard modes, a gallery, achievements, statistics, bookmarks, accessibility settings, save export and import, and an offline PWA. The game itself is in Indonesian.",
+    ringkas: "Our school visual novel is now live at kode-cinta.my.id in Indonesian — 24 chapters, 360 scenes, and 361 illustrations including the cover, including 8 new platonic school-archive chapters. It features Normal and Hard modes, a gallery, achievements, statistics, bookmarks, accessibility settings, save export and import, and an offline PWA. The game itself is in Indonesian.",
     tautan: "kode-cinta.html"
   },
   {

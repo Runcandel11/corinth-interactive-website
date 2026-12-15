@@ -39,7 +39,7 @@ window.CORINTH_GAMES = [
     ringkas: "A school visual novel with 24 chapters and 360 scenes, where nearly every choice feels like the right one. The game is in Indonesian.",
     fitur: ["24 chapters", "360 scenes", "Normal & Hard modes", "PWA offline"],
     platform: "Browser · Offline PWA · Indonesian",
-    link: "/kode-cinta/",
+    link: "https://kode-cinta.my.id/",
     linkKedua: null
   }
 ];

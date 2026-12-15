@@ -12,7 +12,7 @@ window.CORINTH_NEWS = [
     tanggal: "2026-12-15",
     kategori: "Rilis Game",
     judul: "Kode Cinta resmi dirilis",
-    ringkas: "Visual novel sekolah kami kini live di corinthinteractive.my.id/kode-cinta/ dalam Bahasa Indonesia — 24 chapter, 360 adegan, dan 361 ilustrasi termasuk cover, termasuk 8 chapter baru arsip sekolah platonis. Dilengkapi mode Normal dan Hard, galeri, pencapaian, statistik, bookmark, pengaturan aksesibilitas, ekspor-impor save, dan PWA offline.",
+    ringkas: "Visual novel sekolah kami kini live di kode-cinta.my.id dalam Bahasa Indonesia — 24 chapter, 360 adegan, dan 361 ilustrasi termasuk cover, termasuk 8 chapter baru arsip sekolah platonis. Dilengkapi mode Normal dan Hard, galeri, pencapaian, statistik, bookmark, pengaturan aksesibilitas, ekspor-impor save, dan PWA offline.",
     tautan: "kode-cinta.html"
   },
   {
