@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /di-balik-lengkungan-selendang-privat/
 
 Sitemap: https://corinthinteractive.my.id/sitemap.xml

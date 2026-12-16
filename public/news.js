@@ -9,6 +9,14 @@
 // ============================================================
 window.CORINTH_NEWS = [
   {
+    tanggal: "2026-12-16",
+    kategori: "Rilis Game",
+    judul: "DI BALIK LENGKUNGAN SELENDANG resmi dirilis",
+    ringkas: "Visual novel Bahasa Indonesia 2D pixel art oleh Chevyta Larasati dan Mikayla Nara Putri Panata kini dapat dimainkan di browser — 92 bab, 389.425 kata, 887 adegan, 35 lokasi, 24 NPC berjadwal, 376 interaksi, 38 jenis mini game, simulasi harian, dan 4 ending. Halaman gamenya menyediakan versi publik untuk semua pemain dan Menu Privat berkata sandi untuk akses terbatas.",
+    tautan: "di-balik-lengkungan-selendang.html",
+    penulis: "Corinth Interactive"
+  },
+  {
     tanggal: "2026-12-15",
     kategori: "Rilis Game",
     judul: "THE MERCHANT'S LEGACY resmi dirilis",

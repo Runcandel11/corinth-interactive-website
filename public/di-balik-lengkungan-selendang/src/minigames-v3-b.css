@@ -1,0 +1,254 @@
+/* DI BALIK LENGKUNGAN SELENDANG — mini game V3 pack B
+   (foto, bersih-sanggar, pemanasan, alat-musik, payung, pasar-belanja).
+   Semua kelas berawalan .mg3b- supaya tidak bertabrakan dengan gaya engine
+   atau pack lain. Panel mandiri: tidak bergantung pada variabel, font, atau
+   aset di luar berkas ini. HP dulu: sasaran sentuh >=44px, canvas selebar
+   panel, kaki panel (Mode Mudah + Lewati) selalu terlihat. */
+
+.mg3b, .mg3b *, .mg3b *::before, .mg3b *::after { box-sizing: border-box; }
+
+.mg3b {
+  --mg3b-krem: #fff6e1;
+  --mg3b-kertas: #fdf0d2;
+  --mg3b-tinta: #33241a;
+  --mg3b-redup: #725c4c;
+  --mg3b-merah: #a33b2a;
+  --mg3b-marun: #6e2418;
+  --mg3b-emas: #e0a11c;
+  --mg3b-emas-tua: #9a6a08;
+  --mg3b-hijau: #1f5c4d;
+  --mg3b-hijau-muda: #2d7a63;
+  --mg3b-garis: #d9bd8a;
+  --mg3b-kartu: #fffaf0;
+  position: relative;
+  width: min(760px, 100%);
+  max-height: 94dvh;
+  margin: 0 auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  color: var(--mg3b-tinta);
+  background:
+    linear-gradient(45deg, rgba(163,59,42,.05) 25%, transparent 25%, transparent 75%, rgba(163,59,42,.05) 75%) 0 0/18px 18px,
+    linear-gradient(45deg, rgba(31,92,77,.045) 25%, transparent 25%, transparent 75%, rgba(31,92,77,.045) 75%) 9px 9px/18px 18px,
+    var(--mg3b-krem);
+  border: 3px solid var(--mg3b-marun);
+  border-radius: 18px;
+  box-shadow: 0 18px 50px rgba(35,18,10,.35), inset 0 0 0 2px rgba(224,161,28,.55);
+  font-family: Georgia, "Times New Roman", serif;
+  line-height: 1.45;
+  -webkit-tap-highlight-color: transparent;
+}
+.mg3b button { font: inherit; color: inherit; }
+.mg3b button:focus-visible, .mg3b [tabindex]:focus-visible, .mg3b input:focus-visible {
+  outline: 3px solid var(--mg3b-hijau);
+  outline-offset: 2px;
+}
+.mg3b button:disabled { cursor: not-allowed; }
+
+/* ---------- kepala, spanduk, kaki ---------- */
+.mg3b-head {
+  position: sticky; top: 0; z-index: 6;
+  padding: 14px 18px 10px;
+  background: linear-gradient(180deg, #7e2a1e, #6e2418);
+  color: #fff3d6;
+  border-bottom: 3px solid var(--mg3b-emas);
+}
+.mg3b-head::after {
+  /* gigi balang: deretan segitiga kecil khas rumah Betawi */
+  content: ""; position: absolute; left: 0; right: 0; bottom: -9px; height: 9px;
+  background:
+    linear-gradient(135deg, var(--mg3b-emas) 50%, transparent 50%) 0 0/14px 14px repeat-x,
+    linear-gradient(225deg, var(--mg3b-emas) 50%, transparent 50%) 7px 0/14px 14px repeat-x;
+  pointer-events: none;
+}
+.mg3b-kicker {
+  font-family: Verdana, Geneva, sans-serif;
+  font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+  color: #f3c96b;
+}
+.mg3b-title { margin: 2px 0 0; font-size: clamp(20px, 5vw, 28px); line-height: 1.15; font-weight: 700; }
+.mg3b-banner {
+  display: block; width: 100%; height: auto; aspect-ratio: 4 / 1;
+  image-rendering: pixelated;
+  border-bottom: 3px solid var(--mg3b-marun);
+  background: #f7dfae;
+}
+.mg3b-body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 12px; }
+.mg3b-foot {
+  position: sticky; bottom: 0; z-index: 6;
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+  background: rgba(253,240,210,.97);
+  border-top: 2px solid var(--mg3b-garis);
+}
+.mg3b-foot .mg3b-spacer { flex: 1 1 auto; }
+.mg3b-foot-note { font-size: 12.5px; color: var(--mg3b-redup); font-style: italic; }
+
+/* ---------- tombol dan teks ---------- */
+.mg3b-btn {
+  min-height: 48px; padding: 9px 16px;
+  border: 2px solid var(--mg3b-marun); border-radius: 12px;
+  background: var(--mg3b-kartu); font-weight: 700; cursor: pointer;
+  box-shadow: 0 3px 0 rgba(110,36,24,.45);
+  transition: transform .08s ease, box-shadow .08s ease, background .15s ease;
+  touch-action: manipulation;
+  user-select: none; -webkit-user-select: none;
+}
+.mg3b-btn:hover:not(:disabled) { background: #ffefc8; }
+.mg3b-btn:active:not(:disabled), .mg3b-btn.ditekan {
+  transform: translateY(2px); box-shadow: 0 1px 0 rgba(110,36,24,.45);
+}
+.mg3b-btn.ditekan { background: #f3d193; }
+.mg3b-btn:disabled { opacity: .45; box-shadow: none; }
+.mg3b-btn.primary {
+  background: linear-gradient(180deg, #b8472f, var(--mg3b-merah));
+  color: #fff6e1; border-color: var(--mg3b-marun);
+}
+.mg3b-btn.primary:hover:not(:disabled) { background: linear-gradient(180deg, #c45236, #a83e2b); }
+.mg3b-btn.primary.ditekan { background: #8a3324; }
+.mg3b-btn.hijau {
+  background: linear-gradient(180deg, #2d7a63, var(--mg3b-hijau));
+  color: #f2fff8; border-color: #14402f;
+}
+.mg3b-btn.ghost { box-shadow: none; border-color: var(--mg3b-garis); color: var(--mg3b-redup); background: transparent; }
+.mg3b-btn.ghost:hover:not(:disabled) { background: rgba(224,161,28,.14); color: var(--mg3b-tinta); }
+.mg3b-btn.mg3b-easy[aria-pressed="true"] {
+  background: var(--mg3b-hijau); color: #f2fff8; border-color: #14402f;
+}
+.mg3b-btn.lebar { width: 100%; }
+.mg3b-instruksi { margin: 0; font-size: 15.5px; }
+.mg3b-kecil { font-size: 13px; color: var(--mg3b-redup); margin: 0; }
+.mg3b-minta {
+  margin: 0; text-align: center; font-size: 15.5px; font-weight: 700;
+  color: var(--mg3b-marun);
+}
+.mg3b-status {
+  margin: 0; min-height: 24px; text-align: center;
+  font-family: Verdana, Geneva, sans-serif; font-size: 13.5px; font-weight: 700;
+  color: var(--mg3b-redup);
+}
+.mg3b-status.bagus { color: var(--mg3b-hijau); }
+.mg3b-status.kurang { color: var(--mg3b-merah); }
+.mg3b-card {
+  background: var(--mg3b-kartu); border: 2px solid var(--mg3b-garis);
+  border-radius: 14px; padding: 12px 14px;
+}
+.mg3b-card p { margin: 0; }
+.mg3b-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: stretch; }
+.mg3b-row > .mg3b-btn { flex: 1 1 130px; }
+
+/* ---------- HUD ---------- */
+.mg3b-hud { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.mg3b-chip {
+  font-family: Verdana, Geneva, sans-serif; font-size: 12px; font-weight: 700;
+  background: var(--mg3b-kartu); border: 2px solid var(--mg3b-garis); border-radius: 999px;
+  padding: 4px 12px; white-space: nowrap;
+}
+.mg3b-chip b { color: var(--mg3b-merah); }
+.mg3b-chip.emas { border-color: var(--mg3b-emas); background: #fdf0cd; }
+.mg3b-chip.kombo-panas { background: var(--mg3b-merah); border-color: var(--mg3b-marun); color: #fff6e1; }
+.mg3b-chip.kombo-panas b { color: #f3c96b; }
+
+/* ---------- panggung permainan ---------- */
+.mg3b-canvas {
+  display: block; width: 100%; height: auto;
+  border: 3px solid var(--mg3b-marun); border-radius: 14px;
+  background: #f3e2c0;
+  box-shadow: inset 0 0 0 2px rgba(224,161,28,.5), 0 6px 18px rgba(35,18,10,.18);
+  /* seretan jari di canvas adalah permainan, bukan guliran halaman */
+  touch-action: none;
+  user-select: none; -webkit-user-select: none;
+  cursor: grab;
+}
+.mg3b-canvas:active { cursor: grabbing; }
+
+/* album miniatur foto */
+.mg3b-album {
+  display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;
+  min-height: 8px;
+}
+.mg3b-foto-kecil {
+  margin: 0; padding: 5px 5px 3px;
+  background: #fffdf6; border: 1.5px solid var(--mg3b-garis); border-radius: 6px;
+  box-shadow: 0 3px 9px rgba(35,18,10,.2);
+  transform: rotate(-1.6deg);
+}
+.mg3b-foto-kecil:nth-child(even) { transform: rotate(1.8deg); }
+.mg3b-foto-kecil canvas { display: block; width: 76px; height: auto; border-radius: 3px; }
+.mg3b-foto-kecil figcaption {
+  text-align: center; font-family: Verdana, Geneva, sans-serif;
+  font-size: 12px; font-weight: 700; color: var(--mg3b-merah); padding-top: 2px;
+}
+
+/* pasak setelan gambang: sasaran sentuh besar */
+.mg3b-label-pasak {
+  display: block;
+  font-family: Verdana, Geneva, sans-serif; font-size: 12.5px; font-weight: 700;
+  color: var(--mg3b-redup); text-align: center;
+}
+.mg3b-pasak {
+  display: block; width: 100%; height: 52px; margin: 2px 0 0;
+  accent-color: var(--mg3b-hijau);
+  touch-action: pan-y;
+  cursor: pointer;
+}
+.mg3b-pasak::-webkit-slider-runnable-track {
+  height: 12px; border-radius: 999px;
+  background: linear-gradient(90deg, #b57e46, var(--mg3b-emas));
+  border: 2px solid var(--mg3b-emas-tua);
+}
+.mg3b-pasak::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 36px; height: 36px; margin-top: -14px; border-radius: 50%;
+  background: radial-gradient(circle at 38% 34%, #3f9578, var(--mg3b-hijau) 68%);
+  border: 3px solid #14402f;
+  box-shadow: 0 3px 8px rgba(35,18,10,.35);
+}
+.mg3b-pasak::-moz-range-track {
+  height: 12px; border-radius: 999px;
+  background: linear-gradient(90deg, #b57e46, var(--mg3b-emas));
+  border: 2px solid var(--mg3b-emas-tua);
+}
+.mg3b-pasak::-moz-range-thumb {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: var(--mg3b-hijau); border: 3px solid #14402f;
+}
+.mg3b-pasak:disabled { opacity: .5; }
+
+/* ---------- hasil ---------- */
+.mg3b-hasil { text-align: center; padding: 6px 0 2px; }
+.mg3b-label {
+  font-family: Verdana, Geneva, sans-serif; font-size: 11.5px; font-weight: 700;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--mg3b-redup);
+}
+.mg3b-angka {
+  font-size: 72px; line-height: 1.05; font-weight: 700; color: var(--mg3b-marun);
+}
+.mg3b-bintang { display: flex; gap: 10px; justify-content: center; margin: 4px 0 10px; }
+.mg3b-bintang i {
+  width: 30px; height: 30px; display: block;
+  background: #e3d3ae;
+  clip-path: polygon(50% 0, 63% 36%, 100% 38%, 71% 61%, 81% 98%, 50% 76%, 19% 98%, 29% 61%, 0 38%, 37% 36%);
+}
+.mg3b-bintang i.nyala {
+  background: linear-gradient(180deg, #f3c96b, var(--mg3b-emas));
+  filter: drop-shadow(0 2px 3px rgba(154,106,8,.5));
+}
+
+/* ---------- HP sempit ---------- */
+@media (max-width: 520px) {
+  .mg3b { border-radius: 14px; max-height: 96dvh; }
+  .mg3b-body { padding: 12px 12px 14px; gap: 10px; }
+  .mg3b-head { padding: 11px 14px 8px; }
+  .mg3b-foot-note { display: none; }
+  .mg3b-row > .mg3b-btn { flex: 1 1 104px; padding: 9px 8px; font-size: 14.5px; }
+  .mg3b-instruksi, .mg3b-minta { font-size: 14.5px; }
+  .mg3b-angka { font-size: 60px; }
+  .mg3b-foto-kecil canvas { width: 62px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mg3b-btn { transition: none; }
+  .mg3b-foto-kecil, .mg3b-foto-kecil:nth-child(even) { transform: none; }
+}

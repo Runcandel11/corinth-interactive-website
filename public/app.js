@@ -135,8 +135,7 @@
       var isi = el("div", "isi");
       isi.append(el("h3", "", b.judul), el("p", "", b.ringkas),
                  el("p", "byline", T.oleh + (b.penulis ||
-                    "Khalid Talal Muhammad Zain Al-Ghunaim") +
-                    T.jabatan));
+                    "Khalid Talal Muhammad Zain Al-Ghunaim" + T.jabatan)));
       baris.append(waktu, el("span", "kategori", b.kategori), isi);
       if (b.tautan) {
         var panah = el("span", "panah-besar", "→");

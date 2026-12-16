@@ -68,5 +68,19 @@ window.CORINTH_GAMES = [
     platform: "Browser · Single-player · Bahasa Indonesia",
     link: "https://themerchantslegacy.my.id/",
     linkKedua: null
+  },
+  {
+    id: "di-balik-lengkungan-selendang",
+    nama: "DI BALIK LENGKUNGAN SELENDANG",
+    genre: "Visual Novel Pixel Art",
+    status: "live",
+    halaman: "di-balik-lengkungan-selendang.html",
+    gambar: "assets/keyart-selendang.jpg", lebar: 1200, tinggi: 630,
+    alt: "Key art DI BALIK LENGKUNGAN SELENDANG — penari dengan selendang kuning di atas Jakarta",
+    ringkas: "Visual novel pixel art tentang tari tradisional Betawi sejak kelas 4 SD — 92 bab, dunia yang hidup, dan hari yang harus dijaga.",
+    fitur: ["92 bab · 887 adegan", "35 lokasi · 24 NPC berjadwal", "38 jenis mini game", "4 ending · Offline"],
+    platform: "Browser · Offline · Bahasa Indonesia",
+    link: "https://corinthinteractive.my.id/di-balik-lengkungan-selendang/",
+    linkKedua: { label: "Menu Privat", url: "https://corinthinteractive.my.id/di-balik-lengkungan-selendang-privat/" }
   }
 ];

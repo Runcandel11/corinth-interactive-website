@@ -1,0 +1,20 @@
+{
+  "background_color": "#f6ead6",
+  "description": "Sebuah cerita tentang tari Betawi, keluarga, dan tanggung jawab.",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "128x128",
+      "src": "assets-v2/favicon.png",
+      "type": "image/png"
+    }
+  ],
+  "lang": "id",
+  "name": "DI BALIK LENGKUNGAN SELENDANG",
+  "orientation": "portrait-primary",
+  "scope": "./",
+  "short_name": "Selendang",
+  "start_url": "./",
+  "theme_color": "#3d2513"
+}

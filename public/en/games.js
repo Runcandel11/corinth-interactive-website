@@ -55,5 +55,19 @@ window.CORINTH_GAMES = [
     platform: "Browser · Single-player · Indonesian",
     link: "https://themerchantslegacy.my.id/",
     linkKedua: null
+  },
+  {
+    id: "di-balik-lengkungan-selendang",
+    nama: "DI BALIK LENGKUNGAN SELENDANG",
+    genre: "Pixel-Art Visual Novel",
+    status: "live",
+    halaman: "di-balik-lengkungan-selendang.html",
+    gambar: "assets/keyart-selendang.jpg", lebar: 1200, tinggi: 630,
+    alt: "Key art for DI BALIK LENGKUNGAN SELENDANG — a dancer with a yellow sash above Jakarta",
+    ringkas: "A pixel-art visual novel about traditional Betawi dance from the fourth grade — 92 chapters, a living world, and a day that must be cared for.",
+    fitur: ["92 chapters · 887 scenes", "35 locations · 24 scheduled NPCs", "38 types of mini-games", "4 endings · Offline"],
+    platform: "Browser · Offline · Indonesian",
+    link: "https://corinthinteractive.my.id/di-balik-lengkungan-selendang/",
+    linkKedua: { label: "Private Menu", url: "https://corinthinteractive.my.id/di-balik-lengkungan-selendang-privat/" }
   }
 ];
