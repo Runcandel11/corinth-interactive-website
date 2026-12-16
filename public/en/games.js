@@ -69,5 +69,19 @@ window.CORINTH_GAMES = [
     platform: "Browser · Offline · Indonesian",
     link: "https://corinthinteractive.my.id/di-balik-lengkungan-selendang/",
     linkKedua: { label: "Private Menu", url: "https://corinthinteractive.my.id/di-balik-lengkungan-selendang-privat/" }
+  },
+  {
+    id: "jangan-mendaki-setelah-senja",
+    nama: "JANGAN MENDAKI SETELAH SENJA",
+    genre: "Survival Horror Visual Novel",
+    status: "live",
+    halaman: "jangan-mendaki-setelah-senja.html",
+    gambar: "assets/keyart-jangan-mendaki.jpg", lebar: 1200, tinggi: 630,
+    alt: "Key art for JANGAN MENDAKI SETELAH SENJA — a hooded figure in a foggy pine forest",
+    ringkas: "A horror visual novel about six hikers, a 1998 photograph, a fog loop, and a seventh hiker on the fictional Mount Wening.",
+    fitur: ["16 chapters · 349 scenes", "293 choice points · 6 puzzles", "4.60 hours of dubbed character dialogue", "4 endings"],
+    platform: "Browser · Indonesian",
+    link: "https://corinthinteractive.my.id/jangan-mendaki-setelah-senja/",
+    linkKedua: null
   }
 ];

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JANGAN MENDAKI SETELAH SENJA — Corinth Interactive</title>
+<meta name="description" content="JANGAN MENDAKI SETELAH SENJA adalah visual novel horror survival berbahasa Indonesia dari Corinth Interactive, disutradarai dan ditulis oleh Khalid Talal Muhammad Zain Al-Ghunaim. Enam pendaki masuk ke Gunung Wening. Di foto, mereka bertujuh. 16 chapter, 4 ending, bisa dimainkan offline.">
+<meta name="author" content="Khalid Talal Muhammad Zain Al-Ghunaim">
+<meta name="creator" content="Khalid Talal Muhammad Zain Al-Ghunaim">
+<meta name="publisher" content="Corinth Interactive">
+<meta name="theme-color" content="#0b100e">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://corinthinteractive.my.id/jangan-mendaki-setelah-senja/">
+<link rel="icon" type="image/png" href="assets/ui/favicon.png">
+<link rel="apple-touch-icon" href="assets/ui/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://corinthinteractive.my.id/jangan-mendaki-setelah-senja/">
+<meta property="og:site_name" content="Corinth Interactive">
+<meta property="og:title" content="JANGAN MENDAKI SETELAH SENJA — Corinth Interactive">
+<meta property="og:description" content="Visual novel horror survival 16 chapter karya Khalid Talal Muhammad Zain Al-Ghunaim (Corinth Interactive). Enam pendaki masuk. Di foto, mereka bertujuh.">
+<meta property="og:image" content="https://corinthinteractive.my.id/jangan-mendaki-setelah-senja/assets/ui/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="id_ID">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="JANGAN MENDAKI SETELAH SENJA — Corinth Interactive">
+<meta name="twitter:description" content="Horror survival berbahasa Indonesia: kabut, loop jalur, dan pendaki ketujuh. 16 chapter, 4 ending, offline.">
+<meta name="twitter:image" content="https://corinthinteractive.my.id/jangan-mendaki-setelah-senja/assets/ui/og.jpg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "VideoGame",
+      "name": "JANGAN MENDAKI SETELAH SENJA",
+      "description": "Visual novel horror survival berbahasa Indonesia: enam pendaki terjebak loop kabut di Gunung Wening yang fiktif, dan sesuatu belajar menghitung mereka. 16 chapter, 6 puzzle, investigasi, dan 4 ending.",
+      "inLanguage": "id",
+      "genre": ["Horror", "Visual Novel", "Survival"],
+      "gamePlatform": "Web Browser",
+      "applicationCategory": "Game",
+      "operatingSystem": "Any (web, offline-first)",
+      "url": "https://corinthinteractive.my.id/jangan-mendaki-setelah-senja/",
+      "image": "https://corinthinteractive.my.id/jangan-mendaki-setelah-senja/assets/ui/og.jpg",
+      "author": { "@type": "Person", "name": "Khalid Talal Muhammad Zain Al-Ghunaim" },
+      "director": { "@type": "Person", "name": "Khalid Talal Muhammad Zain Al-Ghunaim" },
+      "producer": { "@type": "Person", "name": "Khalid Talal Muhammad Zain Al-Ghunaim" },
+      "publisher": { "@type": "Organization", "name": "Corinth Interactive", "email": "corinthinteractive@gmail.com", "url": "https://corinthinteractive.my.id/" }
+    },
+    {
+      "@type": "Person",
+      "name": "Khalid Talal Muhammad Zain Al-Ghunaim",
+      "jobTitle": "Sutradara, Penulis Utama, Desainer Game, Produser",
+      "url": "https://corinthinteractive.my.id/khalid-talal-muhammad-zain-al-ghunaim.html",
+      "worksFor": { "@type": "Organization", "name": "Corinth Interactive" }
+    },
+    {
+      "@type": "Organization",
+      "name": "Corinth Interactive",
+      "email": "corinthinteractive@gmail.com",
+      "url": "https://corinthinteractive.my.id/",
+      "founder": { "@type": "Person", "name": "Khalid Talal Muhammad Zain Al-Ghunaim" }
+    }
+  ]
+}
+</script>
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<main id="app" aria-label="JANGAN MENDAKI SETELAH SENJA">
+  <div id="stage">
+    <div id="bg"></div>
+    <div id="cg-layer" hidden></div>
+    <div id="chars"></div>
+    <canvas id="weather-canvas"></canvas>
+    <div id="fog" hidden></div>
+    <div id="flashlight" hidden></div>
+    <div id="grade"></div>
+    <div id="vignette"></div>
+    <div id="hotspots"></div>
+  </div>
+
+  <header id="hud" hidden>
+    <button id="hud-menu" class="hud-btn" type="button" aria-label="Menu">Menu</button>
+    <div id="hud-stats" aria-label="Kondisi kelompok"></div>
+    <div id="hud-actions">
+      <button class="hud-btn" type="button" data-act="status">Status</button>
+      <button class="hud-btn" type="button" data-act="tas">Tas</button>
+      <button class="hud-btn" type="button" data-act="backlog">Log</button>
+    </div>
+  </header>
+
+  <div id="subtitle" hidden role="status"></div>
+  <div id="toast" hidden role="status"></div>
+
+  <section id="choices" hidden aria-label="Pilihan"></section>
+
+  <section id="dialog" hidden aria-label="Dialog">
+    <div id="speaker"></div>
+    <p id="dialog-text"></p>
+    <div id="dialog-bar">
+      <span id="scene-tag"></span>
+      <div id="dialog-tools">
+        <button type="button" data-act="auto" id="btn-auto">Auto</button>
+        <button type="button" data-act="skip" id="btn-skip">Skip</button>
+        <button type="button" data-act="simpan">Simpan</button>
+        <button type="button" data-act="pengaturan">Atur</button>
+      </div>
+      <span id="advance-hint" aria-hidden="true">&#9662;</span>
+    </div>
+  </section>
+
+  <div id="transition" hidden></div>
+  <div id="overlay"></div>
+  <div id="modal" hidden role="dialog" aria-modal="true"></div>
+  <noscript><div class="noscript">Game ini membutuhkan JavaScript. Aktifkan JavaScript untuk mendaki — tapi jangan setelah senja.</div></noscript>
+</main>
+<script defer src="src/audio.js"></script>
+<script defer src="src/story-01-02.js"></script>
+<script defer src="src/story-03-04.js"></script>
+<script defer src="src/story-05-06.js"></script>
+<script defer src="src/story-07-08.js"></script>
+<script defer src="src/story-09-10.js"></script>
+<script defer src="src/story-11-12.js"></script>
+<script defer src="src/story-13-14.js"></script>
+<script defer src="src/story-15-16.js"></script>
+<script defer src="src/story-endings.js"></script>
+<script defer src="src/voice-map.js"></script>
+<script defer src="src/voice.js"></script>
+<script defer src="src/app.js"></script>
+</body>
+</html>
