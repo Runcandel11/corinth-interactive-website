@@ -18,7 +18,7 @@
   /* ---- Bahasa tersimpan (ID/EN) ---- */
   try {
     var tersimpan = localStorage.getItem("corinth-lang");
-    var diBeranda = /(^|\/)($|index\.html$)/.test(location.pathname);
+    var diBeranda = /^\/(en\/)?(index\.html)?$/.test(location.pathname);
     if (diBeranda && tersimpan && tersimpan !== (EN ? "en" : "id")) {
       location.replace(EN ? "../" : "en/");
     }
