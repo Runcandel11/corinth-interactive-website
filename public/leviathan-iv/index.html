@@ -119,7 +119,52 @@ const NPCDEF=[
  {id:'admin',n:'Administrator Kapal',dek:1,role:'Administrator Bahtera',pers:'dingin',kind:'pejabat',loc:'Dek 1'},
  {id:'keamanan',n:'Kepala Keamanan',dek:1,role:'Kepala Keamanan',pers:'kasar',kind:'pejabat',loc:'Dek 1'},
  {id:'ekonomi',n:'Direktur Ekonomi',dek:1,role:'Direktur Ekonomi',pers:'licik',kind:'pejabat',loc:'Dek 1'},
- {id:'komandan',n:'Komandan Bahtera',dek:1,role:'Komandan Leviathan-IV',pers:'bijak',kind:'pejabat',loc:'Anjungan Dek 1'}];
+ {id:'komandan',n:'Komandan Bahtera',dek:1,role:'Komandan Leviathan-IV',pers:'bijak',kind:'pejabat',loc:'Anjungan Dek 1'},
+ {id:'jual1',n:'Ma Sari',dek:5,role:'Penjual Material Pasar Bawah',pers:'ramah',kind:'seller',loc:'Kios Karat Dek 5'},
+ {id:'jual2',n:'Chen Bo',dek:5,role:'Penjual Makanan Koridor',pers:'cerewet',kind:'seller',loc:'Warung Lampu Minyak Dek 5'},
+ {id:'jual3',n:'Deng Rui',dek:5,role:'Penjual Amunisi Bekas',pers:'licik',kind:'seller',loc:'Lapak Peluru Dek 5'},
+ {id:'jual4',n:'Fang Mei',dek:5,role:'Penjual Roti & Kaleng',pers:'ramah',kind:'seller',loc:'Kios Roti Hitam Dek 5'},
+ {id:'jual5',n:'Guo Long',dek:5,role:'Penjual Besi Rongsokan',pers:'kasar',kind:'seller',loc:'Tumpukan Besi Dek 5'},
+ {id:'jual6',n:'He Ning',dek:4,role:'Pemasok Selongsong Dek 4',pers:'dingin',kind:'seller',loc:'Gudang Kecil Dek 4'},
+ {id:'jual7',n:'Jiang Tao',dek:4,role:'Penjual Mesiu Berizin',pers:'sombong',kind:'seller',loc:'Kios Mesiu Dek 4'},
+ {id:'jual8',n:'Kong Yue',dek:4,role:'Penjual Makanan Premium',pers:'ramah',kind:'seller',loc:'Dapur Pasar Dek 4'},
+ {id:'jual9',n:'Lu Feng',dek:4,role:'Penjual Amunisi Militer',pers:'dingin',kind:'seller',loc:'Etalase Baja Dek 4'},
+ {id:'jual10',n:'Nie Qing',dek:4,role:'Penjual Komponen Elektronik',pers:'pemalu',kind:'seller',loc:'Meja Kabel Dek 4'},
+ {id:'jual11',n:'Pan Zhi',dek:3,role:'Penjual Asam & Fosfor Medis',pers:'bijak',kind:'seller',loc:'Apotek Pasar Dek 3'},
+ {id:'jual12',n:'Qian Shu',dek:3,role:'Penjual Sup Nutrisi',pers:'ramah',kind:'seller',loc:'Kantin Medis Dek 3'},
+ {id:'jual13',n:'Ren Kai',dek:5,role:'Penjual Proyektil Cetakan',pers:'licik',kind:'seller',loc:'Bengkel Mini Dek 5'},
+ {id:'jual14',n:'Song Yan',dek:4,role:'Penjual Kristal Tekanan',pers:'sombong',kind:'seller',loc:'Brankas Kaca Dek 4'}];
+/* ===== Penjual Pasar: kios NPC yang bisa ditawar lewat chat ketik bebas ===== */
+const MARKET_STALLS=[
+ {id:'jual1',kios:'Kios Karat',goods:[['mat','selongsong',120,1.25],['mat','proyektil',100,1.3],['mat','besi',40,1.4]]},
+ {id:'jual2',kios:'Warung Lampu Minyak',goods:[['food','rotiHitam',30,1.2],['food','dagingKaleng',12,1.35]]},
+ {id:'jual3',kios:'Lapak Peluru',goods:[['ammo',1,200,1.15],['ammo',2,80,1.25]]},
+ {id:'jual4',kios:'Kios Roti Hitam',goods:[['food','rotiHitam',40,1.1],['food','rotiPutih',20,1.25]]},
+ {id:'jual5',kios:'Tumpukan Besi',goods:[['mat','besi',60,1.2],['mat','selongsong',80,1.35]]},
+ {id:'jual6',kios:'Gudang Kecil Dek 4',goods:[['mat','selongsong',300,1.1],['mat','proyektil',250,1.15]]},
+ {id:'jual7',kios:'Kios Mesiu Berizin',goods:[['mat','mesiu',200,1.3],['ammo',2,60,1.35]]},
+ {id:'jual8',kios:'Dapur Pasar Dek 4',goods:[['food','supNutrisi',15,1.3],['food','protein',8,1.4],['food','premium',4,1.5]]},
+ {id:'jual9',kios:'Etalase Baja',goods:[['ammo',3,60,1.2],['ammo',4,25,1.35],['mat','bajaInti',20,1.4]]},
+ {id:'jual10',kios:'Meja Kabel',goods:[['mat','elektronik',25,1.35],['mat','besi',30,1.3]]},
+ {id:'jual11',kios:'Apotek Pasar Dek 3',goods:[['mat','asam',18,1.35],['mat','fosfor',18,1.35],['ammo',4,20,1.3]]},
+ {id:'jual12',kios:'Kantin Medis Dek 3',goods:[['food','supNutrisi',20,1.2],['food','dagingKaleng',15,1.25]]},
+ {id:'jual13',kios:'Bengkel Mini Dek 5',goods:[['mat','proyektil',150,1.2],['ammo',1,120,1.25]]},
+ {id:'jual14',kios:'Brankas Kaca Dek 4',goods:[['mat','kristal',10,1.45],['ammo',5,12,1.4]]}];
+function stallOf(id){return MARKET_STALLS.find(s=>s.id===id)}
+function goodName(kind,key){return kind==='mat'?MATS[key].n:kind==='food'?FOODS[key].n:'Peluru Grade '+key+' — '+GRADES[key].name}
+function goodBase(kind,key){return kind==='mat'?MATS[key].p*(S.market.event.mat||1):kind==='food'?FOODS[key].p*(S.market.event.food||1):S.market.prices[key]}
+function stallPrice(stall,g){return Math.round(goodBase(g[0],g[1])*g[3]*100)/100}
+function ensureStalls(){if(!S.marketStalls)S.marketStalls={};
+ if(S.stallsDay!==S.day){MARKET_STALLS.forEach(st=>{S.marketStalls[st.id]=S.marketStalls[st.id]||{};
+   st.goods.forEach(g=>{const k=g[0]+':'+g[1];const cur=S.marketStalls[st.id][k];
+     S.marketStalls[st.id][k]=cur===undefined?g[2]:Math.min(g[2],cur+Math.ceil(g[2]*.5))})});
+  S.stallsDay=S.day}
+ return S.marketStalls}
+function stallStock(id,kind,key){ensureStalls();return (S.marketStalls[id]||{})[kind+':'+key]||0}
+function matchStallGood(stall,t){for(const g of stall.goods){const nm=goodName(g[0],g[1]).toLowerCase();
+  if(t.includes(nm)||t.includes(nm.split(' ')[0])||(g[0]==='ammo'&&parseGrade(t)===g[1])||(g[0]!=='ammo'&&t.includes(String(g[1]).toLowerCase())))return g}
+ return null}
+
 const FIRST=['Bai','Chen','Deng','Fang','Guo','He','Jiang','Kong','Lu','Ma','Nie','Pan','Qian','Ren','Song','Tang','Wen','Xu','Yang','Zhang','Cao','Duan','Feng','Han','Jin','Luo','Mo','Niu','Peng','Ruan'];
 const SECOND=['An','Bo','Chao','Da','En','Fei','Gang','Hao','Jie','Kai','Lei','Min','Nan','Ping','Qiang','Rui','Shan','Tao','Wei','Xin','Yan','Zhi','Long','Mei','Ning','Qing','Rong','Shu','Ting','Yue'];
 function newState(){return{v:3,day:1,laouju:6,energy:100,hunger:20,health:100,mental:80,thirst:25,hygiene:75,bladder:20,foodQuality:{},page:'dashboard',
@@ -129,7 +174,7 @@ function newState(){return{v:3,day:1,laouju:6,energy:100,hunger:20,health:100,me
  market:{event:EVENTS[0],prices:{1:1.4,2:4,3:11,4:26,5:75},hist:{1:[1.4],2:[4],3:[11],4:[26],5:[75]},vol:0},
  pop:[],territories:{},access:{3:false,2:false,1:false},hanSold:0,protection:true,over:false,ending:null,
  bracelet:{level:1,xp:0,upgrades:[]},marketForce:{power:60,hostility:10,stock:500},stage:1,mainQuest:0,sideDone:{},daily:null,
- tx:[],log:[],stats:{crafted:0,crits:0,sold:0,kills:0,scav:0,chats:0,deals:0},flags:{},audio:{vol:.7,fx:.8,mute:false},lastReply:{},news:[]};}
+ marketStalls:{},stallsDay:0,tx:[],log:[],stats:{crafted:0,crits:0,sold:0,kills:0,scav:0,chats:0,deals:0},flags:{},audio:{vol:.7,fx:.8,mute:false},lastReply:{},news:[]};}
 let S=newState();
 function save(){try{localStorage.setItem('leviathan4-save',JSON.stringify(S))}catch(e){}}
 function load(){try{const d=JSON.parse(localStorage.getItem('leviathan4-save'));if(d&&d.v){S=Object.assign(newState(),d);S.inv=Object.assign(newState().inv,d.inv);return true}}catch(e){}return false}
@@ -441,9 +486,41 @@ function chatSend(npcId,text){const npc=npcById(npcId);if(!npc||!text.trim())ret
  /* terima/tolak tawaran pending */
  if(/^(setuju|deal|oke|ok|ya|baik|terima|sepakat|gas|boleh)\b/.test(t)&&S.pending[npcId]){const p=S.pending[npcId];intent='deal';
   if(p.side==='sell'){if((S.ammo[p.grade]||0)>=p.qty){sellAmmo(p.grade,p.qty,p.price,npc.n,share);S.stats.deals++;r.v=clamp(r.v+4,-100,100);moralShift(npc,3,'transaksi adil');reply=`Sepakat. ${p.qty} peluru Grade ${p.grade} seharga ${fmt(p.price)} per butir. Laouju sudah kutransfer, periksa gelangmu.`}else reply=`Kau bilang punya ${p.qty} Grade ${p.grade}, tapi stokmu tidak cukup. Jangan main-main denganku.`}
+  else if(p.side==='buygood'){const cost=Math.round(p.qty*p.price*100)/100;const stk=stallStock(npcId,p.kind,p.key);
+   if(stk<p.qty)reply=`Stok ${goodName(p.kind,p.key)}-ku tinggal ${stk}, tidak cukup untuk ${p.qty}. Tawar jumlah yang lebih kecil.`;
+   else if(S.laouju<cost)reply=`Saldomu tidak cukup untuk ${fmt(cost)} Laouju. Kembali lagi kalau sudah punya uang.`;
+   else{S.marketStalls[npcId][p.kind+':'+p.key]=stk-p.qty;
+    if(p.kind==='mat')S.inv[p.key]=(S.inv[p.key]||0)+p.qty;
+    else if(p.kind==='food')S.food[p.key]=(S.food[p.key]||0)+p.qty;
+    else S.ammo[p.key]=(S.ammo[p.key]||0)+p.qty;
+    tx(-cost,npc.n,'Beli '+p.qty+' '+goodName(p.kind,p.key)+' di '+stallOf(npcId).kios);
+    S.stats.deals++;r.v=clamp(r.v+4,-100,100);moralShift(npc,3,'transaksi adil');
+    reply=`Sepakat. ${p.qty} ${goodName(p.kind,p.key)} seharga ${fmt(p.price)} per unit, total ${fmt(cost)} Laouju. Barang sudah masuk inventarismu, stok kiosku berkurang. Senang berbisnis, Xiao Yan.`}}
   else{const cost=p.qty*p.price;if(S.laouju>=cost){buyMat(p.mat,p.qty,p.price,npc.n);S.stats.deals++;r.v=clamp(r.v+4,-100,100);reply=`Sepakat. ${p.qty} ${MATS[p.mat].n} seharga ${fmt(p.price)} per unit. Barang sudah kukirim ke gudangmu.`}else reply=`Saldomu tidak cukup untuk ${fmt(cost)} Laouju. Kembali lagi kalau sudah punya uang.`}
   delete S.pending[npcId];}
  else if(/^(tidak|nggak|enggak|batal|tolak|jangan)\b/.test(t)&&S.pending[npcId]){intent='tolak';delete S.pending[npcId];r.v=clamp(r.v-2,-100,100);reply=pick(['Baiklah, batal. Tapi harga pasar tidak akan menunggumu.','Sayang sekali. Kesempatan di kapal ini cepat hilang.','Terserah kau. Aku masih punya pembeli lain.'])}
+ /* penjual pasar: tawar/beli barang kios (material/makanan/amunisi) */
+ else if(stallOf(npcId)&&/(tawar|beli|jual|harga|stok|dagangan|punya apa|jual apa)/.test(t)){intent='tawar-kios';
+  const stall=stallOf(npcId);ensureStalls();
+  const listTxt=stall.goods.map(g=>`${goodName(g[0],g[1])} stok ${stallStock(npcId,g[0],g[1])} harga ${fmt(stallPrice(stall,g))}/unit`).join('; ');
+  const g=matchStallGood(stall,t);
+  if(!g||!nums.length){reply=`Di ${stall.kios} aku jual: ${listTxt}. Sebut barang, jumlah, dan harga tawaranmu — contoh "saya tawar 10 ${goodName(stall.goods[0][0],stall.goods[0][1]).toLowerCase()} harga ${fmt(Math.round(stallPrice(stall,stall.goods[0])*.85*100)/100)}". Kita tawar langsung, tanpa perantara.`}
+  else{const ask=stallPrice(stall,g),stk=stallStock(npcId,g[0],g[1]);
+   let qty=nums.find(n=>n>=2&&Number.isInteger(n))||10,per=nums.find(n=>n!==qty);
+   if(per!==undefined&&per>ask*4&&qty<ask*4){const tmp=qty;qty=per;per=tmp}
+   qty=Math.max(1,Math.round(qty));
+   if(stk<=0)reply=`${goodName(g[0],g[1])} di kiosku habis hari ini. Besok stok datang lagi. Yang lain: ${listTxt}.`;
+   else if(qty>stk)reply=`Stok ${goodName(g[0],g[1])}-ku cuma ${stk}, kau minta ${qty}. Ambil ${stk} saja? Sebut jumlahnya dan hargamu.`;
+   else if(per===undefined){S.pending[npcId]={side:'buygood',kind:g[0],key:g[1],qty,price:ask};
+    reply=`${qty} ${goodName(g[0],g[1])} harga kiosku ${fmt(ask)} per unit, total ${fmt(Math.round(qty*ask*100)/100)} Laouju. Ketik "setuju" untuk eksekusi, atau sebut harga tawaranmu.`}
+   else{const trK=npcProfile(npc).traits;
+    const floor=Math.round(ask*(0.78+trK.serakah/900-trK.empati/1400-Math.max(0,r.v)/2500)*100)/100;
+    r.mem.topic='tawaran '+goodName(g[0],g[1]);r.mem.lastPrice=per;
+    if(per>=floor){S.pending[npcId]={side:'buygood',kind:g[0],key:g[1],qty,price:per};
+     reply=`${fmt(per)} per unit untuk ${qty} ${goodName(g[0],g[1])}? Harga kiosku ${fmt(ask)}. Itu bisa kuterima. Ketik "setuju" untuk eksekusi, total ${fmt(Math.round(qty*per*100)/100)} Laouju.`}
+    else{const counter=Math.round(Math.max(floor,ask*.92)*100)/100;
+     S.pending[npcId]={side:'buygood',kind:g[0],key:g[1],qty,price:counter};
+     reply=`${fmt(per)}? Di bawah modal, Xiao Yan. ${goodName(g[0],g[1])} harga kios ${fmt(ask)}. Tawaranku ${fmt(counter)} per unit untuk ${qty} unit, total ${fmt(Math.round(qty*counter*100)/100)}. Ketik "setuju" atau sebut angka lain.`}}}}
  /* menawar jual peluru */
  else if(/(tawar|jual|beli|harga|ambil|borong)/.test(t)&&nums.length&&isBuyer){intent='tawar-jual';
   let qty=nums.find(n=>n>=10)||nums[0],per=nums.find(n=>n!==qty);
@@ -3683,7 +3760,16 @@ function pgPasar(){const g=chartGrade,h=S.market.hist[g];
  <div class="row"><span>Tertinggi / Terendah</span><span>${fmt(Math.max(...h))} / ${fmt(Math.min(...h))}</span></div>
  <div class="grid">${[1,2,3,4,5].map(x=>`<div class="card"><h3>Grade ${x} — ${GRADES[x].name}</h3><div class="row"><span>Harga</span><b>${fmt(S.market.prices[x])}</b></div><div class="row"><span>Stokmu</span><span>${S.ammo[x]||0}</span></div>
  <div class="flex"><button onclick="marketSell(${x},10)">Jual 10</button><button onclick="marketSell(${x},50)">Jual 50</button><button onclick="marketSell(${x},99999)">Jual Semua</button></div></div>`).join('')}</div>
- <p class="mut small">Harga lebih baik bisa didapat dengan menawar langsung ke NPC di Jaringan — ketik kalimatmu sendiri.</p></div>`}
+ <p class="mut small">Harga lebih baik bisa didapat dengan menawar langsung ke penjual di bawah — klik penjualnya, lalu ketik tawaranmu sendiri.</p></div>
+ ${pgPenjualPasar()}`}
+function pgPenjualPasar(){ensureStalls();
+ return `<div class="panel"><h2>PENJUAL PASAR — ${MARKET_STALLS.length} KIOS, TAWAR LANGSUNG LEWAT CHAT</h2>
+ <p class="mut small">Pasar bukan cuma tempat jual. Setiap penjual punya nama, wajah, kios, stok, dan harga sendiri. Klik <b>Tawar / Chat</b>, lalu ketik kalimatmu, misalnya <i>"saya tawar 10 selongsong harga 0,45"</i> atau <i>"beli 5 roti hitam"</i>. Penjual bisa menerima, menolak, atau menawar balik — ketik <b>"setuju"</b> untuk mengeksekusi pembelian.</p>
+ <div class="grid">${MARKET_STALLS.map(st=>{const n=npcById(st.id);if(!n)return'';
+  return `<div class="card"><div class="flex">${faceSVG(n,72)}<div><h3 style="margin:0">${esc(n.n)}${roleLabel(n)}</h3>
+  <div class="mut small">${esc(st.kios)} · Dek ${n.dek} · ${esc(n.role)} · sifat ${n.pers} · hub ${rel(n.id).v}</div></div></div>
+  ${st.goods.map(g=>`<div class="row"><span>${esc(goodName(g[0],g[1]))}</span><span>stok <b>${stallStock(st.id,g[0],g[1])}</b> · <b class="gold">${fmt(stallPrice(st,g))}</b> Laouju</span></div>`).join('')}
+  <div class="flex" style="margin-top:6px"><button class="gold" onclick="chatNpc='${st.id}';go('jaringan')">Tawar / Chat ${esc(n.n)}</button></div></div>`}).join('')}</div></div>`}
 function marketSell(g,q){if(!(S.ammo[g]>0)){toast('Stok kosong');return}sellAmmo(g,q,S.market.prices[g]*.97,'Pasar Bawah');save();render()}
 function drawChart(){const c=$('#chart');if(!c)return;const x=c.getContext&&c.getContext('2d'),h=S.market.hist[chartGrade];
  if(!x)return;x.clearRect(0,0,640,220);x.strokeStyle='#2c3a46';for(let i=0;i<5;i++){x.beginPath();x.moveTo(0,20+i*45);x.lineTo(640,20+i*45);x.stroke()}
