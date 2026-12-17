@@ -97,5 +97,19 @@ window.CORINTH_GAMES = [
     platform: "Browser · Indonesian",
     link: "https://corinthinteractive.my.id/path-of-eternity/",
     linkKedua: null
+  },
+  {
+    id: "leviathan-iv",
+    nama: "LEVIATHAN-IV: PENGUASA PELURU",
+    genre: "Industrial Survival Economy RPG",
+    status: "live",
+    halaman: "leviathan-iv.html",
+    gambar: "assets/keyart-leviathan-iv.jpg", lebar: 1200, tinggi: 630,
+    alt: "Key art for LEVIATHAN-IV: PENGUASA PELURU — the giant Leviathan-IV ark submarine in the deep sea",
+    ringkas: "An industrial survival economy RPG aboard a giant ark submarine: Xiao Yan, a Deck 5 scavenger with 6 Laouju, crafts ammunition, haggles by typing freely to living NPCs, and seizes power across five decks. The game is in Indonesian.",
+    fitur: ["Free-typing negotiation", "Living NPCs born/die/disappear", "Five-grade workshop · dynamic market", "Survival → Sovereign"],
+    platform: "Browser · Indonesian",
+    link: "https://corinthinteractive.my.id/leviathan-iv/",
+    linkKedua: null
   }
 ];

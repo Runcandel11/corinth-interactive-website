@@ -3,6 +3,13 @@ window.CORINTH_NEWS = [
   {
     tanggal: "2026-12-17",
     kategori: "Game Release",
+    judul: "LEVIATHAN-IV: PENGUASA PELURU officially released",
+    ringkas: "Corinth Interactive's industrial survival economy RPG is now playable in the browser — you are Xiao Yan (P-5094), a Deck 5 scavenger with 6 Laouju aboard the giant ark submarine Leviathan-IV. Craft five grades of ammunition, trade on a dynamic market that can crash, and talk and haggle by typing freely to living NPCs who remember, are born, die, and become villains or allies depending on your actions. Very slow progression from Survival to Sovereign, with animated NPC faces, procedural music, and multiple endings. The game itself is in Indonesian.",
+    tautan: "leviathan-iv.html"
+  },
+  {
+    tanggal: "2026-12-17",
+    kategori: "Game Release",
     judul: "PATH OF ETERNITY – JALAN MENUJU KEABADIAN officially released",
     ringkas: "Corinth Interactive's xianxia cultivation idle RPG is now playable in the browser — 16 realms × 10 sublevels, 200 sects, 100 clans, 50 regions, 200 monsters, 356 items, alchemy, blacksmithing, companions, spiritual beasts, tribulations, a single-surname family clan, Earth–Heaven travel with soul projection, and random events and branching encounters, wrapped in 1,015 painterly illustrations (608 in the gallery). Top-ups are handled manually via WhatsApp, up to Rp1,800,000. The game itself is in Indonesian.",
     tautan: "path-of-eternity.html"

@@ -198,4 +198,16 @@
   </url>
   <url><loc>https://corinthinteractive.my.id/path-of-eternity/</loc><lastmod>2026-12-17</lastmod>
   </url>
+  <url><loc>https://corinthinteractive.my.id/leviathan-iv.html</loc><lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="id" href="https://corinthinteractive.my.id/leviathan-iv.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://corinthinteractive.my.id/en/leviathan-iv.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://corinthinteractive.my.id/leviathan-iv.html"/>
+  </url>
+  <url><loc>https://corinthinteractive.my.id/en/leviathan-iv.html</loc><lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="id" href="https://corinthinteractive.my.id/leviathan-iv.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://corinthinteractive.my.id/en/leviathan-iv.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://corinthinteractive.my.id/leviathan-iv.html"/>
+  </url>
+  <url><loc>https://corinthinteractive.my.id/leviathan-iv/</loc><lastmod>2026-12-17</lastmod>
+  </url>
 </urlset>

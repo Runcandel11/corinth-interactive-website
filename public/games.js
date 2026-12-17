@@ -110,5 +110,19 @@ window.CORINTH_GAMES = [
     platform: "Browser · Bahasa Indonesia",
     link: "https://corinthinteractive.my.id/path-of-eternity/",
     linkKedua: null
+  },
+  {
+    id: "leviathan-iv",
+    nama: "LEVIATHAN-IV: PENGUASA PELURU",
+    genre: "Industrial Survival Economy RPG",
+    status: "live",
+    halaman: "leviathan-iv.html",
+    gambar: "assets/keyart-leviathan-iv.jpg", lebar: 1200, tinggi: 630,
+    alt: "Key art LEVIATHAN-IV: PENGUASA PELURU — kapal selam raksasa Bahtera Leviathan-IV di kedalaman laut",
+    ringkas: "Industrial survival economy RPG di kapal selam raksasa: Xiao Yan pemulung Dek 5 bersaldo 6 Laouju merakit amunisi, menawar langsung lewat ketikan ke NPC yang hidup, dan merebut kekuasaan lima dek.",
+    fitur: ["Negosiasi ketik bebas", "NPC hidup lahir/mati/hilang", "Bengkel 5 grade · pasar dinamis", "Survival → Sovereign"],
+    platform: "Browser · Bahasa Indonesia",
+    link: "https://corinthinteractive.my.id/leviathan-iv/",
+    linkKedua: null
   }
 ];
