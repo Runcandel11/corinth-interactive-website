@@ -150,12 +150,47 @@ const MARKET_STALLS=[
  {id:'jual12',kios:'Kantin Medis Dek 3',goods:[['food','supNutrisi',20,1.2],['food','dagingKaleng',15,1.25]]},
  {id:'jual13',kios:'Bengkel Mini Dek 5',goods:[['mat','proyektil',150,1.2],['ammo',1,120,1.25]]},
  {id:'jual14',kios:'Brankas Kaca Dek 4',goods:[['mat','kristal',10,1.45],['ammo',5,12,1.4]]}];
-function stallOf(id){return MARKET_STALLS.find(s=>s.id===id)}
+function stallOf(id){return MARKET_STALLS.find(s=>s.id===id)||((S.stallDyn&&S.stallDyn.extraStalls)||[]).find(s=>s.id===id)}
+function ensureStallDyn(){if(!S.stallDyn||!Array.isArray(S.stallDyn.active))S.stallDyn={active:MARKET_STALLS.map(s=>s.id),gone:[],extraNPCs:[],extraStalls:[],seq:0};
+ return S.stallDyn}
+function activeStalls(){const d=ensureStallDyn();return d.active.map(id=>stallOf(id)).filter(Boolean)}
+function stallNpc(id){const d=ensureStallDyn();return NPCDEF.find(n=>n.id===id)||d.extraNPCs.find(n=>n.id===id)}
+const STALL_REASONS=[['tutup','menutup kiosnya diam-diam semalam; papan namanya sudah dicopot'],['bangkrut','bangkrut — utangnya ke pemasok Dek 4 tidak terbayar dan stoknya disita'],['sakit','jatuh sakit dan dirawat di Dek 3; kiosnya kosong sejak kemarin'],['mati','ditemukan meninggal di baraknya; keamanan menyegel kiosnya'],['hilang','hilang tanpa jejak — terakhir terlihat dekat jaring tangkapan, orang-orang berhenti bertanya'],['pindah','pindah dek mengejar izin dagang yang lebih baik; lapaknya ditinggal begitu saja'],['ditangkap','ditangkap keamanan kapal soal barang selundupan; kiosnya digeledah dan disegel']];
+const KIOS_A=['Kios','Lapak','Warung','Meja','Gudang Kecil','Etalase','Bengkel Mini','Tumpukan'];
+const KIOS_B=['Karat','Lampu Minyak','Baja','Koridor','Rongsokan','Tekanan','Sonar','Jaring','Lambung','Ventilasi','Pipa Tua','Antrean'];
+const GOODS_POOL=[['mat','selongsong',150],['mat','proyektil',120],['mat','besi',50],['mat','mesiu',120],['mat','bajaInti',20],['mat','asam',18],['mat','fosfor',18],['mat','elektronik',25],['mat','kristal',10],['food','rotiHitam',35],['food','rotiPutih',20],['food','dagingKaleng',14],['food','supNutrisi',16],['food','protein',9],['ammo',1,180],['ammo',2,80],['ammo',3,50],['ammo',4,22],['ammo',5,10]];
+function newSeller(){const d=ensureStallDyn();d.seq++;const id='jualx'+d.seq+'_'+S.day;
+ let name;do{name=pick(FIRST)+' '+pick(SECOND)}while(allNPCs().some(n=>n.n===name)||d.gone.some(g=>g.n===name));
+ const dek=pick([5,5,5,4,4,3]);const kios=pick(KIOS_A)+' '+pick(KIOS_B);
+ const pool=[...GOODS_POOL].sort(()=>Math.random()-.5).slice(0,RI(2,3));
+ const goods=pool.map(g=>[g[0],g[1],g[2],Math.round(R(1.08,1.5)*100)/100]);
+ const npc={id,n:name,dek,role:'Penjual Pasar — '+kios,pers:pick(['ramah','kasar','licik','bijak','dingin','sombong','pemalu','cerewet']),kind:'seller',loc:kios+' Dek '+dek};
+ d.extraNPCs.push(npc);d.extraStalls.push({id,kios,goods});d.active.push(id);
+ const txt='Penjual baru membuka kios di pasar: '+name+' dengan '+kios+' (Dek '+dek+'), menjual '+goods.map(g=>goodName(g[0],g[1])).join(', ')+'. Gosip pasar menyebut modalnya hasil patungan keluarga.';
+ log(txt);S.news.unshift('KIOS BARU: '+txt);return npc}
+function sellerLeaves(id){const d=ensureStallDyn();const npc=stallNpc(id);if(!npc)return null;
+ const [code,desc]=pick(STALL_REASONS);const stall=stallOf(id);
+ d.active=d.active.filter(x=>x!==id);delete S.pending[id];
+ const rec={id,n:npc.n,kios:stall?stall.kios:npc.loc,reason:code,desc,day:S.day};
+ d.gone.unshift(rec);d.gone=d.gone.slice(0,40);
+ const txt='GOSIP PASAR: '+npc.n+' dari '+(stall?stall.kios:'kiosnya')+' '+desc+'. Lapaknya kini kosong — pedagang lain berebut tempatnya.';
+ log(txt);S.news.unshift(txt);return rec}
+function stallTurn(){const d=ensureStallDyn();let left=0;
+ [...d.active].forEach(id=>{if(d.active.length>8&&Math.random()<.035){sellerLeaves(id);left++}});
+ const want=d.active.length<14?.75:d.active.length<18?.35:.12;
+ if(Math.random()<want&&d.active.length<20)newSeller();
+ if(left&&d.active.length<12&&Math.random()<.6)newSeller()}
+function stallGossipReply(t){const d=ensureStallDyn();if(!d.gone.length)return null;
+ const hit=d.gone.find(g=>t.includes(g.n.toLowerCase())||t.includes(g.n.split(' ')[0].toLowerCase()));
+ const askGossip=/(gosip|kabar|berita|hilang|kemana|ke mana|mati|tutup|bangkrut|ditangkap|sakit|pindah)/.test(t);
+ if(hit&&(askGossip||t.includes(hit.n.toLowerCase())))return 'Kau dengar soal '+hit.n+'? Gosip pasar bilang dia '+hit.desc+'. Itu hari ke-'+hit.day+'. '+hit.kios+' sekarang kosong, dan pedagang lain sudah berebut lapaknya. Di kapal ini, kios kosong tidak pernah lama kosong.';
+ if(askGossip&&/(penjual|kios|pasar|lapak)/.test(t)){const g=d.gone[0];return 'Gosip pasar paling panas: '+g.n+' dari '+g.kios+' '+g.desc+' (hari ke-'+g.day+'). Penjual datang dan pergi di pasar ini — yang hilang selalu meninggalkan cerita.'}
+ return null}
 function goodName(kind,key){return kind==='mat'?MATS[key].n:kind==='food'?FOODS[key].n:'Peluru Grade '+key+' — '+GRADES[key].name}
 function goodBase(kind,key){return kind==='mat'?MATS[key].p*(S.market.event.mat||1):kind==='food'?FOODS[key].p*(S.market.event.food||1):S.market.prices[key]}
 function stallPrice(stall,g){return Math.round(goodBase(g[0],g[1])*g[3]*100)/100}
 function ensureStalls(){if(!S.marketStalls)S.marketStalls={};
- if(S.stallsDay!==S.day){MARKET_STALLS.forEach(st=>{S.marketStalls[st.id]=S.marketStalls[st.id]||{};
+ if(S.stallsDay!==S.day){activeStalls().forEach(st=>{S.marketStalls[st.id]=S.marketStalls[st.id]||{};
    st.goods.forEach(g=>{const k=g[0]+':'+g[1];const cur=S.marketStalls[st.id][k];
      S.marketStalls[st.id][k]=cur===undefined?g[2]:Math.min(g[2],cur+Math.ceil(g[2]*.5))})});
   S.stallsDay=S.day}
@@ -174,7 +209,7 @@ function newState(){return{v:3,day:1,laouju:6,energy:100,hunger:20,health:100,me
  market:{event:EVENTS[0],prices:{1:1.4,2:4,3:11,4:26,5:75},hist:{1:[1.4],2:[4],3:[11],4:[26],5:[75]},vol:0},
  pop:[],territories:{},access:{3:false,2:false,1:false},hanSold:0,protection:true,over:false,ending:null,
  bracelet:{level:1,xp:0,upgrades:[]},marketForce:{power:60,hostility:10,stock:500},stage:1,mainQuest:0,sideDone:{},daily:null,
- marketStalls:{},stallsDay:0,tx:[],log:[],stats:{crafted:0,crits:0,sold:0,kills:0,scav:0,chats:0,deals:0},flags:{},audio:{vol:.7,fx:.8,mute:false},lastReply:{},news:[]};}
+ marketStalls:{},stallsDay:0,stallDyn:null,tx:[],log:[],stats:{crafted:0,crits:0,sold:0,kills:0,scav:0,chats:0,deals:0},flags:{},audio:{vol:.7,fx:.8,mute:false},lastReply:{},news:[]};}
 let S=newState();
 function save(){try{localStorage.setItem('leviathan4-save',JSON.stringify(S))}catch(e){}}
 function load(){try{const d=JSON.parse(localStorage.getItem('leviathan4-save'));if(d&&d.v){S=Object.assign(newState(),d);S.inv=Object.assign(newState().inv,d.inv);return true}}catch(e){}return false}
@@ -204,7 +239,7 @@ function shopCheck(){const th=[0,500,5000,30000];let lv=1;th.forEach((t,i)=>{if(
 function braceletGain(x){S.bracelet.xp+=x;const need=S.bracelet.level*120;if(S.bracelet.xp>=need&&S.bracelet.level<10){S.bracelet.xp-=need;S.bracelet.level++;log(`Gelang Neuro-Laouju berevolusi ke level ${S.bracelet.level}. Sesuatu yang tersembunyi ikut terbangun...`);sfx.level();toast('Gelang Neuro-Laouju level '+S.bracelet.level)}}
 /* ===== NPC populasi hidup ===== */
 function genNPC(){const dek=pick([5,5,5,4,4,3]);return{id:'pop'+Date.now()+RI(100,999),n:pick(FIRST)+' '+pick(SECOND),dek,role:pick(['Pemulung','Pedagang Kecil','Teknisi Lepas','Penjaga Koridor','Pembeli Amunisi','Penjual Material','Pekerja Dapur','Kurir Antar-Dek','Pengumpul Rongsokan','Perantara Pasar']),pers:pick(['ramah','kasar','licik','bijak','dingin','sombong','pemalu']),kind:pick(['buyer','seller','kerja','buyer','seller']),loc:'Dek '+dek,age:RI(16,70),alive:true,wealth:RI(5,400)}}
-function allNPCs(){const named=NPCDEF.filter(n=>n.dek>=3||S.access[n.dek]).map(n=>({...n,alive:!S.flags['dead_'+n.id]}));return named.concat(S.pop.filter(p=>p.alive))}
+function allNPCs(){const d=ensureStallDyn();const goneIds=new Set(d.gone.map(g=>g.id));const named=NPCDEF.filter(n=>(n.dek>=3||S.access[n.dek])&&!goneIds.has(n.id)).map(n=>({...n,alive:!S.flags['dead_'+n.id]}));const extra=d.extraNPCs.filter(n=>d.active.includes(n.id)&&(n.dek>=3||S.access[n.dek])).map(n=>({...n,alive:true}));return named.concat(extra,S.pop.filter(p=>p.alive))}
 function npcById(id){return allNPCs().find(n=>n.id===id)||NPCDEF.find(n=>n.id===id)||S.pop.find(n=>n.id===id)}
 function moralShift(npc,delta,reason){const r=rel(npc.id);const before=r.role;const tr=npcProfile(npc).traits;
  delta=delta<0?delta*(0.65+tr.ambisi/220+(100-tr.empati)/320+tr.curiga/400):delta*(0.65+tr.setia/220+tr.empati/320);
@@ -244,7 +279,7 @@ function endDay(){if(S.over)return;S.day++;S.soldToday={};log(narr('day'));
  if(k>40&&Math.random()<.4){log('Kebaikan saya berbuah: warga Dek 5 diam-diam menjaga kios dan jalur saya.');S.rep.pemulung+=2}
  // NPC berubah karena moral
  S.pop.filter(p=>p.alive).forEach(p=>{const rr=rel(p.id);if(rr.grudge>60&&Math.random()<.2)moralShift(p,-15,'dendam menumpuk');if(rr.loyal>60&&Math.random()<.2)moralShift(p,15,'loyalitas tumbuh')});
- expansionDay();rollMarket();try{bigDayLife()}catch(e){console.error(e)}try{bigDayStory()}catch(e){console.error(e)}try{psDay()}catch(e){console.error(e)}try{causalDay()}catch(e){console.error(e)}try{emergentDay()}catch(e){console.error(e)}if(S.big)S.big.hour=6;S.daily=null;braceletGain(4);checkStage();save();render();toast('Hari '+S.day+' — '+S.market.event.n)}
+ expansionDay();rollMarket();try{stallTurn()}catch(e){console.error(e)}try{bigDayLife()}catch(e){console.error(e)}try{bigDayStory()}catch(e){console.error(e)}try{psDay()}catch(e){console.error(e)}try{causalDay()}catch(e){console.error(e)}try{emergentDay()}catch(e){console.error(e)}if(S.big)S.big.hour=6;S.daily=null;braceletGain(4);checkStage();save();render();toast('Hari '+S.day+' — '+S.market.event.n)}
 function processQueue(){while(S.queue.length){const q=S.queue[0];if(!craftBatch(q.grade,true)){S.queue.shift();log('Antrean produksi Grade '+q.grade+' batal: material/energi tidak cukup.')}else{S.queue.shift()}}}
 /* ===== bengkel ===== */
 function recipeCost(g){return Object.entries(GRADES[g].recipe).reduce((a,[m,q])=>a+MATS[m].p*q,0)}
@@ -483,6 +518,8 @@ function chatSend(npcId,text){const npc=npcById(npcId);if(!npc||!text.trim())ret
  const relFactor=1+r.v/400, share=npc.share||1;
  const psReply=(typeof psChatHook==='function')?psChatHook(npc,text,t):null;
  if(psReply){const fullPs=genReply(npc,'side-story',{core:psReply,seed:text.length+'ps'});S.chats[npcId].push({who:'npc',txt:fullPs});S.chats[npcId]=S.chats[npcId].slice(-60);save();return fullPs}
+ const gossipReply=stallGossipReply(t);
+ if(gossipReply){S.chats[npcId].push({who:'npc',txt:gossipReply});S.chats[npcId]=S.chats[npcId].slice(-60);r.mem.topic='gosip penjual pasar';save();return gossipReply}
  /* terima/tolak tawaran pending */
  if(/^(setuju|deal|oke|ok|ya|baik|terima|sepakat|gas|boleh)\b/.test(t)&&S.pending[npcId]){const p=S.pending[npcId];intent='deal';
   if(p.side==='sell'){if((S.ammo[p.grade]||0)>=p.qty){sellAmmo(p.grade,p.qty,p.price,npc.n,share);S.stats.deals++;r.v=clamp(r.v+4,-100,100);moralShift(npc,3,'transaksi adil');reply=`Sepakat. ${p.qty} peluru Grade ${p.grade} seharga ${fmt(p.price)} per butir. Laouju sudah kutransfer, periksa gelangmu.`}else reply=`Kau bilang punya ${p.qty} Grade ${p.grade}, tapi stokmu tidak cukup. Jangan main-main denganku.`}
@@ -3763,13 +3800,13 @@ function pgPasar(){const g=chartGrade,h=S.market.hist[g];
  <p class="mut small">Harga lebih baik bisa didapat dengan menawar langsung ke penjual di bawah — klik penjualnya, lalu ketik tawaranmu sendiri.</p></div>
  ${pgPenjualPasar()}`}
 function pgPenjualPasar(){ensureStalls();
- return `<div class="panel"><h2>PENJUAL PASAR — ${MARKET_STALLS.length} KIOS, TAWAR LANGSUNG LEWAT CHAT</h2>
+ return `<div class="panel"><h2>PENJUAL PASAR — ${activeStalls().length} KIOS AKTIF, TAWAR LANGSUNG LEWAT CHAT</h2>
  <p class="mut small">Pasar bukan cuma tempat jual. Setiap penjual punya nama, wajah, kios, stok, dan harga sendiri. Klik <b>Tawar / Chat</b>, lalu ketik kalimatmu, misalnya <i>"saya tawar 10 selongsong harga 0,45"</i> atau <i>"beli 5 roti hitam"</i>. Penjual bisa menerima, menolak, atau menawar balik — ketik <b>"setuju"</b> untuk mengeksekusi pembelian.</p>
- <div class="grid">${MARKET_STALLS.map(st=>{const n=npcById(st.id);if(!n)return'';
+ <div class="grid">${activeStalls().map(st=>{const n=npcById(st.id);if(!n)return'';
   return `<div class="card"><div class="flex">${faceSVG(n,72)}<div><h3 style="margin:0">${esc(n.n)}${roleLabel(n)}</h3>
   <div class="mut small">${esc(st.kios)} · Dek ${n.dek} · ${esc(n.role)} · sifat ${n.pers} · hub ${rel(n.id).v}</div></div></div>
   ${st.goods.map(g=>`<div class="row"><span>${esc(goodName(g[0],g[1]))}</span><span>stok <b>${stallStock(st.id,g[0],g[1])}</b> · <b class="gold">${fmt(stallPrice(st,g))}</b> Laouju</span></div>`).join('')}
-  <div class="flex" style="margin-top:6px"><button class="gold" onclick="chatNpc='${st.id}';go('jaringan')">Tawar / Chat ${esc(n.n)}</button></div></div>`}).join('')}</div></div>`}
+  <div class="flex" style="margin-top:6px"><button class="gold" onclick="chatNpc='${st.id}';go('jaringan')">Tawar / Chat ${esc(n.n)}</button></div></div>`}).join('')}</div>${ensureStallDyn().gone.length?`<h3>Gosip Kios yang Hilang</h3>${ensureStallDyn().gone.slice(0,5).map(g=>`<div class="row"><span><b>${esc(g.n)}</b> · ${esc(g.kios)}</span><span class="mut small">hari ${g.day} — ${esc(g.desc)}</span></div>`).join('')}<p class="mut small">Tanya NPC mana pun di chat: <i>"ada gosip penjual pasar yang hilang?"</i> atau sebut namanya.</p>`:''}</div>`}
 function marketSell(g,q){if(!(S.ammo[g]>0)){toast('Stok kosong');return}sellAmmo(g,q,S.market.prices[g]*.97,'Pasar Bawah');save();render()}
 function drawChart(){const c=$('#chart');if(!c)return;const x=c.getContext&&c.getContext('2d'),h=S.market.hist[chartGrade];
  if(!x)return;x.clearRect(0,0,640,220);x.strokeStyle='#2c3a46';for(let i=0;i<5;i++){x.beginPath();x.moveTo(0,20+i*45);x.lineTo(640,20+i*45);x.stroke()}
