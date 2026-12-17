@@ -199,7 +199,7 @@ function endDay(){if(S.over)return;S.day++;S.soldToday={};log(narr('day'));
  if(k>40&&Math.random()<.4){log('Kebaikan saya berbuah: warga Dek 5 diam-diam menjaga kios dan jalur saya.');S.rep.pemulung+=2}
  // NPC berubah karena moral
  S.pop.filter(p=>p.alive).forEach(p=>{const rr=rel(p.id);if(rr.grudge>60&&Math.random()<.2)moralShift(p,-15,'dendam menumpuk');if(rr.loyal>60&&Math.random()<.2)moralShift(p,15,'loyalitas tumbuh')});
- expansionDay();rollMarket();try{bigDayLife()}catch(e){console.error(e)}try{bigDayStory()}catch(e){console.error(e)}try{psDay()}catch(e){console.error(e)}if(S.big)S.big.hour=6;S.daily=null;braceletGain(4);checkStage();save();render();toast('Hari '+S.day+' — '+S.market.event.n)}
+ expansionDay();rollMarket();try{bigDayLife()}catch(e){console.error(e)}try{bigDayStory()}catch(e){console.error(e)}try{psDay()}catch(e){console.error(e)}try{causalDay()}catch(e){console.error(e)}if(S.big)S.big.hour=6;S.daily=null;braceletGain(4);checkStage();save();render();toast('Hari '+S.day+' — '+S.market.event.n)}
 function processQueue(){while(S.queue.length){const q=S.queue[0];if(!craftBatch(q.grade,true)){S.queue.shift();log('Antrean produksi Grade '+q.grade+' batal: material/energi tidak cukup.')}else{S.queue.shift()}}}
 /* ===== bengkel ===== */
 function recipeCost(g){return Object.entries(GRADES[g].recipe).reduce((a,[m,q])=>a+MATS[m].p*q,0)}
@@ -449,7 +449,7 @@ function chatSend(npcId,text){const npc=npcById(npcId);if(!npc||!text.trim())ret
   let qty=nums.find(n=>n>=10)||nums[0],per=nums.find(n=>n!==qty);
   if(per===undefined){per=qty;qty=20}
   if(per>price*3){const tmp=qty;qty=per;per=tmp}
-  const trB=npcProfile(npc).traits;const fair=price*relFactor*(npc.id==='bibi'?.95:1.05)*(1-trB.serakah/520+trB.empati/650-trB.curiga/800);
+  const trB=npcProfile(npc).traits;const fair=price*relFactor*(1-(r.mem.priceBias||0))*(npc.id==='bibi'?.95:1.05)*(1-trB.serakah/520+trB.empati/650-trB.curiga/800);
   r.mem.topic=`tawaran Grade ${grade}`;r.mem.lastPrice=per;
   if(per<=fair){S.pending[npcId]={side:'sell',grade,qty:Math.round(qty),price:per};
    reply=`${fmt(per)} per butir untuk ${Math.round(qty)} peluru Grade ${grade}? Harga pasar hari ini ${fmt(price)}. Itu... bisa kuterima. Ketik "setuju" untuk eksekusi, atau tawar lagi kalau berani.`}
@@ -2409,6 +2409,7 @@ function pgCerita(){const b=ensureBig(),mood=bigMusicMood();
   'Keputusan akhir Leviathan-IV menunggu di Dashboard — reformasi, monopoli, rezim kejam, '+
   'atau rahasia gelang.</p></div>';
  h+=psHtml();
+ h+=causalHtml();
  if(b.chapter>0)h+='<div class="panel"><h2>CHAPTER SELESAI</h2>'+
   BIG_CHAPTERS.slice(0,b.chapter).map((c,i)=>'<div class="row"><span><span class="green">✓</span> '+
    (i+1)+'. '+esc(c.title)+'</span><span class="mut">hari '+(b.chapterDay[c.id]||'?')+
@@ -2588,6 +2589,7 @@ function psAbandon(id){const p=psState();const i=p.active.findIndex(o=>o.id===id
  const npc=npcById(st.actorId);if(npc){rel(npc.id).v=clamp(rel(npc.id).v-5,-100,100);
   moralShift(npc,-6,'ceritanya ditinggalkan pemain')}
  log('Saya meninggalkan side story "'+st.title+'" di tengah jalan. '+st.npcName+' tidak akan melupakannya.');
+ causalSeed(st,'abaikan');
  save();render();return true}
 function psReqText(st){const sg=st.stages[st.stage];if(!sg)return'Selesai';
  if(S.day<st.nextDay)return'Jeda cerita — tahap berikutnya terbuka hari ke-'+st.nextDay+' (progres sangat lambat, hubungan butuh waktu).';
@@ -2661,11 +2663,13 @@ function psAdvance(st,branch){const p=psState();const sg=st.stages[st.stage];
  if(st.rewardKind===3&&st.branch==='baik'){S.inv.besi=(S.inv.besi||0)+4;rewardTxt+=' Ia juga menyelipkan 4 Besi Rongsokan.'}
  if(st.rewardKind===4&&st.branch==='baik'){S.food.rotiPutih=(S.food.rotiPutih||0)+1;rewardTxt+=' Plus Roti Putih hangat.'}
  log('SIDE STORY SELESAI ('+st.branch+'): "'+st.title+'" — '+endTxt);
+ causalSeed(st,st.branch);
  toast('Side story selesai: '+st.title+' ('+st.branch+')');
  save();return{ok:true,msg:endTxt+rewardTxt}}
 function psAdvanceBtn(id){const p=psState();const st=p.active.find(x=>x.id===id);
  if(!st)return;const r=psAdvance(st,null);toast(r.msg.slice(0,180));log(r.msg);save();render()}
 function psChatHook(npc,text,t){const p=psState();
+ const cm=causalChatMemory(npc,t);if(cm)return cm;
  const st=p.active.find(x=>x.actorId===npc.id);
  if(st){const sg=st.stages[st.stage];
   if(sg&&sg.type==='pilih'){
@@ -2734,6 +2738,318 @@ function psHtml(){const p=psEnsureOffers();const combo=psCombo();
    '</span><span class="mut">ending '+esc(d.branch)+' · hari '+d.day+'</span></div>').join('');
  return h+'</div>'}
 
+
+/* =====================================================================
+   RANTAI KONSEKUENSI KAUSAL — dunia menghasilkan sejarahnya sendiri.
+   Keputusan side story (baik/keras/licik/tolak/abaikan) menanam benih
+   konsekuensi terjadwal. Setiap tahap rantai dievaluasi ULANG terhadap
+   kondisi dunia saat ia jatuh tempo (utang, kekayaan, moralitas, sifat,
+   hubungan, krisis pasar, faksi, dek) sehingga cabang yang terjadi
+   ditentukan keadaan, bukan naskah tetap: NPC berutang yang ditolak
+   bisa kehilangan rumah -> hidup di jalanan -> direkrut faksi kriminal
+   ATAU bangkit jadi pedagang -> memusuhi pemain (harga dagang naik,
+   gosip, sabotase) atau justru berterima kasih karena ditempa keadaan.
+   Kejadian kausal dicatat di Kronik Sejarah Kapal dan diingat NPC
+   dalam chat ketik bebas. State: S.big.causal (migrasi save lama).
+   ===================================================================== */
+function causalState(){if(!S.big||typeof S.big!=='object')S.big={};
+ if(!S.big.causal||typeof S.big.causal!=='object')S.big.causal={};
+ const c=S.big.causal,d={chains:[],chronicle:[],npcs:{},seq:0,fired:0,seeded:0};
+ for(const k in d)if(c[k]===undefined)c[k]=d[k];
+ if(!Array.isArray(c.chains))c.chains=[];if(!Array.isArray(c.chronicle))c.chronicle=[];
+ if(!c.npcs||typeof c.npcs!=='object')c.npcs={};
+ return c}
+function causalNpc(id){const c=causalState();
+ if(!c.npcs[id])c.npcs[id]={home:'barak',job:'',faction:'',wealth:null,debt:0,
+  hostile:0,priceBias:0,memory:[],status:''};
+ return c.npcs[id]}
+function causalChronicle(txt,kind){const c=causalState();
+ c.chronicle.unshift({day:S.day,txt,kind:kind||'kausal'});
+ c.chronicle=c.chronicle.slice(0,90);log('SEJARAH KAPAL: '+txt)}
+function causalRemember(id,txt){const n=causalNpc(id);
+ n.memory.unshift({day:S.day,txt});n.memory=n.memory.slice(0,8);
+ const r=rel(id);r.mem.causal=n.memory[0].txt}
+/* pola rantai: kunci tema:keputusan, fallback per keputusan.
+   Tiap tahap = id langkah di CAUSAL_STEPS, jeda hari acak saat dijadwalkan. */
+const CAUSAL_PATTERNS={
+ 'utang:tolak':['kehilanganRumah','jalanan','cabangJalanan','musuhDagang'],
+ 'utang:abaikan':['kehilanganRumah','jalanan','cabangJalanan','musuhDagang'],
+ 'utang:baik':['loyalNetwork','anakMengingat','balasBudiKrisis'],
+ 'utang:keras':['takutSembunyi','gengMelindungi','sabotase'],
+ 'utang:licik':['sadarDitipu','sebarGosip','musuhDagang'],
+ 'penyakit:tolak':['memburuk','keluargaDendam','warisanSakit'],
+ 'penyakit:baik':['sembuh','jadiTabib','klinikGratis'],
+ 'keluarga:baik':['reuni','jaringanKeluarga','balasBudiKrisis'],
+ 'keluarga:tolak':['keluargaPecah','anakJalanan','cabangJalanan'],
+ 'dendam:keras':['perangKecil','sabotase'],
+ 'dendam:baik':['damaiLama','loyalNetwork'],
+ 'faksi:licik':['diburuFaksi','sebarGosip'],
+ 'faksi:baik':['aliansiFaksi','loyalNetwork'],
+ 'kelaparan:baik':['dapurKomunal','balasBudiKrisis'],
+ 'kelaparan:tolak':['kerusuhanLapar','sebarGosip'],
+ 'pekerjaan:tolak':['dipecat','jalanan','rivalDagang'],
+ 'pekerjaan:baik':['naikJabatan','jaringanKeluarga'],
+ 'cinta:baik':['pasanganBaru','anakMengingat'],
+ 'cinta:tolak':['patahHati','cabangJalanan'],
+ 'pasargelap:licik':['diburuFaksi','sabotase'],
+ 'kehormatan:keras':['perangKecil','musuhDagang'],
+ 'hilang:baik':['orangKembali','loyalNetwork'],
+ 'hilang:tolak':['orangHilangSelamanya','keluargaDendam'],
+ '_:baik':['loyalNetwork','balasBudiKrisis'],
+ '_:keras':['takutSembunyi','sebarGosip','sabotase'],
+ '_:licik':['sadarDitipu','sebarGosip','musuhDagang'],
+ '_:tolak':['jarakBertambah','cabangJalanan'],
+ '_:abaikan':['jarakBertambah','sebarGosip']};
+function causalCtx(npc,themeId){const r=rel(npc.id),tr=npcProfile(npc).traits;
+ const cn=causalNpc(npc.id);
+ return{debt:cn.debt||(themeId==='utang'?RI(40,300):0),
+  wealth:(npc.wealth!=null?npc.wealth:(cn.wealth!=null?cn.wealth:RI(5,400))),
+  rel:Math.round(r.v),moral:Math.round(r.moral),grudge:Math.round(r.grudge),
+  loyal:Math.round(r.loyal),dek:npc.dek||5,crisis:!!(S.market.event&&S.market.event.crisis),
+  ambisi:tr.ambisi,empati:tr.empati,serakah:tr.serakah,berani:tr.berani,
+  curiga:tr.curiga,setia:tr.setia,karma:S.flags.karma||0,day:S.day}}
+function causalSeed(st,branch){try{
+ const npc=npcById(st.actorId)||{id:st.actorId,n:st.npcName,dek:st.dek};
+ const key=(CAUSAL_PATTERNS[st.themeId+':'+branch]?st.themeId:'_')+':'+branch;
+ const steps=CAUSAL_PATTERNS[key];if(!steps)return null;
+ const c=causalState(),ctx=causalCtx(npc,st.themeId);
+ const cn=causalNpc(npc.id);if(st.themeId==='utang')cn.debt=Math.max(cn.debt,ctx.debt);
+ const chain={id:'cc'+(++c.seq),npcId:npc.id,npcName:npc.n,themeId:st.themeId,
+  themeName:st.themeName,branch,pattern:key,steps:steps.slice(),step:0,
+  title:st.title,seedDay:S.day,nextDay:S.day+RI(3,9),ctx,done:false};
+ c.chains.push(chain);c.seeded++;
+ causalRemember(npc.id,'hari ke-'+S.day+' kau '+
+  ({baik:'menolongku',keras:'memaksaku',licik:'menipuku',tolak:'menolak membantuku',
+    abaikan:'mengabaikan ceritaku'}[branch]||branch)+' soal '+st.themeName.toLowerCase()+
+  ' ("'+st.title+'")');
+ causalChronicle('Keputusan Xiao Yan ('+branch+') dalam "'+st.title+'" menanam benih '+
+  'konsekuensi bagi '+npc.n+'. Kapal akan menagihnya kelak.','benih');
+ save();return chain}catch(e){console.error(e);return null}}
+function causalMutatePop(npc,patch){const p=S.pop.find(x=>x.id===npc.id);
+ if(p)Object.assign(p,patch)}
+function causalFollowUp(chain,npc,openPrefix){try{
+ const p=psState();if(p.offers.length>=5)return;
+ const st=genProcSide(npc);if(!st)return;
+ st.open=openPrefix+' '+st.open;st.title='Lanjutan: '+st.title;
+ p.offers.push(st);log('Cerita lanjutan muncul dari sejarah lama: "'+st.title+'" ('+npc.n+').')
+ }catch(e){console.error(e)}}
+const CAUSAL_STEPS={
+ kehilanganRumah(ch,npc,cn){cn.home='tanpa-rumah';cn.debt=Math.round(cn.debt*1.3)+20;
+  cn.status='kehilangan rumah karena utang';
+  causalMutatePop(npc,{loc:'Jalanan Dek '+(npc.dek||5)});
+  causalRemember(npc.id,'setelah kau menolak, penagih menyita tempat tinggalku');
+  return npc.n+' kehilangan tempat tinggalnya: utang yang tidak terbantu membengkak, '+
+   'penagih menyita biliknya di Dek '+(npc.dek||5)+'. Kini ia tidur di koridor.'},
+ jalanan(ch,npc,cn){cn.status='hidup di jalanan koridor';
+  cn.wealth=Math.max(0,(cn.wealth||20)-15);
+  moralShift(npc,-12,'hidup di jalanan setelah ditolak');
+  return 'Hidup di jalanan mengubah '+npc.n+'. Ia mengais sisa dapur komunal dan '+
+   'belajar siapa yang benar-benar peduli di kapal ini — dan siapa yang tidak.'},
+ cabangJalanan(ch,npc,cn){const ctx=causalCtx(npc,ch.themeId);
+  /* cabang ditentukan kondisi dunia SAAT INI, bukan saat benih ditanam */
+  const kriminalScore=ctx.grudge+ctx.berani*.6+ctx.ambisi*.5+(ctx.crisis?25:0)-ctx.empati*.5;
+  const bangkitScore=ctx.ambisi+ctx.serakah*.6+ctx.wealth*.08+(ctx.rel>0?20:0);
+  if(kriminalScore>=bangkitScore){cn.faction='Jaringan Pasar Gelap';cn.job='Kurir Faksi Kriminal';
+   cn.hostile=clamp(cn.hostile+40,0,100);cn.status='direkrut faksi kriminal';
+   causalMutatePop(npc,{role:'Kurir Faksi Kriminal',kind:'seller'});
+   moralShift(npc,-25,'direkrut faksi kriminal setelah kehilangan segalanya');
+   causalRemember(npc.id,'faksi kriminal yang menampungku saat kau membiarkanku di jalanan');
+   return 'Jaringan Pasar Gelap merekrut '+npc.n+' dari jalanan. Orang yang dulu '+
+    'meminta tolong padamu kini mengangkut barang selundupan — dan mengingat namamu.'}
+  cn.job='Pedagang Kecil';cn.status='bangkit jadi pedagang';cn.wealth=(cn.wealth||10)+120;
+  causalMutatePop(npc,{role:'Pedagang Kecil',kind:'seller',wealth:(npc.wealth||10)+120});
+  causalRemember(npc.id,'aku bangkit sendiri setelah kau menolakku');
+  return npc.n+' bangkit dari jalanan dengan caranya sendiri: kini ia pedagang kecil '+
+   'yang keras kepala. Keberhasilannya tidak menghapus ingatan tentang siapa yang menolaknya dulu.'},
+ musuhDagang(ch,npc,cn){cn.hostile=clamp(cn.hostile+45,0,100);
+  cn.priceBias=clamp(cn.priceBias+.18,0,.6);rel(npc.id).mem.priceBias=cn.priceBias;
+  rel(npc.id).v=clamp(rel(npc.id).v-15,-100,100);
+  causalRemember(npc.id,'aku tidak lupa siapa yang membiarkanku jatuh');
+  causalFollowUp(ch,npc,'Sejarah lama belum selesai: '+npc.n+' kini berdagang melawanmu.');
+  return npc.n+' kini berdagang dengan satu tujuan tambahan: membuatmu membayar. '+
+   'Harga untukmu naik, jalur dagangmu diganggu, dan namamu disebut dengan nada dingin.'},
+ rivalDagang(ch,npc,cn){cn.job='Pedagang Saingan';cn.priceBias=clamp(cn.priceBias+.1,0,.6);
+  rel(npc.id).mem.priceBias=cn.priceBias;cn.hostile=clamp(cn.hostile+20,0,100);
+  causalMutatePop(npc,{role:'Pedagang Saingan',kind:'seller'});
+  return npc.n+' membuka lapak saingan tepat di jalur dagangmu. Persaingan ini personal.'},
+ loyalNetwork(ch,npc,cn){cn.status='membuka jaringan untukmu';
+  rel(npc.id).v=clamp(rel(npc.id).v+8,-100,100);S.rep.pemulung=(S.rep.pemulung||0)+2;
+  causalRemember(npc.id,'kau menolongku saat tidak ada orang lain yang mau');
+  return npc.n+' membalas kebaikanmu dengan jaringan: namamu kini disebut sebagai '+
+   'orang yang bisa dipercaya di koridor-koridor Dek '+(npc.dek||5)+'.'},
+ anakMengingat(ch,npc,cn){cn.status='keluarganya mengingat kebaikanmu';
+  S.rep.pemulung=(S.rep.pemulung||0)+1;
+  causalRemember(npc.id,'anakku tumbuh mendengar cerita tentang pemulung yang menolong kami');
+  return 'Anak '+npc.n+' tumbuh mendengar cerita tentang Xiao Yan. Di kapal yang '+
+   'melupakan segalanya, ingatan keluarga adalah mata uang yang tidak terdevaluasi.'},
+ balasBudiKrisis(ch,npc,cn){const gift=S.market.event&&S.market.event.crisis?RI(20,60):RI(8,30);
+  tx(gift,npc.n,'Balas budi dari sejarah lama');
+  return 'Saat keadaan menekan, '+npc.n+' datang membawa '+gift+' Laouju. '+
+   '"Dulu kau menolongku. Sekarang giliranku." Sejarah yang kau tanam berbuah.'},
+ takutSembunyi(ch,npc,cn){cn.status='bersembunyi darimu';cn.home='persembunyian';
+  rel(npc.id).v=clamp(rel(npc.id).v-10,-100,100);
+  return npc.n+' kini menghindar setiap melihatmu di koridor. Ketakutan menyebar '+
+   'lebih cepat dari gosip di Dek bawah.'},
+ gengMelindungi(ch,npc,cn){cn.faction='Jaringan Pasar Gelap';cn.hostile=clamp(cn.hostile+30,0,100);
+  moralShift(npc,-20,'mencari perlindungan geng dari pemain');
+  return npc.n+' mencari perlindungan geng koridor darimu. Yang kau tekan kini punya '+
+   'teman-teman yang tidak segan membalas.'},
+ sabotase(ch,npc,cn){const loss=Math.min(S.laouju,RI(10,50));
+  if(loss>0)tx(-loss,'Sabotase sejarah lama','Kerugian akibat dendam lama');
+  cn.hostile=clamp(cn.hostile+15,0,100);
+  causalFollowUp(ch,npc,'Dendam lama '+npc.n+' belum padam.');
+  return 'Jalur dagangmu disabotase. Jejaknya mengarah ke lingkaran '+npc.n+
+   ' — dendam lama tidak pernah benar-benar mati di kapal ini.'},
+ sadarDitipu(ch,npc,cn){cn.hostile=clamp(cn.hostile+35,0,100);
+  moralShift(npc,-18,'menyadari dirinya ditipu pemain');
+  causalRemember(npc.id,'aku baru sadar kau menipuku waktu itu');
+  return npc.n+' akhirnya menyadari tipu muslihatmu. Kesadaran itu berubah menjadi '+
+   'dendam yang dingin dan terencana.'},
+ sebarGosip(ch,npc,cn){S.rep.pedagang=Math.max(0,(S.rep.pedagang||0)-2);
+  S.rep.pemulung=Math.max(0,(S.rep.pemulung||0)-1);
+  return 'Gosip tentang caramu memperlakukan '+npc.n+' menyebar antar-dek. '+
+   'Reputasimu ikut membayar keputusan lama itu.'},
+ memburuk(ch,npc,cn){cn.status='penyakitnya memburuk';cn.wealth=Math.max(0,(cn.wealth||30)-40);
+  return 'Penyakit '+npc.n+' memburuk tanpa bantuan. Antrean Dek 3 tidak pernah '+
+   'bergerak untuk orang sepertinya.'},
+ keluargaDendam(ch,npc,cn){cn.hostile=clamp(cn.hostile+30,0,100);
+  moralShift(npc,-15,'keluarganya menyimpan dendam');
+  causalRemember(npc.id,'keluargaku tidak melupakan siapa yang membiarkan kami');
+  return 'Keluarga '+npc.n+' menyimpan dendam turun-temurun. Di Leviathan-IV, '+
+   'dendam keluarga lebih awet dari baja lambung.'},
+ warisanSakit(ch,npc,cn){cn.status='meninggalkan warisan pahit';
+  causalFollowUp(ch,npc,'Keluarga '+npc.n+' menuntut kejelasan atas masa lalu.');
+  return 'Kabar buruk dari keluarga '+npc.n+' sampai ke koridormu. Cerita yang '+
+   'kau abaikan kini menuntut jawaban.'},
+ sembuh(ch,npc,cn){cn.status='sembuh berkat bantuanmu';
+  rel(npc.id).v=clamp(rel(npc.id).v+10,-100,100);
+  return npc.n+' sembuh. Ia berjalan lagi di koridor dengan langkah yang berbeda — '+
+   'langkah orang yang diberi kesempatan kedua.'},
+ jadiTabib(ch,npc,cn){cn.job='Tabib Koridor';cn.status='menjadi tabib koridor';
+  causalMutatePop(npc,{role:'Tabib Koridor'});
+  return npc.n+' belajar mengobati dari pengalamannya sendiri dan kini jadi tabib '+
+   'koridor bagi pemulung yang tidak mampu ke Dek 3.'},
+ klinikGratis(ch,npc,cn){S.health=clamp(S.health+15,0,100);S.rep.medis=(S.rep.medis||0)+2;
+  return 'Klinik koridor '+npc.n+' mengobatimu tanpa bayaran. Kebaikan yang kau '+
+   'tanam kembali sebagai kesehatan.'},
+ reuni(ch,npc,cn){cn.status='keluarganya bersatu kembali';
+  rel(npc.id).v=clamp(rel(npc.id).v+8,-100,100);
+  return 'Keluarga '+npc.n+' bersatu kembali. Di meja makan barak, namamu disebut '+
+   'dalam doa yang sederhana.'},
+ jaringanKeluarga(ch,npc,cn){S.rep.pemulung=(S.rep.pemulung||0)+2;
+  return 'Keluarga besar '+npc.n+' membuka pintunya untukmu: informasi, tempat '+
+   'singgah, dan nama baik di tiga koridor.'},
+ keluargaPecah(ch,npc,cn){cn.home='terpisah dari keluarga';cn.status='keluarganya pecah';
+  moralShift(npc,-15,'keluarganya pecah tanpa bantuan');
+  return 'Keluarga '+npc.n+' pecah berantakan. Anak-anaknya tersebar di barak-barak '+
+   'yang berbeda, dan tidak ada yang mengingat awalnya bagaimana.'},
+ anakJalanan(ch,npc,cn){cn.status='anaknya hidup di jalanan';
+  return 'Anak '+npc.n+' kini hidup di jalanan koridor, belajar mencuri sebelum '+
+   'belajar membaca. Kapal sedang membentuk penjahat berikutnya.'},
+ damaiLama(ch,npc,cn){S.rep.militer=(S.rep.militer||0)+2;
+  return 'Perdamaian yang kau tanam bertahan. Dua keluarga yang dulu bermusuhan '+
+   'kini berbagi dapur komunal.'},
+ perangKecil(ch,npc,cn){const loss=Math.min(S.laouju,RI(15,60));
+  if(loss>0)tx(-loss,'Konflik koridor','Kerugian perang kecil antar-kelompok');
+  cn.hostile=clamp(cn.hostile+25,0,100);
+  return 'Kekerasan yang kau pilih menyulut perang kecil antar-kelompok koridor. '+
+   'Jalur dagangmu ikut terbakar di dalamnya.'},
+ diburuFaksi(ch,npc,cn){cn.faction='Jaringan Pasar Gelap';cn.hostile=clamp(cn.hostile+20,0,100);
+  return 'Faksi yang kau akali mulai memburumu lewat orang-orang seperti '+npc.n+
+   '. Pasar gelap mengingat utang dengan caranya sendiri.'},
+ aliansiFaksi(ch,npc,cn){S.rep.politik=(S.rep.politik||0)+3;
+  return 'Aliansi yang lahir dari bantuanmu menguat. Faksi '+npc.n+' kini '+
+   'menghitungmu sebagai kawan, bukan mangsa.'},
+ dapurKomunal(ch,npc,cn){S.rep.pemulung=(S.rep.pemulung||0)+3;S.hunger=clamp(S.hunger-20,0,100);
+  return 'Dapur komunal yang kau selamatkan kini memberi makan puluhan pemulung. '+
+   'Namamu terukir di dindingnya dengan arang.'},
+ kerusuhanLapar(ch,npc,cn){S.rep.pemulung=Math.max(0,(S.rep.pemulung||0)-3);
+  const loss=Math.min(S.laouju,RI(5,30));
+  if(loss>0)tx(-loss,'Kerusuhan kelaparan','Kerugian kerusuhan Dek bawah');
+  return 'Kelaparan yang kau abaikan meledak jadi kerusuhan. Kios-kios dijarah, '+
+   'dan orang-orang mengingat siapa yang dulu bisa menolong tapi memilih pergi.'},
+ dipecat(ch,npc,cn){cn.job='Pengangguran';cn.status='dipecat dari pekerjaannya';
+  cn.wealth=Math.max(0,(cn.wealth||30)-25);
+  causalMutatePop(npc,{role:'Pemulung'});
+  return npc.n+' dipecat. Tanpa upah, retribusi hariannya mulai menunggak — '+
+   'lingkaran kemiskinan kapal berputar lagi.'},
+ naikJabatan(ch,npc,cn){cn.job='Mandor Regu';cn.wealth=(cn.wealth||30)+80;
+  causalMutatePop(npc,{role:'Mandor Regu',wealth:(npc.wealth||30)+80});
+  return npc.n+' naik jabatan berkat bantuanmu dulu. Ia kini mandor yang '+
+   'melindungi regunya — dan namamu.'},
+ pasanganBaru(ch,npc,cn){cn.status='hidup bersama pasangannya';
+  rel(npc.id).v=clamp(rel(npc.id).v+6,-100,100);
+  return npc.n+' hidup bersama orang yang ia cintai. Cinta di kapal ini langka, '+
+   'dan kau ikut menjaganya.'},
+ patahHati(ch,npc,cn){cn.status='patah hati dan mengeras';
+  moralShift(npc,-12,'patah hati setelah ditolak bantuannya');
+  return 'Patah hati mengubah '+npc.n+' menjadi orang yang lebih keras. '+
+   'Koridor mengajarkan sisanya.'},
+ orangKembali(ch,npc,cn){cn.status='orang hilangnya kembali';
+  rel(npc.id).v=clamp(rel(npc.id).v+10,-100,100);
+  return 'Orang yang hilang itu kembali, dan '+npc.n+' tidak berhenti '+
+   'menceritakan siapa yang membantunya mencari.'},
+ orangHilangSelamanya(ch,npc,cn){cn.status='kehilangan orang selamanya';
+  moralShift(npc,-15,'kehilangan orang yang dicari');
+  return 'Orang itu tidak pernah kembali. '+npc.n+' berhenti bertanya — '+
+   'tapi tidak berhenti mengingat siapa yang menolak membantu mencari.'},
+ jarakBertambah(ch,npc,cn){rel(npc.id).v=clamp(rel(npc.id).v-6,-100,100);
+  cn.status='menjauh darimu';
+  return npc.n+' menjauh darimu. Di kapal sekecil ini, jarak adalah keputusan '+
+   'yang harus dirawat setiap hari.'}};
+function causalDay(){const c=causalState();
+ for(const ch of c.chains){if(ch.done||S.day<ch.nextDay)continue;
+  const npc=npcById(ch.npcId);
+  if(!npc||npc.alive===false){ch.done=true;
+   causalChronicle('Rantai sejarah '+ch.npcName+' terputus oleh kematian/kehilangan. '+
+    'Kapal menyimpan sisanya sebagai gosip.','terputus');continue}
+  const stepId=ch.steps[ch.step],fn=CAUSAL_STEPS[stepId];
+  if(!fn){ch.done=true;continue}
+  const cn=causalNpc(ch.npcId);
+  const txt=fn(ch,npc,cn);c.fired++;
+  causalChronicle(txt+' (akibat keputusan "'+ch.branch+'" hari ke-'+ch.seedDay+
+   ' dalam "'+ch.title+'")',ch.branch);
+  ch.step++;
+  if(ch.step>=ch.steps.length){ch.done=true;
+   causalChronicle('Rantai konsekuensi '+ch.npcName+' mencapai ujungnya — untuk '+
+    'sementara. Sejarah kapal tidak pernah benar-benar selesai.','selesai')}
+  else ch.nextDay=S.day+RI(4,12)}
+ c.chains=c.chains.filter(ch=>!ch.done||S.day-ch.seedDay<200).slice(-60)}
+function causalChatMemory(npc,t){const cn=causalNpc(npc.id);
+ if(!cn.memory.length)return null;
+ const m=cn.memory[0];
+ if(/(dulu|ingat|masa lalu|kenapa.*(marah|benci|dingin)|utang|rumahmu|sejarah|pernah)/.test(t)){
+  return '"Kau bertanya soal dulu?" '+npc.n+' menatapmu lama. "Aku ingat persis: '+
+   m.txt+'. '+(cn.status?'Sekarang aku '+cn.status+'. ':'')+
+   (cn.hostile>=40?'Jangan harap aku melupakannya.':
+    cn.hostile>0?'Aku belum sepenuhnya memaafkan.':
+    'Dan aku tidak akan melupakan kebaikan itu.')+'"'}
+ if(cn.hostile>=40&&Math.random()<.35)
+  return npc.n+' menyipitkan mata. "'+m.txt.charAt(0).toUpperCase()+m.txt.slice(1)+
+   '. Kau pikir aku lupa?"';
+ return null}
+function causalHtml(){const c=causalState();
+ const active=c.chains.filter(ch=>!ch.done);
+ let h='<div class="panel"><h2>KRONIK SEJARAH KAPAL — RANTAI KONSEKUENSI</h2>'+
+  '<p class="mut small">Cerita tidak berhenti saat quest selesai. Setiap keputusan '+
+  'menanam benih konsekuensi yang jatuh tempo berhari-hari kemudian dan bercabang '+
+  'menurut kondisi dunia saat itu — utang, moralitas, krisis, faksi, hubungan. '+
+  'Benih tertanam: <b class="gold">'+c.seeded+'</b> · tahap konsekuensi terjadi: '+
+  '<b class="gold">'+c.fired+'</b> · rantai masih berjalan: <b class="gold">'+
+  active.length+'</b>. Pola rantai: '+Object.keys(CAUSAL_PATTERNS).length+
+  ' · jenis tahap: '+Object.keys(CAUSAL_STEPS).length+'.</p>';
+ if(active.length)h+='<h3>Konsekuensi yang Sedang Berjalan</h3>'+
+  active.slice(0,8).map(ch=>'<div class="row"><span>'+esc(ch.npcName)+' — '+
+   esc(ch.themeName)+' ('+esc(ch.branch)+', hari ke-'+ch.seedDay+')</span>'+
+   '<span class="mut">tahap '+(ch.step+1)+'/'+ch.steps.length+'</span></div>').join('');
+ if(c.chronicle.length)h+='<h3>Sejarah yang Dihasilkan Keputusanmu</h3>'+
+  c.chronicle.slice(0,15).map(e=>'<div class="row"><span>'+esc(e.txt)+
+   '</span><span class="mut">hari '+e.day+'</span></div>').join('');
+ else h+='<p class="mut small">Belum ada sejarah. Ambil side story, buat keputusan — '+
+  'baik, keras, licik, atau tolak — dan kapal akan mengingatnya.</p>';
+ return h+'</div>'}
+
+
 /* ringkasan konten untuk QA / integrasi */
 const BIG_COUNTS={chapters:BIG_CHAPTERS.length,
  sideStories:Object.keys(BIG_SIDE).length,
@@ -2757,6 +3073,7 @@ function ensureBig(){if(!S.big||typeof S.big!=='object')S.big={};
  if(!LOCATIONS.find(l=>l.id===S.big.loc))S.big.loc='d5-koridor';
  if(S.big.daySeen!==S.day){S.big.daySeen=S.day;S.big.done={}}
  if(typeof psState==='function')psState();
+ if(typeof causalState==='function')causalState();
  return S.big}
 function bigCombo(){const loc=LOCATIONS.length,npc=Math.max(30,allNPCs().length);
  return{map:loc*18*npc*7,life:8*8*6*7*6*5*4,story:BIG_CHAPTERS.length*24*8*5*6,
