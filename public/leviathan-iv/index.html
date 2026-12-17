@@ -199,7 +199,7 @@ function endDay(){if(S.over)return;S.day++;S.soldToday={};log(narr('day'));
  if(k>40&&Math.random()<.4){log('Kebaikan saya berbuah: warga Dek 5 diam-diam menjaga kios dan jalur saya.');S.rep.pemulung+=2}
  // NPC berubah karena moral
  S.pop.filter(p=>p.alive).forEach(p=>{const rr=rel(p.id);if(rr.grudge>60&&Math.random()<.2)moralShift(p,-15,'dendam menumpuk');if(rr.loyal>60&&Math.random()<.2)moralShift(p,15,'loyalitas tumbuh')});
- expansionDay();rollMarket();try{bigDayLife()}catch(e){console.error(e)}try{bigDayStory()}catch(e){console.error(e)}try{psDay()}catch(e){console.error(e)}try{causalDay()}catch(e){console.error(e)}if(S.big)S.big.hour=6;S.daily=null;braceletGain(4);checkStage();save();render();toast('Hari '+S.day+' — '+S.market.event.n)}
+ expansionDay();rollMarket();try{bigDayLife()}catch(e){console.error(e)}try{bigDayStory()}catch(e){console.error(e)}try{psDay()}catch(e){console.error(e)}try{causalDay()}catch(e){console.error(e)}try{emergentDay()}catch(e){console.error(e)}if(S.big)S.big.hour=6;S.daily=null;braceletGain(4);checkStage();save();render();toast('Hari '+S.day+' — '+S.market.event.n)}
 function processQueue(){while(S.queue.length){const q=S.queue[0];if(!craftBatch(q.grade,true)){S.queue.shift();log('Antrean produksi Grade '+q.grade+' batal: material/energi tidak cukup.')}else{S.queue.shift()}}}
 /* ===== bengkel ===== */
 function recipeCost(g){return Object.entries(GRADES[g].recipe).reduce((a,[m,q])=>a+MATS[m].p*q,0)}
@@ -2381,6 +2381,137 @@ function bigLocArt(dek){dek=clamp(dek|0,1,5);
 function bigReqHtml(rows){return rows.map(r=>
  '<div class="row"><span>'+(r.ok?'<span class="green">✓</span>':'<span class="red">○</span>')+
  ' '+esc(r.label)+'</span><span>'+esc(r.curText)+' / '+esc(r.needText)+'</span></div>').join('')}
+
+/* ===== Dunia Server Corinth (backend simulasi) =====
+   Terhubung ke /leviathan-iv/api bila disajikan server Corinth.
+   Offline / file lokal: status jujur, game tetap jalan penuh mode lokal.
+   State server TIDAK masuk save lokal (dunia bersama di server). */
+const SW={status:'belum',world:null,npcs:[],sel:null,msg:'',lastTry:0,loading:false,deck:0};
+function swBase(){
+  try{
+    if(window.LEVIATHAN_API)return String(window.LEVIATHAN_API).replace(/\/$/,'');
+    if(location.protocol==='file:')return null;
+    return location.origin+'/leviathan-iv/api';
+  }catch(e){return null}
+}
+async function swFetch(path,opts){
+  const base=swBase();if(!base)throw new Error('mode lokal');
+  const ctl=(typeof AbortController!=='undefined')?new AbortController():null;
+  const t=ctl?setTimeout(()=>ctl.abort(),8000):null;
+  try{
+    const r=await fetch(base+path,Object.assign({headers:{'Content-Type':'application/json'}},opts||{},ctl?{signal:ctl.signal}:{}));
+    if(t)clearTimeout(t);
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(d.error||('HTTP '+r.status));
+    return d;
+  }catch(e){if(t)clearTimeout(t);throw e}
+}
+async function swLoad(force){
+  if(SW.loading)return;
+  if(!force&&Date.now()-SW.lastTry<60000&&SW.status!=='belum')return;
+  SW.loading=true;SW.lastTry=Date.now();
+  if(!swBase()){SW.status='offline';SW.msg='File lokal — backend dunia hanya tersedia saat bermain di server Corinth. Mode lokal berjalan penuh.';SW.loading=false;return}
+  try{
+    const [w,n]=await Promise.all([swFetch('/world'),swFetch('/npcs'+(SW.deck?'?deck='+SW.deck:''))]);
+    SW.world=w;SW.npcs=n.npcs||[];SW.status='online';
+    if(!SW.sel&&SW.npcs.length)SW.sel=SW.npcs[0].id;
+    if(SW.sel&&!SW.npcs.some(x=>x.id===SW.sel))SW.sel=SW.npcs.length?SW.npcs[0].id:null;
+  }catch(e){
+    SW.status='offline';
+    SW.msg='Server dunia tidak terjangkau ('+esc(e.message||e)+'). Game tetap berjalan penuh dalam mode lokal; coba lagi nanti.';
+  }
+  SW.loading=false;
+  if(S.page==='cerita')render();
+}
+function swRefresh(){SW.lastTry=0;swLoad(true);if(S.page==='cerita')render()}
+function swSetDeck(d){SW.deck=d;SW.lastTry=0;swLoad(true);render()}
+function swSelect(id){SW.sel=id;render()}
+const SW_GOODS={peluru1:'Peluru Grade 1',peluru2:'Peluru Grade 2',peluru3:'Peluru Grade 3',peluru4:'Peluru Grade 4',peluru5:'Peluru Grade 5',selongsong:'Selongsong',mesiu:'Mesiu',makanan:'Makanan',obat:'Obat',material:'Material'};
+async function swAction(action){
+  const npc=SW.npcs.find(x=>x.id===SW.sel);
+  if(!npc){toast('Pilih NPC server dulu.');return}
+  const amount=Math.max(0,Math.round(Number((document.getElementById('sw-amount')||{}).value)||0));
+  const qty=Math.max(1,Math.round(Number((document.getElementById('sw-qty')||{}).value)||1));
+  const good=(document.getElementById('sw-good')||{}).value||'peluru1';
+  if((action==='bantu'||action==='tawar')&&amount>S.laouju){toast('Laouju lokal tidak cukup: butuh '+fmt(amount)+', punya '+fmt(S.laouju)+'.');return}
+  if(action==='bantu'&&amount<=0){toast('Isi jumlah bantuan dulu.');return}
+  SW.msg='Menghubungi server dunia...';render();
+  try{
+    const r=await swFetch('/action',{method:'POST',body:JSON.stringify({npcId:npc.id,action,amount,good,qty})});
+    /* hasil nyata diterapkan ke state lokal */
+    if(action==='bantu'&&r.ok)tx(-amount,npc.name+' (server)','Bantuan dunia server');
+    if(action==='tawar'&&r.accepted){
+      tx(-amount,npc.name+' (server)','Beli '+qty+' '+SW_GOODS[good]+' dunia server');
+      const g=good.match(/^peluru([1-5])$/);
+      if(g)S.ammo[g[1]]=(S.ammo[g[1]]||0)+qty;
+      else if(good==='selongsong'||good==='mesiu')S.inv[good]=(S.inv[good]||0)+qty;
+      else if(good==='makanan')S.food.rotiHitam=(S.food.rotiHitam||0)+qty;
+      else S.inv.besi=(S.inv.besi||0)+qty;
+    }
+    if(action==='mencuri'&&r.ok&&!r.caught&&r.loot)tx(r.loot,npc.name+' (server)','Hasil curian dunia server');
+    if(action==='mencuri'&&r.caught){S.rep.pemulung-=2;karma(-3);log('Ketahuan mencuri dari '+npc.name+' di dunia server. Nama saya tercemar.')}
+    if(action==='tolak'){karma(-1);log('Saya menolak membantu '+npc.name+' di dunia server. Ceritanya belum selesai.')}
+    if(action==='bantu'){karma(2)}
+    SW.msg=r.message||'Aksi tercatat di server.';
+    log('Dunia server: '+SW.msg);
+    save();
+    SW.lastTry=0;await swLoad(true);
+  }catch(e){
+    SW.status='offline';
+    SW.msg='Aksi gagal — server tidak terjangkau ('+esc(e.message||e)+'). Tidak ada perubahan lokal yang diterapkan.';
+    render();
+  }
+}
+function swHtml(){
+  /* picu muat sekali saat panel dibuka */
+  if(SW.status==='belum'&&!SW.loading)setTimeout(()=>swLoad(false),0);
+  let h='<div class="panel" id="sw-panel"><h2>DUNIA SERVER CORINTH</h2>';
+  if(SW.status==='online'&&SW.world){
+    const w=SW.world;
+    h+='<p class="small"><span class="green">● TERHUBUNG</span> · Hari dunia server <b class="gold">'+w.day+'</b> · populasi hidup <b>'+w.population+'</b> · reputasi server <b>'+((w.player&&w.player.reputation)||0)+'</b> · aksi tercatat <b>'+((w.player&&w.player.actions)||0)+'</b></p>';
+    h+='<div class="flex"><button onclick="swRefresh()">↻ Muat Ulang Dunia</button>'+
+      [0,5,4,3,2,1].map(d=>'<button class="'+(SW.deck===d?'on':'')+'" onclick="swSetDeck('+d+')">'+(d?'Dek '+d:'Semua Dek')+'</button>').join('')+'</div>';
+    /* pasar server */
+    h+='<h3>Pasar Dunia Server</h3><div class="grid">'+Object.keys(SW_GOODS).map(g=>{
+      const m=(w.market||{})[g]||{};
+      return '<div class="card"><b>'+SW_GOODS[g]+'</b><div class="row"><span>Harga</span><span class="gold">'+fmt(m.price||0)+' Laouju</span></div>'+
+      '<div class="row"><span>Pasokan / Permintaan</span><span>'+(m.supply??'-')+' / '+(m.demand??'-')+'</span></div></div>'}).join('')+'</div>';
+    /* faksi server */
+    h+='<h3>Faksi Dunia Server</h3>'+(w.factions||[]).map(f=>
+      '<div class="row"><span>'+esc(f.name)+' <span class="mut">(Dek '+f.deck+')</span></span><span>kekuatan <b>'+f.power+'</b> · kekayaan '+fmt(f.wealth)+' · relasi '+(f.relationPlayer||0)+'</span></div>').join('');
+    /* NPC server + aksi */
+    const sel=SW.npcs.find(x=>x.id===SW.sel);
+    h+='<h3>NPC Dunia Server ('+SW.npcs.length+')</h3><div class="grid">'+SW.npcs.slice(0,24).map(n=>
+      '<button class="card" style="text-align:left" onclick="swSelect(\''+esc(n.id)+'\')"><b>'+esc(n.name)+'</b>'+(n.hostilePlayer?' <span class="red">MEMUSUHI</span>':'')+
+      '<div class="small mut">'+esc(n.job)+' · Dek '+n.deck+' · '+esc(n.status||'warga')+'</div>'+
+      '<div class="small">Kekayaan '+fmt(n.wealth)+' · utang '+fmt(n.debt||0)+' · relasi '+(n.relationPlayer||0)+'</div>'+
+      '<div class="small mut">Tujuan: '+esc(n.goal||'-')+' · moral '+Math.round(n.morality||0)+'</div></button>').join('')+'</div>';
+    if(sel){
+      h+='<div class="card" style="margin-top:9px"><h3>Aksi ke '+esc(sel.name)+'</h3>'+
+      (sel.memories&&sel.memories.length?'<p class="small mut">Ingatannya: '+sel.memories.map(esc).join(' · ')+'</p>':'')+
+      '<div class="flex"><label class="small">Jumlah Laouju <input id="sw-amount" type="number" value="10" min="0"></label>'+
+      '<label class="small">Barang <select id="sw-good" style="width:auto">'+Object.keys(SW_GOODS).map(g=>'<option value="'+g+'">'+SW_GOODS[g]+'</option>').join('')+'</select></label>'+
+      '<label class="small">Qty <input id="sw-qty" type="number" value="10" min="1"></label></div>'+
+      '<div class="flex" style="margin-top:8px"><button class="gold" onclick="swAction(\'bantu\')">Bantu</button>'+
+      '<button onclick="swAction(\'tolak\')">Tolak</button>'+
+      '<button onclick="swAction(\'tawar\')">Tawar / Beli</button>'+
+      '<button onclick="swAction(\'mencuri\')">Mencuri</button></div>'+
+      '<p class="small mut">Bantuan dan pembelian memotong Laouju lokalmu; barang dan hasil curian masuk ke inventaris lokal. Akibatnya hidup di dunia server bersama.</p></div>';
+    }
+    if(SW.msg)h+='<p class="small holo">'+esc(SW.msg)+'</p>';
+    /* kronik emergen */
+    const kr=(w.chronicle||[]).slice(-12).reverse();
+    h+='<h3>Kronik Emergen Terbaru</h3>'+(kr.length?kr.map(c=>
+      '<div class="row"><span>'+esc(c.text)+'</span><span class="mut">hari '+c.day+'</span></div>').join(''):'<p class="mut small">Belum ada kronik.</p>');
+  }else if(SW.status==='offline'){
+    h+='<p class="small"><span class="red">● TIDAK TERHUBUNG</span></p><p class="small mut">'+esc(SW.msg||'Server dunia tidak terjangkau.')+'</p>'+
+    '<button onclick="swRefresh()">↻ Coba Hubungkan Lagi</button>';
+  }else{
+    h+='<p class="small mut">Menghubungi dunia server Corinth...</p>';
+  }
+  return h+'</div>';
+}
+
 function pgCerita(){const b=ensureBig(),mood=bigMusicMood();
  const ch=BIG_CHAPTERS[b.chapter];
  const buffs=Object.keys(b.buffs).filter(k=>b.buffs[k]>=S.day);
@@ -2409,7 +2540,9 @@ function pgCerita(){const b=ensureBig(),mood=bigMusicMood();
   'Keputusan akhir Leviathan-IV menunggu di Dashboard — reformasi, monopoli, rezim kejam, '+
   'atau rahasia gelang.</p></div>';
  h+=psHtml();
+ h+=emHtml();
  h+=causalHtml();
+ h+=swHtml();
  if(b.chapter>0)h+='<div class="panel"><h2>CHAPTER SELESAI</h2>'+
   BIG_CHAPTERS.slice(0,b.chapter).map((c,i)=>'<div class="row"><span><span class="green">✓</span> '+
    (i+1)+'. '+esc(c.title)+'</span><span class="mut">hari '+(b.chapterDay[c.id]||'?')+
@@ -3028,6 +3161,419 @@ function causalChatMemory(npc,t){const cn=causalNpc(npc.id);
   return npc.n+' menyipitkan mata. "'+m.txt.charAt(0).toUpperCase()+m.txt.slice(1)+
    '. Kau pikir aku lupa?"';
  return null}
+
+/* =====================================================================
+   MESIN CERITA EMERGEN TANPA NASKAH — simulasi agen.
+   Jujur: ini BUKAN LLM dan bukan bahasa bebas seperti manusia.
+   Tidak ada quest/cerita yang ditulis duluan di sini. Setiap NPC
+   adalah agen dengan kebutuhan, tujuan, keyakinan tentang orang
+   lain, dan sumber daya. Tiap hari agen memilih tindakan sendiri
+   (utility) — bekerja, meminjam, menagih, mencuri, membantu,
+   mengkhianati, melamar, bergabung faksi, membuka usaha, membalas
+   dendam, berdagang — berdasarkan state nyata dan interaksi
+   NPC-NPC. Cerita MUNCUL dari tabrakan tujuan + kelangkaan:
+   sistem mendeteksi rantai kejadian nyata dari log peristiwa lalu
+   merangkainya jadi kronik + side story yang bisa dimasuki pemain
+   di tengah jalan. Pemain adalah satu agen di antaranya.
+   Teks dirangkai grammar dari FAKTA kejadian (siapa, mengapa,
+   akibat), bukan template cerita utuh.
+   State: S.big.emergent (migrasi save lama otomatis).
+   ===================================================================== */
+const EM_NEEDS=['uang','makanan','keamanan','status','cinta','dendam'];
+const EM_FACTIONS=['Serikat Pemulung','Konsorsium Pedagang','Ordo Medis','Lingkaran Ilmuwan','Penjaga Kapal','Jaringan Pasar Gelap','Dewan Dek Atas'];
+function emState(){if(!S.big||typeof S.big!=='object')S.big={};
+ if(!S.big.emergent||typeof S.big.emergent!=='object')S.big.emergent={};
+ const e=S.big.emergent;
+ const d={seed:hash('emergent|'+(S.day||1)+'|'+Math.floor(Math.random()*1e9)),
+  rng:0,agents:{},events:[],stories:[],seq:0,storySeq:0,days:0,actions:0,lastDay:0};
+ for(const k in d)if(e[k]===undefined)e[k]=d[k];
+ if(!e.agents||typeof e.agents!=='object')e.agents={};
+ if(!Array.isArray(e.events))e.events=[];if(!Array.isArray(e.stories))e.stories=[];
+ if(!e.rng)e.rng=e.seed||123456789;
+ return e}
+function emRnd(){const e=emState();let a=e.rng|0;a=a+0x6D2B79F5|0;e.rng=a;
+ let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;
+ return((t^t>>>14)>>>0)/4294967296}
+function emRI(a,b){return a+Math.floor(emRnd()*(b-a+1))}
+function emPick(a){return a[Math.floor(emRnd()*a.length)]}
+function emReset(seed){if(!S.big)S.big={};S.big.emergent={seed:seed>>>0,rng:seed>>>0,
+ agents:{},events:[],stories:[],seq:0,storySeq:0,days:0,actions:0,lastDay:0};
+ return emState()}
+function emAgent(npc){const e=emState();
+ if(e.agents[npc.id])return e.agents[npc.id];
+ const rnd=prng(hash(e.seed+'|agent|'+npc.id));
+ const tr=npcProfile(npc).traits;
+ const wealth=npc.wealth!=null?npc.wealth:Math.round(20+rnd()*380+(5-(npc.dek||5))*160);
+ const a={id:npc.id,n:npc.n,dek:npc.dek||5,role:npc.role||'Warga Kapal',
+  needs:{uang:clamp(85-wealth/8+rnd()*25,5,98),makanan:20+rnd()*45,
+   keamanan:15+rnd()*50,status:clamp(tr.ambisi*.8+rnd()*25,5,98),
+   cinta:15+rnd()*55,dendam:rnd()*18},
+  res:{wealth,food:Math.round(2+rnd()*14),stock:Math.round(rnd()*40),
+   influence:clamp(npcProfile(npc).intel.influence,2,98)},
+  beliefs:{},goal:'bertahan',plan:'',faction:'',partnerId:'',stall:false,
+  home:'barak',status:'',lastAct:'',acts:0,alive:true};
+ e.agents[npc.id]=a;return a}
+function emAgents(){const e=emState();
+ const npcs=NPCDEF.map(n=>({...n,alive:!S.flags['dead_'+n.id]}))
+  .concat(S.pop.filter(p=>p.alive));
+ const list=npcs.filter(n=>n.alive!==false).slice(0,64).map(emAgent);
+ list.forEach(a=>{const n=npcs.find(x=>x.id===a.id);
+  if(n){a.n=n.n;a.dek=n.dek||a.dek;a.role=n.role||a.role}});
+ return list}
+function emBelief(a,otherId){if(!a.beliefs[otherId])
+ a.beliefs[otherId]={trust:emRI(-15,35),grudge:0,debt:0,love:0,since:S.day};
+ return a.beliefs[otherId]}
+function emEvent(type,actors,cause,txt,impact){const e=emState();
+ const ev={id:'ev'+(++e.seq),day:S.day,type,actors:actors.map(a=>a.id),
+  names:actors.map(a=>a.n),cause,txt,impact:impact||1};
+ e.events.unshift(ev);e.events=e.events.slice(0,240);
+ if(ev.impact>=3)log('SEJARAH MUNCUL SENDIRI: '+txt);
+ emDetectStory(ev);return ev}
+/* grammar fakta: kalimat dirangkai dari siapa/mengapa/akibat kejadian */
+const EM_WHY={uang:['retribusi dan harga makanan terus menekan','tabungannya menipis lebih cepat dari upahnya','ia tidak mau kembali ke titik nol'],
+ makanan:['perut kosong membuat semua rencana terdengar bodoh','stok makanannya habis sejak kemarin','harga roti naik lagi di deknya'],
+ keamanan:['koridor makin tidak aman belakangan ini','ia butuh nama besar di belakangnya','sendirian di kapal ini artinya jadi mangsa'],
+ status:['ia lelah dipandang sebelah mata','ambisinya lebih besar dari dek tempatnya lahir','ia ingin namanya disebut dengan hormat'],
+ cinta:['kesepian di perut besi ini menggerogoti pelan-pelan','ia ingin pulang ke seseorang, bukan ke barak kosong','hatinya sudah lama memilih, mulutnya baru berani'],
+ dendam:['luka lama itu belum pernah dibayar','ia mengingat setiap penghinaan dengan rapi','dendam adalah satu-satunya tabungan yang tidak kena retribusi']};
+function emWhy(need){return emPick(EM_WHY[need]||EM_WHY.uang)}
+function emGoalOf(a){const tr=npcProfile({id:a.id,pers:'ramah',dek:a.dek}).traits;
+ const w={uang:a.needs.uang*(0.7+tr.serakah/130),
+  makanan:a.needs.makanan*1.15,keamanan:a.needs.keamanan*(0.7+(100-tr.berani)/160),
+  status:a.needs.status*(0.6+tr.ambisi/110),cinta:a.needs.cinta*(0.6+tr.empati/150),
+  dendam:a.needs.dendam*(0.7+(100-tr.empati)/130+tr.berani/220)};
+ let best='uang',bv=-1;for(const k in w)if(w[k]>bv){bv=w[k];best=k}
+ a.goal=best;return best}
+function emOthers(a,list){return list.filter(x=>x.id!==a.id)}
+function emRichest(a,list){return emOthers(a,list).sort((x,y)=>y.res.wealth-x.res.wealth)[0]}
+function emNeediest(a,list){return emOthers(a,list)
+ .sort((x,y)=>(y.needs.makanan+y.needs.uang)-(x.needs.makanan+x.needs.uang))[0]}
+function emGrudgeTarget(a,list){let best=null,bv=18;
+ for(const o of emOthers(a,list)){const b=a.beliefs[o.id];
+  if(b&&b.grudge>bv){bv=b.grudge;best=o}}return best}
+function emDebtor(a,list){for(const o of emOthers(a,list)){
+ const b=a.beliefs[o.id];if(b&&b.debt>0)return{who:o,amt:b.debt}}return null}
+function emCreditor(a,list){for(const o of emOthers(a,list)){
+ const b=o.beliefs[a.id];if(b&&b.debt>0)return{who:o,amt:b.debt}}return null}
+/* --- tindakan agen: semua mengubah state nyata --- */
+const EM_ACTIONS={
+ bekerja(a,list){const wage=Math.round((2+(5-a.dek)*3+a.res.influence/22)*R(.8,1.2));
+  a.res.wealth+=wage;a.needs.uang=clamp(a.needs.uang-16,0,100);
+  a.needs.makanan=clamp(a.needs.makanan+5,0,100);
+  if(emRnd()<.72)return null;
+  return{type:'kerja',actors:[a],impact:1,
+   txt:a.n+' bekerja sebagai '+a.role.toLowerCase()+' dan membawa pulang '+wage+
+   ' Laouju, karena '+emWhy('uang')+'.'}},
+ berdagang(a,list){const o=emPick(emOthers(a,list));if(!o)return null;
+  const qty=Math.min(a.res.stock,emRI(3,14));if(qty<2)return null;
+  const price=Math.max(1,Math.round(qty*(S.market.prices[1]||1.4)*R(.8,1.5)));
+  if(o.res.wealth<price)return null;
+  a.res.stock-=qty;o.res.stock+=qty;o.res.wealth-=price;a.res.wealth+=price;
+  a.needs.uang=clamp(a.needs.uang-10,0,100);
+  emBelief(a,o.id).trust=clamp(emBelief(a,o.id).trust+3,-100,100);
+  emBelief(o,a.id).trust=clamp(emBelief(o,a.id).trust+3,-100,100);
+  return{type:'dagang',actors:[a,o],impact:price>=60?2:1,
+   txt:a.n+' menjual '+qty+' unit dagangan ke '+o.n+' seharga '+price+
+   ' Laouju; kepercayaan kecil tumbuh di antara mereka.'}},
+ meminjam(a,list){const utangSaya=list.reduce((s,x)=>s+((x.beliefs[a.id]||{}).debt||0),0);
+  if(utangSaya>180)return null;
+  const o=emRichest(a,list);if(!o||o.res.wealth<30)return null;
+  const amt=Math.min(o.res.wealth,emRI(20,140));
+  const b=emBelief(o,a.id),tr=npcProfile({id:o.id,pers:'ramah',dek:o.dek}).traits;
+  const mau=b.trust+tr.empati*.5-tr.serakah*.45+emRI(-25,25)>18;
+  if(!mau){emBelief(a,o.id).grudge=clamp(emBelief(a,o.id).grudge+14,0,100);
+   a.needs.dendam=clamp(a.needs.dendam+10,0,100);
+   return{type:'tolakPinjam',actors:[a,o],impact:2,
+    txt:a.n+' memohon pinjaman '+amt+' Laouju ke '+o.n+' karena '+emWhy(a.goal)+
+    ', tetapi ditolak mentah-mentah. Penolakan itu dicatatnya baik-baik.'}}
+  o.res.wealth-=amt;a.res.wealth+=amt;b.debt+=amt;b.since=S.day;
+  a.needs.uang=clamp(a.needs.uang-30,0,100);
+  return{type:'pinjam',actors:[a,o],impact:amt>=90?3:2,
+   txt:a.n+' meminjam '+amt+' Laouju dari '+o.n+' karena '+emWhy(a.goal)+
+   '. Utang itu kini menggantung di antara mereka.'}},
+ menagih(a,list){const d=emDebtor(a,list);if(!d)return null;const o=d.who;
+  const bayar=Math.min(d.amt,o.res.wealth);
+  if(bayar>=d.amt*.7){o.res.wealth-=bayar;a.res.wealth+=bayar;
+   a.beliefs[o.id].debt=0;emBelief(o,a.id).grudge=clamp(emBelief(o,a.id).grudge+6,0,100);
+   return{type:'lunas',actors:[a,o],impact:2,
+    txt:o.n+' akhirnya melunasi utang '+bayar+' Laouju ke '+a.n+
+    ', meski dengan wajah masam. Satu simpul lama terlepas.'}}
+  a.beliefs[o.id].grudge=clamp(a.beliefs[o.id].grudge+22,0,100);
+  a.needs.dendam=clamp(a.needs.dendam+16,0,100);
+  o.needs.keamanan=clamp(o.needs.keamanan+18,0,100);
+  if(o.home!=='jalanan'&&emRnd()<.45){o.home='jalanan';o.status='kehilangan tempat tinggal';
+   return{type:'sitaRumah',actors:[a,o],impact:4,
+    txt:'Utang '+o.n+' ke '+a.n+' tak terbayar ('+d.amt+' Laouju). '+
+    'Tempat tinggalnya disita; kini ia tidur di koridor dan menyalahkan '+a.n+
+    ' setiap malam.'}}
+  return{type:'tagihGagal',actors:[a,o],impact:3,
+   txt:a.n+' menagih utang '+d.amt+' Laouju ke '+o.n+' di depan orang banyak. '+
+   o.n+' tidak mampu membayar; penghinaan itu berubah jadi dendam dua arah.'}},
+ mencuri(a,list){const o=emRichest(a,list);if(!o||o.res.wealth<25)return null;
+  const tr=npcProfile({id:a.id,pers:'ramah',dek:a.dek}).traits;
+  const sukses=emRnd()*100<tr.berani*.55+tr.curiga*.3-(o.faction?18:0);
+  if(sukses){const amt=Math.min(o.res.wealth,emRI(10,80));
+   o.res.wealth-=amt;a.res.wealth+=amt;a.needs.uang=clamp(a.needs.uang-22,0,100);
+   emBelief(o,a.id).grudge=clamp(emBelief(o,a.id).grudge+9,0,100);
+   return{type:'curi',actors:[a,o],impact:2,
+    txt:'Tabungan '+o.n+' berkurang '+amt+' Laouju tanpa jejak jelas. '+
+    'Di koridor yang sama, '+a.n+' tiba-tiba bisa makan enak.'}}
+  emBelief(o,a.id).grudge=clamp(emBelief(o,a.id).grudge+30,0,100);
+  a.needs.keamanan=clamp(a.needs.keamanan+24,0,100);a.status='tertangkap mencuri';
+  return{type:'curiGagal',actors:[a,o],impact:3,
+   txt:a.n+' tertangkap basah mencoba mencuri dari '+o.n+' karena '+emWhy('uang')+
+   '. Namanya kini disebut dengan nada berbeda di deknya.'}},
+ membantu(a,list){const o=emNeediest(a,list);if(!o)return null;
+  const amt=Math.min(a.res.wealth,emRI(8,60));
+  if(amt<5&&a.res.food<3)return null;
+  a.res.wealth-=amt;o.res.wealth+=amt;
+  const food=Math.min(a.res.food,emRI(1,5));a.res.food-=food;o.res.food+=food;
+  o.needs.makanan=clamp(o.needs.makanan-26,0,100);
+  o.needs.uang=clamp(o.needs.uang-16,0,100);
+  emBelief(o,a.id).trust=clamp(emBelief(o,a.id).trust+24,-100,100);
+  emBelief(a,o.id).trust=clamp(emBelief(a,o.id).trust+10,-100,100);
+  return{type:'bantu',actors:[a,o],impact:2,
+   txt:a.n+' diam-diam memberi '+amt+' Laouju dan '+food+' porsi makanan ke '+
+   o.n+' yang sedang terdesak. '+o.n+' tidak akan melupakan itu.'}},
+ mengkhianati(a,list){let best=null,bv=25;
+  for(const o of emOthers(a,list)){const b=a.beliefs[o.id];
+   if(b&&b.trust>bv&&o.res.stock>8){bv=b.trust;best=o}}
+  if(!best)return null;const o=best;
+  const amt=Math.min(o.res.stock,emRI(6,26));o.res.stock-=amt;a.res.stock+=amt;
+  emBelief(o,a.id).trust=-60;emBelief(o,a.id).grudge=88;
+  o.needs.dendam=clamp(o.needs.dendam+42,0,100);
+  return{type:'khianat',actors:[a,o],impact:4,
+   txt:a.n+' mengkhianati kepercayaan '+o.n+': '+amt+
+   ' unit dagangannya berpindah tangan lewat jalur gelap. '+
+   o.n+' bersumpah akan membalasnya.'}},
+ melamar(a,list){if(a.partnerId)return null;
+  const cands=emOthers(a,list).filter(o=>!o.partnerId&&Math.abs(o.dek-a.dek)<=2);
+  if(!cands.length)return null;
+  const o=cands.sort((x,y)=>emBelief(a,y.id).love-emBelief(a,x.id).love)[0];
+  const b=emBelief(a,o.id),bo=emBelief(o,a.id);
+  b.love=clamp(b.love+emRI(10,30),0,100);
+  const tr=npcProfile({id:o.id,pers:'ramah',dek:o.dek}).traits;
+  if(bo.trust+bo.love+tr.empati*.4+emRI(-20,30)>42){
+   a.partnerId=o.id;o.partnerId=a.id;
+   a.needs.cinta=8;o.needs.cinta=8;
+   const cemburu=list.find(x=>x.id!==a.id&&x.id!==o.id&&
+    (x.beliefs[o.id]||{}).love>45);
+   let extra='';
+   if(cemburu){emBelief(cemburu,a.id).grudge=clamp(emBelief(cemburu,a.id).grudge+34,0,100);
+    cemburu.needs.dendam=clamp(cemburu.needs.dendam+26,0,100);
+    extra=' Di sudut koridor, '+cemburu.n+' menyaksikan semuanya dengan hati terbakar.'}
+   return{type:'pasangan',actors:cemburu?[a,o,cemburu]:[a,o],impact:3,
+    txt:a.n+' dan '+o.n+' resmi menjadi pasangan karena '+emWhy('cinta')+'.'+extra}}
+  a.needs.cinta=clamp(a.needs.cinta+8,0,100);
+  return{type:'ditolakCinta',actors:[a,o],impact:2,
+   txt:a.n+' menyatakan perasaan ke '+o.n+', tetapi ditolak halus. '+
+   'Koridor terasa lebih panjang malam itu.'}},
+ gabungFaksi(a,list){if(a.faction)return null;
+  const tr=npcProfile({id:a.id,pers:'ramah',dek:a.dek}).traits;
+  const f=a.home==='jalanan'||tr.serakah>68?'Jaringan Pasar Gelap'
+   :a.dek<=2?'Lingkaran Ilmuwan':a.dek===3?'Ordo Medis'
+   :tr.berani>66?'Penjaga Kapal':tr.ambisi>66?'Konsorsium Pedagang'
+   :emPick(EM_FACTIONS);
+  a.faction=f;a.needs.keamanan=clamp(a.needs.keamanan-34,0,100);
+  a.needs.status=clamp(a.needs.status-18,0,100);
+  a.res.influence=clamp(a.res.influence+12,0,100);
+  const rival=list.find(x=>x.faction&&x.faction!==f&&emBelief(x,a.id).grudge>20);
+  return{type:'faksi',actors:rival?[a,rival]:[a],impact:3,
+   txt:a.n+' bergabung dengan '+f+' karena '+emWhy(a.goal)+
+   '. Keseimbangan kekuatan kecil di deknya bergeser.'}},
+ bukaUsaha(a,list){if(a.stall||a.res.wealth<420)return null;
+  const cost=emRI(300,640);a.res.wealth-=cost;a.stall=true;
+  a.status='pemilik kios';a.needs.status=clamp(a.needs.status-26,0,100);
+  const rival=list.find(x=>x.stall&&x.dek===a.dek);
+  if(rival){emBelief(rival,a.id).grudge=clamp(emBelief(rival,a.id).grudge+20,0,100);
+   rival.needs.dendam=clamp(rival.needs.dendam+14,0,100);
+   return{type:'rebutKios',actors:[a,rival],impact:3,
+    txt:a.n+' membuka kios baru seharga '+cost+' Laouju tepat di jalur dagang '+
+    rival.n+'. Rebutan pelanggan pun dimulai tanpa ada yang mengumumkannya.'}}
+  return{type:'usaha',actors:[a],impact:2,
+   txt:a.n+' membuka kios kecil dengan modal '+cost+' Laouju karena '+
+   emWhy('status')+'.'}},
+ membalas(a,list){const o=emGrudgeTarget(a,list);if(!o)return null;
+  const dmg=Math.min(o.res.wealth+o.res.stock*2,emRI(15,90));
+  o.res.wealth=Math.max(0,o.res.wealth-dmg);
+  o.res.stock=Math.max(0,o.res.stock-emRI(2,12));
+  emBelief(a,o.id).grudge=clamp(emBelief(a,o.id).grudge-34,0,100);
+  emBelief(o,a.id).grudge=clamp(emBelief(o,a.id).grudge+30,0,100);
+  a.needs.dendam=clamp(a.needs.dendam-30,0,100);
+  o.needs.dendam=clamp(o.needs.dendam+28,0,100);
+  return{type:'balas',actors:[a,o],impact:4,
+   txt:a.n+' membalas dendam lama ke '+o.n+': kerugian sekitar '+dmg+
+   ' Laouju dan stok yang rusak. Kini giliran '+o.n+' yang menyimpan dendam.'}},
+ makan(a,list){if(a.res.food>0){a.res.food--;a.needs.makanan=clamp(a.needs.makanan-34,0,100);
+   return null}
+  const harga=Math.round(3*(S.market.event.food||1));
+  if(a.res.wealth>=harga){a.res.wealth-=harga;a.needs.makanan=clamp(a.needs.makanan-30,0,100);
+   return null}
+  a.needs.makanan=clamp(a.needs.makanan+12,0,100);
+  return{type:'lapar',actors:[a],impact:2,
+   txt:a.n+' tidak mampu membeli makanan hari ini. Kelaparan mengubah '+
+   'orang baik menjadi nekat, pelan-pelan.'}}};
+function emUtility(a,list){const tr=npcProfile({id:a.id,pers:'ramah',dek:a.dek}).traits;
+ const crisis=S.market.event&&S.market.event.crisis;
+ const debtor=emDebtor(a,list),grudgeT=emGrudgeTarget(a,list);
+ const u={
+  bekerja:14+a.needs.uang*.42+(100-tr.serakah)*.1,
+  berdagang:a.res.stock>4?30+tr.serakah*.35+a.needs.uang*.3:0,
+  meminjam:a.res.wealth<150?a.needs.uang*.95+tr.ambisi*.18:3,
+  menagih:debtor?44+debtor.amt*.22+tr.serakah*.3:0,
+  mencuri:(a.needs.uang>52||a.needs.makanan>66)?
+   (a.needs.uang+a.needs.makanan)*.5+tr.berani*.42-tr.empati*.4-(a.faction?16:0):0,
+  membantu:tr.empati*.34+(a.res.wealth>260?16:a.res.wealth>140?6:-14)-(crisis?8:0),
+  mengkhianati:tr.serakah*.55+(100-tr.setia)*.42+a.needs.uang*.3-20,
+  melamar:!a.partnerId?a.needs.cinta*.42+tr.empati*.14-8:0,
+  gabungFaksi:!a.faction?a.needs.keamanan*.55+a.needs.status*.26+(a.home==='jalanan'?34:0)-6:0,
+  bukaUsaha:!a.stall&&a.res.wealth>=420?26+tr.ambisi*.5:0,
+  membalas:grudgeT?a.needs.dendam*.9+tr.berani*.35:0,
+  makan:a.needs.makanan*.9};
+ return u}
+function emAct(a,list){emGoalOf(a);
+ const u=emUtility(a,list);let best=null,bv=-1e9;
+ for(const k in u){const v=u[k]+emRnd()*26;if(v>bv){bv=v;best=k}}
+ if(!best||bv<8)return null;
+ a.plan=best;a.lastAct=best;a.acts++;
+ const out=EM_ACTIONS[best](a,list);
+ if(out)emEvent(out.type,out.actors,'tujuan:'+a.goal,out.txt,out.impact);
+ return out}
+/* deteksi pola emergen: rantai kejadian nyata berbagi aktor */
+function emDetectStory(ev){const e=emState();if(ev.actors.length<2)return;
+ const recent=e.events.filter(x=>S.day-x.day<=16&&x.id!==ev.id);
+ const linked=recent.filter(x=>x.actors.some(id=>ev.actors.includes(id)));
+ if(linked.length<2&&ev.impact<4)return;
+ let st=e.stories.find(s=>s.status==='berjalan'&&
+  s.actors.some(id=>ev.actors.includes(id))&&S.day-s.updated<=18);
+ const chain=[ev].concat(linked.slice(0,5));
+ if(!st){st={id:'em'+(++e.storySeq),actors:[],names:[],events:[],
+   started:S.day,updated:S.day,status:'berjalan',tension:0,offered:false,
+   intervened:''};e.stories.unshift(st)}
+ chain.forEach(x=>{if(!st.events.includes(x.id))st.events.push(x.id);
+  x.actors.forEach((id,i)=>{if(st.actors.length<7&&!st.actors.includes(id)){
+   st.actors.push(id);st.names.push(x.names[i])}})});
+ st.updated=S.day;st.tension=clamp(st.tension+ev.impact*5,0,100);
+ const a0=st.names[0],a1=st.names[1]||'kapal ini';
+ st.title='Sejarah '+a0+' dan '+a1;
+ st.summary=chain.slice().reverse().map(x=>x.txt).join(' ');
+ e.stories=e.stories.slice(0,40);
+ if(st.tension>=45&&!st.offered&&typeof genProcSide==='function'){
+  st.offered=true;
+  try{const npc=npcById(st.actors[0]);
+   if(npc){const offer=genProcSide(npc);
+    if(offer){offer.title='Di Tengah Sejarah: '+st.names.join(' & ');
+     offer.open='Cerita ini tidak ditulis siapa pun — ia muncul sendiri dari '+
+      'kejadian nyata di kapal. '+st.summary+' Kau bisa masuk di tengah jalan.';
+     psState().offers.unshift(offer);
+     log('SEJARAH EMERGEN: "'+st.title+'" mencapai titik didih. '+
+      'Side story-nya menunggu di menu Cerita — lahir dari tabrakan tujuan '+
+      st.names.join(', ')+', bukan dari naskah.')}}}catch(err){console.error(err)}}}
+function emergentDay(){const e=emState();if(e.lastDay===S.day)return;
+ e.lastDay=S.day;e.days++;
+ const list=emAgents();if(!list.length)return;
+ const crisis=S.market.event&&S.market.event.crisis;
+ /* kebutuhan tumbuh; kelangkaan menekan semua agen */
+ list.forEach(a=>{a.needs.makanan=clamp(a.needs.makanan+emRI(9,17)+(crisis?7:0),0,100);
+  a.needs.uang=clamp(a.needs.uang+(a.res.wealth<40?9:a.res.wealth<140?4:-3)+(crisis?6:0),0,100);
+  a.needs.keamanan=clamp(a.needs.keamanan+(crisis?8:-2)+(a.home==='jalanan'?7:0),0,100);
+  a.needs.cinta=clamp(a.needs.cinta+(a.partnerId?-6:4),0,100);
+  a.needs.status=clamp(a.needs.status+(a.stall?-3:3),0,100);
+  let maxGrudge=0;for(const k in a.beliefs)maxGrudge=Math.max(maxGrudge,a.beliefs[k].grudge||0);
+  a.needs.dendam=clamp(Math.max(a.needs.dendam-2,maxGrudge*.82),0,100);
+  a.res.wealth=Math.max(0,a.res.wealth-emRI(2,8)-(crisis?4:0));
+  if(a.stall){const inc=Math.round(emRI(4,18)*(crisis?.55:1)+a.res.influence/9);
+   a.res.wealth+=inc;a.res.stock=Math.max(0,a.res.stock-emRI(0,4))}
+  /* pemain sebagai agen: hubungan pemain ikut jadi keyakinan agen */
+  const r=S.rel[a.id];
+  if(r){const b=emBelief(a,'xiao-yan');
+   b.trust=clamp(Math.round(r.v),-100,100);b.grudge=Math.round(r.grudge||0)}});
+ /* urutan bertindak diacak oleh rng dunia: yang cepat dapat peluang */
+ const order=list.slice().sort(()=>emRnd()-.5);
+ let acted=0;
+ for(const a of order){if(emAct(a,list))acted++}
+ e.actions+=acted;
+ /* cerita lama yang dingin dianggap selesai oleh waktu */
+ e.stories.forEach(s=>{s.tension=clamp(s.tension-2,0,100);
+  if(s.status==='berjalan'&&S.day-s.updated>24)
+  s.status='mereda'});
+ return acted}
+function emergentIntervene(storyId,mode){const e=emState();
+ const st=e.stories.find(s=>s.id===storyId);if(!st)return false;
+ const list=emAgents();
+ const actors=st.actors.map(id=>list.find(a=>a.id===id)).filter(Boolean);
+ if(mode==='bantu'){const cost=clamp(20+st.tension,20,120);
+  if(S.laouju<cost){toast('Butuh '+cost+' Laouju untuk menengahi sejarah ini');return false}
+  tx(-cost,'Penengahan Sejarah','Menengahi '+st.title);
+  actors.forEach(a=>{a.needs.uang=clamp(a.needs.uang-18,0,100);
+   a.needs.makanan=clamp(a.needs.makanan-14,0,100);
+   a.needs.dendam=clamp(a.needs.dendam-24,0,100);
+   st.actors.forEach(id=>{if(id!==a.id){
+    emBelief(a,id).grudge=clamp(emBelief(a,id).grudge-26,0,100)}});
+   const npc=npcById(a.id);if(npc){rel(a.id).v=clamp(rel(a.id).v+9,-100,100);
+    moralShift(npc,7,'Xiao Yan menengahi sejarah yang muncul sendiri')}});
+  st.tension=clamp(st.tension-46,0,100);st.intervened='bantu';karma(6);
+  emEvent('intervensi',actors,'pemain menengahi',
+   'Xiao Yan masuk di tengah sejarah '+st.names.join(' dan ')+
+   ' yang muncul sendiri, membayar '+cost+' Laouju untuk meredakan '+
+   'tabrakan tujuan mereka. Kelanjutannya berubah karenanya.',4)}
+ else if(mode==='provokasi'){actors.forEach(a=>{
+   a.needs.dendam=clamp(a.needs.dendam+26,0,100);
+   st.actors.forEach(id=>{if(id!==a.id)
+    emBelief(a,id).grudge=clamp(emBelief(a,id).grudge+24,0,100)});
+   const npc=npcById(a.id);if(npc)moralShift(npc,-8,'diprovokasi Xiao Yan')});
+  st.tension=clamp(st.tension+34,0,100);st.intervened='provokasi';karma(-8);
+  emEvent('provokasi',actors,'pemain memprovokasi',
+   'Xiao Yan menyiram minyak ke sejarah '+st.names.join(' dan ')+
+   '. Api yang tadinya kecil kini punya alasan untuk membesar.',4)}
+ else{st.intervened='abaikan';
+  emEvent('diabaikan',actors,'pemain membiarkan',
+   'Xiao Yan melihat sejarah '+st.names.join(' dan ')+
+   ' bergulir dan memilih tidak ikut campur. Kapal mencatat pilihan itu juga.',2)}
+ st.updated=S.day;save();render();return true}
+function emHtml(){const e=emState();const list=emAgents();
+ const top=list.slice().sort((a,b)=>
+  (b.needs.uang+b.needs.dendam+b.needs.makanan)-
+  (a.needs.uang+a.needs.dendam+a.needs.makanan)).slice(0,6);
+ let h='<div class="panel"><h2>SEJARAH YANG MUNCUL SENDIRI — MESIN EMERGEN TANPA NASKAH</h2>'+
+  '<p class="mut small">Tidak ada cerita yang ditulis duluan di sini. Setiap NPC '+
+  'adalah agen dengan kebutuhan (uang, makanan, keamanan, status, cinta, dendam), '+
+  'tujuan, keyakinan tentang orang lain, dan sumber daya. Tiap hari mereka '+
+  'memutuskan sendiri: bekerja, meminjam, menagih, mencuri, membantu, '+
+  'mengkhianati, melamar, bergabung faksi, membuka usaha, membalas dendam. '+
+  'Cerita lahir dari tabrakan tujuan dan kelangkaan — lalu kau, satu agen di '+
+  'antaranya, bisa masuk di tengah jalan. Jujur: teksnya dirangkai dari fakta '+
+  'kejadian, bukan karangan bahasa bebas seperti manusia.</p>'+
+  '<p class="small">Agen hidup: <b class="gold">'+list.length+'</b> · hari simulasi: '+
+  '<b class="gold">'+e.days+'</b> · tindakan agen: <b class="gold">'+e.actions+
+  '</b> · kejadian tercatat: <b class="gold">'+e.events.length+
+  '</b> · sejarah emergen: <b class="gold">'+e.stories.length+'</b></p>';
+ if(top.length)h+='<h3>Agen Paling Tertekan Hari Ini</h3>'+top.map(a=>
+  '<div class="row"><span>'+esc(a.n)+' <span class="mut">('+esc(a.role)+
+  (a.faction?', '+esc(a.faction):'')+(a.partnerId?', berpasangan':'')+
+  (a.stall?', punya kios':'')+(a.home==='jalanan'?', tidur di koridor':'')+
+  ')</span></span><span class="mut">tujuan: '+esc(a.goal)+' · kekayaan '+
+  fmt(a.res.wealth)+' · dendam '+Math.round(a.needs.dendam)+'</span></div>').join('');
+ const running=e.stories.filter(s=>s.status==='berjalan');
+ if(running.length)h+='<h3>Sejarah yang Sedang Bergulir</h3>'+running.slice(0,6).map(s=>
+  '<div class="card"><h3>'+esc(s.title)+' <span class="mut">(ketegangan '+
+  Math.round(s.tension)+'/100, sejak hari '+s.started+')</span></h3>'+
+  '<p class="small">'+esc(s.summary)+'</p>'+
+  '<p class="mut small">Agen penyebab: '+esc(s.names.join(', '))+
+  (s.intervened?' · intervensi terakhir: '+esc(s.intervened):'')+'</p>'+
+  '<div class="flex"><button class="gold" onclick="emergentIntervene(\''+s.id+
+  '\',\'bantu\')">Tengahi & Bantu</button>'+
+  '<button onclick="emergentIntervene(\''+s.id+'\',\'provokasi\')">Provokasi</button>'+
+  '<button onclick="emergentIntervene(\''+s.id+'\',\'abaikan\')">Biarkan Bergulir</button>'+
+  '</div></div>').join('');
+ if(e.events.length)h+='<h3>Kejadian Nyata Terakhir (bukan naskah)</h3>'+
+  e.events.slice(0,12).map(ev=>'<div class="row"><span>'+esc(ev.txt)+
+  '</span><span class="mut">hari '+ev.day+'</span></div>').join('');
+ else h+='<p class="mut small">Belum ada kejadian. Lewati satu hari — agen-agen '+
+  'akan mulai bertabrakan tujuan dengan sendirinya.</p>';
+ return h+'</div>'}
+
+
 function causalHtml(){const c=causalState();
  const active=c.chains.filter(ch=>!ch.done);
  let h='<div class="panel"><h2>KRONIK SEJARAH KAPAL — RANTAI KONSEKUENSI</h2>'+
@@ -3074,6 +3620,7 @@ function ensureBig(){if(!S.big||typeof S.big!=='object')S.big={};
  if(S.big.daySeen!==S.day){S.big.daySeen=S.day;S.big.done={}}
  if(typeof psState==='function')psState();
  if(typeof causalState==='function')causalState();
+ if(typeof emState==='function')emState();
  return S.big}
 function bigCombo(){const loc=LOCATIONS.length,npc=Math.max(30,allNPCs().length);
  return{map:loc*18*npc*7,life:8*8*6*7*6*5*4,story:BIG_CHAPTERS.length*24*8*5*6,
