@@ -672,3 +672,6 @@ nav#bottom-nav, .bottom-nav{padding-bottom:env(safe-area-inset-bottom,8px)!impor
 .stat-box strong{color:#ffe9b0}
 #banner .currency{height:auto!important;min-height:30px}
 .hero.panel{background-size:cover!important;background-position:center 30%!important;background-repeat:no-repeat!important}
+/* Perbaikan 17 Des: tombol hero (Breakthrough/Jelajah) tidak bisa dipencet karena .hero-overlay pointer-events:none */
+.hero-overlay{pointer-events:auto!important}
+.hero-overlay button,.hero-overlay .btn{pointer-events:auto!important;position:relative;z-index:6}

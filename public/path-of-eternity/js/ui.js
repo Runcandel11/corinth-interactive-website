@@ -203,6 +203,7 @@
     var root = byId(D.ROOTS, state.root.id);
     var qual = byId(D.ROOT_QUALITIES, state.root.qualityId);
     var origin = byId(D.ORIGINS, state.originId);
+    var bgLine = state.background ? '<div class="list-row"><span>Latar belakang</span><strong>' + esc(state.background.name) + '</strong></div>' + (state.background.father ? '<div class="list-row"><span>Ayah</span><strong>' + esc(state.background.father.name) + ' · ' + esc(state.background.father.power.realm) + '</strong></div>' : '') + (state.background.mother ? '<div class="list-row"><span>Ibu</span><strong>' + esc(state.background.mother.name) + ' · ' + esc(state.background.mother.power.realm) + '</strong></div>' : '') : '';
     var attrs = [['str', 'Kekuatan'], ['dex', 'Kelincahan'], ['life', 'Esensi Hidup'], ['vital', 'Energi Vital'],
       ['fortune', 'Keberuntungan'], ['absorb', 'Penyerapan'], ['percep', 'Persepsi']].map(function (a) {
       return '<div class="list-row"><span>' + a[1] + '</span><strong>' + fmt(state.attrs[a[0]]) + '</strong>' +
@@ -230,7 +231,7 @@
     var realmArt = ['realm-mortal','realm-qi','realm-foundation','realm-golden-core','realm-nascent','realm-soul-transform','realm-void','realm-body','realm-mahayana','realm-tribulation-trans','power-ascension','realm-true-immortal','realm-golden-immortal','realm-monarch','realm-emperor2','realm-dao-ancestor'][state.realmIdx] || 'home';
     var rootArt = 'root-' + state.root.id;
     return '<section class="panel"><img class="portrait" alt="" src="assets/art/' + realmArt + '.jpg"><h1 class="page-title">' + esc(state.name) + '</h1>' +
-      '<img class="portrait" alt="" src="assets/art/' + rootArt + '.jpg" onerror="this.style.display=\'none\'"><p>' + esc(realmName()) + ' · Asal: ' + esc(origin ? origin.name : '-') + ' · ' + Math.floor(state.years) + ' tahun kultivasi · Umur maks ' + (80 + (state.realmIdx * 10 + (state.sub || 1)) * 10) + ' tahun (1 basis kultivasi = +10 tahun umur)</p>' +
+      '<img class="portrait" alt="" src="assets/art/' + rootArt + '.jpg" onerror="this.style.display=\'none\'"><p>' + esc(realmName()) + ' · Asal: ' + esc(origin ? origin.name : '-') + ' · ' + Math.floor(state.years) + ' tahun kultivasi · Umur maks ' + (80 + (state.realmIdx * 10 + (state.sub || 1)) * 10) + ' tahun (1 basis kultivasi = +10 tahun umur)</p>' + bgLine +
       '<p><strong>' + esc(root.name) + '</strong> kualitas ' + esc(qual.name) + ' — ' + esc(root.desc) + '</p>' +
       '<div class="stat-grid">' +
       statBox('Immortal Force', fmt(st.immortalForce)) + statBox('Attack', fmt(st.atk)) + statBox('Defense', fmt(st.def)) +
@@ -1505,20 +1506,53 @@
         (off.events && off.events.length ? off.events.map(function (e) { return '<div class="list-row"><span>' + esc(e.text) + '</span></div>'; }).join('') : ''));
     }
   }
+  function rollBackground() {
+    var types = [
+      { id: 'miskin', name: 'Orang Miskin', w: 18, origin: 'rakyat', stone: 0, jade: 0, rep: 0, desc: 'Lahir dari keluarga miskin. Tidak ada warisan, hanya tekad.' },
+      { id: 'rakyat', name: 'Rakyat Biasa', w: 20, origin: 'rakyat', stone: 120, jade: 0, rep: 0, desc: 'Keluarga desa biasa yang hidup sederhana.' },
+      { id: 'petani', name: 'Anak Petani', w: 12, origin: 'petani', stone: 80, jade: 0, rep: 0, desc: 'Tumbuh di sawah, tubuh kuat sejak kecil.' },
+      { id: 'yatim', name: 'Anak Yatim', w: 8, origin: 'yatim', stone: 20, jade: 0, rep: 0, desc: 'Tidak mengenal orang tua, dibesarkan jalanan.' },
+      { id: 'pemburu', name: 'Anak Pemburu', w: 8, origin: 'pemburu', stone: 150, jade: 0, rep: 5, desc: 'Orang tua pemburu beast di hutan perbatasan.' },
+      { id: 'pelajar', name: 'Anak Pelajar Miskin', w: 8, origin: 'pelajar', stone: 60, jade: 0, rep: 5, desc: 'Keluarga miskin yang mencintai kitab kuno.' },
+      { id: 'pedagang', name: 'Anak Pedagang Kaya', w: 8, origin: 'rakyat', stone: 3000, jade: 5, rep: 20, desc: 'Keluarga pedagang besar antar-kota.' },
+      { id: 'pemilik-klan', name: 'Anak Pemilik Klan', w: 6, origin: 'rakyat', stone: 8000, jade: 20, rep: 80, desc: 'Pewaris klan kultivator yang disegani wilayahmu.' },
+      { id: 'pemilik-sekte', name: 'Anak Pemilik Sekte', w: 5, origin: 'pelajar', stone: 12000, jade: 35, rep: 120, desc: 'Anak master sekte. Murid-murid memanggilmu tuan muda/nona muda.' },
+      { id: 'kaisar', name: 'Anak Kaisar', w: 4, origin: 'rakyat', stone: 30000, jade: 100, rep: 300, desc: 'Darah kekaisaran mengalir di nadimu. Istana menaruh harapan besar.' },
+      { id: 'dewa-jatuh', name: 'Keturunan Dewa Jatuh', w: 3, origin: 'yatim', stone: 500, jade: 10, rep: 0, desc: 'Keluargamu dulu dewa di Surga, kini jatuh ke Bumi dan bersembunyi.' }
+    ];
+    var total = types.reduce(function (a, x) { return a + x.w; }, 0), r = Math.random() * total, bg = types[0];
+    for (var i = 0; i < types.length; i++) { r -= types[i].w; if (r <= 0) { bg = types[i]; break; } }
+    var surnames = ['Lin','Wang','Liu','Zhang','Chen','Yang','Huang','Zhou','Wu','Xu','Sun','Hu','Zhu','Gao','He','Guo','Ma','Luo','Liang','Song','Zheng','Xie','Han','Tang','Feng','Yu','Dong','Xiao','Cheng','Cao'];
+    var givenM = ['Wei','Qiang','Lei','Jun','Tao','Chao','Feng','Bo','Kai','Hao','Long','Jian','Peng','Gang','Ming'];
+    var givenF = ['Mei','Xiu','Lan','Fang','Jing','Ying','Hua','Li','Na','Qing','Yue','Xue','Ling','Yan','Rou'];
+    function pname(given) { return surnames[Math.floor(Math.random() * surnames.length)] + ' ' + given[Math.floor(Math.random() * given.length)]; }
+    function parentPower() {
+      var cap = ({miskin:2,rakyat:3,petani:2,yatim:0,pemburu:4,pelajar:3,pedagang:6,'pemilik-klan':10,'pemilik-sekte':12,kaisar:13,'dewa-jatuh':15}[bg.id] || 5);
+      var x = Math.pow(Math.random(), 1.6);
+      var idx = Math.min(cap, Math.floor(x * (cap + 1)));
+      var sub = 1 + Math.floor(Math.random() * 10);
+      return { realmIdx: idx, sub: sub, realm: D.REALMS[idx].name + ' Level ' + sub };
+    }
+    var father = bg.id === 'yatim' ? null : { name: pname(givenM), power: parentPower() };
+    var mother = bg.id === 'yatim' ? null : { name: pname(givenF), power: parentPower() };
+    if (bg.id === 'kaisar' || bg.id === 'pemilik-sekte' || bg.id === 'pemilik-klan') {
+      [father, mother].forEach(function (par) { if (par && par.power.realmIdx < 3) { par.power.realmIdx = 3 + Math.floor(Math.random() * 6); par.power.realm = D.REALMS[par.power.realmIdx].name + ' Level ' + par.power.sub; } });
+    }
+    return { id: bg.id, name: bg.name, desc: bg.desc, origin: bg.origin, stone: bg.stone, jade: bg.jade, rep: bg.rep, father: father, mother: mother };
+  }
   function showCreate() {
     var screen = $('#create-screen');
     screen.style.display = 'flex';
-    var chosenOrigin = D.ORIGINS[0].id;
     var rolled = POE.rollRoot ? POE.rollRoot() : null;
-    function drawOrigins() {
-      $('#origin-grid').innerHTML = D.ORIGINS.map(function (o) {
-        var oart = ({rakyat:'origin-village',yatim:'origin-orphan',petani:'origin-farmer',pemburu:'origin-hunter',pelajar:'story'}[o.id] || 'origin-village');
-        return '<button class="card origin-card' + (o.id === chosenOrigin ? ' selected' : '') + '" data-origin="' + o.id + '">' +
-          '<img class="portrait" alt="" src="assets/art/' + oart + '.jpg"><strong>' + esc(o.name) + '</strong><span>' + esc(o.desc) + '</span></button>';
-      }).join('');
-      document.querySelectorAll('[data-origin]').forEach(function (b) {
-        b.addEventListener('click', function () { chosenOrigin = b.dataset.origin; drawOrigins(); });
-      });
+    var background = rollBackground();
+    var rerollsLeft = 1;
+    function drawBackground() {
+      var f = background.father, m = background.mother;
+      $('#origin-grid').innerHTML = '<div class="card origin-card selected" style="grid-column:1/-1">' +
+        '<strong>' + esc(background.name) + '</strong><span>' + esc(background.desc) + '</span>' +
+        (f ? '<span>Ayah: <strong>' + esc(f.name) + '</strong> — kekuatan ' + esc(f.power.realm) + '</span>' : '<span>Ayah: tidak diketahui</span>') +
+        (m ? '<span>Ibu: <strong>' + esc(m.name) + '</strong> — kekuatan ' + esc(m.power.realm) + '</span>' : '<span>Ibu: tidak diketahui</span>') +
+        '<span>Warisan awal: ' + fmt(background.stone) + ' Spirit Stone' + (background.jade ? ' · ' + background.jade + ' Spirit Jade' : '') + (background.rep ? ' · ' + background.rep + ' Reputasi' : '') + '</span></div>';
     }
     function drawRoot() {
       if (!rolled) return;
@@ -1527,18 +1561,31 @@
       $('#root-reveal').innerHTML = '<strong>' + esc(root ? root.name : '') + '</strong> · Kualitas ' +
         esc(qual ? qual.name : '') + '<br><small>' + esc(root ? root.desc : '') + '</small>';
     }
-    drawOrigins(); drawRoot();
+    drawBackground(); drawRoot();
     if (POE.Anim) POE.Anim.mount($('#create-canvas'), 'heaven', {});
-    $('#btn-reroll').addEventListener('click', function () { rolled = POE.rollRoot(); drawRoot(); });
+    $('#btn-reroll').addEventListener('click', function () {
+      if (rerollsLeft <= 0) { toast('Kesempatan acak ulang sudah habis. Takdir ini yang harus kamu jalani.', 'bad'); return; }
+      rerollsLeft -= 1;
+      background = rollBackground();
+      rolled = POE.rollRoot ? POE.rollRoot() : rolled;
+      drawBackground(); drawRoot();
+      var b = $('#btn-reroll'); b.textContent = 'Acak Ulang Takdir (sisa ' + rerollsLeft + '×)'; b.disabled = rerollsLeft <= 0;
+      toast('Takdir diacak ulang. Sisa kesempatan: ' + rerollsLeft + '×.', 'good');
+    });
     $('#btn-start').addEventListener('click', function () {
-      var name = ($('#create-name').value || '').trim() || POE.randomName();
-      state = POE.newState(name, chosenOrigin);
+      var name = ($('#create-name').value || '').trim();
+      if (!name) { toast('Tulis dulu nama karaktermu. Nama tidak dibuat acak.', 'bad'); $('#create-name').focus(); return; }
+      state = POE.newState(name, background.origin);
+      state.background = background;
+      if (background.stone) state.resources.spiritStone = (state.resources.spiritStone || 0) + background.stone;
+      if (background.jade) state.resources.spiritJade = (state.resources.spiritJade || 0) + background.jade;
+      if (background.rep) state.resources.reputation = (state.resources.reputation || 0) + background.rep;
       if (rolled) state.root = { id: rolled.id || rolled.rootId, qualityId: rolled.qualityId };
       screen.style.display = 'none';
       afterLoad();
       if (POE.Audio) { POE.Audio.init(); POE.Audio.setEnabled(state.settings.sound); }
       render(); POE.save(state);
-      toast('Jalan menuju keabadian dimulai, ' + name + '.', 'good');
+      toast('Jalan menuju keabadian dimulai, ' + name + ' (' + background.name + ').', 'good');
     });
   }
   function boot() {
