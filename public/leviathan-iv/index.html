@@ -199,7 +199,7 @@ function endDay(){if(S.over)return;S.day++;S.soldToday={};log(narr('day'));
  if(k>40&&Math.random()<.4){log('Kebaikan saya berbuah: warga Dek 5 diam-diam menjaga kios dan jalur saya.');S.rep.pemulung+=2}
  // NPC berubah karena moral
  S.pop.filter(p=>p.alive).forEach(p=>{const rr=rel(p.id);if(rr.grudge>60&&Math.random()<.2)moralShift(p,-15,'dendam menumpuk');if(rr.loyal>60&&Math.random()<.2)moralShift(p,15,'loyalitas tumbuh')});
- expansionDay();rollMarket();try{bigDayLife()}catch(e){console.error(e)}try{bigDayStory()}catch(e){console.error(e)}if(S.big)S.big.hour=6;S.daily=null;braceletGain(4);checkStage();save();render();toast('Hari '+S.day+' — '+S.market.event.n)}
+ expansionDay();rollMarket();try{bigDayLife()}catch(e){console.error(e)}try{bigDayStory()}catch(e){console.error(e)}try{psDay()}catch(e){console.error(e)}if(S.big)S.big.hour=6;S.daily=null;braceletGain(4);checkStage();save();render();toast('Hari '+S.day+' — '+S.market.event.n)}
 function processQueue(){while(S.queue.length){const q=S.queue[0];if(!craftBatch(q.grade,true)){S.queue.shift();log('Antrean produksi Grade '+q.grade+' batal: material/energi tidak cukup.')}else{S.queue.shift()}}}
 /* ===== bengkel ===== */
 function recipeCost(g){return Object.entries(GRADES[g].recipe).reduce((a,[m,q])=>a+MATS[m].p*q,0)}
@@ -436,6 +436,8 @@ function chatSend(npcId,text){const npc=npcById(npcId);if(!npc||!text.trim())ret
  const price=S.market.prices[grade];let reply='',intent='lain';
  const isBuyer=['buyer','boss'].includes(npc.kind),isSeller=npc.kind==='seller';
  const relFactor=1+r.v/400, share=npc.share||1;
+ const psReply=(typeof psChatHook==='function')?psChatHook(npc,text,t):null;
+ if(psReply){const fullPs=genReply(npc,'side-story',{core:psReply,seed:text.length+'ps'});S.chats[npcId].push({who:'npc',txt:fullPs});S.chats[npcId]=S.chats[npcId].slice(-60);save();return fullPs}
  /* terima/tolak tawaran pending */
  if(/^(setuju|deal|oke|ok|ya|baik|terima|sepakat|gas|boleh)\b/.test(t)&&S.pending[npcId]){const p=S.pending[npcId];intent='deal';
   if(p.side==='sell'){if((S.ammo[p.grade]||0)>=p.qty){sellAmmo(p.grade,p.qty,p.price,npc.n,share);S.stats.deals++;r.v=clamp(r.v+4,-100,100);moralShift(npc,3,'transaksi adil');reply=`Sepakat. ${p.qty} peluru Grade ${p.grade} seharga ${fmt(p.price)} per butir. Laouju sudah kutransfer, periksa gelangmu.`}else reply=`Kau bilang punya ${p.qty} Grade ${p.grade}, tapi stokmu tidak cukup. Jangan main-main denganku.`}
@@ -2003,7 +2005,7 @@ function bigStoryState(){return{v:1,deck:5,chapter:0,chapterDay:{},chapterNotifi
  side:{},sideDay:{},sideNotified:{},abilityCd:{},abilityUses:{},buffs:{},
  prediksi:null,lieScan:null,lore:[],flags:{},lastDay:0,beats:0}}
 function bigSideTotal(){const b=ensureBig();
- return Object.keys(BIG_SIDE).reduce((a,id)=>a+clamp(b.side[id]|0,0,3),0)}
+ return Object.keys(BIG_SIDE).reduce((a,id)=>a+clamp(b.side[id]|0,0,3),0)+((b.procSide&&b.procSide.stagesDone)|0)}
 function bigAbilityTotal(){const b=ensureBig();
  return Object.values(b.abilityUses).reduce((a,n)=>a+(n|0),0)}
 
@@ -2384,7 +2386,7 @@ function pgCerita(){const b=ensureBig(),mood=bigMusicMood();
  const buffs=Object.keys(b.buffs).filter(k=>b.buffs[k]>=S.day);
  let h='<div class="panel"><h2>CERITA — LEVIATHAN-IV</h2>'+bigLocArt(b.deck)+
   '<p class="mut small">Chapter <b class="gold">'+Math.min(b.chapter+1,BIG_CHAPTERS.length)+
-  '/'+BIG_CHAPTERS.length+'</b> · side story <b class="gold">'+bigSideTotal()+'/24</b> tahap · '+
+  '/'+BIG_CHAPTERS.length+'</b> · side story tokoh <b class="gold">'+bigSideTotal()+'</b> tahap (24 tetap + prosedural ribuan) · '+
   'lore <b class="gold">'+b.lore.length+'</b> · musik: '+esc(mood.name)+' · tempo '+mood.tempo+
   ' bpm · situasi '+esc(mood.situation)+'</p>'+
   '<div class="flex">'+[5,4,3,2,1].map(d=>{
@@ -2406,6 +2408,7 @@ function pgCerita(){const b=ensureBig(),mood=bigMusicMood();
  else h+='<div class="panel"><h2>CERITA UTAMA TAMAT</h2><p>Empat belas chapter selesai. '+
   'Keputusan akhir Leviathan-IV menunggu di Dashboard — reformasi, monopoli, rezim kejam, '+
   'atau rahasia gelang.</p></div>';
+ h+=psHtml();
  if(b.chapter>0)h+='<div class="panel"><h2>CHAPTER SELESAI</h2>'+
   BIG_CHAPTERS.slice(0,b.chapter).map((c,i)=>'<div class="row"><span><span class="green">✓</span> '+
    (i+1)+'. '+esc(c.title)+'</span><span class="mut">hari '+(b.chapterDay[c.id]||'?')+
@@ -2454,6 +2457,283 @@ function pgCerita(){const b=ensureBig(),mood=bigMusicMood();
   b.lore.map(l=>'<div class="row"><span>'+esc(l)+'</span></div>').join('')+'</div>';
  return h}
 
+
+/* =====================================================================
+   SIDE STORY PROSEDURAL RIBUAN — generator random matematis.
+   Cerita dirangkai dari: tokoh utama (semua NPC bernama + random) x
+   tokoh kedua x tema/konflik x benda x plot twist x lokasi kapal x
+   pola tahap (3-5 tahap) x jenis hadiah x cabang ending. Pilihan
+   akhir dilakukan lewat KETIK BEBAS ke NPC terkait (baik/keras/
+   licik/tolak), bukan tombol pilihan. Anti-ulang via signature.
+   State: S.big.procSide (migrasi save lama di ensureBig).
+   ===================================================================== */
+const PS_THEMES=[
+ {id:'keluarga',n:'Keluarga',rep:'pemulung',kw:'keluarga',conf:['anaknya berhenti pulang ke barak sejak tiga hari lalu','pasangannya menyembunyikan surat pemindahan dek','orang tuanya menolak makan karena merasa jadi beban','saudaranya menjual jatah makanan keluarga diam-diam']},
+ {id:'utang',n:'Utang',rep:'pedagang',kw:'utang',conf:['utang retribusinya dibeli penagih yang kejam','buku utangnya dipalsukan pedagang lain','ia berutang pada geng koridor dan tenggatnya besok','utang lama keluarganya ditagih ke orang yang salah']},
+ {id:'cinta',n:'Cinta',rep:'pemulung',kw:'cinta',conf:['ia mencintai orang dari dek yang tidak boleh ia dekati','surat cintanya tertukar dengan manifes kargo','kekasihnya akan dipindahkan dek tanpa pamit','ia ingin melamar tapi tidak punya apa-apa selain janji']},
+ {id:'dendam',n:'Dendam',rep:'militer',kw:'dendam',conf:['ia menyimpan dendam pada penjaga yang memukuli ayahnya','seseorang mencuri tabungan seumur hidupnya','ia dituduh mencuri padahal pelakunya orang lain','teman lamanya mengkhianatinya demi izin dagang']},
+ {id:'penyakit',n:'Penyakit',rep:'medis',kw:'sakit',conf:['paru-parunya rusak oleh spora dan obatnya langka','anaknya demam tapi antrean Dek 3 tidak bergerak','ia menyembunyikan gejala mutasi dari penjaga','obatnya ditukar dengan barang palsu di pasar']},
+ {id:'pekerjaan',n:'Pekerjaan',rep:'pemulung',kw:'kerja',conf:['ia akan dipecat karena menolak lembur tanpa upah','alat kerjanya dicuri dan ia dituduh lalai','mandornya memotong upah seluruh regu','ia ingin naik jabatan tapi tidak bisa membaca formulir']},
+ {id:'rahasia',n:'Rahasia Dek',rep:'ilmuwan',kw:'rahasia',conf:['ia menemukan pintu tanpa nomor di deknya','ia mendengar pejabat membicarakan dek keenam','arsip yang ia jaga berubah isinya semalam','ia melihat gelang lain yang masih berdenyut di tabung']},
+ {id:'monster',n:'Monster',rep:'militer',kw:'monster',conf:['monster kecil bersarang di ventilasi dekat tempat tidurnya','ia selamat dari serangan monster tapi tidak dipercaya','jaring tangkapannya dirusak makhluk bercangkang','ia mendengar ketukan dari luar lambung tiap malam']},
+ {id:'faksi',n:'Faksi',rep:'politik',kw:'faksi',conf:['dua faksi memperebutkan jalur tempat ia bekerja','ia dipaksa jadi kurir faksi yang tidak ia pilih','faksinya menuduhnya berkhianat karena gosip','ia ingin keluar dari faksi tanpa kehilangan nyawa']},
+ {id:'gelang',n:'Gelang Neuro',rep:'ilmuwan',kw:'gelang',conf:['ia bermimpi tentang gelang yang berbicara','keluarganya dulu punya subjek gelang yang hilang','ia menemukan catatan eksperimen tentang P-5094','ia takut gelangnya Xiao Yan mengendalikan pasar']},
+ {id:'masalalu',n:'Masa Lalu Kapal',rep:'politik',kw:'masa lalu',conf:['ia menyimpan foto permukaan bumi sebelum bencana','kakeknya ikut membangun Leviathan-IV dan meninggalkan pesan','ia menemukan jurnal komandan pertama yang disembunyikan','lagu lama dari permukaan terus terngiang di kepalanya']},
+ {id:'kelaparan',n:'Kelaparan',rep:'pemulung',kw:'lapar',conf:['jatah makan baraknya dipotong diam-diam','ia membagi rotinya untuk anak tetangga sampai ia sendiri pingsan','dapur komunal kehabisan stok dan antrean mulai ricuh','makanan premium Dek 3 dibuang sementara Dek 5 kelaparan']},
+ {id:'izin',n:'Izin & Birokrasi',rep:'politik',kw:'izin',conf:['izin dagangnya ditahan tanpa alasan tertulis','namanya hilang dari manifes kapal','ia butuh stempel yang hanya bisa didapat dengan suap','kartu aksesnya ditukar orang lain']},
+ {id:'pasargelap',n:'Pasar Gelap',rep:'pedagang',kw:'pasar gelap',conf:['ia ditawari barang selundupan yang terlalu bagus','informan pasar gelap mengancam membocorkan namanya','blueprint terlarang jatuh ke tangannya','ia ingin berhenti jadi kurir selundupan']},
+ {id:'kehormatan',n:'Kehormatan',rep:'militer',kw:'hormat',conf:['namanya dicemarkan gosip yang tidak benar','ia ditantang duel kehormatan di barak','medali ayahnya dijual orang lain di pasar','ia ingin membuktikan pemulung bisa dipercaya']},
+ {id:'hilang',n:'Orang Hilang',rep:'pemulung',kw:'hilang',conf:['teman sekamarnya hilang tanpa jejak','kurir muda tidak kembali dari jalur timur','seorang anak tersesat di dek yang salah','pasangannya tercatat dipindahkan tapi tidak pernah tiba']}];
+const PS_TWISTS=['ternyata pelakunya orang terdekatnya sendiri','ternyata ini jebakan untuk menguji Xiao Yan','ternyata Dek 1 diam-diam mengawasi kasus ini','ternyata benda yang dicari sudah lama ada di dekatnya','ternyata gosip kapal membesar-besarkan semuanya','ternyata ada saksi yang selama ini bungkam karena takut','ternyata tenggatnya jauh lebih dekat dari yang dikira','ternyata orang yang dituduh justru korban sebenarnya','ternyata krisis pasar membuat semua harga berubah','ternyata monster di luar lambung ikut mendengarkan','ternyata gelang Xiao Yan bereaksi aneh pada kasus ini','ternyata faksi lawan menawarkan bantuan dengan harga tersembunyi','ternyata surat lama mengubah arti seluruh masalah','ternyata anak kecil di koridor tahu jawabannya','ternyata penjaga kapal sudah lama tahu dan membiarkannya','ternyata hadiahnya bukan uang, melainkan nama baik','ternyata pilihan termudah adalah yang paling kejam','ternyata masa lalu Xiao Yan ikut terseret di dalamnya'];
+const PS_PATTERNS=[['chat','serah','pilih'],['chat','bayar','pilih'],['chat','tunggu','pilih'],['kunjungi','chat','pilih'],['chat','hubungan','pilih'],['chat','serah','chat','pilih'],['chat','bayar','tunggu','pilih'],['kunjungi','serah','chat','pilih'],['chat','tunggu','serah','pilih'],['hubungan','chat','bayar','pilih'],['chat','serah','tunggu','chat','pilih'],['kunjungi','chat','bayar','tunggu','pilih'],['chat','hubungan','serah','tunggu','pilih'],['chat','bayar','chat','serah','pilih']];
+const PS_TITLE_T=['{tema}: {benda} di {loc}','{benda} yang Hilang dari {loc}','Urusan {tema} {npc}','{tema} di Perut Besi','Jejak {benda}','{npc} dan {tema} yang Belum Selesai'];
+const PS_OPEN=['{npc} menemuimu dengan wajah yang tidak bisa menyembunyikan masalah. {konflik}.','Di {loc}, {npc} berbisik pelan: {konflik}. Ia tidak tahu harus minta tolong ke siapa lagi.','{npc} sudah lama menahan cerita ini sendirian: {konflik}. Nama Xiao Yan disebut orang-orang sebagai pemulung yang bisa dipercaya — atau ditakuti.','Kabar tentang {npc} sampai ke telingamu sebelum ia sendiri berani bicara: {konflik}.'];
+const PS_STAGE_TXT={
+ chat:['{npc} ingin bicara langsung soal {tema} ini. Temui ia di menu Jaringan dan ketik kalimatmu — sebut kata "{kw}" atau katakan kau siap mendengarkan ceritanya.','Bagian ini hanya bisa dibuka dengan obrolan. Chat {npc} dan singgung soal {kw}; ia akan menilai dari caramu bicara.'],
+ serah:['Untuk melanjutkan, {npc} membutuhkan {qty}× {benda}. Serahkan lewat chat dengan mengetik "ini barangnya" atau tombol di panel ini.','{npc} berkata pelan: tanpa {qty}× {benda}, urusan {tema} ini tidak akan bergerak. Bawakan untuknya.'],
+ bayar:['Masalah ini butuh {amt} Laouju untuk diselesaikan — bukan suap, kata {npc}, melainkan biaya yang tidak bisa ditawar. Ketik "aku bayar" di chat atau pakai tombol panel.','{npc} menatap saldo retribusinya sendiri lalu menggeleng. Dibutuhkan {amt} Laouju; kalau kau yang menanggungnya, ia akan mengingatnya seumur hidup.'],
+ tunggu:['Tidak semua hal bisa dipaksa hari ini. {npc} memintamu menunggu sampai hari ke-{until}, lalu kembali bicara padanya.','{npc} butuh waktu: kabar dari {loc} baru tiba hari ke-{until}. Datang lagi sesudah itu dan ketik "lanjut".'],
+ hubungan:['{npc} belum cukup percaya untuk membuka bagian ini. Bangun hubungan sampai {need} lewat chat, transaksi adil, atau menolongnya, lalu singgung lagi soal {kw}.','Rahasia {tema} ini hanya dibuka untuk orang yang benar-benar dikenal {npc}. Hubungan kalian harus mencapai {need}.'],
+ kunjungi:['Jejak berikutnya ada di {loc}. Pergi ke sana lewat menu Kapal, lalu kembali ke panel ini atau chat {npc} dengan kata "lanjut".','{npc} menunjuk peta kapal: jawabannya ada di {loc}. Datangi lokasi itu dulu.'],
+ pilih:['Saatnya menentukan akhir cerita ini. Chat {npc} dan ketik pilihanmu dengan kalimatmu sendiri: jalan baik (tolong/jujur/damai), jalan keras (ancam/paksa), jalan licik (tipu/peras), atau tolak dan abaikan. Setiap jalan mengubah hubungan, reputasi, dan moralitasnya.','{npc} menatapmu menunggu keputusan. Ketik langsung ke dia: kau akan menolong dengan jujur, memaksa dengan ancaman, menipu demi untung, atau menolak urusan ini. Kapal akan mengingat pilihanmu.']};
+const PS_END={
+ baik:['Kau memilih jalan yang bersih. {npc} menangis lega di {loc}; masalah {tema} itu selesai tanpa ada yang dikorbankan. Namamu disebut dengan hormat di koridor.','Dengan kejujuran dan kesabaran, urusan {tema} {npc} berakhir damai. Ia bersumpah tidak akan melupakan pemulung yang menolong tanpa pamrih.'],
+ keras:['Ancamanmu bekerja — terlalu baik. Masalah {tema} {npc} selesai hari itu juga, tapi tatapan orang-orang di {loc} berubah: Xiao Yan ditakuti sekarang.','Kau memaksa jalan keluar dengan kekerasan kata. {npc} menurut, masalah selesai, dan sesuatu di dalam dirinya retak. Dendam mulai tumbuh.'],
+ licik:['Tipu muslihatmu menghasilkan untung paling besar dari urusan {tema} ini. {npc} baru sadar belakangan — dan kesadaran itu berubah jadi dendam yang dingin.','Kau memeras keadaan dengan licik. Laouju bertambah, tapi gosip di {loc} mulai menyebut namamu dengan nada yang berbeda.'],
+ tolak:['Kau menolak urusan {tema} {npc}. Ia mengangguk pelan dan pergi. Masalah itu tidak selesai — ia hanya berpindah menjadi beban orang lain, dan namamu ikut tercatat.','Kau mengabaikannya. Di Leviathan-IV, yang diabaikan tidak hilang; ia membusuk. {npc} tidak akan meminta tolong padamu lagi.']};
+function psObjects(){const o=[];
+ for(const k in MATS)o.push({kind:'inv',key:k,n:MATS[k].n});
+ for(const k in FOODS)o.push({kind:'food',key:k,n:FOODS[k].n});
+ for(let g=1;g<=3;g++)o.push({kind:'ammo',key:g,n:'Peluru Grade '+g});
+ o.push({kind:'scrap',key:'scrap',n:'Rongsokan'});
+ o.push({kind:'dokumen',key:'dokumen',n:'Dokumen Bermeterai'});
+ o.push({kind:'surat',key:'surat',n:'Surat Lama'});
+ o.push({kind:'kunci',key:'kunci',n:'Kunci Manual Tua'});
+ return o}
+function psState(){if(!S.big||typeof S.big!=='object')S.big={};const b=S.big;
+ if(!b.procSide||typeof b.procSide!=='object')b.procSide={};
+ const p=b.procSide,d={active:[],offers:[],done:[],seen:{},seq:0,completed:0,stagesDone:0,lastGenDay:0};
+ for(const k in d)if(p[k]===undefined)p[k]=d[k];
+ if(!Array.isArray(p.active))p.active=[];if(!Array.isArray(p.offers))p.offers=[];
+ if(!Array.isArray(p.done))p.done=[];if(!p.seen||typeof p.seen!=='object')p.seen={};
+ return p}
+function psCombo(){const actors=Math.max(30,allNPCs().length);
+ const conflicts=PS_THEMES.reduce((a,t)=>a+t.conf.length,0);
+ const parts=[actors,actors-1,conflicts,psObjects().length,PS_TWISTS.length,
+  (typeof LOCATIONS!=='undefined'?LOCATIONS.length:30),PS_PATTERNS.length,6,4];
+ return{parts,total:parts.reduce((a,x)=>a*x,1),
+  label:parts.join(' × ')}}
+function psFill(txt,st){return txt.replace(/\{npc\}/g,st.npcName).replace(/\{other\}/g,st.otherName)
+ .replace(/\{tema\}/g,st.themeName.toLowerCase()).replace(/\{konflik\}/g,st.conflict)
+ .replace(/\{benda\}/g,st.objName).replace(/\{loc\}/g,st.locName)
+ .replace(/\{kw\}/g,st.kw).replace(/\{qty\}/g,st.curQty||'')
+ .replace(/\{amt\}/g,st.curAmt||'').replace(/\{until\}/g,st.curUntil||'')
+ .replace(/\{need\}/g,st.curNeed||'')}
+function psAccessibleLocs(){return LOCATIONS.filter(l=>l.dek>=4||(S.access&&S.access[l.dek]))}
+function genProcSide(actorOpt){const p=psState();const npcs=allNPCs();
+ if(!npcs.length)return null;
+ for(let attempt=0;attempt<24;attempt++){
+  const actor=actorOpt||pick(npcs);
+  const others=npcs.filter(n=>n.id!==actor.id);
+  const other=others.length?pick(others):actor;
+  const theme=pick(PS_THEMES),confIdx=RI(0,theme.conf.length-1);
+  const obj=pick(psObjects()),twistIdx=RI(0,PS_TWISTS.length-1);
+  const loc=pick(LOCATIONS),patternIdx=RI(0,PS_PATTERNS.length-1);
+  const rewardKind=RI(0,5);
+  const sig=[theme.id,actor.id,other.id,confIdx,obj.n,twistIdx,loc.id,patternIdx].join('|');
+  if(p.seen[sig])continue;
+  p.seen[sig]=S.day;
+  const scale=1+(5-(actor.dek||5))*.7+(S.stage||1)*.35+Math.min((S.day||1)/140,1);
+  const st={id:'ps'+(++p.seq),sig,actorId:actor.id,npcName:actor.n,otherId:other.id,
+   otherName:other.n,themeId:theme.id,themeName:theme.n,rep:theme.rep,kw:theme.kw,
+   conflict:theme.conf[confIdx],objName:obj.n,twist:PS_TWISTS[twistIdx],
+   locId:loc.id,locName:loc.n,dek:actor.dek||5,stage:0,createdDay:S.day,
+   nextDay:S.day,rewardKind,branch:null,
+   rewardLaouju:Math.round(RI(8,34)*scale),title:'',open:'',stages:[]};
+  st.title=psFill(pick(PS_TITLE_T),st);st.title=st.title.charAt(0).toUpperCase()+st.title.slice(1);
+  st.open=psFill(pick(PS_OPEN),st)+' Kabar buruknya: '+st.twist+'.';
+  const pattern=PS_PATTERNS[patternIdx];
+  st.stages=pattern.map((type,i)=>{
+   const sg={type,title:'Tahap '+(i+1)+'/'+pattern.length+' — '+
+    {chat:'Bicara Langsung',serah:'Serahkan Barang',bayar:'Tanggung Biaya',
+     tunggu:'Menunggu Kabar',hubungan:'Bangun Kepercayaan',kunjungi:'Datangi Lokasi',
+     pilih:'Keputusan Akhir'}[type],text:'',req:{}};
+   if(type==='serah'){const deliverable=psObjects().filter(o=>['inv','food','ammo','scrap'].includes(o.kind));
+    const o=pick(deliverable);sg.req={kind:o.kind,key:o.key,n:o.n,
+     qty:o.kind==='ammo'?RI(10,40):RI(3,14)};st.curQty=sg.req.qty;st.objName=o.n}
+   if(type==='bayar'){sg.req={amt:Math.round(RI(6,42)*scale)};st.curAmt=sg.req.amt}
+   if(type==='tunggu'){sg.req={days:RI(1,3)}}
+   if(type==='hubungan'){sg.req={need:clamp(Math.round(rel(actor.id).v)+RI(6,18),10,72)};st.curNeed=sg.req.need}
+   if(type==='kunjungi'){const al=psAccessibleLocs();const l=al.length?pick(al):loc;
+    sg.req={locId:l.id,locName:l.n};st.locName=l.n}
+   sg.text=psFill(pick(PS_STAGE_TXT[type]),st);
+   return sg});
+  return st}
+ return null}
+function psEnsureOffers(){const p=psState();
+ p.offers=p.offers.filter(o=>npcById(o.actorId)&&S.day-o.createdDay<7);
+ if(p.offers.length<3&&p.lastGenDay!==S.day){p.lastGenDay=S.day;
+  while(p.offers.length<3){const st=genProcSide();if(!st)break;p.offers.push(st)}}
+ return p}
+function psAccept(id){const p=psState();const i=p.offers.findIndex(o=>o.id===id);
+ if(i<0){toast('Cerita itu sudah tidak tersedia');return false}
+ if(p.active.length>=3){toast('Maksimal 3 side story prosedural aktif. Selesaikan dulu salah satunya.');return false}
+ const st=p.offers.splice(i,1)[0];st.acceptedDay=S.day;st.nextDay=S.day;
+ // tahap tunggu dihitung sejak diterima
+ st.stages.forEach(sg=>{if(sg.type==='tunggu')sg.req.untilDay=S.day+sg.req.days});
+ p.active.push(st);log('SIDE STORY BARU: "'+st.title+'" — '+st.open);
+ toast('Side story diterima: '+st.title);save();render();return true}
+function psAbandon(id){const p=psState();const i=p.active.findIndex(o=>o.id===id);
+ if(i<0)return false;const st=p.active.splice(i,1)[0];
+ const npc=npcById(st.actorId);if(npc){rel(npc.id).v=clamp(rel(npc.id).v-5,-100,100);
+  moralShift(npc,-6,'ceritanya ditinggalkan pemain')}
+ log('Saya meninggalkan side story "'+st.title+'" di tengah jalan. '+st.npcName+' tidak akan melupakannya.');
+ save();render();return true}
+function psReqText(st){const sg=st.stages[st.stage];if(!sg)return'Selesai';
+ if(S.day<st.nextDay)return'Jeda cerita — tahap berikutnya terbuka hari ke-'+st.nextDay+' (progres sangat lambat, hubungan butuh waktu).';
+ switch(sg.type){
+  case 'chat':return'Chat '+st.npcName+' di Jaringan, sebut "'+st.kw+'" atau katakan kau mendengarkan ceritanya.';
+  case 'serah':return'Serahkan '+sg.req.qty+'× '+sg.req.n+' (punya '+psHave(sg.req)+') — ketik "ini barangnya" ke '+st.npcName+' atau tombol panel.';
+  case 'bayar':return'Tanggung '+fmt(sg.req.amt)+' Laouju (saldo '+fmt(S.laouju)+') — ketik "aku bayar" ke '+st.npcName+' atau tombol panel.';
+  case 'tunggu':return'Menunggu kabar sampai hari ke-'+(sg.req.untilDay||S.day)+' (sekarang hari '+S.day+'), lalu chat "lanjut".';
+  case 'hubungan':return'Hubungan dengan '+st.npcName+' harus '+sg.req.need+' (sekarang '+Math.round(rel(st.actorId).v)+').';
+  case 'kunjungi':return'Datangi '+sg.req.locName+' lewat menu Kapal (sekarang di '+bigHere().n+').';
+  case 'pilih':return'Keputusan akhir lewat ketik bebas ke '+st.npcName+': baik/jujur, ancam/paksa, tipu/peras, atau tolak.';
+  default:return''}}
+function psHave(req){if(req.kind==='inv')return S.inv[req.key]||0;
+ if(req.kind==='food')return S.food[req.key]||0;
+ if(req.kind==='ammo')return S.ammo[req.key]||0;
+ if(req.kind==='scrap')return S.scrap||0;return 0}
+function psConsume(req){if(psHave(req)<req.qty)return false;
+ if(req.kind==='inv')S.inv[req.key]-=req.qty;
+ else if(req.kind==='food')S.food[req.key]-=req.qty;
+ else if(req.kind==='ammo')S.ammo[req.key]-=req.qty;
+ else if(req.kind==='scrap')S.scrap-=req.qty;
+ return true}
+function psAdvance(st,branch){const p=psState();const sg=st.stages[st.stage];
+ if(!sg)return{ok:false,msg:'Cerita ini sudah selesai.'};
+ if(S.day<st.nextDay)return{ok:false,msg:'"'+st.npcName+' menatapmu lelah. "Besok saja, Xiao Yan. Cerita ini butuh napas — kembali hari ke-'+st.nextDay+'."'};
+ const npc=npcById(st.actorId)||{id:st.actorId,n:st.npcName};
+ if(sg.type==='serah'&&!psConsume(sg.req))
+  return{ok:false,msg:'"Kau belum membawa '+sg.req.qty+'× '+sg.req.n+' yang kubutuhkan," kata '+st.npcName+'. "Bawakan dulu, baru kita lanjutkan."'};
+ if(sg.type==='bayar'){if(S.laouju<sg.req.amt)
+   return{ok:false,msg:'Saldomu '+fmt(S.laouju)+' Laouju, belum cukup untuk menanggung '+fmt(sg.req.amt)+' Laouju urusan ini.'};
+  tx(-sg.req.amt,st.npcName,'Biaya side story: '+st.title)}
+ if(sg.type==='tunggu'&&S.day<(sg.req.untilDay||S.day))
+  return{ok:false,msg:'"Kabarnya belum tiba," kata '+st.npcName+'. "Tunggu sampai hari ke-'+sg.req.untilDay+'."'};
+ if(sg.type==='hubungan'&&rel(st.actorId).v<sg.req.need)
+  return{ok:false,msg:st.npcName+' belum cukup percaya padamu (hubungan '+Math.round(rel(st.actorId).v)+'/'+sg.req.need+'). Bangun dulu kepercayaan itu.'};
+ if(sg.type==='kunjungi'&&ensureBig().loc!==sg.req.locId)
+  return{ok:false,msg:'Jejaknya ada di '+sg.req.locName+', bukan di sini. Pergi ke sana lewat menu Kapal.'};
+ if(sg.type==='pilih'&&!branch)
+  return{ok:false,msg:'Keputusan akhir harus kau ketik sendiri ke '+st.npcName+': jalan baik, keras, licik, atau tolak.'};
+ st.stage++;p.stagesDone++;
+ if(st.stage<st.stages.length){st.nextDay=S.day+1;
+  rel(st.actorId).v=clamp(rel(st.actorId).v+2,-100,100);
+  const msg='"Terima kasih, Xiao Yan. Tapi ini belum selesai." '+st.npcName+
+   ' menunjuk tahap berikutnya: '+st.stages[st.stage].title+'. Kembali besok (hari ke-'+st.nextDay+') agar cerita ini bernapas.';
+  log('SIDE STORY "'+st.title+'" maju ke tahap '+(st.stage+1)+'/'+st.stages.length+'.');
+  save();return{ok:true,msg}}
+ // ending bercabang
+ st.branch=branch||'baik';st.doneDay=S.day;
+ p.active=p.active.filter(x=>x.id!==st.id);
+ p.done.unshift({id:st.id,title:st.title,npcName:st.npcName,branch:st.branch,day:S.day});
+ p.done=p.done.slice(0,60);p.completed++;
+ const endTxt=psFill(pick(PS_END[st.branch]),st);
+ let rewardTxt='';
+ if(st.branch==='baik'){tx(st.rewardLaouju,st.npcName,'Hadiah side story: '+st.title);
+  S.rep[st.rep]=(S.rep[st.rep]||0)+2;rel(st.actorId).v=clamp(rel(st.actorId).v+10,-100,100);
+  karma(4);moralShift(npc,14,'ditolong dengan jujur dalam ceritanya');
+  rewardTxt=' Hadiah '+fmt(st.rewardLaouju)+' Laouju, reputasi '+st.rep+' +2, hubungan menguat.'}
+ else if(st.branch==='keras'){const gain=Math.round(st.rewardLaouju*1.4);
+  tx(gain,st.npcName,'Hasil paksaan side story: '+st.title);
+  S.rep.militer=(S.rep.militer||0)+2;rel(st.actorId).v=clamp(rel(st.actorId).v-12,-100,100);
+  karma(-5);moralShift(npc,-20,'dipaksa dalam ceritanya sendiri');
+  rewardTxt=' Kau mendapat '+fmt(gain)+' Laouju, tapi dendam '+st.npcName+' tumbuh.'}
+ else if(st.branch==='licik'){const gain=Math.round(st.rewardLaouju*1.8);
+  tx(gain,st.npcName,'Hasil tipu muslihat side story: '+st.title);
+  S.rep.pedagang=(S.rep.pedagang||0)+1;rel(st.actorId).v=clamp(rel(st.actorId).v-16,-100,100);
+  karma(-7);moralShift(npc,-26,'ditipu dalam ceritanya sendiri');
+  rewardTxt=' Untung terbesar '+fmt(gain)+' Laouju — dan dendam paling dingin.'}
+ else{rel(st.actorId).v=clamp(rel(st.actorId).v-8,-100,100);karma(-2);
+  moralShift(npc,-10,'diabaikan saat meminta tolong');
+  rewardTxt=' Tidak ada hadiah. Hanya jarak yang bertambah.'}
+ if(st.rewardKind===3&&st.branch==='baik'){S.inv.besi=(S.inv.besi||0)+4;rewardTxt+=' Ia juga menyelipkan 4 Besi Rongsokan.'}
+ if(st.rewardKind===4&&st.branch==='baik'){S.food.rotiPutih=(S.food.rotiPutih||0)+1;rewardTxt+=' Plus Roti Putih hangat.'}
+ log('SIDE STORY SELESAI ('+st.branch+'): "'+st.title+'" — '+endTxt);
+ toast('Side story selesai: '+st.title+' ('+st.branch+')');
+ save();return{ok:true,msg:endTxt+rewardTxt}}
+function psAdvanceBtn(id){const p=psState();const st=p.active.find(x=>x.id===id);
+ if(!st)return;const r=psAdvance(st,null);toast(r.msg.slice(0,180));log(r.msg);save();render()}
+function psChatHook(npc,text,t){const p=psState();
+ const st=p.active.find(x=>x.actorId===npc.id);
+ if(st){const sg=st.stages[st.stage];
+  if(sg&&sg.type==='pilih'){
+   let branch=null;
+   if(/(tolak|abaikan|bukan urusan|pergi saja|tidak mau bantu)/.test(t))branch='tolak';
+   else if(/(ancam|paksa|keras|hajar|takut|tekan dia)/.test(t))branch='keras';
+   else if(/(tipu|licik|bohong|manipulasi|peras|akali)/.test(t))branch='licik';
+   else if(/(baik|jujur|tolong|damai|maafkan|bantu.*(selesai|baik)|selesaikan dengan baik)/.test(t))branch='baik';
+   if(branch)return psAdvance(st,branch).msg;
+   if(/(cerita|masalah|lanjut|keputusan)/.test(t))
+    return psReqText(st)+' Ketik pilihanmu dengan kalimatmu sendiri.'}
+  else if(sg&&sg.type==='serah'&&/(serah|ini barangnya|ini pelurunya|ini makanannya|ambil ini|kubawa|ini untukmu)/.test(t))
+   return psAdvance(st,null).msg;
+  else if(sg&&sg.type==='bayar'&&/(bayar|lunasi|ini uangnya|kutanggung|kubayar)/.test(t))
+   return psAdvance(st,null).msg;
+  else if(sg&&(t.includes(st.kw)||/(cerita|masalahmu|lanjut|dengarkan|aku bantu|sudah kubantu|bagaimana kelanjutannya)/.test(t)))
+   return psAdvance(st,null).msg}
+ const offer=p.offers.find(o=>o.actorId===npc.id);
+ if(offer&&/(terima|ambil|siap|aku bantu|kubantu)/.test(t)&&/(cerita|tugas|masalah|bantu|terima)/.test(t)){
+  if(p.active.length>=3)return'"Kau sudah memegang tiga cerita orang lain, Xiao Yan. Selesaikan dulu, baru ambil urusanku."';
+  psAccept(offer.id);
+  return'"Benarkah? Terima kasih." '+npc.n+' menceritakan semuanya: '+offer.open+
+   ' Tahap pertama: '+offer.stages[0].title+'. Lihat panel Cerita untuk syaratnya — dan ingat, ini perjalanan berhari-hari, bukan urusan sekali klik.'}
+ if(/(ada cerita|ada masalah|ada tugas|masalahmu|ceritakan masalah|perlu bantuan|bantu apa|punya cerita)/.test(t)){
+  if(offer)return'"Ceritaku masih menunggu, Xiao Yan: '+offer.title+'. '+offer.open+
+   ' Ketik \\"aku terima ceritanya\\" kalau kau siap, atau terima di menu Cerita."';
+  const st2=genProcSide(npc);
+  if(!st2)return'"Hari ini aku tidak punya cerita baru untukmu. Kapal ini sudah cukup bercerita."';
+  p.offers.push(st2);save();
+  return npc.n+' menurunkan suara. "'+st2.open+' Judulnya kalau ditulis di papan koridor: '+st2.title+
+   '. Ketik \\"aku terima ceritanya\\" untuk mengambilnya, atau terima di menu Cerita. Tapi jangan janji kalau tidak sanggup — cerita ini '+st2.stages.length+' tahap."'}
+ return null}
+function psDay(){const p=psState();psEnsureOffers();
+ for(const st of p.active){const sg=st.stages[st.stage];
+  if(sg&&sg.type==='tunggu'&&S.day>=(sg.req.untilDay||0)&&st.nextDay<=S.day)
+   log('SIDE STORY: kabar untuk "'+st.title+'" sudah tiba. Bicara lagi dengan '+st.npcName+'.')}
+ if(p.offers.length&&Math.random()<.3){const o=pick(p.offers);
+  log('Di koridor, orang-orang membicarakan '+o.npcName+': "'+o.title+'" masih menunggu seseorang yang mau mendengarkan.')}}
+function psHtml(){const p=psEnsureOffers();const combo=psCombo();
+ let h='<div class="panel"><h2>SIDE STORY PROSEDURAL — RIBUAN CERITA HIDUP</h2>'+
+  '<p class="mut small">Bukan daftar tetap: setiap cerita dirangkai random matematis dari tokoh (semua NPC bernama + random) × tokoh kedua × tema/konflik × benda × plot twist × lokasi kapal × pola tahap × hadiah × cabang ending = '+
+  '<b class="gold">'+fmtBig(combo.total)+'</b> kombinasi ('+combo.label+'). '+
+  'Selesai: <b class="gold">'+p.completed+'</b> cerita · tahap selesai '+p.stagesDone+
+  ' · aktif '+p.active.length+'/3. Pilihan akhir lewat ketik bebas ke NPC-nya. '+
+  'Anti-ulang: cerita yang sama tidak akan muncul lagi.</p>';
+ if(p.active.length)h+='<h3>Cerita Aktif</h3>'+p.active.map(st=>{
+  const sg=st.stages[st.stage];
+  return '<div class="card"><h3>'+esc(st.title)+'</h3>'+
+   '<div class="mut small">'+esc(st.themeName)+' · tokoh '+esc(st.npcName)+' · bersama '+esc(st.otherName)+
+   ' · '+esc(st.locName)+' · tahap '+(st.stage+1)+'/'+st.stages.length+'</div>'+
+   '<p class="small">'+esc(st.open)+'</p>'+
+   (sg?'<p class="small"><b>'+esc(sg.title)+':</b> '+esc(sg.text)+'</p>'+
+    '<p class="small holo">'+esc(psReqText(st))+'</p>':'')+
+   '<div class="flex"><button class="holo" onclick="chatNpc=\''+st.actorId+'\';go(\'jaringan\')">Chat '+esc(st.npcName)+'</button>'+
+   (sg&&sg.type!=='pilih'&&sg.type!=='chat'?'<button class="gold" onclick="psAdvanceBtn(\''+st.id+'\')">Selesaikan Tahap Ini</button>':'')+
+   '<button class="danger" onclick="psAbandon(\''+st.id+'\')">Tinggalkan Cerita</button></div></div>'}).join('');
+ h+='<h3>Cerita yang Menunggu di Kapal</h3>';
+ if(p.offers.length)h+='<div class="grid">'+p.offers.map(o=>
+  '<div class="card"><h3>'+esc(o.title)+'</h3><div class="mut small">'+esc(o.themeName)+
+  ' · '+esc(o.npcName)+' · '+esc(o.locName)+' · '+o.stages.length+' tahap · hadiah ±'+
+  fmt(o.rewardLaouju)+' Laouju</div><p class="small">'+esc(o.open)+'</p>'+
+  '<button class="gold" onclick="psAccept(\''+o.id+'\')">Ambil Cerita Ini</button></div>').join('')+'</div>';
+ else h+='<p class="mut small">Belum ada cerita baru hari ini. Tanya NPC di Jaringan: ketik "ada masalah?" — atau tunggu besok, kapal selalu melahirkan cerita.</p>';
+ if(p.done.length)h+='<h3>Arsip Cerita Selesai ('+p.completed+')</h3>'+
+  p.done.slice(0,12).map(d=>'<div class="row"><span>✓ '+esc(d.title)+' — '+esc(d.npcName)+
+   '</span><span class="mut">ending '+esc(d.branch)+' · hari '+d.day+'</span></div>').join('');
+ return h+'</div>'}
+
 /* ringkasan konten untuk QA / integrasi */
 const BIG_COUNTS={chapters:BIG_CHAPTERS.length,
  sideStories:Object.keys(BIG_SIDE).length,
@@ -2476,6 +2756,7 @@ function ensureBig(){if(!S.big||typeof S.big!=='object')S.big={};
  if(typeof S.big.hour!=='number'||isNaN(S.big.hour))S.big.hour=6;
  if(!LOCATIONS.find(l=>l.id===S.big.loc))S.big.loc='d5-koridor';
  if(S.big.daySeen!==S.day){S.big.daySeen=S.day;S.big.done={}}
+ if(typeof psState==='function')psState();
  return S.big}
 function bigCombo(){const loc=LOCATIONS.length,npc=Math.max(30,allNPCs().length);
  return{map:loc*18*npc*7,life:8*8*6*7*6*5*4,story:BIG_CHAPTERS.length*24*8*5*6,
@@ -2504,7 +2785,7 @@ function render(){ensureBig();audioInit;$('#hud').innerHTML=`<span class="chip">
 function go(p){S.page=p;sfx.click();save();render();window.scrollTo(0,0)}
 function toggleMusic(){audioInit();musicOn?stopMusic():startMusic();render()}
 function pgDashboard(){return `<div class="panel"><h2>DASHBOARD — DEK 5</h2>
- <p class="gold"><b>BIG UPDATE v2:</b> peta kapal 5 dek yang bisa dijelajahi, jam & jadwal NPC, keluarga & perusahaan, perang faksi, boss monster berkala, chapter cerita, dan kemampuan aktif gelang — buka menu <b>Kapal</b>, <b>Hidup</b>, dan <b>Cerita</b>.</p><p>Saya <b>Xiao Yan (P-5094)</b>, pemulung Dek 5 dengan Gelang Neuro-Laouju di otak saya. Saldo <b class="gold">${fmt(S.laouju)} Laouju</b>, retribusi <b class="red">5/hari</b>. Gagal bayar = Financial Collapse.</p>
+ <p class="gold"><b>BIG UPDATE v2:</b> peta kapal 5 dek yang bisa dijelajahi, jam & jadwal NPC, keluarga & perusahaan, perang faksi, boss monster berkala, chapter cerita, side story prosedural ribuan, dan kemampuan aktif gelang — buka menu <b>Kapal</b>, <b>Hidup</b>, dan <b>Cerita</b>.</p><p>Saya <b>Xiao Yan (P-5094)</b>, pemulung Dek 5 dengan Gelang Neuro-Laouju di otak saya. Saldo <b class="gold">${fmt(S.laouju)} Laouju</b>, retribusi <b class="red">5/hari</b>. Gagal bayar = Financial Collapse.</p>
  <p class="mut">Ini bukan game klik biasa: <b>ketik bebas ke NPC</b> di menu Jaringan — tawar harga dengan kalimatmu sendiri, mengeluh, menolong, mengancam, bahkan mencuri. NPC lahir, mati, hilang, mengingat, bergosip, dan bisa berubah jadi penjahat atau sekutu karena perlakuanmu. Pasar hidup dan bisa krisis. Progres sangat lambat: Sovereign adalah perjalanan ratusan hari.</p>
  <div class="flex"><button class="gold" onclick="actJob()">Pekerjaan Harian (energi 20)</button><button onclick="sellScrap()">Jual Rongsokan (${S.scrap})</button>
  <button onclick="actRest()">Istirahat</button><button onclick="actDrink()">Minum (1)</button><button onclick="actShower()">Mandi (2)</button><button onclick="actToilet()">Ke Toilet</button>
@@ -2818,7 +3099,7 @@ function pgSistem(){return `<div class="panel"><h2>SISTEM</h2>
  <h3>Gelang Neuro-Laouju</h3><p class="mut">Level ${S.bracelet.level}/10 · XP ${Math.round(S.bracelet.xp)}/${S.bracelet.level*120}. Gelang berevolusi dari aktivitasmu dan menyimpan rahasia tentang eksperimen pengendalian populasi kapal. Upgrade tersedia:</p>
  <div class="flex"><button onclick="braceletUp('presisi')">Presisi+ (300)</button><button onclick="braceletUp('pasar')">Analisis Pasar (800)</button><button onclick="braceletUp('perisai')">Perisai Saraf (2000)</button></div>
  <p class="small mut">Terpasang: ${S.bracelet.upgrades.join(', ')||'belum ada'}</p>
- <h3>Dunia Hidup — Ruang Kombinasi</h3><p class="mut small">${(()=>{const c=comboStats();return `Dialog NPC: ${c.openers} pembuka × ${c.cores} isi × ${c.tails} penutup × ${VOICES.length} gaya bicara × ${c.emotions} emosi × ${c.contexts} konteks × ${c.traits} sifat = <b class="gold">${fmtBig(c.dialog)}</b> kombinasi.<br>Event dunia: ${c.evParts.join(' × ')} = <b class="gold">${fmtBig(c.event)}</b> kombinasi. Setiap NPC juga punya 8 sifat + penampilan unik dari seed-nya sendiri.<br>Expansion prosedural: <b class="gold">${fmtBig(expansionCombo().total)}</b> kombinasi kontrak/lelang/blueprint/ekspedisi.<br>Big Update v2 (peta/jadwal/relasi/perusahaan/perang/boss/cerita): <b class=\"gold\">${fmtBig(bigCombo().total)}</b> kombinasi keadaan.`})()}</p>
+ <h3>Dunia Hidup — Ruang Kombinasi</h3><p class="mut small">${(()=>{const c=comboStats();return `Dialog NPC: ${c.openers} pembuka × ${c.cores} isi × ${c.tails} penutup × ${VOICES.length} gaya bicara × ${c.emotions} emosi × ${c.contexts} konteks × ${c.traits} sifat = <b class="gold">${fmtBig(c.dialog)}</b> kombinasi.<br>Event dunia: ${c.evParts.join(' × ')} = <b class="gold">${fmtBig(c.event)}</b> kombinasi. Setiap NPC juga punya 8 sifat + penampilan unik dari seed-nya sendiri.<br>Expansion prosedural: <b class="gold">${fmtBig(expansionCombo().total)}</b> kombinasi kontrak/lelang/blueprint/ekspedisi.<br>Big Update v2 (peta/jadwal/relasi/perusahaan/perang/boss/cerita): <b class=\"gold\">${fmtBig(bigCombo().total)}</b> kombinasi keadaan.<br>Side story prosedural: ${psCombo().label} = <b class=\"gold\">${fmtBig(psCombo().total)}</b> kombinasi cerita (tokoh × tokoh kedua × konflik × benda × twist × lokasi × pola tahap × hadiah × ending).`})()}</p>
  <h3>Kredit</h3><p class="mut">LEVIATHAN-IV: PENGUASA PELURU oleh <b>Khalid Talal Muhammad Zain Al-Ghunaim</b>, Corinth Interactive. Dukungan: corinthinteractive@gmail.com</p></div>`}
 function braceletUp(k){const cost={presisi:300,pasar:800,perisai:2000}[k];if(S.bracelet.upgrades.includes(k)){toast('Sudah terpasang');return}
  if(S.laouju<cost){toast('Butuh '+cost);return}tx(-cost,'Gelang Neuro-Laouju','Upgrade '+k);S.bracelet.upgrades.push(k);if(k==='presisi')S.craftSkill+=2;save();render()}
