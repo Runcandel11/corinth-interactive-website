@@ -199,7 +199,7 @@ function endDay(){if(S.over)return;S.day++;S.soldToday={};log(narr('day'));
  if(k>40&&Math.random()<.4){log('Kebaikan saya berbuah: warga Dek 5 diam-diam menjaga kios dan jalur saya.');S.rep.pemulung+=2}
  // NPC berubah karena moral
  S.pop.filter(p=>p.alive).forEach(p=>{const rr=rel(p.id);if(rr.grudge>60&&Math.random()<.2)moralShift(p,-15,'dendam menumpuk');if(rr.loyal>60&&Math.random()<.2)moralShift(p,15,'loyalitas tumbuh')});
- expansionDay();rollMarket();S.daily=null;braceletGain(4);checkStage();save();render();toast('Hari '+S.day+' — '+S.market.event.n)}
+ expansionDay();rollMarket();try{bigDayLife()}catch(e){console.error(e)}try{bigDayStory()}catch(e){console.error(e)}if(S.big)S.big.hour=6;S.daily=null;braceletGain(4);checkStage();save();render();toast('Hari '+S.day+' — '+S.market.event.n)}
 function processQueue(){while(S.queue.length){const q=S.queue[0];if(!craftBatch(q.grade,true)){S.queue.shift();log('Antrean produksi Grade '+q.grade+' batal: material/energi tidak cukup.')}else{S.queue.shift()}}}
 /* ===== bengkel ===== */
 function recipeCost(g){return Object.entries(GRADES[g].recipe).reduce((a,[m,q])=>a+MATS[m].p*q,0)}
@@ -591,11 +591,1901 @@ function startMusic(){audioInit();if(!AC||musicOn)return;musicOn=true;musGain=AC
  const mech=()=>{if(!musicOn)return;const t=AC.currentTime,buf=AC.createBuffer(1,AC.sampleRate*.04,AC.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);const src=AC.createBufferSource();src.buffer=buf;const fl=AC.createBiquadFilter();fl.type='bandpass';fl.frequency.value=1800;const g=AC.createGain();g.gain.value=.05+tension()*.05;src.connect(fl).connect(g).connect(musGain);src.start(t);musicTimers.push(setTimeout(mech,tension()>.5?500:1000))};
  sonar();melody();mech();log('Lagu kapal mengalun: drone lambung, sonar berkala, melodi minor di kejauhan.')}
 function stopMusic(){musicOn=false;musicTimers.forEach(t=>{try{clearTimeout(t);if(t.stop)t.stop()}catch(e){}});musicTimers=[];if(musGain)musGain.gain.value=0}
+
+/* ================= BIG UPDATE v2 ================= */
+/* ============================================================================
+   LEVIATHAN-IV — BIG UPDATE: PETA KAPAL INTERAKTIF 5 DEK + JAM + JADWAL NPC
+   Fragmen JS siap integrasi (tempel ke dalam <script> utama index.html).
+   ----------------------------------------------------------------------------
+   KONTRAK INTEGRASI
+   - State : S.big, disediakan koordinator lewat ensureBig() dengan bentuk
+             minimal S.big = { hour:6, loc:'d5-koridor', ... }.
+             Fragmen ini memakai field tambahan yang dibuat sendiri bila belum
+             ada: S.big.done (aktivitas hari ini), S.big.visited, S.big.daySeen.
+             Bila ensureBig() belum terdefinisi saat fragmen dimuat, fragmen
+             memasang fallback-nya sendiri (tidak menimpa punya koordinator).
+   - Fungsi global yang disediakan:
+       LOCATIONS                  array 30 lokasi (5 dek x 6)
+       pgKapal()                  -> string HTML halaman "Kapal"
+       bigTravel(locId)           perjalanan pemain antar lokasi/dek
+       bigActivity(kind)          aktivitas khas di lokasi saat ini
+       npcLocationAt(npc, hour)   -> locId tempat NPC berada pada jam itu
+       bigClockAdvance(hours)     majukan jam; jam>=24 -> reset 06:00 + endDay()
+     Helper tambahan (global, boleh dipakai koordinator):
+       bigLoc(id), bigHere(), bigNpcsAt(locId, hour), bigClockText(),
+       bigCanEnter(loc) -> {ok, alasan}, bigTravelCost(from, to)
+   - Memakai API yang sudah ada: S, tx(), log(), toast(), render(), save(),
+     go(), allNPCs(), faceSVG(npc,40), chatNpc, endDay(), esc(), fmt(),
+     clamp(), RI(), R(), pick(). Opsional bila ada: sfx, braceletGain().
+   - Cara pasang di koordinator:
+       1) Tempel fragmen ini di dalam <script> utama (mis. sebelum bagian UI).
+       2) Tambahkan ['kapal','⬢ Kapal'] ke PAGES.
+       3) Tambahkan kapal:pgKapal ke peta halaman di render().
+       4) Panggil ensureBig() di awal render() (atau di load()/newState()).
+       5) Opsional: tampilkan bigClockText() sebagai chip di HUD.
+   ============================================================================ */
+
+/* ---------- fallback ensureBig (hanya bila koordinator belum menyediakannya) */
+
+/* ---------- data lokasi: 5 dek x 6 lokasi ----------
+   Field: id, dek, n (nama), icon, desc, fas[] (fasilitas),
+          bahaya (0-5), bahayaTxt, bg (gradien latar), motif (kunci SVG latar),
+          x,y (posisi % di peta dek), acts[] (kind aktivitas khas),
+          minStage? (syarat tahap), kerja (label pekerjaan khas lokasi)        */
+var LOCATIONS = [
+  /* ===== DEK 5 — perut kapal, pemulung & retribusi ===== */
+  { id:'d5-koridor', dek:5, n:'Koridor Utama Dek 5', icon:'▦', x:50, y:52, motif:'pipa',
+    bg:'linear-gradient(135deg,#2a2118,#171310 55%,#0f1419)',
+    desc:'Koridor sempit berbau oli dan karat tempat Xiao Yan tinggal. Lampu kuning berkedip, pipa air daur ulang mendengung di langit-langit, dan setiap pintu kabin punya cerita utang sendiri.',
+    fas:['Papan pengumuman retribusi','Dispenser air (1 Laouju)','Toilet komunal','Pos jaga koridor'],
+    bahaya:2, bahayaTxt:'Pencuri koridor dan geng pemalak berkeliaran setelah pukul 20:00.',
+    kerja:'membersihkan koridor dan mengangkut limbah', acts:['kerja','info','tunggu'] },
+  { id:'d5-kios', dek:5, n:'Kios Amunisi Bibi Hu', icon:'⬢', x:22, y:26, motif:'kios',
+    bg:'linear-gradient(135deg,#3a2410,#1d150c 55%,#12100d)',
+    desc:'Kios kecil berdinding seng dengan etalase peluru berkilau di bawah lampu minyak. Bibi Hu menimbang setiap butir seperti menimbang kepercayaan — bagi hasil 65/35, tidak pernah berubah.',
+    fas:['Etalase amunisi','Timbangan presisi','Buku utang pelanggan','Kursi plastik untuk negosiasi'],
+    bahaya:1, bahayaTxt:'Relatif aman; Bibi Hu dikenal semua geng, dan tidak ada yang berani mengganggunya.',
+    kerja:'menjaga kios dan menghitung stok peluru', acts:['dagang','kerja','info'] },
+  { id:'d5-pasar', dek:5, n:'Pasar Rongsokan', icon:'⇅', x:78, y:26, motif:'pasar',
+    bg:'linear-gradient(135deg,#33270f,#1a1409 55%,#100f0a)',
+    desc:'Lapak-lapak selongsong, besi bengkok, dan barang antik permukaan yang mungkin palsu. Teriakan tawar-menawar bersaing dengan dengung ventilasi; harga berubah mengikuti gosip.',
+    fas:['Lapak material','Penimbang rongsokan','Perantara pasar gelap','Papan harga harian'],
+    bahaya:3, bahayaTxt:'Copet, barang palsu, dan penawaran yang berubah jadi ancaman.',
+    kerja:'mengangkut dan memilah rongsokan dagangan', acts:['dagang','jualRongsokan','selundup','info'] },
+  { id:'d5-barak', dek:5, n:'Barak Timur', icon:'▤', x:22, y:78, motif:'barak',
+    bg:'linear-gradient(135deg,#26202e,#15121c 55%,#0e0d13)',
+    desc:'Ranjang susun tiga tingkat, bau keringat dan mi instan sintetis. Di sinilah pemulung tidur, berjudi receh, dan mengeluh soal retribusi sampai lampu dipadamkan.',
+    fas:['Ranjang susun','Meja judi kartu','Loker pribadi','Fasilitas mandi (2 Laouju)'],
+    bahaya:2, bahayaTxt:'Perkelahian mabuk dan utang judi yang ditagih dengan kepalan tangan.',
+    kerja:'membersihkan barak dan mencuci seprai komunal', acts:['istirahat','judi','makan','mandi'] },
+  { id:'d5-dapur', dek:5, n:'Dapur Komunal', icon:'◎', x:50, y:82, motif:'dapur',
+    bg:'linear-gradient(135deg,#3d1f12,#201109 55%,#140c08)',
+    desc:'Panci raksasa berisi sup alga dan roti hitam yang dibagikan bergiliran. Uapnya menghangatkan wajah-wajah lelah; gosip paling segar selalu lahir di antrean dapur.',
+    fas:['Antrean roti hitam','Panci sup alga','Air minum hangat','Bangku makan panjang'],
+    bahaya:1, bahayaTxt:'Antrean bisa ricuh saat stok menipis, tapi juru masak memegang sendok besi yang dihormati semua orang.',
+    kerja:'mengupas, mengaduk, dan mencuci panci raksasa', acts:['makan','kerja','info'] },
+  { id:'d5-timur', dek:5, n:'Wilayah Timur Kakek Ba', icon:'⚠', x:82, y:76, motif:'gerbang',
+    bg:'linear-gradient(135deg,#3a1414,#1e0b0b 55%,#120707)',
+    desc:'Jalur ilegal timur yang dikuasai Kakek Ba: gudang tanpa manifes, pintu tanpa nomor, dan penjaga yang tidak pernah bertanya dua kali. Semua barang selundupan lewat sini.',
+    fas:['Gudang tanpa manifes','Jalur selundupan','Penjaga bayaran','Ruang negosiasi gelap'],
+    bahaya:5, bahayaTxt:'Sangat berbahaya. Salah langkah di sini berarti hilang dari manifes kapal.',
+    kerja:'mengangkut peti tanpa label untuk orang-orang Kakek Ba', acts:['selundup','judi','info'] },
+
+  /* ===== DEK 4 — perdagangan & distribusi ===== */
+  { id:'d4-pasar', dek:4, n:'Pasar Dek 4', icon:'⇅', x:26, y:28, motif:'pasar',
+    bg:'linear-gradient(135deg,#14303a,#0c1d24 55%,#0a1216)',
+    desc:'Pasar sungguhan dengan lampu neon biru dan harga yang tercetak rapi. Pedagang material Dek 4 memandang pemulung Dek 5 seperti memandang karat — tapi uang tetap uang.',
+    fas:['Bursa material','Kios makanan layak','Papan kurs Laouju','Kantor perantara'],
+    bahaya:2, bahayaTxt:'Penjaga pasar menindak pedagang tanpa izin; denda bisa menguras saldo.',
+    kerja:'menjadi kurir antar-kios pasar Dek 4', acts:['dagang','jualRongsokan','info'] },
+  { id:'d4-kantor', dek:4, n:'Kantor Izin Perdagangan', icon:'▦', x:52, y:24, motif:'kantor',
+    bg:'linear-gradient(135deg,#1e2a3d,#111927 55%,#0b1018)',
+    desc:'Meja-meja rapi, stempel basah, dan Sekretaris Zhou yang mengatur siapa boleh berdagang apa. Di sini, selembar izin lebih tajam daripada peluru.',
+    fas:['Loket perizinan','Arsip kontrak','Ruang tunggu ber-AC','Papan regulasi'],
+    bahaya:1, bahayaTxt:'Birokrasi yang membunuh perlahan: izin bisa ditahan tanpa alasan jelas.',
+    kerja:'mengantar berkas dan menyalin arsip izin', acts:['info','kerja','dagang'] },
+  { id:'d4-gudang', dek:4, n:'Gudang Distribusi', icon:'▤', x:80, y:30, motif:'gudang',
+    bg:'linear-gradient(135deg,#2e2a14,#1a180c 55%,#100f08)',
+    desc:'Ribuan peti material tersusun setinggi tiga orang, forklift tua berlalu-lalang. Jalur distribusi Dek 5–4 berdenyut dari sini; siapa menguasai gudang, menguasai pasokan.',
+    fas:['Forklift kargo','Timbangan peti','Manifes distribusi','Loket pengiriman'],
+    bahaya:2, bahayaTxt:'Peti jatuh dan forklift tanpa rem; kecelakaan kerja bukan berita.',
+    kerja:'memuat dan membongkar peti distribusi', acts:['kerja','angkut','info'] },
+  { id:'d4-bengkel', dek:4, n:'Bengkel Besar Dek 4', icon:'⚙', x:26, y:74, motif:'bengkel',
+    bg:'linear-gradient(135deg,#3a2a10,#201709 55%,#130e06)',
+    desc:'Mesin bubut, tungku peleburan, dan teknisi yang bisa memperbaiki apa pun kecuali kapal ini. Bau baja panas dan kopi sintetis bercampur jadi parfum khas Dek 4.',
+    fas:['Mesin bubut','Tungku peleburan','Meja kalibrasi','Kantin teknisi'],
+    bahaya:3, bahayaTxt:'Percikan baja cair dan mesin tua yang tidak mengenal kata ampun.',
+    kerja:'membantu teknisi dan mengasah perkakas', acts:['perbaiki','latihan','kerja'] },
+  { id:'d4-barak', dek:4, n:'Barak Teknisi', icon:'▤', x:54, y:78, motif:'barak',
+    bg:'linear-gradient(135deg,#1c2e2a,#101b18 55%,#0a100e)',
+    desc:'Kabin teknisi yang lebih manusiawi: kasur empuk, shower air hangat, dan radio yang memutar musik pipa tua. Kemewahan kecil yang membuat Dek 5 terasa seperti hukuman.',
+    fas:['Kabin teknisi','Shower air hangat','Radio komunal','Dapur kecil'],
+    bahaya:1, bahayaTxt:'Aman; hanya iri hati yang berbahaya di sini.',
+    kerja:'merapikan kabin dan memperbaiki radio komunal', acts:['istirahat','mandi','makan'] },
+  { id:'d4-lift', dek:4, n:'Lift Kargo Antar-Dek', icon:'⬣', x:82, y:74, motif:'lift',
+    bg:'linear-gradient(135deg,#2a2a33,#16161d 55%,#0d0d12)',
+    desc:'Sangkar baja raksasa yang mengangkut peti — dan kadang manusia yang tidak tercatat — antar dek. Operator lift tahu semua rahasia kapal dari siapa yang naik dan turun.',
+    fas:['Sangkar kargo','Panel operator','Jadwal angkutan','Ruang tunggu kurir'],
+    bahaya:3, bahayaTxt:'Kabel tua dan pintu sangkar yang bisa menjepit; jangan berdiri di tepi.',
+    kerja:'menjadi operator pendamping lift kargo', acts:['angkut','info','patroli'] },
+
+  /* ===== DEK 3 — medis & kehidupan layak (butuh Kartu Akses Dek 3) ===== */
+  { id:'d3-rs', dek:3, n:'Rumah Sakit Dek 3', icon:'✚', x:28, y:28, motif:'medis',
+    bg:'linear-gradient(135deg,#123a34,#0a211d 55%,#07130f)',
+    desc:'Dinding putih kehijauan, bau antiseptik, dan Kepala Medis Han yang membeli peluru Grade 4 untuk pertahanan rumah sakit. Di sini nyawa ditimbang dengan Laouju, tapi masih ditimbang dengan hati.',
+    fas:['Unit gawat darurat','Apotek kapal','Ruang operasi','Bank darah'],
+    bahaya:1, bahayaTxt:'Aman secara fisik; tagihan medisnya yang bisa membunuh keuangan.',
+    kerja:'menjadi porter pasien dan membersihkan bangsal', acts:['medis','kerja','info'] },
+  { id:'d3-kantin', dek:3, n:'Kantin Premium Dek 3', icon:'◎', x:54, y:24, motif:'dapur',
+    bg:'linear-gradient(135deg,#3d2c10,#221806 55%,#150e04)',
+    desc:'Makanan premium yang rasanya mengingat dunia permukaan: sup kental, roti putih hangat, bahkan kopi sungguhan untuk yang berani membayar. Dek 5 hanya bisa bermimpi di sini.',
+    fas:['Menu premium','Kopi sungguhan','Meja negosiasi','Pelayan manusia'],
+    bahaya:1, bahayaTxt:'Harga-harganya yang berbahaya bagi saldo pemulung.',
+    kerja:'mencuci piring dan mengantar pesanan premium', acts:['makan','dagang','info'] },
+  { id:'d3-hidroponik', dek:3, n:'Taman Hidroponik', icon:'❀', x:80, y:30, motif:'taman',
+    bg:'linear-gradient(135deg,#143d1e,#0b2211 55%,#071408)',
+    desc:'Barisan selada dan tomat di bawah lampu ungu, udara lembap berbau daun. Satu-satunya tempat di kapal di mana sesuatu tumbuh tanpa dimutasi laut.',
+    fas:['Rak hidroponik','Lampu tumbuh','Kolam nutrisi','Bangku taman'],
+    bahaya:1, bahayaTxt:'Sangat aman; denda merusak tanaman lebih menakutkan daripada penjaga.',
+    kerja:'merawat tanaman dan memeriksa nutrisi air', acts:['istirahat','kerja','makan'] },
+  { id:'d3-arsip', dek:3, n:'Sekolah & Arsip Kapal', icon:'▦', x:26, y:76, motif:'arsip',
+    bg:'linear-gradient(135deg,#2c2440,#181226 55%,#0f0b18)',
+    desc:'Anak-anak Dek bawah belajar membaca label terminal di pagi hari; malamnya arsip kapal dibuka untuk yang mencari kebenaran tentang masa lalu Leviathan-IV.',
+    fas:['Ruang kelas','Arsip manifes lama','Terminal baca','Peta kapal tua'],
+    bahaya:1, bahayaTxt:'Aman, kecuali kebenaran di arsip yang bisa membuat orang menghilang.',
+    kerja:'mengajar anak-anak membaca dan merapikan arsip', acts:['info','riset','istirahat'] },
+  { id:'d3-perumahan', dek:3, n:'Perumahan Medis', icon:'▤', x:54, y:80, motif:'barak',
+    bg:'linear-gradient(135deg,#1e3340,#101d26 55%,#0a1218)',
+    desc:'Kabin keluarga tenaga medis dengan jendela kecil menghadap gelapnya laut. Anak-anak menggambar matahari yang belum pernah mereka lihat.',
+    fas:['Kabin keluarga','Ruang bermain anak','Laundry komunal','Klinik kecil'],
+    bahaya:1, bahayaTxt:'Aman dan tenang; warga saling menjaga.',
+    kerja:'membantu laundry dan menjaga ruang bermain', acts:['istirahat','mandi','kerja'] },
+  { id:'d3-karantina', dek:3, n:'Ruang Karantina', icon:'⚠', x:82, y:76, motif:'medis',
+    bg:'linear-gradient(135deg,#3d3410,#221c06 55%,#151104)',
+    desc:'Pintu kedap berlapis kaca buram. Di baliknya, yang terinfeksi mutasi laut menunggu nasib. Petugas berbicara lewat interkom; tidak ada yang berani menatap terlalu lama.',
+    fas:['Bilik isolasi','Interkom medis','Dekontaminasi','Laboratorium sampel'],
+    bahaya:4, bahayaTxt:'Risiko infeksi mutasi; protokol dekontaminasi tidak boleh dilanggar.',
+    kerja:'mengantar makanan ke bilik isolasi dengan pakaian pelindung', acts:['medis','info','patroli'] },
+
+  /* ===== DEK 2 — riset & rahasia gelang (butuh akses Dek 2) ===== */
+  { id:'d2-lab', dek:2, n:'Laboratorium Riset', icon:'⚗', x:28, y:28, motif:'lab',
+    bg:'linear-gradient(135deg,#10283d,#081622 55%,#050d14)',
+    desc:'Direktur Riset Wei memimpin barisan ilmuwan yang membedah teknologi gelang dan material laut dalam. Setiap jawaban melahirkan tiga pertanyaan yang lebih berbahaya.',
+    fas:['Meja riset gelang','Spektrometer','Ruang rapat ilmuwan','Brankas data'],
+    bahaya:2, bahayaTxt:'Eksperimen gagal dan rahasia yang dijaga dengan ancaman.',
+    kerja:'menjadi asisten laboratorium dan mencatat data', acts:['riset','kerja','info'] },
+  { id:'d2-mutasi', dek:2, n:'Laboratorium Mutasi', icon:'⚠', x:54, y:24, motif:'lab',
+    bg:'linear-gradient(135deg,#2e103d,#1a0822 55%,#100514)',
+    desc:'Tabung-tabung berisi spesimen belut listrik dan jaringan monster yang masih berdenyut. Peneliti Mutasi Qiu berbicara pada spesimennya seperti pada teman lama.',
+    fas:['Tabung spesimen','Kandang observasi','Pakaian hazmat','Pencatat sonar jaringan'],
+    bahaya:5, bahayaTxt:'Spesimen hidup bisa lepas; satu gigitan cukup untuk mengubah seseorang.',
+    kerja:'membersihkan tabung spesimen dengan pakaian hazmat', acts:['riset','medis','info'] },
+  { id:'d2-reaktor', dek:2, n:'Ruang Insinyur & Reaktor', icon:'⚙', x:80, y:30, motif:'reaktor',
+    bg:'linear-gradient(135deg,#3d1c08,#221004 55%,#150a02)',
+    desc:'Jantung Leviathan-IV berdenyut di sini: reaktor tua yang dirawat Insinyur Senior Gao seperti anak sendiri. Panasnya menembus lantai; dengungnya terasa di gigi.',
+    fas:['Konsol reaktor','Turbin uap','Panel tekanan lambung','Ruang pendingin'],
+    bahaya:4, bahayaTxt:'Radiasi, uap bertekanan, dan kesalahan kecil yang bisa menenggelamkan semua orang.',
+    kerja:'membantu insinyur memeriksa katup dan tekanan', acts:['perbaiki','latihan','kerja'] },
+  { id:'d2-data', dek:2, n:'Perpustakaan Data', icon:'▦', x:26, y:76, motif:'arsip',
+    bg:'linear-gradient(135deg,#14243d,#0b1524 55%,#070d16)',
+    desc:'Server-server tua menyimpan sejarah permukaan: peta kota tenggelam, rekaman cuaca, dan berkas eksperimen pengendalian populasi yang sebagian terhapus paksa.',
+    fas:['Terminal arsip digital','Server tua','Ruang baca sunyi','Peta permukaan'],
+    bahaya:1, bahayaTxt:'Fisik aman; berkas yang kau baca bisa membuatmu diawasi.',
+    kerja:'mengindeks berkas dan memperbaiki terminal baca', acts:['riset','info','istirahat'] },
+  { id:'d2-uji', dek:2, n:'Ruang Uji Balistik', icon:'⬢', x:54, y:80, motif:'bengkel',
+    bg:'linear-gradient(135deg,#33270f,#1c1508 55%,#110d05)',
+    desc:'Lorong tembak berlapis baja tempat peluru eksperimental diuji ke cangkang monster. Kepala Laboratorium Sun mencatat setiap retakan seperti mencatat dosa.',
+    fas:['Lorong tembak','Sensor balistik','Sasaran cangkang monster','Ruang amunisi uji'],
+    bahaya:3, bahayaTxt:'Peluru eksperimental tidak selalu meledak ke arah yang direncanakan.',
+    kerja:'menyiapkan sasaran dan membersihkan selongsong uji', acts:['latihan','riset','dagang'] },
+  { id:'d2-sonar', dek:2, n:'Observatorium Sonar', icon:'◎', x:82, y:76, motif:'sonar',
+    bg:'linear-gradient(135deg,#0d2b33,#07181d 55%,#040e11)',
+    desc:'Layar hijau menampilkan kegelapan di luar lambung. Operator berbisik tentang sesuatu sebesar kapal yang mengikuti Leviathan-IV sejak tahun 2181.',
+    fas:['Layar sonar','Peta palung','Log kontak monster','Headphone lambung'],
+    bahaya:2, bahayaTxt:'Mendengarkan terlalu lama membuat orang tidak bisa tidur berminggu-minggu.',
+    kerja:'mencatat kontak sonar dan membersihkan konsol', acts:['info','riset','patroli'] },
+
+  /* ===== DEK 1 — kekuasaan (butuh akses Dek 1) ===== */
+  { id:'d1-anjungan', dek:1, n:'Anjungan Komando', icon:'⬢', x:50, y:22, motif:'anjungan',
+    bg:'linear-gradient(135deg,#3d3410,#241d06 55%,#171204)',
+    desc:'Jendela raksasa menghadap laut bermutasi, kursi Komandan Bahtera di tengahnya. Dari sini seluruh kapal adalah papan catur, dan setiap dek adalah bidak.',
+    fas:['Kursi komando','Peta navigasi','Komunikasi antar-dek','Jendela lambung raksasa'],
+    bahaya:2, bahayaTxt:'Politik tingkat tinggi; kata yang salah di sini berakibat panjang.',
+    kerja:'menjadi kurir anjungan dan menyalin perintah', acts:['info','patroli','dagang'], minStage:4 },
+  { id:'d1-admin', dek:1, n:'Kantor Administrator', icon:'▦', x:24, y:44, motif:'kantor',
+    bg:'linear-gradient(135deg,#26303d,#151c24 55%,#0d1218)',
+    desc:'Administrator Bahtera mengatur manifes, retribusi, dan siapa yang dianggap ada oleh kapal. Meja bersihnya lebih menakutkan daripada gudang Kakek Ba.',
+    fas:['Meja manifes','Sistem retribusi','Arsip warga','Ruang audiensi'],
+    bahaya:2, bahayaTxt:'Namamu bisa dihapus dari manifes dengan satu tanda tangan.',
+    kerja:'mengantar berkas manifes antar kantor Dek 1', acts:['info','kerja','dagang'] },
+  { id:'d1-keamanan', dek:1, n:'Pos Keamanan Kapal', icon:'⚿', x:78, y:44, motif:'gerbang',
+    bg:'linear-gradient(135deg,#33161c,#1d0c10 55%,#120709)',
+    desc:'Kepala Keamanan memantau kamera semua dek dari ruangan ini. Sel tahanan di belakangnya jarang kosong, dan jarang ada yang keluar dengan cerita utuh.',
+    fas:['Ruang monitor kamera','Sel tahanan','Gudang senjata','Papan buronan'],
+    bahaya:3, bahayaTxt:'Salah bicara di sini berarti masuk sel tanpa sidang.',
+    kerja:'membersihkan pos dan mengantar laporan patroli', acts:['patroli','latihan','info'] },
+  { id:'d1-bursa', dek:1, n:'Bursa Ekonomi Bahtera', icon:'⇅', x:26, y:78, motif:'pasar',
+    bg:'linear-gradient(135deg,#14332a,#0b1e18 55%,#07120e)',
+    desc:'Direktur Ekonomi menggerakkan harga Laouju dari ruangan berlapis kayu sintetis ini. Di sini monopoli dirancang, krisis dijadwalkan, dan pemulung hanya angka kecil.',
+    fas:['Papan kurs raksasa','Ruang negosiasi elite','Brankas Laouju','Terminal perdagangan'],
+    bahaya:2, bahayaTxt:'Manipulasi harga bisa menghapus kekayaanmu dalam semalam.',
+    kerja:'menjadi kurir bursa dan mencatat pergerakan harga', acts:['dagang','info','selundup'] },
+  { id:'d1-kubah', dek:1, n:'Taman Kubah Dek 1', icon:'❀', x:54, y:82, motif:'taman',
+    bg:'linear-gradient(135deg,#1c3d2e,#0f2219 55%,#08140f)',
+    desc:'Kubah kaca dengan pohon sungguhan dan bangku marmer sintetis. Pejabat Dek 1 minum kopi di sini sambil membicarakan retribusi orang-orang yang tidak pernah melihat pohon.',
+    fas:['Pohon sungguhan','Bangku marmer','Kafe pejabat','Kolam ikan hias'],
+    bahaya:1, bahayaTxt:'Aman; hanya harga kopinya yang menyakitkan.',
+    kerja:'merawat taman kubah dan menyapu daun', acts:['istirahat','makan','info'] },
+  { id:'d1-suite', dek:1, n:'Suite Pejabat', icon:'▤', x:82, y:78, motif:'barak',
+    bg:'linear-gradient(135deg,#33243d,#1d1424 55%,#120b18)',
+    desc:'Kamar-kamar luas dengan air panas tanpa batas dan jendela menghadap laut. Begini rasanya hidup tanpa retribusi — dan inilah yang dipertaruhkan di Dek 1.',
+    fas:['Suite luas','Air panas tanpa batas','Pelayan pribadi','Brankas pribadi'],
+    bahaya:1, bahayaTxt:'Aman; godaan untuk tidak pernah kembali ke bawah yang berbahaya.',
+    kerja:'melayani tamu suite dan merapikan kamar pejabat', acts:['istirahat','mandi','kerja'] }
+];
+
+/* ---------- definisi aktivitas ----------
+   jam: durasi jam, energi: biaya energi (negatif = memulihkan),
+   biaya: Laouju minimum yang harus dimiliki (dipotong di handler bila ada) */
+var BIG_ACTS = {
+  kerja:        { n:'Kerja',            icon:'⚙', jam:3, energi:20, desc:'Bekerja di lokasi ini demi upah' },
+  angkut:       { n:'Angkut Kargo',     icon:'▤', jam:2, energi:16, desc:'Mengangkut peti dan kargo' },
+  perbaiki:     { n:'Perbaiki Alat',    icon:'⚙', jam:2, energi:12, desc:'Memperbaiki alat warga demi upah' },
+  dagang:       { n:'Dagang',           icon:'⇅', jam:2, energi:8,  desc:'Tawar-menawar dan berdagang di sini' },
+  jualRongsokan:{ n:'Jual Rongsokan',   icon:'⇅', jam:1, energi:4,  desc:'Menjual semua rongsokan yang dibawa' },
+  selundup:     { n:'Jalur Gelap',      icon:'⚠', jam:2, energi:10, desc:'Transaksi gelap: untung besar, risiko besar' },
+  istirahat:    { n:'Istirahat',        icon:'☾', jam:2, energi:-40, desc:'Tidur sebentar, pulihkan energi & mental' },
+  makan:        { n:'Makan & Minum',    icon:'◎', jam:1, energi:-10, desc:'Makan di lokasi ini (bayar sesuai dek)' },
+  mandi:        { n:'Mandi & Bersih-bersih', icon:'≈', jam:1, energi:2, desc:'Mandi, ke toilet, rapikan diri' },
+  medis:        { n:'Perawatan Medis',  icon:'✚', jam:2, energi:4,  desc:'Berobat dan memulihkan kesehatan' },
+  info:         { n:'Cari Info & Rumor',icon:'☰', jam:1, energi:4,  desc:'Mendengar gosip, harga, dan jadwal orang' },
+  riset:        { n:'Riset & Belajar',  icon:'⚗', jam:2, energi:10, desc:'Belajar dari arsip dan ilmuwan' },
+  latihan:      { n:'Latihan',          icon:'⬢', jam:2, energi:18, desc:'Latihan fisik dan keterampilan tempur' },
+  patroli:      { n:'Patroli',          icon:'⚿', jam:2, energi:14, desc:'Berpatroli menjaga keamanan lokasi' },
+  judi:         { n:'Judi Receh',       icon:'⬣', jam:1, energi:4,  desc:'Bertaruh 5 Laouju di meja kartu' },
+  tunggu:       { n:'Tunggu 1 Jam',     icon:'◔', jam:1, energi:2,  desc:'Menunggu sambil mengamati orang lalu-lalang' },
+  tidur:        { n:'Tidur sampai Pagi',icon:'☾', jam:0, energi:0,  desc:'Akhiri hari (retribusi 5 Laouju dipotong)' }
+};
+
+/* ---------- helper state & lokasi ---------- */
+function bigMapState() {
+  ensureBig();
+  if (!S.big || typeof S.big !== 'object') S.big = { hour: 6, loc: 'd5-koridor' };
+  if (typeof S.big.hour !== 'number' || isNaN(S.big.hour)) S.big.hour = 6;
+  if (!bigLoc(S.big.loc)) S.big.loc = 'd5-koridor';
+  if (!S.big.done || typeof S.big.done !== 'object') S.big.done = {};
+  if (!S.big.visited || typeof S.big.visited !== 'object') S.big.visited = {};
+  if (S.big.daySeen !== S.day) { S.big.daySeen = S.day; S.big.done = {}; }
+  return S.big;
+}
+function bigLoc(id) { return LOCATIONS.find(function (l) { return l.id === id; }) || null; }
+function bigHere() { return bigLoc(bigMapState().loc) || LOCATIONS[0]; }
+function bigClockText() {
+  var h = bigMapState().hour, hh = Math.floor(h), mm = Math.round((h - hh) * 60);
+  if (mm === 60) { hh += 1; mm = 0; }
+  return (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm;
+}
+function bigPhase(h) {
+  h = (typeof h === 'number') ? h : bigMapState().hour;
+  if (h < 9) return 'Pagi — lampu koridor baru menyala';
+  if (h < 12) return 'Menjelang siang — pasar mulai ramai';
+  if (h < 14) return 'Siang — jam makan dan pergantian penjaga';
+  if (h < 18) return 'Sore — shift kedua bekerja';
+  if (h < 21) return 'Malam — barak dan pasar gelap hidup';
+  return 'Larut malam — koridor sepi dan berbahaya';
+}
+/* Syarat akses: Dek 5 & 4 bebas; Dek 3/2/1 butuh S.access[dek] (kartu akses
+   dari progres game), ditambah minStage per lokasi bila ada. */
+function bigCanEnter(loc) {
+  if (!loc) return { ok: false, alasan: 'Lokasi tidak dikenal.' };
+  if (loc.dek <= 3 && !(S.access && S.access[loc.dek]))
+    return { ok: false, alasan: 'Butuh Kartu Akses Dek ' + loc.dek + '. ' +
+      (loc.dek === 3 ? 'Jual 300 peluru Grade 4 ke Kepala Medis Han.' :
+       loc.dek === 2 ? 'Penjualan 30.000 + reputasi ilmuwan 10 membuka Dek 2.' :
+                       'Penjualan 120.000 + saldo 50.000 membuka Dek 1.') };
+  if (loc.minStage && S.stage < loc.minStage)
+    return { ok: false, alasan: 'Butuh tahap ' + ['', 'SURVIVAL', 'MERCHANT', 'INDUSTRIALIST', 'TYCOON', 'SOVEREIGN'][loc.minStage] + ' untuk masuk ke sini.' };
+  return { ok: true, alasan: '' };
+}
+function bigTravelCost(from, to) {
+  if (!from || !to || from.id === to.id) return { jam: 0, energi: 0 };
+  var beda = Math.abs(from.dek - to.dek);
+  return beda === 0 ? { jam: 0.5, energi: 2 } : { jam: 0.5 + beda * 0.5, energi: 2 + beda * 2 };
+}
+
+/* ---------- jam dalam hari: 06:00–24:00 ---------- */
+function bigClockAdvance(hours) {
+  var b = bigMapState();
+  hours = Math.max(0, +hours || 0);
+  b.hour += hours;
+  /* kebutuhan tubuh berjalan seiring jam (modest; endDay tetap yang utama) */
+  S.hunger = clamp(S.hunger + hours * 1.2, 0, 100);
+  S.thirst = clamp((S.thirst || 25) + hours * 1.6, 0, 100);
+  S.bladder = clamp((S.bladder || 20) + hours * 2.2, 0, 100);
+  if (b.hour >= 24) {
+    b.hour = 6;                 /* reset dulu agar HUD hari baru tampil 06:00 */
+    log('Lampu koridor dipadamkan. Hari berakhir — saya tidur di ' + bigHere().n + '.');
+    endDay();                   /* retribusi, pasar baru, populasi, render, save */
+  }
+  return b.hour;
+}
+
+/* ---------- jadwal NPC: bergerak antar lokasi per jam ----------
+   Deterministik per NPC (seed id + hari): stabil sepanjang hari, berubah
+   antar hari. Pola: 06–08 bangun di rumah, 08–12 kerja, 12–13 makan,
+   13–17 kerja (kadang lokasi kedua), 17–20 santai/sosial, 20–22 pulang,
+   22–24 tidur. NPC bernama punya rumah & tempat kerja khas; NPC populasi
+   mengikuti dek + peran/jenisnya. Mengembalikan locId. */
+function bigHash(s) {
+  var h = 2166136261; s = String(s);
+  for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+var BIG_NAMED_HOME = { /* id: [rumah, kerja, santai] */
+  tie:       ['d5-barak', 'd5-koridor', 'd5-dapur'],
+  bibi:      ['d5-barak', 'd5-kios', 'd5-dapur'],
+  laowu:     ['d5-barak', 'd5-pasar', 'd5-koridor'],
+  ahseng:    ['d5-barak', 'd5-barak', 'd5-pasar'],
+  kakekba:   ['d5-timur', 'd5-timur', 'd5-pasar'],
+  linmei:    ['d4-barak', 'd4-pasar', 'd4-lift'],
+  zhou:      ['d4-barak', 'd4-kantor', 'd4-pasar'],
+  han:       ['d3-perumahan', 'd3-rs', 'd3-hidroponik'],
+  direktur:  ['d3-perumahan', 'd2-lab', 'd2-data'],
+  insinyur:  ['d4-barak', 'd2-reaktor', 'd4-bengkel'],
+  lab:       ['d3-perumahan', 'd2-uji', 'd2-lab'],
+  mutasi:    ['d3-perumahan', 'd2-mutasi', 'd3-karantina'],
+  admin:     ['d1-suite', 'd1-admin', 'd1-kubah'],
+  keamanan:  ['d1-suite', 'd1-keamanan', 'd1-anjungan'],
+  ekonomi:   ['d1-suite', 'd1-bursa', 'd1-kubah'],
+  komandan:  ['d1-suite', 'd1-anjungan', 'd1-kubah']
+};
+function bigNpcSpots(npc) {
+  if (BIG_NAMED_HOME[npc.id]) return BIG_NAMED_HOME[npc.id];
+  var dek = npc.dek || 5, role = String(npc.role || ''), kind = npc.kind || '';
+  var rumah = dek >= 5 ? 'd5-barak' : dek === 4 ? 'd4-barak' : dek === 3 ? 'd3-perumahan' : dek === 2 ? 'd3-perumahan' : 'd1-suite';
+  var kerja;
+  if (/Medis|Dokter|Perawat/i.test(role)) kerja = 'd3-rs';
+  else if (/Ilmuwan|Peneliti|Laboratorium/i.test(role)) kerja = dek <= 2 ? 'd2-lab' : 'd3-arsip';
+  else if (/Teknisi|Insinyur|Bengkel/i.test(role)) kerja = dek <= 2 ? 'd2-reaktor' : 'd4-bengkel';
+  else if (/Penjaga|Keamanan|Patroli/i.test(role)) kerja = dek <= 1 ? 'd1-keamanan' : dek === 4 ? 'd4-lift' : 'd5-koridor';
+  else if (/Dapur|Koki|Makanan/i.test(role)) kerja = dek <= 3 ? 'd3-kantin' : 'd5-dapur';
+  else if (/Kurir/i.test(role)) kerja = 'd4-lift';
+  else if (/Pemulung|Rongsokan/i.test(role)) kerja = 'd5-pasar';
+  else if (kind === 'seller' || kind === 'buyer') kerja = dek >= 5 ? 'd5-pasar' : dek === 4 ? 'd4-pasar' : dek === 3 ? 'd3-kantin' : dek === 2 ? 'd2-uji' : 'd1-bursa';
+  else if (kind === 'kerja') kerja = dek >= 5 ? 'd5-koridor' : dek === 4 ? 'd4-gudang' : dek === 3 ? 'd3-hidroponik' : dek === 2 ? 'd2-data' : 'd1-admin';
+  else kerja = dek >= 5 ? 'd5-koridor' : dek === 4 ? 'd4-pasar' : dek === 3 ? 'd3-arsip' : dek === 2 ? 'd2-sonar' : 'd1-admin';
+  var santaiPool = {
+    5: ['d5-dapur', 'd5-pasar', 'd5-barak', 'd5-koridor'],
+    4: ['d4-pasar', 'd4-barak', 'd4-lift'],
+    3: ['d3-hidroponik', 'd3-kantin', 'd3-arsip'],
+    2: ['d2-data', 'd2-sonar', 'd3-hidroponik'],
+    1: ['d1-kubah', 'd1-bursa', 'd1-suite']
+  }[clamp(dek, 1, 5)];
+  var santai = santaiPool[bigHash(npc.id + ':santai') % santaiPool.length];
+  return [rumah, kerja, santai];
+}
+function npcLocationAt(npc, hour) {
+  if (!npc) return 'd5-koridor';
+  var h = (typeof hour === 'number' && !isNaN(hour)) ? hour : bigMapState().hour;
+  h = clamp(h, 0, 23.99);
+  var spots = bigNpcSpots(npc), rumah = spots[0], kerja = spots[1], santai = spots[2];
+  var dek = npc.dek || 5;
+  var makan = dek >= 5 ? 'd5-dapur' : dek === 4 ? 'd4-pasar' : dek === 3 ? 'd3-kantin' : dek === 2 ? 'd3-kantin' : 'd1-kubah';
+  /* variasi harian: sebagian NPC sesekali kerja di lokasi kedua / mampir pasar */
+  var seed = bigHash(npc.id + ':hari' + S.day);
+  var kerja2 = (seed % 3 === 0) ? santai : kerja;
+  if (h < 6) return rumah;                    /* sebelum jam bangun */
+  if (h < 8) return rumah;                    /* bangun, sarapan seadanya */
+  if (h < 12) return kerja;                   /* shift pagi */
+  if (h < 13) return makan;                   /* jam makan */
+  if (h < 17) return kerja2;                  /* shift sore */
+  if (h < 20) return santai;                  /* santai / sosial / judi receh */
+  if (h < 22) return (seed % 4 === 0) ? santai : rumah;
+  return rumah;                               /* tidur */
+}
+function bigNpcsAt(locId, hour) {
+  return allNPCs().filter(function (n) { return n.alive !== false && npcLocationAt(n, hour) === locId; });
+}
+
+/* ---------- perjalanan pemain ---------- */
+function bigTravel(locId) {
+  var b = bigMapState(), from = bigHere(), to = bigLoc(locId);
+  if (!to) { toast('Lokasi tidak dikenal.'); return; }
+  if (to.id === from.id) { toast('Kamu sudah berada di ' + to.n + '.'); return; }
+  var izin = bigCanEnter(to);
+  if (!izin.ok) {
+    toast('⛔ ' + izin.alasan);
+    log('Penjaga dek menghentikan saya di gerbang Dek ' + to.dek + '. ' + izin.alasan);
+    if (typeof sfx !== 'undefined' && sfx.alarm) sfx.alarm();
+    save(); render(); return;
+  }
+  var cost = bigTravelCost(from, to);
+  if (S.energy < cost.energi) { toast('Energi tidak cukup untuk perjalanan (butuh ' + cost.energi + '). Istirahat atau makan dulu.'); return; }
+  S.energy = clamp(S.energy - cost.energi, 0, 100);
+  b.loc = to.id;
+  var pertama = !b.visited[to.id];
+  b.visited[to.id] = (b.visited[to.id] || 0) + 1;
+  log('Saya berjalan dari ' + from.n + ' ke ' + to.n + ' (Dek ' + to.dek + ', ' +
+      (cost.jam < 1 ? Math.round(cost.jam * 60) + ' menit' : cost.jam + ' jam') + ').' +
+      (pertama ? ' Pertama kali saya menginjak tempat ini. ' + to.desc : ''));
+  /* bahaya perjalanan/tiba: makin berbahaya lokasi & makin larut, makin berisiko */
+  var risiko = to.bahaya * 0.035 + (b.hour >= 20 ? 0.06 : 0) + (to.dek !== from.dek ? 0.02 : 0);
+  if (Math.random() < risiko) {
+    var kejadian = pick(['copet', 'palak', 'luka', 'gosip']);
+    if (kejadian === 'copet' && S.laouju > 0) {
+      var hilang = Math.min(S.laouju, RI(2, 8 + to.bahaya * 3));
+      tx(-hilang, 'Pencuri Koridor', 'Kecopetan di ' + to.n);
+      log('Seseorang menyenggol saya di keramaian ' + to.n + ' — ' + hilang + ' Laouju lenyap dari saku.');
+    } else if (kejadian === 'palak') {
+      var bayar = Math.min(S.laouju, RI(3, 6 + to.bahaya * 2));
+      if (bayar > 0) { tx(-bayar, 'Penguasa Jalur', 'Uang lewat di ' + to.n); log('Penjaga jalur ' + to.n + ' meminta uang lewat. Saya membayar ' + bayar + ' Laouju daripada berurusan lebih jauh.'); }
+      else { S.health = clamp(S.health - RI(4, 10), 0, 100); log('Saya tidak punya Laouju untuk uang lewat di ' + to.n + '. Mereka memberi pelajaran dengan kepalan tangan.'); }
+    } else if (kejadian === 'luka') {
+      S.health = clamp(S.health - RI(3, 9), 0, 100);
+      log('Di ' + to.n + ' saya terpeleset genangan oli dan membentur pipa. Kesehatan menurun.');
+    } else {
+      S.rep.pemulung += 1;
+      log('Di ' + to.n + ' seorang pemulung tua berbisik: harga peluru akan bergerak mengikuti berita kapal hari ini — ' + (S.market && S.market.event ? S.market.event.n : 'pasar tenang') + '.');
+    }
+    if (typeof sfx !== 'undefined' && sfx.alarm) sfx.alarm();
+  }
+  bigClockAdvance(cost.jam);   /* bisa memicu endDay() bila melewati 24:00 */
+  toast('📍 ' + to.n + ' · ' + bigClockText());
+  save(); render();
+}
+
+/* ---------- aktivitas khas per lokasi ---------- */
+function bigActivity(kind) {
+  var b = bigMapState(), loc = bigHere(), def = BIG_ACTS[kind];
+  if (!def) { toast('Aktivitas tidak dikenal.'); return; }
+  if (kind !== 'tidur' && kind !== 'tunggu' && loc.acts.indexOf(kind) < 0) {
+    toast(def.n + ' tidak tersedia di ' + loc.n + '.'); return;
+  }
+  if (def.energi > 0 && S.energy < def.energi) {
+    toast('Energi tidak cukup (butuh ' + def.energi + '). Istirahat atau makan dulu.'); return;
+  }
+  var dekBonus = 6 - loc.dek;              /* Dek 1 = 5 … Dek 5 = 1 */
+  var kunci = loc.id + ':' + kind;
+  var sudah = b.done[kunci] || 0;          /* pengulangan hari yang sama makin sepi hasil */
+  var susut = Math.max(0.35, 1 - sudah * 0.25);
+  var jam = def.jam;
+
+  if (kind === 'tidur') {
+    log('Saya memutuskan tidur lebih awal di ' + loc.n + '. Besok retribusi menunggu.');
+    bigClockAdvance(24 - b.hour);         /* tepat ke 24:00 -> endDay + reset 06:00 */
+    save(); render(); return;
+  }
+  if (def.energi > 0) S.energy = clamp(S.energy - def.energi, 0, 100);
+
+  switch (kind) {
+    case 'kerja': case 'angkut': {
+      var upah = Math.max(1, Math.round(RI(3, 6) * (1 + dekBonus * 0.55) * susut * (kind === 'angkut' ? 0.8 : 1)));
+      tx(upah, loc.n, (kind === 'angkut' ? 'Upah angkut kargo' : 'Upah kerja') + ' di ' + loc.n);
+      S.rep.pemulung += loc.dek >= 4 ? 1 : 0;
+      log('Saya ' + loc.kerja + ' selama ' + jam + ' jam. Punggung sakit, tapi ' + upah + ' Laouju masuk.');
+      break;
+    }
+    case 'perbaiki': {
+      var upah2 = Math.max(2, Math.round(RI(5, 11) * (1 + dekBonus * 0.4) * susut));
+      tx(upah2, 'Warga ' + loc.n, 'Upah memperbaiki alat');
+      S.craftSkill = Math.min(20, (S.craftSkill || 1) + 0.03);
+      log('Saya memperbaiki pompa, radio, dan kunci kabin warga ' + loc.n + '. Skill crafting naik sedikit.');
+      break;
+    }
+    case 'dagang': {
+      var modal = Math.min(S.laouju, 10 + dekBonus * 10);
+      if (modal < 3) { toast('Butuh minimal 3 Laouju modal dagang.'); S.energy = clamp(S.energy + def.energi, 0, 100); return; }
+      var hasil = Math.round(modal * R(-0.25, 0.55) * susut * 100) / 100;
+      if (hasil >= 0) { tx(Math.max(1, hasil), 'Pedagang ' + loc.n, 'Untung dagang di ' + loc.n); S.rep.pedagang += 1; }
+      else tx(hasil, 'Pedagang ' + loc.n, 'Rugi dagang di ' + loc.n);
+      log('Saya tawar-menawar di ' + loc.n + ' dengan modal ' + fmt(modal) + ' Laouju. ' +
+          (hasil >= 0 ? 'Harga berpihak pada saya hari ini.' : 'Harga berbalik; pedagang di sini lebih licik dari gosipnya.'));
+      break;
+    }
+    case 'jualRongsokan': {
+      if (!S.scrap) { toast('Tidak ada rongsokan untuk dijual.'); S.energy = clamp(S.energy + def.energi, 0, 100); return; }
+      var nilai = Math.round(S.scrap * (1 + dekBonus * 0.25) * 100) / 100;
+      tx(nilai, loc.n, 'Jual ' + S.scrap + ' rongsokan');
+      log('Rongsokan saya ditimbang di ' + loc.n + ' — laku ' + fmt(nilai) + ' Laouju.');
+      S.scrap = 0;
+      break;
+    }
+    case 'selundup': {
+      if (Math.random() < 0.62 - loc.bahaya * 0.04) {
+        var untung = Math.round(RI(12, 30) * (1 + dekBonus * 0.5) * susut);
+        tx(untung, 'Jaringan Pasar Gelap', 'Transaksi gelap di ' + loc.n);
+        log('Peti tanpa label berpindah tangan di ' + loc.n + '. Tidak ada yang bertanya, tidak ada yang menjawab. +' + untung + ' Laouju.');
+        if (typeof karma === 'function') karma(-2);
+      } else {
+        var denda = Math.min(S.laouju, RI(10, 35));
+        if (denda > 0) tx(-denda, 'Penjaga Kapal', 'Denda transaksi gelap');
+        S.rep.pedagang -= 2; S.health = clamp(S.health - RI(0, 8), 0, 100);
+        log('Razzia mendadak di ' + loc.n + '! Saya lolos lewat celah pipa, tapi denda dan reputasi jadi korban.');
+        if (typeof sfx !== 'undefined' && sfx.alarm) sfx.alarm();
+      }
+      break;
+    }
+    case 'istirahat': {
+      var pulih = loc.dek <= 3 ? 55 : 42;
+      S.energy = clamp(S.energy + pulih, 0, 100);
+      S.mental = clamp(S.mental + 12, 0, 100);
+      log('Saya tidur ' + jam + ' jam di ' + loc.n + ', mendengarkan dengung lambung kapal. Energi pulih ' + pulih + '.');
+      break;
+    }
+    case 'makan': {
+      var harga = [0, 25, 14, 8, 4, 2][loc.dek];   /* Dek 1 premium … Dek 5 murah */
+      if (S.laouju < harga) { toast('Makan di sini ' + harga + ' Laouju — saldo tidak cukup.'); S.energy = clamp(S.energy + def.energi, 0, 100); return; }
+      tx(-harga, loc.n, 'Makan & minum di ' + loc.n);
+      S.hunger = clamp(S.hunger - (30 + dekBonus * 10), 0, 100);
+      S.thirst = clamp((S.thirst || 25) - 45, 0, 100);
+      S.energy = clamp(S.energy + 12 + dekBonus * 4, 0, 100);
+      S.mental = clamp(S.mental + 4 + dekBonus * 2, 0, 100);
+      S.bladder = clamp((S.bladder || 20) + 12, 0, 100);
+      log('Saya makan di ' + loc.n + '. ' + (loc.dek <= 2 ? 'Rasanya mengingat dunia permukaan.' : loc.dek === 3 ? 'Sup kental dan roti hangat — kemewahan yang masuk akal.' : 'Roti dan sup alga; cukup untuk tetap hidup.'));
+      break;
+    }
+    case 'mandi': {
+      var hargaMandi = loc.dek >= 5 ? 2 : loc.dek === 4 ? 3 : 5;
+      if (S.laouju < hargaMandi) { toast('Mandi di sini ' + hargaMandi + ' Laouju — saldo tidak cukup.'); S.energy = clamp(S.energy + def.energi, 0, 100); return; }
+      tx(-hargaMandi, loc.n, 'Mandi & bersih-bersih');
+      S.hygiene = 100; S.bladder = 0;
+      S.mental = clamp(S.mental + 8, 0, 100);
+      log('Air hangat dan sabun kasar di ' + loc.n + '. Badan saya kembali jadi milik saya.');
+      break;
+    }
+    case 'medis': {
+      var hargaMedis = loc.id === 'd3-karantina' ? 6 : 12;
+      if (S.laouju < hargaMedis) { toast('Perawatan di sini ' + hargaMedis + ' Laouju — saldo tidak cukup.'); S.energy = clamp(S.energy + def.energi, 0, 100); return; }
+      tx(-hargaMedis, loc.n, 'Perawatan medis');
+      var sembuh = RI(18, 32);
+      S.health = clamp(S.health + sembuh, 0, 100);
+      S.mental = clamp(S.mental + 5, 0, 100);
+      log('Petugas medis di ' + loc.n + ' memeriksa dan mengobati saya. Kesehatan pulih ' + sembuh + '.');
+      break;
+    }
+    case 'info': {
+      var disini = bigNpcsAt(loc.id, b.hour).filter(function (n) { return n.id; });
+      var rumor = pick([
+        'Harga peluru hari ini bergerak mengikuti berita: ' + (S.market && S.market.event ? S.market.event.n : 'pasar tenang') + '.',
+        'Retribusi tetap 5 Laouju per hari — untuk sekarang. Orang Dek 1 membicarakan kenaikan.',
+        'Sonar menangkap bayangan besar mengikuti kapal. Operator pura-pura tidak takut.',
+        'Jalur selundupan timur makin ramai sejak Kakek Ba menaikkan tarif lewat.',
+        'Kepala Medis Han masih memburu peluru Grade 4 untuk pertahanan rumah sakit.',
+        'Ada yang bilang dek keenam dihapus dari manifes. Tidak ada yang berani membuktikan.',
+        'Gelang Neuro-Laouju konon menghitung karma pemiliknya. Entah siapa yang diuntungkan.'
+      ]);
+      log('Di ' + loc.n + ' saya mendengar: ' + rumor +
+          (disini.length ? ' Sedang di sini: ' + disini.slice(0, 4).map(function (n) { return n.n; }).join(', ') + '.' : ''));
+      S.mental = clamp(S.mental + 3, 0, 100);
+      if (Math.random() < 0.35) { S.rep.pedagang += 1; log('Info harga yang saya dengar terasa berguna untuk dagang berikutnya. Reputasi pedagang naik.'); }
+      toast('☰ ' + rumor);
+      break;
+    }
+    case 'riset': {
+      S.craftSkill = Math.min(20, (S.craftSkill || 1) + 0.06);
+      S.rep.ilmuwan += loc.dek <= 2 ? 1 : 0;
+      S.mental = clamp(S.mental + 4, 0, 100);
+      if (typeof braceletGain === 'function') braceletGain(2);
+      log('Saya belajar di ' + loc.n + ': ' + pick([
+        'catatan lama tentang gelang membuat kepala saya berdenyut pelan.',
+        'material laut dalam ternyata menyimpan pola yang bisa ditiru bengkel.',
+        'arsip permukaan mengingatkan saya kenapa kapal ini dibangun.',
+        'ilmuwan di sini berbicara cepat; saya mencatat yang penting saja.'
+      ]) + ' Skill crafting naik.');
+      break;
+    }
+    case 'latihan': {
+      S.health = clamp(S.health + 3, 0, 100);
+      S.rep.militer += 1;
+      S.craftSkill = Math.min(20, (S.craftSkill || 1) + 0.02);
+      log('Saya berlatih di ' + loc.n + ' sampai napas memburu. Di kapal ini, tubuh kuat adalah mata uang kedua.');
+      break;
+    }
+    case 'patroli': {
+      if (Math.random() < 0.3 + loc.bahaya * 0.05) {
+        var hadiah = RI(6, 16) + dekBonus * 3;
+        tx(hadiah, 'Dana Keamanan Kapal', 'Hadiah patroli di ' + loc.n);
+        S.rep.militer += 2;
+        log('Patroli di ' + loc.n + ' membuahkan hasil: pencuri koridor tertangkap dan dana keamanan membayar hadiah.');
+      } else {
+        S.rep.militer += 1;
+        log('Saya berpatroli di ' + loc.n + '. Sepi — dan di Leviathan-IV, sepi adalah kabar baik.');
+      }
+      break;
+    }
+    case 'judi': {
+      if (S.laouju < 5) { toast('Judi receh butuh taruhan 5 Laouju.'); S.energy = clamp(S.energy + def.energi, 0, 100); return; }
+      if (Math.random() < 0.44) { tx(9, 'Meja Judi ' + loc.n, 'Menang judi receh'); log('Kartu berpihak pada saya di ' + loc.n + '. Meja bersorak kecil; saya pulang sebelum keberuntungan berubah pikiran.'); }
+      else { tx(-5, 'Meja Judi ' + loc.n, 'Kalah judi receh'); log('Kartu buruk di ' + loc.n + '. Lima Laouju berpindah tangan; retribusi besok terasa lebih dekat.'); }
+      S.mental = clamp(S.mental + RI(-4, 6), 0, 100);
+      break;
+    }
+    case 'tunggu': {
+      S.mental = clamp(S.mental + 2, 0, 100);
+      log('Saya menunggu di ' + loc.n + ', mengamati orang lalu-lalang. Kapal tidak pernah benar-benar berhenti.');
+      break;
+    }
+    default:
+      log('Saya menghabiskan waktu di ' + loc.n + '.');
+  }
+  b.done[kunci] = sudah + 1;
+  bigClockAdvance(jam);          /* aksi memajukan jam; bisa memicu endDay() */
+  save(); render();
+}
+
+/* ---------- latar SVG per motif lokasi (tanpa dependensi eksternal) ---------- */
+function bigSceneSVG(loc) {
+  var motif = {
+    pipa:    '<path d="M0 34 H600 M0 52 H600" stroke="#8a6a3b" stroke-width="7" fill="none" opacity=".55"/><path d="M90 0 V120 M300 0 V120 M510 0 V120" stroke="#5b4a2f" stroke-width="5" opacity=".5"/><circle cx="90" cy="43" r="11" fill="none" stroke="#c9973f" stroke-width="4"/><circle cx="510" cy="43" r="11" fill="none" stroke="#c9973f" stroke-width="4"/>',
+    kios:    '<rect x="70" y="52" width="180" height="68" fill="#000" opacity=".28"/><path d="M60 52 L160 22 L260 52" fill="#b45309" opacity=".65"/><g fill="#fbbf24"><circle cx="105" cy="82" r="5"/><circle cx="135" cy="82" r="5"/><circle cx="165" cy="82" r="5"/><circle cx="195" cy="82" r="5"/><circle cx="225" cy="82" r="5"/></g><rect x="360" y="66" width="150" height="54" fill="#000" opacity=".22"/>',
+    pasar:   '<g opacity=".8"><path d="M40 58 L120 30 L200 58 Z" fill="#b45309"/><path d="M230 58 L310 30 L390 58 Z" fill="#0e7490"/><path d="M420 58 L500 30 L580 58 Z" fill="#a16207"/></g><g fill="#000" opacity=".3"><rect x="55" y="58" width="130" height="62"/><rect x="245" y="58" width="130" height="62"/><rect x="435" y="58" width="130" height="62"/></g>',
+    barak:   '<g stroke="#94a3b8" stroke-width="4" opacity=".55"><path d="M60 40 H260 M60 78 H260 M60 116 H260 M60 30 V124 M260 30 V124"/></g><g stroke="#64748b" stroke-width="4" opacity=".45"><path d="M340 40 H540 M340 78 H540 M340 116 H540 M340 30 V124 M540 30 V124"/></g>',
+    dapur:   '<ellipse cx="300" cy="96" rx="120" ry="26" fill="#000" opacity=".35"/><path d="M190 96 a110 44 0 0 0 220 0 Z" fill="#475569" opacity=".8"/><path d="M255 58 q10-18 0-32 M300 58 q10-18 0-32 M345 58 q10-18 0-32" stroke="#e2e8f0" stroke-width="5" fill="none" opacity=".55"/>',
+    gerbang: '<path d="M220 130 V42 a80 42 0 0 1 160 0 V130" fill="none" stroke="#ef4444" stroke-width="7" opacity=".6"/><g stroke="#7f1d1d" stroke-width="5" opacity=".8"><path d="M255 130 V34 M300 130 V24 M345 130 V34"/></g><circle cx="300" cy="20" r="8" fill="#ef4444" opacity=".8"/>',
+    kantor:  '<g fill="#e2e8f0" opacity=".16"><rect x="70" y="30" width="90" height="90"/><rect x="255" y="30" width="90" height="90"/><rect x="440" y="30" width="90" height="90"/></g><g stroke="#fbbf24" stroke-width="3" opacity=".6"><path d="M85 55 H145 M85 75 H145 M270 55 H330 M270 75 H330 M455 55 H515 M455 75 H515"/></g>',
+    gudang:  '<g fill="#000" opacity=".32"><rect x="60" y="66" width="110" height="58"/><rect x="60" y="14" width="110" height="50"/><rect x="245" y="66" width="110" height="58"/><rect x="430" y="66" width="110" height="58"/><rect x="430" y="14" width="110" height="50"/></g><g stroke="#c9973f" stroke-width="3" opacity=".55"><path d="M60 66 L170 124 M170 66 L60 124 M430 66 L540 124 M540 66 L430 124"/></g>',
+    bengkel: '<circle cx="180" cy="72" r="42" fill="none" stroke="#d97706" stroke-width="10" opacity=".65"/><circle cx="180" cy="72" r="12" fill="#92400e"/><g stroke="#d97706" stroke-width="7" opacity=".6"><path d="M180 22 V42 M180 102 V122 M130 72 H150 M210 72 H230"/></g><path d="M360 110 L470 40 M470 110 L360 40" stroke="#94a3b8" stroke-width="6" opacity=".5"/>',
+    lift:    '<g stroke="#94a3b8" stroke-width="5" opacity=".6"><path d="M240 0 V130 M360 0 V130 M240 20 H360 M240 110 H360"/></g><path d="M240 20 L360 110 M360 20 L240 110" stroke="#64748b" stroke-width="3" opacity=".5"/><path d="M300 0 V20" stroke="#fbbf24" stroke-width="4"/>',
+    medis:   '<path d="M285 28 h30 v32 h32 v30 h-32 v32 h-30 v-32 h-32 v-30 h32 Z" fill="#22c55e" opacity=".55"/><path d="M60 92 H180 l14-26 18 44 14-18 H540" stroke="#4ade80" stroke-width="4" fill="none" opacity=".65"/>',
+    taman:   '<g stroke="#22c55e" stroke-width="5" fill="none" opacity=".7"><path d="M120 124 q0-52-28-74 M120 124 q4-58 34-82 M300 124 q0-60-34-88 M300 124 q6-64 40-90 M480 124 q0-52-28-74 M480 124 q4-58 34-82"/></g><g fill="#a855f7" opacity=".4"><rect x="60" y="8" width="120" height="10"/><rect x="240" y="8" width="120" height="10"/><rect x="420" y="8" width="120" height="10"/></g>',
+    arsip:   '<g fill="#000" opacity=".3"><rect x="70" y="22" width="26" height="100"/><rect x="104" y="22" width="20" height="100"/><rect x="132" y="22" width="30" height="100"/><rect x="440" y="22" width="26" height="100"/><rect x="474" y="22" width="20" height="100"/><rect x="502" y="22" width="30" height="100"/></g><g stroke="#fbbf24" stroke-width="3" opacity=".55"><path d="M70 48 H162 M70 84 H162 M440 48 H532 M440 84 H532"/></g>',
+    lab:     '<path d="M150 24 h34 M167 24 v38 l-34 58 a10 10 0 0 0 9 14 h50 a10 10 0 0 0 9-14 l-34-58 V24" fill="none" stroke="#22d3ee" stroke-width="5" opacity=".7"/><path d="M140 104 h54" stroke="#22d3ee" stroke-width="8" opacity=".45"/><circle cx="430" cy="66" r="40" fill="none" stroke="#a855f7" stroke-width="5" opacity=".55"/><circle cx="430" cy="66" r="7" fill="#a855f7" opacity=".7"/>',
+    reaktor: '<circle cx="300" cy="68" r="46" fill="none" stroke="#f97316" stroke-width="9" opacity=".7"/><circle cx="300" cy="68" r="24" fill="#ea580c" opacity=".5"/><g stroke="#fdba74" stroke-width="5" opacity=".6"><path d="M300 8 V24 M300 112 V128 M240 68 H256 M344 68 H360 M258 26 l12 12 M342 26 l-12 12"/></g>',
+    sonar:   '<g fill="none" stroke="#22d3ee" opacity=".55"><circle cx="300" cy="68" r="18"/><circle cx="300" cy="68" r="38"/><circle cx="300" cy="68" r="58"/></g><path d="M300 68 L356 26" stroke="#67e8f9" stroke-width="4" opacity=".8"/><circle cx="382" cy="44" r="6" fill="#ef4444" opacity=".85"/>',
+    anjungan:'<path d="M60 118 a240 108 0 0 1 480 0" fill="none" stroke="#fbbf24" stroke-width="6" opacity=".6"/><g stroke="#fbbf24" stroke-width="3" opacity=".45"><path d="M180 118 V52 M300 118 V26 M420 118 V52"/></g><circle cx="300" cy="92" r="20" fill="none" stroke="#e5e7eb" stroke-width="5" opacity=".7"/><path d="M300 72 V58 M282 84 l-12-8 M318 84 l12-8" stroke="#e5e7eb" stroke-width="5" opacity=".7"/>'
+  };
+  return '<svg viewBox="0 0 600 140" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true">' +
+    (motif[loc.motif] || motif.pipa) + '</svg>';
+}
+
+/* ---------- halaman Kapal ---------- */
+var bigViewDek = null;   /* dek yang sedang dilihat di peta (bukan state save) */
+function pgKapal() {
+  var b = bigMapState(), here = bigHere();
+  if (!bigViewDek || bigViewDek < 1 || bigViewDek > 5) bigViewDek = here.dek;
+  var viewLocs = LOCATIONS.filter(function (l) { return l.dek === bigViewDek; });
+  var npcsHere = bigNpcsAt(here.id, b.hour);
+  var jamBerikut = Math.min(23, Math.floor(b.hour) + 1);
+
+  var style = '<style>' +
+    '.bigscene{position:relative;overflow:hidden;border:1px solid #33424f;border-radius:4px;min-height:140px;margin-bottom:9px}' +
+    '.bigscene .in{position:relative;padding:12px;text-shadow:0 1px 4px #000}' +
+    '.bigmap{position:relative;background:linear-gradient(180deg,#131c23,#0d1319);border:1px solid #2c3a46;border-radius:4px;height:250px;overflow:hidden;margin-bottom:9px}' +
+    '.bigmap .koridor{position:absolute;left:4%;right:4%;top:47%;height:14px;background:#26333f;border-top:2px dashed #b45309;border-bottom:2px dashed #b45309;opacity:.8}' +
+    '.bignode{position:absolute;transform:translate(-50%,-50%);width:118px;padding:5px 4px;font-size:10px;line-height:1.25;text-align:center;z-index:2}' +
+    '.bignode .ic{font-size:17px;display:block}' +
+    '.bignode.here{border-color:#fbbf24;color:#fde68a;box-shadow:0 0 0 2px #b45309,0 0 14px #b45309}' +
+    '.bignode.locked{opacity:.45}' +
+    '.bigpulse{animation:bigPulse 1.6s ease-in-out infinite}' +
+    '@keyframes bigPulse{0%,100%{box-shadow:0 0 0 2px #b45309}50%{box-shadow:0 0 0 5px #b4530966}}' +
+    '.bigchip{display:inline-block;border:1px solid #33424f;border-radius:10px;padding:1px 8px;margin:0 4px 4px 0;font-size:11px;background:#202a33}' +
+    '.bignpc{display:inline-flex;flex-direction:column;align-items:center;gap:2px;width:92px;margin:0 6px 8px 0;padding:6px 2px;vertical-align:top}' +
+    '.bignpc small{color:var(--mut);font-size:10px;line-height:1.2}' +
+    '@media(max-width:640px){.bignode{width:92px;font-size:9px}.bigmap{height:280px}}' +
+    '</style>';
+
+  /* --- kepala: jam + posisi --- */
+  var kepala = '<div class="panel"><h2>⬢ KAPAL — LEVIATHAN-IV · HARI ' + S.day + '</h2>' +
+    '<div class="flex" style="justify-content:space-between">' +
+      '<div><span style="font-size:30px;color:#fbbf24">◔ ' + bigClockText() + '</span> ' +
+      '<span class="mut">' + esc(bigPhase()) + '</span><br>' +
+      '<span class="mut small">Jam kapal 06:00–24:00 · aksi &amp; perjalanan memajukan jam · lewat 24:00 hari berganti (retribusi 5)</span></div>' +
+      '<div style="text-align:right"><b class="gold">📍 ' + esc(here.n) + '</b><br><span class="mut small">Dek ' + here.dek +
+      ' · Energi ' + Math.round(S.energy) + '/100 · Saldo ' + fmt(S.laouju) + ' Laouju</span><br>' +
+      '<button onclick="bigActivity(\'tunggu\')">◔ Tunggu 1 Jam</button> ' +
+      '<button class="danger" onclick="bigActivity(\'tidur\')">☾ Tidur sampai Pagi</button></div>' +
+    '</div>' +
+    '<div class="bar en" style="margin-top:8px"><i style="width:' + clamp((b.hour - 6) / 18 * 100, 0, 100) + '%"></i></div>' +
+    '<div class="row"><span class="mut small">06:00 bangun</span><span class="mut small">12:00 makan</span><span class="mut small">18:00 malam</span><span class="mut small">24:00 retribusi</span></div>' +
+    '</div>';
+
+  /* --- pemilih dek + penampang kapal --- */
+  var dekBtns = [1, 2, 3, 4, 5].map(function (d) {
+    var terkunci = d <= 3 && !(S.access && S.access[d]);
+    var nama = { 1: 'Kekuasaan', 2: 'Riset', 3: 'Medis', 4: 'Perdagangan', 5: 'Pemulung' }[d];
+    return '<button class="' + (bigViewDek === d ? 'on' : '') + '" onclick="bigViewDek=' + d + ';render()">' +
+      (terkunci ? '🔒 ' : '') + 'Dek ' + d + ' · ' + nama + (here.dek === d ? ' 📍' : '') + '</button>';
+  }).join(' ');
+  var penampang = [1, 2, 3, 4, 5].map(function (d) {
+    var locs = LOCATIONS.filter(function (l) { return l.dek === d; });
+    var jmlNpc = locs.reduce(function (a, l) { return a + bigNpcsAt(l.id, b.hour).length; }, 0);
+    return '<div class="row"><span>' + (here.dek === d ? '<b class="gold">📍 Dek ' + d + '</b>' : 'Dek ' + d) +
+      ' <span class="mut small">' + locs.map(function (l) { return esc(l.n.replace(/ Dek \d.*$/, '')); }).join(' · ') + '</span></span>' +
+      '<span class="mut small">' + jmlNpc + ' orang · ' + (d <= 3 && !(S.access && S.access[d]) ? '<span class="red">terkunci</span>' : '<span class="green">terbuka</span>') + '</span></div>';
+  }).join('');
+
+  /* --- peta dek yang dilihat --- */
+  var nodes = viewLocs.map(function (l) {
+    var izin = bigCanEnter(l), cost = bigTravelCost(here, l);
+    var jml = bigNpcsAt(l.id, b.hour).length;
+    var judul = l.n + ' — ' + l.desc + (izin.ok ? '' : ' (' + izin.alasan + ')');
+    return '<button class="bignode' + (l.id === here.id ? ' here bigpulse' : '') + (izin.ok ? '' : ' locked') + '"' +
+      ' style="left:' + l.x + '%;top:' + l.y + '%" title="' + esc(judul) + '" onclick="bigTravel(\'' + l.id + '\')">' +
+      '<span class="ic">' + l.icon + '</span>' + esc(l.n) + '<br><span class="mut">' +
+      (l.id === here.id ? '📍 kamu di sini' : izin.ok ? '⏱' + (cost.jam < 1 ? Math.round(cost.jam * 60) + 'm' : cost.jam + 'j') + ' · ⚡' + cost.energi : '🔒 terkunci') +
+      ' · 👥' + jml + '</span></button>';
+  }).join('');
+  var peta = '<div class="panel"><h2>PETA DEK ' + bigViewDek + ' — klik lokasi untuk pergi</h2>' +
+    '<div class="flex" style="margin-bottom:8px">' + dekBtns + '</div>' +
+    '<div class="bigmap"><div class="koridor"></div>' + nodes + '</div>' + penampang + '</div>';
+
+  /* --- lokasi saat ini: latar, fasilitas, bahaya, aktivitas, NPC --- */
+  var actBtns = here.acts.concat(['tunggu', 'tidur']).map(function (kind) {
+    var def = BIG_ACTS[kind]; if (!def) return '';
+    var kurang = def.energi > 0 && S.energy < def.energi;
+    var label = def.icon + ' ' + def.n + (def.jam ? ' · ' + def.jam + ' jam' : '') +
+      (def.energi > 0 ? ' · ⚡' + def.energi : def.energi < 0 ? ' · ⚡+' + Math.abs(def.energi) : '');
+    return '<button class="' + (kind === 'tidur' ? 'danger' : kind === 'kerja' || kind === 'dagang' ? 'gold' : '') + '"' +
+      (kurang ? ' disabled' : '') + ' title="' + esc(def.desc) + '" onclick="bigActivity(\'' + kind + '\')">' + label + '</button>';
+  }).join(' ');
+  var npcBtns = npcsHere.length ? npcsHere.map(function (n) {
+    var pindah = npcLocationAt(n, jamBerikut) !== here.id;
+    return '<button class="bignpc" title="Klik untuk mengobrol dengan ' + esc(n.n) + '" ' +
+      'onclick="chatNpc=\'' + esc(n.id) + '\';go(\'jaringan\')">' + faceSVG(n, 40) +
+      '<b>' + esc(n.n) + '</b><small>' + esc(n.role) + (pindah ? '<br>pergi ±' + jamBerikut + ':00' : '') + '</small></button>';
+  }).join('') : '<p class="mut">Tidak ada siapa-siapa di sini pukul ' + bigClockText() + '. Orang kapal bergerak mengikuti jadwal — coba lokasi lain atau tunggu 1 jam.</p>';
+
+  var sekarang = '<div class="panel"><h2>📍 ' + esc(here.n.toUpperCase()) + ' — DEK ' + here.dek + '</h2>' +
+    '<div class="bigscene" style="background:' + here.bg + '">' + bigSceneSVG(here) +
+      '<div class="in"><b style="font-size:16px">' + here.icon + ' ' + esc(here.n) + '</b>' +
+      '<p style="max-width:640px">' + esc(here.desc) + '</p>' +
+      '<div>' + here.fas.map(function (f) { return '<span class="bigchip">' + esc(f) + '</span>'; }).join('') + '</div>' +
+      '<p class="small"><span class="' + (here.bahaya >= 4 ? 'red' : here.bahaya >= 3 ? 'gold' : 'green') + '">⚠ Bahaya ' +
+      '●'.repeat(here.bahaya) + '○'.repeat(5 - here.bahaya) + '</span> <span class="mut">' + esc(here.bahayaTxt) + '</span></p>' +
+      '</div></div>' +
+    '<h3>AKTIVITAS DI SINI</h3><div class="flex">' + actBtns + '</div>' +
+    '<h3 style="margin-top:12px">ORANG DI SINI PUKUL ' + bigClockText() + ' (' + npcsHere.length + ') — klik untuk mengobrol</h3>' +
+    '<div>' + npcBtns + '</div></div>';
+
+  /* --- kartu semua lokasi di dek yang dilihat --- */
+  var kartu = '<div class="panel"><h2>LOKASI DEK ' + bigViewDek + '</h2><div class="grid">' +
+    viewLocs.map(function (l) {
+      var izin = bigCanEnter(l), cost = bigTravelCost(here, l);
+      var orang = bigNpcsAt(l.id, b.hour);
+      return '<div class="card" style="background:' + l.bg + '">' +
+        '<h3>' + l.icon + ' ' + esc(l.n) + (l.id === here.id ? ' 📍' : '') + '</h3>' +
+        '<p class="mut small">' + esc(l.desc) + '</p>' +
+        '<div>' + l.fas.map(function (f) { return '<span class="bigchip">' + esc(f) + '</span>'; }).join('') + '</div>' +
+        '<p class="small"><span class="' + (l.bahaya >= 4 ? 'red' : l.bahaya >= 3 ? 'gold' : 'green') + '">⚠ Bahaya ' +
+        '●'.repeat(l.bahaya) + '○'.repeat(5 - l.bahaya) + '</span> <span class="mut">' + esc(l.bahayaTxt) + '</span></p>' +
+        '<p class="small mut">👥 ' + orang.length + ' orang' +
+        (orang.length && izin.ok ? ': ' + orang.slice(0, 3).map(function (n) { return esc(n.n); }).join(', ') + (orang.length > 3 ? ', …' : '') : '') +
+        '<br>Aktivitas: ' + l.acts.map(function (k) { return BIG_ACTS[k] ? BIG_ACTS[k].n : k; }).join(' · ') + '</p>' +
+        (l.id === here.id ? '<b class="green">KAMU DI SINI</b>'
+          : izin.ok ? '<button class="gold" onclick="bigTravel(\'' + l.id + '\')">Pergi ke sini · ⏱' +
+              (cost.jam < 1 ? Math.round(cost.jam * 60) + ' menit' : cost.jam + ' jam') + ' · ⚡' + cost.energi + '</button>'
+          : '<button disabled>🔒 ' + esc(izin.alasan) + '</button>') +
+        '</div>';
+    }).join('') + '</div></div>';
+
+  return style + kepala + peta + sekarang + kartu;
+}
+
+/* ===== BIG UPDATE: KEHIDUPAN — relasi mendalam, perusahaan, perang faksi, boss monster =====
+   Kontrak: state S.big (ensureBig), halaman pgHidup(), bigDayLife() dipanggil tiap endDay.
+   Semua progres SANGAT lambat dan biaya besar — sesuai ritme Leviathan-IV. */
+const BIG_FIRST=['Bai','Chen','Deng','Fang','Guo','He','Jiang','Kong','Lu','Ma','Nie','Pan','Qian','Ren','Song','Tang','Wen','Xu','Yang','Zhang','Cao','Duan','Feng','Han','Jin','Luo','Mo','Niu','Peng','Ruan'];
+const BIG_SECOND=['An','Bo','Chao','Da','En','Fei','Gang','Hao','Jie','Kai','Lei','Min','Nan','Ping','Qiang','Rui','Shan','Tao','Wei','Xin','Yan','Zhi','Long','Mei','Ning','Qing','Rong','Shu','Ting','Yue'];
+const BIG_TRAITS=['tangan dingin di bengkel','lidah manis di pasar','mata tajam membaca harga','berani menatap monster','sabar seperti teknisi tua','cepat belajar dari terminal','keras kepala soal keadilan','pendiam tapi setia'];
+const BIG_BOSSES=[
+ {n:'Leviathan Purba',hp:1700,threat:9,grade:5,bounty:9000},
+ {n:'Kraken Baja Lambung',hp:1200,threat:8,grade:4,bounty:5500},
+ {n:'Ratu Hiu Lendir',hp:800,threat:7,grade:3,bounty:3200},
+ {n:'Belut Arus Dalam Raksasa',hp:1000,threat:7,grade:3,bounty:3800},
+ {n:'Kura-Kura Benteng Karat',hp:1450,threat:8,grade:4,bounty:6000},
+ {n:'Cumi-Cumi Spora Kolosal',hp:1050,threat:8,grade:4,bounty:4800}];
+const BIG_BRANCH={5:{cost:3000,inc:12},4:{cost:12000,inc:35},3:{cost:40000,inc:90},2:{cost:120000,inc:220},1:{cost:350000,inc:550}};
+function bigLifeState(){return{
+ gen:1,partnerId:null,marriedDay:0,children:[],relActs:{},
+ company:{brand:'Xiao Yan Arms',branches:{},adDays:0,adTier:0,fame:0,lastNet:0,totalEarned:0},
+ war:{owners:{},support:{},battles:0,backedWins:0,backedLosses:0,rewards:0,lastBattle:''},
+ boss:{nextDay:0,active:null,hull:100,kills:0,retreats:0,lastResult:'',warnedDay:0},
+ legacy:{deaths:0,inherited:0,note:''}}}
+function bigAct(id){const b=ensureBig();if(!b.relActs[id])b.relActs[id]={giftDay:-99,mealDay:-99,proposeDay:-999,gifts:0,meals:0};return b.relActs[id]}
+function bigRelStatus(id){const b=ensureBig();if(b.partnerId===id)return'Pasangan Hidup';
+ const v=rel(id).v;
+ if(v>=85)return'Belahan Jiwa';if(v>=60)return'Sangat Dekat';if(v>=30)return'Sahabat';
+ if(v>=10)return'Teman';if(v>-10)return'Kenalan';if(v>-30)return'Dingin';
+ if(v>-60)return'Rival';return'Musuh Bebuyutan'}
+function bigWorkers(){const e=ensureExp();return Object.values(e.workers||{}).reduce((a,x)=>a+(x||0),0)}
+function bigAdultChildren(){return ensureBig().children.filter(c=>c.alive&&c.ageDays>=360)}
+function bigHeir(){const a=bigAdultChildren();return a.length?a.sort((x,y)=>y.ageDays-x.ageDays)[0]:null}
+function bigChildStage(c){return c.ageDays<30?'Bayi':c.ageDays<180?'Anak':c.ageDays<360?'Remaja':'Dewasa'}
+
+/* ===== 1) RELASI MENDALAM ===== */
+function bigGift(id,tier){const npc=npcById(id);if(!npc)return;const cost=[0,20,100,500][tier]||20;
+ const a=bigAct(id);
+ if(S.day-a.giftDay<3){toast(npc.n+' baru saja menerima hadiahmu. Tunggu '+(3-(S.day-a.giftDay))+' hari lagi.');return}
+ if(S.laouju<cost){toast('Butuh '+fmt(cost)+' Laouju untuk hadiah ini');return}
+ tx(-cost,npc.n,'Hadiah untuk '+npc.n);a.giftDay=S.day;a.gifts++;
+ const r=rel(id);
+ if(r.v<=-30&&Math.random()<.4){r.v=clamp(r.v+1,-100,100);
+  log(npc.n+' menatap hadiahku dengan curiga. Rival tidak luluh semudah itu — tapi ia tidak membuangnya.');
+  toast(npc.n+' menerima dengan dingin (+1)');save();render();return}
+ const gain=Math.max(1,Math.round([0,2,4,7][tier]*(a.gifts>10?.5:1)));
+ r.v=clamp(r.v+gain,-100,100);r.loyal=clamp(r.loyal+gain,0,100);
+ log('Saya memberi hadiah kepada '+npc.n+'. Di kapal yang menghitung udara, perhatian adalah mata uang langka. Hubungan kini '+r.v+' ('+bigRelStatus(id)+').');
+ toast('Hubungan '+npc.n+' +'+gain+' → '+r.v);save();render()}
+function bigMeal(id){const npc=npcById(id);if(!npc)return;const a=bigAct(id);const cost=18;
+ if(S.day-a.mealDay<2){toast('Kalian baru makan bersama. Tunggu '+(2-(S.day-a.mealDay))+' hari lagi.');return}
+ if(rel(id).v<=-10&&ensureBig().partnerId!==id){toast(npc.n+' menolak duduk semeja denganmu');return}
+ if(S.laouju<cost){toast('Butuh '+cost+' Laouju untuk makan bersama');return}
+ tx(-cost,npc.n,'Makan bersama '+npc.n);a.mealDay=S.day;a.meals++;
+ const r=rel(id);r.v=clamp(r.v+3,-100,100);r.loyal=clamp(r.loyal+2,0,100);
+ S.hunger=clamp(S.hunger-18,0,100);S.mental=clamp(S.mental+6,0,100);
+ log('Saya makan bersama '+npc.n+' di dapur komunal. Obrolan pelan, sup encer, tapi untuk sesaat kapal terasa seperti rumah. Hubungan '+r.v+'.');
+ toast('Makan bersama '+npc.n+': hubungan +3, mental +6');save();render()}
+function bigPropose(id){const b=ensureBig();const npc=npcById(id);if(!npc)return;const a=bigAct(id);
+ if(b.partnerId){toast('Kamu sudah punya pasangan hidup');return}
+ if(rel(id).v<85){toast('Hubungan harus ≥85 (Belahan Jiwa) untuk melamar. Kini '+rel(id).v);return}
+ if(S.day-a.proposeDay<30){toast(npc.n+' butuh waktu. Lamar lagi setelah '+(30-(S.day-a.proposeDay))+' hari.');return}
+ const cost=2000;
+ if(S.laouju<cost){toast('Butuh '+fmt(cost)+' Laouju untuk cincin & upacara sederhana');return}
+ tx(-cost,npc.n,'Lamaran untuk '+npc.n);a.proposeDay=S.day;
+ const chance=clamp(.55+(rel(id).v-85)*.03,0,.95);
+ if(Math.random()<chance){b.partnerId=id;b.marriedDay=S.day;rel(id).v=100;rel(id).loyal=100;
+  S.mental=clamp(S.mental+20,0,100);
+  log('LAMARAN DITERIMA. '+npc.n+' kini pasangan hidup saya. Di Leviathan-IV, berani mencintai adalah bentuk pemberontakan paling sunyi.');
+  toast('💍 '+npc.n+' menerima lamaranmu!')}
+ else{rel(id).v=clamp(rel(id).v-15,-100,100);S.mental=clamp(S.mental-12,0,100);
+  log(npc.n+' menolak lamaran saya dengan lembut. "Kapal ini belum memberi kita masa depan," katanya. Hubungan turun ke '+rel(id).v+'.');
+  toast(npc.n+' menolak lamaranmu…')}
+ save();render()}
+function bigCerai(){const b=ensureBig();if(!b.partnerId)return;const npc=npcById(b.partnerId);
+ const cost=Math.max(500,Math.round(S.laouju*.1));
+ if(S.laouju<cost){toast('Butuh '+fmt(cost)+' Laouju untuk penyelesaian perpisahan');return}
+ tx(-cost,npc?npc.n:'Pasangan','Penyelesaian perpisahan');
+ if(npc){rel(npc.id).v=clamp(rel(npc.id).v-40,-100,100);
+  log('Saya dan '+npc.n+' berpisah. Koridor yang sama terasa lebih panjang dari biasanya.')}
+ b.partnerId=null;b.marriedDay=0;S.mental=clamp(S.mental-15,0,100);save();render()}
+/* warisan: generasi berikutnya melanjutkan bila pemain mati/bangkrut */
+function bigWarisan(){const b=ensureBig();if(!S.over){toast('Warisan hanya terbuka bila hidupmu berakhir');return}
+ const heir=bigHeir();const partner=b.partnerId?npcById(b.partnerId):null;
+ if(!heir&&!partner){toast('Tidak ada pewaris dewasa / pasangan yang bisa melanjutkan');return}
+ const inherited=Math.max(60,Math.round(Math.max(0,S.laouju)*.5));
+ const who=heir?heir.n:(partner?partner.n:'Pewaris');
+ b.gen++;b.legacy.deaths++;b.legacy.inherited+=inherited;
+ b.legacy.note='Generasi '+b.gen+': '+who+' melanjutkan usaha keluarga pada hari '+S.day+'.';
+ if(heir){heir.alive=false;heir.inherited=true} /* anak kini menjadi tokoh utama */
+ b.partnerId=null;b.marriedDay=0;
+ b.children=b.children.filter(c=>c.alive);
+ /* dunia mengingat, tapi tidak sepenuhnya: relasi & reputasi menyusut separuh */
+ Object.keys(S.rel).forEach(id=>{S.rel[id].v=Math.round(S.rel[id].v*.5)});
+ Object.keys(S.rep).forEach(k=>{S.rep[k]=Math.round(S.rep[k]*.5)});
+ S.over=false;S.ending=null;S.protection=true;
+ S.health=85;S.energy=90;S.hunger=35;S.thirst=30;S.mental=70;S.hygiene=70;S.bladder=20;
+ S.laouju=0;tx(inherited,'Warisan Keluarga','Warisan untuk '+who+' (generasi '+b.gen+')');
+ log('GENERASI BARU. '+who+' mengambil alih bengkel, brand '+b.company.brand+', dan nama keluarga. Separuh harta tersisa, separuh reputasi memudar — tapi api di Dek 5 belum padam.');
+ toast('Generasi '+b.gen+': '+who+' melanjutkan!');save();render()}
+
+/* ===== 2) PERUSAHAAN PEMAIN ===== */
+function bigRenameBrand(){const b=ensureBig();
+ const el=typeof document!=='undefined'?document.getElementById('bigbrand'):null;
+ const name=el?String(el.value||'').trim():'';
+ if(name.length<3||name.length>40){toast('Nama brand harus 3–40 karakter');return}
+ if(name===b.company.brand){toast('Itu sudah nama brand-mu');return}
+ const cost=500;
+ if(S.laouju<cost){toast('Butuh '+fmt(cost)+' Laouju untuk rebranding & papan nama baru');return}
+ tx(-cost,'Percetakan Dek 4','Rebranding menjadi '+name);
+ log('Brand perusahaan resmi berganti: '+b.company.brand+' → '+name+'. Papan nama baru dipasang, koridor membicarakannya seminggu.');
+ b.company.brand=name;b.company.fame=clamp(b.company.fame+3,0,100);save();render()}
+function bigBranchCost(dek){const b=ensureBig();const lv=b.company.branches[dek]||0;
+ return lv>=3?null:BIG_BRANCH[dek].cost*(lv+1)*(lv+1)}
+function bigOpenBranch(dek){const b=ensureBig();const cost=bigBranchCost(dek);
+ if(cost===null){toast('Cabang Dek '+dek+' sudah level maksimum (3)');return}
+ if(dek<=3&&!S.access[dek]){toast('Butuh akses Dek '+dek+' dulu');return}
+ if(S.laouju<cost){toast('Butuh '+fmt(cost)+' Laouju untuk cabang Dek '+dek);return}
+ tx(-cost,'Pengelola Dek '+dek,'Cabang '+b.company.brand+' Dek '+dek);
+ b.company.branches[dek]=(b.company.branches[dek]||0)+1;
+ b.company.fame=clamp(b.company.fame+5,0,100);
+ log(b.company.brand+' membuka cabang Dek '+dek+' (level '+b.company.branches[dek]+'). Ekspansi pelan, tapi setiap papan nama adalah klaim kekuasaan.');
+ toast('Cabang Dek '+dek+' level '+b.company.branches[dek]+' dibuka!');save();render()}
+function bigAds(tier){const b=ensureBig();const cost=[0,300,1500,6000][tier]||300;
+ if(S.laouju<cost){toast('Butuh '+fmt(cost)+' Laouju untuk kampanye iklan');return}
+ tx(-cost,'Terminal & Pengeras Koridor','Iklan '+b.company.brand+' tingkat '+tier);
+ b.company.adTier=Math.max(b.company.adTier,tier);b.company.adDays=Math.max(b.company.adDays,tier*7);
+ b.company.fame=clamp(b.company.fame+tier*4,0,100);
+ const e=ensureExp();e.marketIdx.demand=clamp(e.marketIdx.demand+tier*3,0,100);
+ for(let g=1;g<=5;g++)S.market.prices[g]=Math.round(S.market.prices[g]*(1+tier*.015)*100)/100;
+ S.rep.pedagang+=tier;
+ if(tier>=3&&Math.random()<.35){S.rep.politik-=2;
+  log('Propaganda '+b.company.brand+' terlalu keras: Dewan Dek Atas mulai mengawasi. Reputasi politik -2.')}
+ else log('Iklan '+b.company.brand+' bergema di koridor selama '+(tier*7)+' hari. Permintaan pasar naik, nama brand makin dikenal (fame '+Math.round(b.company.fame)+').');
+ toast('Kampanye iklan tingkat '+tier+' berjalan');save();render()}
+function bigCompanyDaily(){const b=ensureBig();const c=b.company;
+ let gross=0;Object.keys(c.branches).forEach(dek=>{gross+=BIG_BRANCH[dek].inc*c.branches[dek]});
+ if(!gross)return 0;
+ const workers=bigWorkers();const e=ensureExp();
+ const workerBonus=1+Math.min(1.5,workers*.03)*clamp((e.workerMorale||70)/100,.4,1.2);
+ const fameBonus=1+c.fame/200+(c.adDays>0?c.adTier*.08:0);
+ const adultHelp=1+bigAdultChildren().length*.05;
+ gross=gross*workerBonus*fameBonus*adultHelp;
+ const ops=gross*.42;const net=Math.round(gross-ops);
+ c.lastNet=net;c.totalEarned+=Math.max(0,net);return net}
+
+/* ===== 3) PERANG FAKSI DI PETA ===== */
+function bigSupportWar(fIdx,kind){const b=ensureBig();const f=FACTIONS[fIdx];if(!f)return;
+ if(!b.war.support[f])b.war.support[f]={pts:0,day:0};
+ let pts=0,label='';
+ if(kind==='dana'){const cost=250;if(S.laouju<cost){toast('Butuh '+cost+' Laouju');return}
+  tx(-cost,f,'Dana perang untuk '+f);pts=14;label='dana 250 Laouju'}
+ else if(kind==='danaBesar'){const cost=1000;if(S.laouju<cost){toast('Butuh '+fmt(cost)+' Laouju');return}
+  tx(-cost,f,'Dana perang besar untuk '+f);pts=45;label='dana 1.000 Laouju'}
+ else{const g=kind==='ammo2'?2:1;const qty=g===2?20:50;
+  if((S.ammo[g]||0)<qty){toast('Butuh '+qty+' peluru Grade '+g);return}
+  S.ammo[g]-=qty;pts=g===2?30:16;label=qty+' peluru Grade '+g}
+ b.war.support[f].pts=clamp(b.war.support[f].pts+pts,0,200);b.war.support[f].day=S.day;
+ const e=ensureExp();e.factions[f]=clamp((e.factions[f]||0)+2,-100,100);
+ log('Saya mendukung '+f+' dengan '+label+'. Di kapal ini, netralitas adalah kemewahan yang mahal.');
+ toast('Dukungan untuk '+f+': +'+pts+' kekuatan');save();render()}
+function bigWarDaily(){const b=ensureBig();const e=ensureExp();
+ /* dukungan memudar pelan */
+ Object.keys(b.war.support).forEach(f=>{b.war.support[f].pts=Math.max(0,b.war.support[f].pts-2)});
+ if(Math.random()>.6)return; /* tidak setiap hari ada pertempuran */
+ const contested=TERRITORIES.filter(t=>!S.territories[t.id]);
+ if(!contested.length)return;
+ const t=pick(contested);const defender=b.war.owners[t.id];
+ let attacker=pick(FACTIONS);if(attacker===defender)attacker=pick(FACTIONS.filter(f=>f!==defender));
+ const sup=f=>(b.war.support[f]?b.war.support[f].pts:0);
+ const atkPow=(e.factionPower[attacker]||50)+sup(attacker)+RI(-18,18);
+ const defPow=(e.factionPower[defender]||50)+sup(defender)+14+RI(-18,18); /* bertahan lebih mudah */
+ b.war.battles++;
+ const backed=sup(attacker)>4||sup(defender)>4;
+ if(atkPow>defPow){b.war.owners[t.id]=attacker;
+  e.factionPower[attacker]=clamp((e.factionPower[attacker]||50)+3,5,100);
+  e.factionPower[defender]=clamp((e.factionPower[defender]||50)-3,5,100);
+  b.war.lastBattle=attacker+' merebut '+t.n+' dari '+defender+'.';
+  log('PERANG FAKSI: '+b.war.lastBattle);
+  if(sup(attacker)>4){const reward=Math.round(120+sup(attacker)*6);b.war.backedWins++;b.war.rewards+=reward;
+   e.factions[attacker]=clamp((e.factions[attacker]||0)+4,-100,100);
+   tx(reward,attacker,'Imbalan dukungan perang: '+t.n)}
+  else if(sup(defender)>4){b.war.backedLosses++;log(defender+' kalah meski saya dukung. Dukungan saya ikut terkubur di koridor '+t.n+'.')}}
+ else{b.war.lastBattle=defender+' mempertahankan '+t.n+' dari serangan '+attacker+'.';
+  log('PERANG FAKSI: '+b.war.lastBattle);
+  if(sup(defender)>4){const reward=Math.round(100+sup(defender)*5);b.war.backedWins++;b.war.rewards+=reward;
+   e.factions[defender]=clamp((e.factions[defender]||0)+4,-100,100);
+   tx(reward,defender,'Imbalan dukungan perang: '+t.n)}
+  else if(sup(attacker)>4){b.war.backedLosses++;log('Serangan '+attacker+' yang saya danai gagal menembus pertahanan '+defender+'.')}}
+ if(backed)b.company.fame=clamp(b.company.fame+1,0,100)}
+
+/* ===== 4) BOSS MONSTER MENYERANG KAPAL ===== */
+function bigBossSpawn(){const b=ensureBig();const base=pick(BIG_BOSSES);
+ const scale=1+S.day/2400+S.stage*.1;
+ b.boss.active={n:base.n,hp:Math.round(base.hp*scale),maxHp:Math.round(base.hp*scale),
+  threat:base.threat,grade:base.grade,bounty:Math.round(base.bounty*scale),
+  day:S.day,daysLeft:3,contrib:0,shots:0,donated:0,defense:0};
+ log('⚠ BOSS MONSTER: '+base.n+' menempel di lambung Leviathan-IV! Seluruh dek dimobilisasi. Pertahanan bersama berlangsung 3 hari — sumbang amunisi atau bertarung langsung di halaman Hidup.');
+ toast('⚠ '+base.n+' menyerang kapal!')}
+function bigBossShoot(g){const b=ensureBig();const boss=b.boss.active;
+ if(!boss){toast('Tidak ada boss monster saat ini');return}
+ const qty=10;
+ if((S.ammo[g]||0)<qty){toast('Butuh '+qty+' peluru Grade '+g);return}
+ if(S.energy<6){toast('Energi tidak cukup (butuh 6)');return}
+ S.ammo[g]-=qty;S.energy=clamp(S.energy-6,0,100);
+ const eff=g>=boss.grade?1.6:g===boss.grade-1?1:.45;
+ const dmg=Math.round(qty*(2+g*4)*eff*R(.8,1.25));
+ boss.hp-=dmg;boss.contrib+=dmg;boss.shots++;
+ if(Math.random()<.18){const hurt=RI(4,12);S.health=clamp(S.health-hurt,1,100);
+  log('Saya menembaki '+boss.n+' dari lubang tembak lambung: '+dmg+' kerusakan, tapi guncangan balik melukai saya (-'+hurt+' kesehatan).')}
+ else log('Saya menembaki '+boss.n+': '+dmg+' kerusakan. HP boss tersisa '+Math.max(0,boss.hp)+'/'+boss.maxHp+'.');
+ if(boss.hp<=0)bigBossVictory();
+ save();render()}
+function bigBossDonate(g){const b=ensureBig();const boss=b.boss.active;
+ if(!boss){toast('Tidak ada boss monster saat ini');return}
+ const qty=20;
+ if((S.ammo[g]||0)<qty){toast('Butuh '+qty+' peluru Grade '+g);return}
+ S.ammo[g]-=qty;const pts=Math.round(qty*(1+g*.8));
+ boss.defense+=pts;boss.donated+=qty;boss.contrib+=pts;
+ log('Saya menyumbang '+qty+' peluru Grade '+g+' ke pertahanan bersama melawan '+boss.n+' (+'+pts+' pertahanan). Penjaga Kapal mencatat nama saya.');
+ toast('Sumbangan pertahanan +'+pts);save();render()}
+function bigBossVictory(){const b=ensureBig();const boss=b.boss.active;if(!boss)return;
+ const share=clamp(boss.contrib/Math.max(1,boss.maxHp),0,1);
+ const reward=Math.round(boss.bounty*(boss.contrib>0?.25+share:.1));
+ b.boss.kills++;b.boss.lastResult=boss.n+' dikalahkan pada hari '+S.day+'.';
+ b.boss.active=null;b.boss.nextDay=S.day+RI(20,40);
+ Object.keys(S.rep).forEach(k=>{S.rep[k]+=2});
+ b.company.fame=clamp(b.company.fame+8,0,100);
+ S.inv.antik=(S.inv.antik||0)+RI(1,3);S.inv.kristal=(S.inv.kristal||0)+RI(2,6);
+ for(let g=1;g<=5;g++)S.market.prices[g]=Math.round(S.market.prices[g]*.96*100)/100;
+ log('🏆 '+boss.n+' TUMBANG! Bangkainya dipanen, lambung selamat, harga amunisi melunak. Kontribusi saya '+Math.round(share*100)+'%.');
+ tx(reward,'Dewan Kapal','Hadiah pertahanan melawan '+boss.n);toast('🏆 Boss dikalahkan! +'+fmt(reward)+' Laouju')}
+function bigBossDaily(){const b=ensureBig();
+ if(!b.boss.active){
+  b.boss.hull=clamp(b.boss.hull+1,0,100); /* perbaikan lambung pelan */
+  if(S.day===b.boss.nextDay-2&&b.boss.warnedDay!==S.day){b.boss.warnedDay=S.day;
+   log('Sonar menangkap bayangan raksasa mendekat. Sesuatu yang besar akan menempel di lambung dalam 2 hari. Siapkan amunisi.')}
+  if(S.day>=b.boss.nextDay)bigBossSpawn();
+  return}
+ const boss=b.boss.active;const e=ensureExp();
+ /* pertahanan bersama NPC: warga + Penjaga Kapal + faksi */
+ const npcDmg=Math.round(allNPCs().length*RI(7,13)+(e.factionPower['Penjaga Kapal']||50)*3+boss.defense*1.5);
+ boss.hp-=npcDmg;boss.defense=Math.round(boss.defense*.4);
+ log('Pertahanan bersama menghujani '+boss.n+': '+npcDmg+' kerusakan dari warga & Penjaga Kapal. HP boss '+Math.max(0,boss.hp)+'/'+boss.maxHp+'.');
+ if(boss.hp<=0){bigBossVictory();return}
+ const hullDmg=Math.max(2,Math.round(boss.threat*RI(2,4)-boss.defense/12));
+ b.boss.hull=clamp(b.boss.hull-hullDmg,0,100);
+ for(let g=1;g<=5;g++)S.market.prices[g]=Math.round(S.market.prices[g]*1.05*100)/100;
+ log(boss.n+' menghantam lambung: integritas kapal '+Math.round(b.boss.hull)+'%. Harga amunisi naik karena kepanikan.');
+ if(Math.random()<.3){S.health=clamp(S.health-RI(3,9),1,100);
+  log('Guncangan lambung menjatuhkan saya di koridor. Badan memar, tapi kapal masih berlayar.')}
+ boss.daysLeft--;
+ if(boss.daysLeft<=0){b.boss.retreats++;
+  b.boss.lastResult=boss.n+' mundur pada hari '+S.day+' setelah merusak lambung.';
+  log(boss.n+' akhirnya melepaskan cengkeraman dan hilang ke arus dalam. Kapal selamat, tapi luka lambung dan harga panik tertinggal.');
+  Object.keys(S.rep).forEach(k=>{S.rep[k]=Math.max(-100,S.rep[k]-1)});
+  b.boss.active=null;b.boss.nextDay=S.day+RI(20,40)}}
+function bigRepairHull(){const b=ensureBig();
+ if(b.boss.hull>=100){toast('Lambung sudah utuh');return}
+ const cost=Math.round((100-b.boss.hull)*30);
+ if(S.laouju<cost){toast('Butuh '+fmt(cost)+' Laouju untuk perbaikan lambung');return}
+ tx(-cost,'Galangan Dek 4','Perbaikan lambung kapal');
+ b.boss.hull=100;b.company.fame=clamp(b.company.fame+4,0,100);
+ log('Saya membiayai perbaikan lambung Leviathan-IV. Nama '+b.company.brand+' diukir kecil di pelat baja baru.');
+ save();render()}
+
+/* ===== HARIAN: dipanggil koordinator tiap endDay ===== */
+function bigDayLife(){const b=ensureBig();if(S.over){
+  if((bigHeir()||b.partnerId)&&!b.legacy.note.includes('hari '+S.day))
+   log('Keluarga saya masih bisa melanjutkan. Buka halaman Hidup untuk warisan generasi berikutnya.');
+  return}
+ /* pasangan & anak */
+ let familyNet=0;
+ const partner=b.partnerId?npcById(b.partnerId):null;
+ if(b.partnerId&&(!partner||partner.alive===false)){
+  log('Pasangan hidup saya telah tiada. Kabin terasa dua kali lebih sempit malam ini.');
+  b.partnerId=null;S.mental=clamp(S.mental-25,0,100)}
+ else if(partner){const r=rel(partner.id);const a=bigAct(partner.id);
+  if(S.day-Math.max(a.mealDay,a.giftDay)>14&&Math.random()<.5){
+   r.v=clamp(r.v-1,-100,100);
+   if(r.v<40)log(partner.n+' merasa diabaikan. Kesuksesan tanpa kehadiran adalah kesepian yang mahal.')}
+  else if(Math.random()<.3)r.v=clamp(r.v+1,-100,100);
+  if(r.v>=50)familyNet+=RI(0,8); /* pasangan ikut bekerja pelan-pelan */
+  /* anak lahir: sangat jarang, maks 4 */
+  if(r.v>=60&&b.children.filter(c=>c.alive).length<4&&Math.random()<.008){
+   const child={id:'anak'+Date.now()+RI(100,999),n:pick(BIG_FIRST)+' '+pick(BIG_SECOND),
+    ageDays:0,bornDay:S.day,talent:RI(20,98),trait:pick(BIG_TRAITS),alive:true,sickDays:0};
+   b.children.push(child);S.mental=clamp(S.mental+15,0,100);
+   log('👶 ANAK LAHIR: '+child.n+', anak saya dan '+partner.n+'. Tangis pertamanya mengalahkan dengung mesin Dek 5. Biaya persalinan & perlengkapan dipotong dari hasil harian.');
+   familyNet-=300;toast('👶 '+child.n+' lahir!')}}
+ b.children.forEach(c=>{if(!c.alive)return;c.ageDays++;
+  familyNet-=c.ageDays>=360?0:(c.sickDays>0?6:2); /* biaya hidup anak; dewasa mandiri */
+  if(c.ageDays>=360)familyNet+=5; /* anak dewasa membantu usaha */
+  if(c.sickDays>0){c.sickDays--;if(c.sickDays===0)log(c.n+' pulih dari sakitnya. Ordo Medis memang tidak murah, tapi nyawa tidak dijual di pasar.')}
+  else if(Math.random()<.003){c.sickDays=3;log(c.n+' jatuh sakit. Biaya perawatan naik selama 3 hari.')}
+  if(c.ageDays===30)log(c.n+' berusia sebulan. Ia menggenggam jariku seperti menggenggam masa depan.');
+  if(c.ageDays===180)log(c.n+' kini remaja: '+c.trait+'. Bakatnya terukur '+c.talent+'/100.');
+  if(c.ageDays===360)log('🎓 '+c.n+' DEWASA. Ia kini bisa membantu perusahaan dan menjadi pewaris bila hidup saya berakhir. Bakat '+c.talent+'/100, '+c.trait+'.')});
+ /* sahabat membantu, rival mengganggu — jarang */
+ const npcs=allNPCs();
+ const friend=npcs.find(n=>rel(n.id).v>=50&&n.id!==b.partnerId);
+ if(friend&&Math.random()<.04){S.ammo[1]=(S.ammo[1]||0)+RI(3,10);
+  log(friend.n+' diam-diam menitipkan beberapa peluru Grade 1. "Untuk jaga-jaga," katanya. Sahabat adalah asuransi terbaik di kapal ini.')}
+ const rival=npcs.find(n=>rel(n.id).v<=-40);
+ if(rival&&Math.random()<.03){const loss=Math.min(S.laouju,RI(5,30));familyNet-=loss;
+  log(rival.n+' menyebar gosip buruk tentang '+b.company.brand+'. Beberapa pembeli batal hari ini (-'+loss+' Laouju).')}
+ /* perusahaan */
+ const companyNet=bigCompanyDaily();
+ if(b.company.adDays>0){b.company.adDays--;if(b.company.adDays===0)b.company.adTier=0}
+ b.company.fame=clamp(b.company.fame-.4,0,100);
+ const net=companyNet+familyNet;
+ if(net!==0&&(companyNet!==0||b.children.length||b.partnerId))
+  tx(net,b.company.brand,'Hasil harian perusahaan & keluarga');
+ /* perang faksi & boss */
+ bigWarDaily();
+ bigBossDaily()}
+
+/* ===== HALAMAN HIDUP ===== */
+function pgHidup(){const b=ensureBig();const c=b.company;const e=ensureExp();
+ const partner=b.partnerId?npcById(b.partnerId):null;
+ const heir=bigHeir();
+ const rels=allNPCs().filter(n=>n.alive!==false)
+  .sort((x,y)=>Math.abs(rel(y.id).v)-Math.abs(rel(x.id).v)).slice(0,12);
+ const branchRows=[5,4,3,2,1].map(dek=>{const lv=c.branches[dek]||0;const cost=bigBranchCost(dek);
+  const locked=dek<=3&&!S.access[dek];
+  return `<div class="row"><span>Cabang Dek ${dek} — level <b>${lv}</b>/3 <span class="mut small">(±${BIG_BRANCH[dek].inc} Laouju/hari per level)</span></span>
+  ${cost===null?'<span class="green">MAKS</span>':`<button ${locked?'disabled':''} onclick="bigOpenBranch(${dek})">${locked?'Butuh akses Dek '+dek:(lv?'Naikkan':'Buka')+' · '+fmt(cost)}</button>`}</div>`}).join('');
+ const warRows=TERRITORIES.map(t=>`<div class="row"><span>${esc(t.n)}</span><b class="${S.territories[t.id]?'gold':'holo'}">${S.territories[t.id]?'MILIKMU':esc(b.war.owners[t.id]||'—')}</b></div>`).join('');
+ const facRows=FACTIONS.map((f,i)=>{const sup=b.war.support[f]?Math.round(b.war.support[f].pts):0;
+  return `<div class="card"><h3>${esc(f)}</h3>
+  <div class="row"><span>Kekuatan</span><b>${Math.round(e.factionPower[f]||50)}</b></div>
+  <div class="row"><span>Reputasimu</span><b>${Math.round(e.factions[f]||0)}</b></div>
+  <div class="row"><span>Dukunganmu</span><b class="gold">${sup}</b></div>
+  <div class="flex" style="margin-top:6px"><button onclick="bigSupportWar(${i},'dana')">Dana 250</button>
+  <button onclick="bigSupportWar(${i},'danaBesar')">Dana 1.000</button>
+  <button onclick="bigSupportWar(${i},'ammo1')">50× Grade 1</button>
+  <button onclick="bigSupportWar(${i},'ammo2')">20× Grade 2</button></div></div>`}).join('');
+ const boss=b.boss.active;
+ return `<div class="panel"><h2>♥ HIDUP — KELUARGA, PERUSAHAAN, PERANG & BOSS</h2>
+ <p class="mut small">Generasi <b class="gold">${b.gen}</b> · brand <b>${esc(c.brand)}</b> · fame ${Math.round(c.fame)}/100 · lambung kapal ${Math.round(b.boss.hull)}%.
+ Semua di halaman ini bergerak sangat lambat dan mahal — seperti hidup sungguhan di Leviathan-IV.</p>
+ ${S.over?`<div class="card"><h3>⚰ WARISAN</h3><p>Hidupmu berakhir, tapi keluarga ${heir?('<b>'+esc(heir.n)+'</b> (anak dewasa)'):(partner?('<b>'+esc(partner.n)+'</b> (pasangan)'):'')} bisa melanjutkan usaha dengan separuh harta & reputasi.</p>
+ ${heir||partner?'<button class="gold" onclick="bigWarisan()">Lanjutkan sebagai Generasi '+(b.gen+1)+'</button>':'<p class="red">Tidak ada pewaris. Garis keluarga berakhir di sini.</p>'}</div>`:''}
+ <h3>Keluarga</h3>
+ ${partner?`<div class="flex">${faceSVG(partner,64)}<div><b>${esc(partner.n)}</b> — pasangan hidup sejak hari ${b.marriedDay} · hubungan ${rel(partner.id).v}
+ <br><span class="mut small">Makan bersama / hadiah menjaga hubungan. Diabaikan &gt;14 hari, hubungan terkikis. Anak lahir sangat jarang bila hubungan ≥60 (maks 4).</span>
+ <br><button class="danger" onclick="bigCerai()">Berpisah</button></div></div>`
+ :'<p class="mut">Belum punya pasangan. Naikkan hubungan seseorang ke ≥85 (Belahan Jiwa), lalu lamar (2.000 Laouju).</p>'}
+ ${b.children.length?`<div class="grid" style="margin-top:8px">${b.children.map(ch=>`<div class="card"><h3>${esc(ch.n)}</h3>
+  <div class="row"><span>Tahap</span><b>${bigChildStage(ch)}</b></div>
+  <div class="row"><span>Umur</span><span>${ch.ageDays} hari</span></div>
+  <div class="row"><span>Bakat</span><span>${ch.talent}/100</span></div>
+  <div class="small mut">${esc(ch.trait)}${ch.sickDays>0?' · <span class="red">sedang sakit</span>':''}${ch.ageDays>=360?' · pewaris siap':''}</div></div>`).join('')}</div>`
+ :'<p class="mut small">Belum ada anak.</p>'}
+ ${b.legacy.note?`<p class="small mut">${esc(b.legacy.note)} Total warisan diteruskan: ${fmt(b.legacy.inherited)} Laouju.</p>`:''}
+ <h3>Relasi Terdekat & Rival</h3>
+ <div class="grid">${rels.map(n=>{const r=rel(n.id);return `<div class="card"><div class="flex">${faceSVG(n,48)}<div>
+  <b>${esc(n.n)}</b><br><span class="small ${r.v>=30?'green':r.v<=-30?'red':'mut'}">${bigRelStatus(n.id)} · ${r.v}</span>
+  <br><span class="mut small">${esc(n.role)} · Dek ${n.dek}</span></div></div>
+  <div class="flex" style="margin-top:6px">
+  <button onclick="bigGift('${n.id}',1)">Hadiah 20</button>
+  <button onclick="bigGift('${n.id}',2)">Hadiah 100</button>
+  <button onclick="bigGift('${n.id}',3)">Hadiah 500</button>
+  <button onclick="bigMeal('${n.id}')">Makan 18</button>
+  ${!b.partnerId&&r.v>=85?`<button class="gold" onclick="bigPropose('${n.id}')">💍 Lamar 2.000</button>`:''}
+  </div></div>`}).join('')||'<p class="mut">Belum mengenal siapa pun.</p>'}</div></div>
+ <div class="panel"><h2>⬣ PERUSAHAAN — ${esc(c.brand)}</h2>
+ <div class="flex"><input id="bigbrand" value="${esc(c.brand)}" maxlength="40" style="flex:1;min-width:180px">
+ <button onclick="bigRenameBrand()">Ganti Brand · 500</button></div>
+ <div class="row"><span>Hasil bersih kemarin</span><b class="${c.lastNet>=0?'green':'red'}">${fmt(c.lastNet)} Laouju</b></div>
+ <div class="row"><span>Total hasil perusahaan</span><span>${fmt(c.totalEarned)} Laouju</span></div>
+ <div class="row"><span>Karyawan (dari Ekspansi)</span><span>${bigWorkers()} orang · bonus cabang s.d. +150%</span></div>
+ <div class="row"><span>Iklan aktif</span><span>${c.adDays>0?'tingkat '+c.adTier+', '+c.adDays+' hari lagi':'tidak ada'}</span></div>
+ ${branchRows}
+ <h3>Iklan / Propaganda</h3>
+ <div class="flex"><button onclick="bigAds(1)">Iklan Kecil · 300</button>
+ <button onclick="bigAds(2)">Iklan Besar · 1.500</button>
+ <button onclick="bigAds(3)">Propaganda · 6.000</button></div>
+ <p class="mut small">Iklan menaikkan fame, permintaan pasar, dan harga jualmu — tapi propaganda keras bisa membuat Dewan Dek Atas mengawasi.</p></div>
+ <div class="panel"><h2>⚔ PERANG FAKSI</h2>
+ <p class="mut small">Faksi berebut wilayah hampir setiap hari. Dukung dengan dana/amunisi: dukunganmu menambah kekuatan mereka dan dibayar bila mereka menang.
+ Pertempuran: ${b.war.battles} · dukungan menang ${b.war.backedWins} · kalah ${b.war.backedLosses} · total imbalan ${fmt(b.war.rewards)} Laouju.</p>
+ ${b.war.lastBattle?`<p class="small">Terakhir: ${esc(b.war.lastBattle)}</p>`:''}
+ ${warRows}<div class="grid" style="margin-top:8px">${facRows}</div></div>
+ <div class="panel"><h2>🐙 BOSS MONSTER</h2>
+ ${boss?`<p><b class="red">${esc(boss.n)}</b> menempel di lambung! HP <b>${Math.max(0,boss.hp)}</b>/${boss.maxHp} · ancaman ${boss.threat} ·
+ amunisi efektif Grade ${boss.grade}+ · sisa waktu pertahanan ${boss.daysLeft} hari · kontribusimu ${Math.round(boss.contrib)} ·
+ pertahanan terkumpul ${Math.round(boss.defense)} · hadiah dasar ${fmt(boss.bounty)} Laouju.</p>
+ <p class="mut small">Warga & Penjaga Kapal bertarung tiap hari. Tembak langsung (10 peluru, energi 6) atau sumbang amunisi (20 peluru) untuk memperkuat pertahanan bersama.</p>
+ <div class="flex">${[1,2,3,4,5].map(g=>`<button class="danger" onclick="bigBossShoot(${g})">Tembak G${g} (${S.ammo[g]||0})</button>`).join('')}</div>
+ <div class="flex" style="margin-top:6px">${[1,2,3,4,5].map(g=>`<button class="holo" onclick="bigBossDonate(${g})">Sumbang 20× G${g}</button>`).join('')}</div>`
+ :`<p class="mut">Sonar tenang. Bayangan besar berikutnya diperkirakan sekitar hari ${b.boss.nextDay} (peringatan 2 hari sebelumnya).
+ Boss dikalahkan: ${b.boss.kills} · mundur setelah merusak: ${b.boss.retreats}.</p>
+ ${b.boss.lastResult?`<p class="small">Terakhir: ${esc(b.boss.lastResult)}</p>`:''}`}
+ <div class="row"><span>Integritas lambung</span><b class="${b.boss.hull<50?'red':'green'}">${Math.round(b.boss.hull)}%</b></div>
+ ${b.boss.hull<100?`<button onclick="bigRepairHull()">Biayai Perbaikan Lambung · ${fmt(Math.round((100-b.boss.hull)*30))}</button>`:''}
+ </div>`}
+
+/* =====================================================================
+   LEVIATHAN-IV: PENGUASA PELURU — BIG UPDATE: CERITA / GELANG / AUDIO / VISUAL
+   Fragmen JS untuk ditempel ke index.html (JANGAN edit index.html dari lane ini).
+   Kontrak integrasi:
+     - State     : S.big (dibuat otomatis oleh ensureBig(), aman untuk save lama)
+     - Halaman   : pgCerita()            -> daftarkan di PAGES + peta pg render()
+     - Harian    : bigDayStory()         -> panggil sekali di endDay()
+     - Kemampuan : bigAbility(id)        -> tombol di pgCerita sudah memanggilnya
+     - Audio     : bigMusicMood()        -> parameter musik adaptif (dek + situasi)
+                   bigSfx(kind)          -> efek Web Audio mandiri
+     - Visual    : bigLocArt(dek)        -> string SVG latar beranimasi per dek
+   Helper yang dipakai (sesuai kontrak): tx, log, toast, render, save, rel,
+   fmt, esc, RI, pick, clamp. Field S yang dibaca: day, laouju, energy,
+   health, mental, totalSales, hanSold, shop, stage, access, rep, inv, ammo,
+   food, scrap, craftSkill, bracelet, market, stats, territories, audio,
+   marketForce (opsional). Buff aktif diekspos di S.big.buffs agar lane lain
+   bisa mengaitkannya (mis. overclock ke craft, perisai ke combat/mental).
+   Progres sengaja lambat: chapter berurutan, jeda 1 hari antar-chapter,
+   syarat hari/penjualan/akses/reputasi/gelang nyata, hadiah naratif kecil.
+   ===================================================================== */
+
+/* ---------- nama bantu (tidak bergantung konstanta global lain) ---------- */
+const BIG_NPC_NAMES={tie:'Paman Tie',bibi:'Bibi Hu',laowu:'Lao Wu',ahseng:'Ah Seng',
+ kakekba:'Kakek Ba',linmei:'Lin Mei',zhou:'Sekretaris Zhou',han:'Kepala Medis Han'};
+const BIG_MAT_NAMES={selongsong:'Selongsong',mesiu:'Bubuk Mesiu',proyektil:'Proyektil',
+ besi:'Besi Rongsokan',bajaInti:'Baja Inti',asam:'Asam Mutasi',fosfor:'Fosfor Putih',
+ kristal:'Kristal Tekanan',elektronik:'Komponen Elektronik',antik:'Barang Antik Permukaan'};
+const BIG_FOOD_NAMES={rotiHitam:'Roti Hitam',rotiPutih:'Roti Putih',dagingKaleng:'Daging Kaleng',
+ supNutrisi:'Sup Nutrisi',protein:'Protein Sintetis',premium:'Makanan Premium Dek 3'};
+const BIG_DEK_NAMES={5:'Dek 5 — Koridor Pemulung',4:'Dek 4 — Pasar & Izin',
+ 3:'Dek 3 — Rumah Sakit',2:'Dek 2 — Laboratorium',1:'Dek 1 — Anjungan'};
+
+/* =====================================================================
+   (1) CHAPTER CERITA UTAMA — 14 chapter berurutan.
+   req: day, sales (totalSales), laouju, shop, stage, bracelet, access (dek),
+        rep:[kunci,nilai], rel:[idNpc,nilai], chats, deals, crafted, sold,
+        hanSold, kills, scav, territories (jumlah), sideTotal (tahap side
+        story selesai), abilityUses (total pemakaian kemampuan gelang).
+   reward: laouju (via tx), rep:{}, rel:{id:nilai}, inv:{}, food:{},
+           ammo:{grade:qty}, health, mental, energy, xp (XP gelang), lore.
+   ===================================================================== */
+const BIG_CHAPTERS=[
+ {id:'ch01',dek:5,title:'Enam Laouju di Perut Besi',
+  text:'Saya Xiao Yan, P-5094, pemulung Dek 5. Saldo saya enam Laouju dan retribusi udara lima per hari. Gelang Neuro-Laouju di otak saya berdenyut seperti jantung kedua — ia yang membuat tangan saya presisi, dan ia pula yang membuat Dek atas mungkin menginginkan kepala saya. Bertahan satu hari dulu. Lalu satu hari lagi.',
+  goal:'Lewati retribusi pertama dan jual peluru pertamamu.',
+  req:{day:2,sold:10},
+  reward:{laouju:8,mental:10,rel:{tie:4},lore:'Retribusi udara awalnya gratis — lalu seseorang mulai menjualnya.'},
+  rewardDesc:'Paman Tie mulai mengingat namamu; mentalmu menguat.'},
+ {id:'ch02',dek:5,title:'Kios Bibi Hu',
+  text:'Bibi Hu membagi hasil 65/35 dan tidak pernah salah hitung. Di Dek 5, itu lebih langka dari makanan premium. Ia menatap gelang di pelipis saya dan berkata, "Anak yang tangannya tidak pernah meleset biasanya cepat kaya — atau cepat hilang." Saya memilih kaya, pelan-pelan.',
+  goal:'Bangun penjualan awal dan kepercayaan Bibi Hu.',
+  req:{sales:80,rel:['bibi',8]},
+  reward:{laouju:15,rep:{pedagang:2},food:{rotiPutih:2}},
+  rewardDesc:'Bibi Hu menyelipkan roti putih dan reputasi pedagang kecil.'},
+ {id:'ch03',dek:5,title:'Jalur Timur Kakek Ba',
+  text:'Semua jalur ilegal Dek 5 bermuara ke Kakek Ba. Ah Seng dan geng koridornya menguji saya dengan tatapan, bukan pisau — untuk sekarang. Di kapal ini kekuasaan bukan soal siapa paling kuat, tapi siapa yang menguasai arus barang saat sirene berbunyi.',
+  goal:'Tembus perhatian jalur timur: bertahan 10 hari, penjualan 300, dekati Ah Seng.',
+  req:{day:10,sales:300,rel:['ahseng',8]},
+  reward:{laouju:40,rep:{pemulung:3},inv:{besi:6,selongsong:10}},
+  rewardDesc:'Jalur timur membiarkanmu lewat; pemulung mulai menyebut namamu.'},
+ {id:'ch04',dek:5,title:'Toko yang Tidak Ada di Peta',
+  text:'Toko Logistik Dimensi terbuka di dalam kesadaran saya — rak-rak yang tidak ada di manifes kapal mana pun. Gelang berevolusi dan untuk pertama kalinya ia "berbicara": bukan kata, melainkan angka-angka yang menyusun diri menjadi harga. Sesuatu yang tersembunyi ikut terbangun.',
+  goal:'Buka Toko Logistik Level 2 dan evolusikan gelang ke level 2.',
+  req:{shop:2,bracelet:2},
+  reward:{laouju:60,inv:{mesiu:15,proyektil:15},xp:20,lore:'Gelang Neuro-Laouju tidak tercatat di manifes kapal mana pun.'},
+  rewardDesc:'Kemampuan Prediksi Pasar terbuka di gelangmu.'},
+ {id:'ch05',dek:4,title:'Izin dari Dek 4',
+  text:'Sekretaris Zhou mengatur izin perdagangan Dek 4 dengan senyum sedingin baja lambung. Lin Mei, pemasok sekaligus mata-mata pasar, menjual material dan rumor dalam satu paket. Di Dek 4 saya belajar: peluru membuka pintu, tapi kertas izin yang membuat pintu itu tetap terbuka.',
+  goal:'Capai penjualan 2.500 dan lunakkan Sekretaris Zhou.',
+  req:{day:25,sales:2500,rel:['zhou',15]},
+  reward:{laouju:150,rep:{politik:3},rel:{linmei:5}},
+  rewardDesc:'Izin dagang Dek 4 atas namamu; Lin Mei mulai berbagi rumor.'},
+ {id:'ch06',dek:4,title:'Pasar yang Berdarah',
+  text:'Saat krisis datang, harga peluru melonjak dan harga manusia jatuh. Saya melihat ibu-ibu Dek 5 menukar cincin kawin dengan roti hitam sementara pedagang Dek 4 menghitung untung dari kepanikan. Gelang saya menghitung juga — dan untuk pertama kalinya saya tidak suka cara ia menghitung.',
+  goal:'Produksi 600 butir, penjualan 6.000, gelang level 3.',
+  req:{crafted:600,sales:6000,bracelet:3},
+  reward:{laouju:250,rep:{pedagang:4,ilmuwan:3},mental:8,lore:'Monopoli amunisi di kapal ini dirancang, bukan kebetulan.'},
+  rewardDesc:'Overclock Produksi terbuka; namamu sampai ke telinga ilmuwan.'},
+ {id:'ch07',dek:3,title:'Tiga Ratus untuk Han',
+  text:'Kepala Medis Han membeli Grade 4 bukan untuk berperang, tapi untuk membakar spora mutasi sebelum menyebar ke bangsal anak. Tiga ratus butir. Setiap butir yang saya serahkan adalah napas seseorang di Dek 3. Kartu aksesnya terasa lebih berat dari Laouju mana pun.',
+  goal:'Jual total 300 peluru Grade 4 ke Han dan buka akses Dek 3.',
+  req:{hanSold:300,access:3},
+  reward:{laouju:400,rep:{medis:5},food:{supNutrisi:3},rel:{han:6}},
+  rewardDesc:'Kartu Akses Dek 3 dan kepercayaan Kepala Medis Han.'},
+ {id:'ch08',dek:3,title:'Rumah Sakit di Atas Karat',
+  text:'Dek 3 putih, bersih, dan berbau antiseptik — kemewahan yang membuat Dek 5 terasa seperti kuburan. Han menunjukkan bangsal mutasi dan berkata pelan, "Kapal ini sakit, Xiao Yan. Pelurumu hanya menunda demamnya." Di dinding ada peta dek yang digambar tangan: ada dek keenam yang dihapus dari manifes.',
+  goal:'Bertahan 60 hari, penjualan 15.000, hubungan Han 25.',
+  req:{day:60,sales:15000,rel:['han',25]},
+  reward:{laouju:700,rep:{medis:5,ilmuwan:4},health:15,lore:'Peta tua Dek 3 menunjukkan dek keenam yang dihapus dari manifes.'},
+  rewardDesc:'Han mempercayakan rahasia medis kapal kepadamu.'},
+ {id:'ch09',dek:2,title:'Pintu Laboratorium',
+  text:'Ilmuwan Dek 2 membuka laboratorium karena reputasi, bukan karena kasihan. Di balik kaca tebal, gelang-gelang lain mengambang dalam tabung — semuanya mati, kecuali yang di otak saya. Direktur Riset Wei menatap saya seperti menatap hasil eksperimen yang berjalan pulang sendiri.',
+  goal:'Buka akses Dek 2 dan evolusikan gelang ke level 5.',
+  req:{access:2,bracelet:5,rep:['ilmuwan',10]},
+  reward:{laouju:1200,inv:{kristal:4,elektronik:6},xp:40,lore:'Subjek P-5094 dipilih karena otaknya menolak sinyal gelang.'},
+  rewardDesc:'Perisai Saraf Aktif terbuka; arsip eksperimen mulai terbaca.'},
+ {id:'ch10',dek:2,title:'Nama yang Disebut di Dek 2',
+  text:'Nama saya kini disebut di ruang riset, di pasar gelap, dan — kata Lin Mei — di meja makan Dek 1. Orang-orang yang dulu menendang ember rongsokan saya kini menunduk di koridor. Kekuasaan ternyata berbunyi seperti itu: sunyi, dan semua orang mendengarnya.',
+  goal:'Penjualan 60.000, hari ke-100, selesaikan 10 tahap side story.',
+  req:{sales:60000,day:100,sideTotal:10},
+  reward:{laouju:2000,rep:{ilmuwan:5,politik:4},lore:'Sesuatu sebesar kapal mengikuti Leviathan-IV sejak tahun 2181.'},
+  rewardDesc:'Dek 2 dan Dek 4 sama-sama menghitungmu sebagai kekuatan.'},
+ {id:'ch11',dek:4,title:'Monopoli atau Manusia',
+  text:'Wilayah demi wilayah jatuh ke tangan saya, dan cermin mulai menunjukkan wajah yang saya kenali dari Dek 1. Kakek Ba tertawa, "Lihat, pemulung. Kau bukan melawan monopoli. Kau sedang menggantikannya." Gelang saya berdenyut setuju — atau memperingatkan. Saya belum bisa membedakannya.',
+  goal:'Kuasai 3 wilayah, saldo 25.000, gelang level 6.',
+  req:{territories:3,laouju:25000,bracelet:6},
+  reward:{laouju:3000,rep:{pedagang:6},mental:10},
+  rewardDesc:'Resonansi Sonar terbuka; jalur distribusi tunduk padamu.'},
+ {id:'ch12',dek:1,title:'Anjungan yang Menunggu',
+  text:'Dek 1 tidak lagi bisa mengabaikan saya. Anjungan Leviathan-IV terbuka: jendela raksasa menghadap laut bermutasi, dan di kejauhan sesuatu yang sebesar kapal berenang sejajar, menunggu. Komandan menatap saya seperti menatap badai yang akhirnya tiba di pelabuhan.',
+  goal:'Buka akses Dek 1 dan capai tahap Sovereign.',
+  req:{access:1,stage:5},
+  reward:{laouju:5000,rep:{politik:8},rel:{zhou:6,han:6}},
+  rewardDesc:'Anjungan mengenalmu; perebutan kekuasaan dimulai terang-terangan.'},
+ {id:'ch13',dek:1,title:'Ingatan Gelang',
+  text:'Gelang membuka ingatan terakhirnya: eksperimen pengendalian populasi, retribusi udara sebagai tali kekang, monopoli amunisi sebagai pagar. Saya bukan pemilik gelang ini — saya adalah percobaan yang lolos. Dan kapal ini, seluruhnya, adalah kandang yang mengira dirinya bahtera.',
+  goal:'Gelang level 8, hari ke-160, selesaikan 18 tahap side story.',
+  req:{bracelet:8,day:160,sideTotal:18},
+  reward:{laouju:3000,mental:20,xp:60,lore:'Gelang menghitung karma pemiliknya sejak hari pertama.'},
+  rewardDesc:'Dominasi Neuro terbuka; rahasia gelang hampir utuh.'},
+ {id:'ch14',dek:1,title:'Penguasa Peluru',
+  text:'Siapa pun yang menguasai peluru, menguasai udara. Saya memegang keduanya sekarang — dan pilihan terakhir menunggu di anjungan: reformasi kapal, jadi monopoli baru, rezim yang lebih kejam, atau memutus rantai gelang selamanya. Leviathan-IV menahan napas. Begitu juga saya, untuk terakhir kalinya sebagai pemulung.',
+  goal:'Saldo 75.000, kuasai 5 wilayah, selesaikan 21 tahap side story, gelang level 8.',
+  req:{laouju:75000,territories:5,sideTotal:21,bracelet:8},
+  reward:{laouju:10000,rep:{pedagang:8,politik:8,medis:4,ilmuwan:4},mental:20,lore:'Siapa pun yang menguasai peluru, menguasai udara.'},
+  rewardDesc:'Gelar Penguasa Peluru — keputusan akhir kapal ada di tanganmu.'}
+];
+
+/* =====================================================================
+   (2) SIDE STORY NPC BERNAMA — 8 NPC × 3 tahap.
+   Tahap terbuka dari hubungan (rel) + jumlah chat dengan NPC itu
+   (rel(id).mem.chats), ditambah syarat khas tiap tokoh. Jeda 3 hari
+   antar-tahap tokoh yang sama agar hubungan terasa hidup, bukan farm.
+   ===================================================================== */
+const BIG_SIDE={
+ tie:{dek:5,role:'Pengawas Koridor',stages:[
+  {title:'Sapu dan Ember',text:'Paman Tie mengawasi koridor Dek 5 sejak sebelum saya lahir. Ia menguji saya dengan pekerjaan kotor dan memperhatikan apakah saya mengeluh. "Yang bertahan di kapal ini bukan yang kuat, Yan. Yang tidak berhenti."',
+   req:{rel:['tie',8],chatsNpc:['tie',3]},reward:{laouju:10,rep:{pemulung:2},food:{rotiHitam:2}},
+   rewardDesc:'Paman Tie memberimu jatah roti dan nama baik di koridor.'},
+  {title:'Daftar Nama yang Hilang',text:'Tie menyimpan daftar tulisan tangan: nama-nama pemulung yang hilang, mati, atau "dipindahkan". Tidak ada yang pernah kembali dari pemindahan itu. Ia meminta saya menghafal tiga nama — agar seseorang, entah siapa, mengingat mereka.',
+   req:{rel:['tie',22],chatsNpc:['tie',8],day:20},reward:{laouju:45,rep:{pemulung:3},mental:8,lore:'Daftar Paman Tie: 214 nama hilang dari Dek 5 dalam sepuluh tahun.'},
+   rewardDesc:'Kau jadi penjaga ingatan koridor.'},
+  {title:'Kunci Koridor',text:'Tie menyerahkan kunci manual koridor timur — kunci yang tidak tercatat di sistem. "Kalau suatu hari sirene berbunyi dan pintu-pintu mengunci orang miskin di dalam, bukalah. Itu wasiatku." Tangannya gemetar, tapi matanya tidak.',
+   req:{rel:['tie',40],chatsNpc:['tie',15],rep:['pemulung',10]},reward:{laouju:150,rep:{pemulung:5},rel:{tie:8}},
+   rewardDesc:'Kunci koridor timur dan kesetiaan Paman Tie.'}]},
+ bibi:{dek:5,role:'Pemilik Kios Amunisi',stages:[
+  {title:'Hitungan 65/35',text:'Bibi Hu menghitung bagi hasil tiga kali, selalu sama. Ia bercerita kios ini warisan suaminya yang hilang di jaring tangkapan. "Aku tidak butuh kasihan, Yan. Aku butuh mitra yang tidak mencuri."',
+   req:{rel:['bibi',8],chatsNpc:['bibi',3],sales:50},reward:{laouju:20,rep:{pedagang:2},food:{rotiPutih:1}},
+   rewardDesc:'Mitra resmi kios Bibi Hu.'},
+  {title:'Buku Utang yang Dibakar',text:'Saat krisis, Bibi Hu membakar buku utang warga Dek 5 di depan kiosnya. "Utang orang lapar bukan aset, itu dosa." Pedagang lain menyebutnya bodoh. Antrean di kiosnya justru makin panjang.',
+   req:{rel:['bibi',22],chatsNpc:['bibi',8],sales:1500},reward:{laouju:120,rep:{pedagang:4},mental:8},
+   rewardDesc:'Nama baikmu ikut terbawa harum kios Bibi Hu.'},
+  {title:'Warisan Kios',text:'Bibi Hu menuliskan nama saya di papan kios, di bawah namanya. "Kalau aku menyusul suamiku, kios ini jangan jatuh ke Kakek Ba." Itu bukan sekadar bisnis. Itu keluarga, versi Dek 5.',
+   req:{rel:['bibi',40],chatsNpc:['bibi',15],sales:20000},reward:{laouju:600,rep:{pedagang:6},rel:{bibi:8},food:{premium:1}},
+   rewardDesc:'Pewaris kios dan keluarga pilihan Bibi Hu.'}]},
+ laowu:{dek:5,role:'Penjual Selongsong Rongsokan',stages:[
+  {title:'Harga Pertama Selalu Bohong',text:'Lao Wu menawar selongsong dengan senyum licik dan harga yang berubah tiap kalimat. Ia mengajari saya aturan pasar rongsokan: "Harga pertama selalu bohong. Harga kedua juga. Yang jujur hanya timbangan — itu pun kalau tidak diakali."',
+   req:{rel:['laowu',8],chatsNpc:['laowu',3],deals:3},reward:{inv:{selongsong:20,besi:5},rep:{pedagang:1}},
+   rewardDesc:'Lao Wu memberimu stok dan pelajaran menawar.'},
+  {title:'Gudang di Balik Jaring',text:'Lao Wu menunjukkan gudang tak tercatat di dekat jaring tangkapan, penuh rongsokan dunia permukaan. Ia menyimpannya untuk "hari ketika kapal berhenti berpura-pura adil". Hari itu, katanya, sudah dekat.',
+   req:{rel:['laowu',22],chatsNpc:['laowu',8],scav:15},reward:{inv:{antik:1,elektronik:4,besi:10},laouju:80},
+   rewardDesc:'Akses gudang rahasia Lao Wu.'},
+  {title:'Utang Lama Lunas',text:'Ternyata Lao Wu berutang nyawa pada ayah saya — atau pada seseorang dengan gelang yang sama, puluhan tahun lalu. Ia melunasinya dengan jaringan pemasoknya. "Darah dibayar darah, Yan. Atau selongsong. Aku pilih selongsong."',
+   req:{rel:['laowu',40],chatsNpc:['laowu',15],deals:25},reward:{laouju:500,inv:{bajaInti:6,antik:1},rep:{pedagang:4},lore:'Seseorang bergelang sama pernah menyelamatkan Lao Wu, puluhan tahun lalu.'},
+   rewardDesc:'Jaringan pemasok Lao Wu kini bekerja untukmu.'}]},
+ ahseng:{dek:5,role:'Pembeli Setia + Geng Koridor',stages:[
+  {title:'Ujian Barak Timur',text:'Ah Seng dan geng koridornya menguji saya: berani tidak saya menjual Grade 1 saat sirene monster berbunyi, ketika harga naik dan semua orang panik. Saya menjual. Ia tertawa kasar. "Kau gila. Bagus. Gengku suka orang gila yang bisa dihitung."',
+   req:{rel:['ahseng',8],chatsNpc:['ahseng',3],sold:50},reward:{laouju:35,rep:{militer:2},ammo:{1:20}},
+   rewardDesc:'Perlindungan geng koridor barak timur.'},
+  {title:'Adik yang Sakit',text:'Di balik kasarnya, Ah Seng merawat adik perempuan yang paru-parunya rusak oleh spora. Setiap Laouju gengnya lari ke obat Dek 3. Ia meminta saya tidak menceritakan ini ke siapa pun — geng yang terlihat lemah adalah geng yang mati.',
+   req:{rel:['ahseng',22],chatsNpc:['ahseng',8],hanSold:50},reward:{laouju:150,rep:{medis:2,militer:2},rel:{ahseng:6}},
+   rewardDesc:'Kepercayaan Ah Seng yang paling rapuh.'},
+  {title:'Sumpah Barak',text:'Ah Seng bersumpah di depan barak timur: jalur saya adalah jalur gengnya, musuh saya adalah musuhnya. Di Dek 5 sumpah seperti itu lebih mengikat dari kontrak Dek 4 mana pun.',
+   req:{rel:['ahseng',40],chatsNpc:['ahseng',15],kills:3},reward:{laouju:700,rep:{militer:5,pemulung:3},ammo:{2:30}},
+   rewardDesc:'Geng koridor berdiri di belakangmu.'}]},
+ kakekba:{dek:5,role:'Penguasa Jalur Ilegal Timur',stages:[
+  {title:'Menghadap Kakek Ba',text:'Kakek Ba menerima saya di wilayah timur dengan teh sintetis dan tatapan yang menimbang harga kepala saya. "Pemulung bergelang. Kau tahu berapa Dek 1 berani membayar untuk otakmu?" Ia tersenyum. "Untungnya aku lebih suka melihatmu naik daripada menjualmu."',
+   req:{rel:['kakekba',8],chatsNpc:['kakekba',3],sales:500},reward:{laouju:60,rep:{politik:2}},
+   rewardDesc:'Izin tak tertulis jalur timur.'},
+  {title:'Pajak Bayangan',text:'Kakek Ba menjelaskan pajak bayangan: setiap barang ilegal yang bergerak di Dek 5 membayar upeti ke atas — bukan ke dia, tapi melaluinya, ke Dek 1. "Aku bukan raja, Yan. Aku pipa. Dan pipa yang bocor diganti."',
+   req:{rel:['kakekba',22],chatsNpc:['kakekba',8],sales:8000},reward:{laouju:400,rep:{politik:4,pedagang:3},lore:'Upeti jalur ilegal Dek 5 mengalir ke Dek 1, bukan berhenti di Kakek Ba.'},
+   rewardDesc:'Rahasia arus upeti kapal.'},
+  {title:'Mahkota Karat',text:'Kakek Ba yang menua menawarkan mahkota karatnya: jalur timur, jaringan kurir, dan musuh-musuhnya. "Ambil, sebelum Dek 1 mengirim penggantiku yang lebih kejam." Ini bukan hadiah. Ini warisan perang.',
+   req:{rel:['kakekba',40],chatsNpc:['kakekba',15],territories:2},reward:{laouju:1500,rep:{politik:6,pedagang:4},rel:{kakekba:8}},
+   rewardDesc:'Jalur timur beralih ke tanganmu.'}]},
+ linmei:{dek:4,role:'Pemasok Material & Mata-mata Pasar',stages:[
+  {title:'Rumor Pertama',text:'Lin Mei menjual material Dek 4 dan menyelipkan rumor gratis: "Besok baja inti naik. Ada yang memborong diam-diam — dan bukan pedagang." Matanya mengukur apakah saya cukup pintar untuk tidak bertanya siapa.',
+   req:{rel:['linmei',8],chatsNpc:['linmei',3],deals:5},reward:{inv:{besi:8,elektronik:2},rep:{ilmuwan:2}},
+   rewardDesc:'Rumor pasar pertama dari Lin Mei.'},
+  {title:'Dua Majikan',text:'Lin Mei mengaku bekerja untuk dua majikan: pasar Dek 4 dan seseorang di Dek 2 yang mengoleksi data gelang. Ia menjual data saya — tapi data yang sudah ia sunting. "Aku melindungi investasiku, Yan. Kau investasi yang menarik."',
+   req:{rel:['linmei',22],chatsNpc:['linmei',8],sales:5000},reward:{laouju:300,rep:{ilmuwan:3,politik:2},lore:'Dek 2 mengoleksi data gelangmu lewat mata-mata pasar.'},
+   rewardDesc:'Lin Mei menyunting laporan tentangmu.'},
+  {title:'Pilih Satu Sisi',text:'Saat Dek 2 memerintahkannya menyerahkan saya, Lin Mei memilih sisi — sisi saya. Ia membakar arsipnya dan menyerahkan jaringan informannya. "Sudah lama aku ingin berhenti jadi pipa orang lain."',
+   req:{rel:['linmei',40],chatsNpc:['linmei',15],bracelet:5},reward:{laouju:1000,rep:{ilmuwan:4,politik:4},rel:{linmei:8}},
+   rewardDesc:'Jaringan informan Lin Mei menjadi milikmu.'}]},
+ zhou:{dek:4,role:'Pengatur Izin Perdagangan Dek 4',stages:[
+  {title:'Stempel Dingin',text:'Sekretaris Zhou menyetempel izin saya tanpa menatap wajah saya. "Semua pedagang sama di mata formulir, Xiao Yan." Tapi stempelnya mendarat tepat di kotak yang benar — di Dek 4, itu bentuk keramahan.',
+   req:{rel:['zhou',8],chatsNpc:['zhou',3],sales:1000},reward:{laouju:80,rep:{politik:3}},
+   rewardDesc:'Izin dagang Dek 4 yang bersih.'},
+  {title:'Arsip yang Tidak Boleh Ada',text:'Zhou menunjukkan arsip izin yang tidak boleh ada: izin monopoli yang diterbitkan Dek 1 sebelum krisis-krisis besar, seolah krisisnya direncanakan mengikuti izinnya. Tangannya yang dingin gemetar untuk pertama kalinya.',
+   req:{rel:['zhou',22],chatsNpc:['zhou',8],sales:15000},reward:{laouju:450,rep:{politik:5,ilmuwan:2},lore:'Izin monopoli diterbitkan sebelum krisis — krisisnya mengikuti izin.'},
+   rewardDesc:'Bukti arsip monopoli terencana.'},
+  {title:'Tanda Tangan Terakhir',text:'Zhou menandatangani izin distribusi antar-dek atas nama saya dan menghapus jejaknya dari sistem. "Kalau aku hilang, Yan, pastikan kapal ini tahu kenapa." Birokrat paling dingin di kapal ternyata menyimpan api.',
+   req:{rel:['zhou',40],chatsNpc:['zhou',15],access:3},reward:{laouju:1200,rep:{politik:7,ilmuwan:3},rel:{zhou:8}},
+   rewardDesc:'Izin distribusi antar-dek dan pengorbanan Zhou.'}]},
+ han:{dek:3,role:'Kepala Medis, Pembeli Grade 4',stages:[
+  {title:'Bangsal Spora',text:'Kepala Medis Han memperlihatkan bangsal spora: anak-anak Dek 5 bernapas lewat masker tambalan. "Grade 4-mu membakar spora di ventilasi, Xiao Yan. Kau bukan pedagang peluru. Kau pemasok napas."',
+   req:{rel:['han',8],chatsNpc:['han',3],hanSold:50},reward:{laouju:60,rep:{medis:3},food:{supNutrisi:1}},
+   rewardDesc:'Kepercayaan awal Kepala Medis Han.'},
+  {title:'Data yang Disembunyikan',text:'Han menunjukkan data wabah yang disembunyikan Dek 1: mutasi menyebar mengikuti jalur retribusi termurah — orang miskin sakit lebih dulu, selalu. Ia butuh Grade 4 lebih banyak, dan saksi yang tidak bisa dibungkam.',
+   req:{rel:['han',22],chatsNpc:['han',8],hanSold:300},reward:{laouju:500,rep:{medis:5,ilmuwan:3},lore:'Mutasi menyebar mengikuti jalur retribusi termurah.'},
+   rewardDesc:'Data wabah rahasia Dek 1.'},
+  {title:'Sumpah Medis',text:'Han mengangkat saya sebagai mitra medis resmi Dek 3 dan membuka gudang obat untuk warga Dek 5 lewat jalur saya. "Kapal ini menyembuhkan yang kaya dan menagih yang miskin. Kita balik pelan-pelan, mulai dari koridormu."',
+   req:{rel:['han',40],chatsNpc:['han',15],access:3,hanSold:600},reward:{laouju:1500,rep:{medis:8,ilmuwan:3},health:20,rel:{han:8}},
+   rewardDesc:'Mitra medis resmi Dek 3.'}]}
+};
+
+/* =====================================================================
+   (3) EVOLUSI GELANG — kemampuan aktif, terbuka per level gelang,
+   cooldown dalam hari, biaya energi. Efek langsung + buff di S.big.buffs.
+   ===================================================================== */
+const BIG_ABILITIES=[
+ {id:'prediksi',n:'Prediksi Pasar',lv:2,cd:3,en:20,
+  desc:'Gelang membaca arus pasar: ramalan arah harga Grade 1–5 untuk 2 hari ke depan.'},
+ {id:'overclock',n:'Overclock Produksi',lv:3,cd:4,en:30,
+  desc:'Tangan bergerak melampaui manusia: batch darurat dari 5 selongsong+5 mesiu+5 proyektil (atau rongsokan), kualitas naik 1 hari.'},
+ {id:'pindai',n:'Pindai Kebohongan',lv:4,cd:2,en:15,
+  desc:'Membaca denyut saraf 8 tokoh bernama: siapa setia, siapa menyimpan dendam.'},
+ {id:'perisai',n:'Perisai Saraf Aktif',lv:5,cd:5,en:25,
+  desc:'Gelombang penenang: kesehatan +14, mental +16, perisai saraf aktif 3 hari.'},
+ {id:'sonar',n:'Resonansi Sonar',lv:6,cd:3,en:20,
+  desc:'Gelang beresonansi dengan lambung: menemukan material tersembunyi dan fragmen lore.'},
+ {id:'dominasi',n:'Dominasi Neuro',lv:8,cd:7,en:40,
+  desc:'Sinyal wibawa ke seluruh dek: semua reputasi +2, hostilitas pasar turun, tokoh bernama melunak.'}
+];
+const BIG_SONAR_LORE=[
+ 'Sonar menangkap dek keenam berdenyut seperti jantung kedua kapal.',
+ 'Di balik lambung, sesuatu yang besar berenang sejajar — tidak menyerang, menunggu.',
+ 'Resonansi menemukan ruang kosong di peta: gudang tanpa pintu di Dek 4.',
+ 'Gelang bergetar pada frekuensi yang sama dengan sirene krisis pertama.',
+ 'Ada sinyal balasan dari luar kapal. Bukan monster. Pola. Kode.',
+ 'Lambung kapal menyimpan bekas tambalan dari dalam — seolah sesuatu pernah keluar.'];
+
+/* ---------- state S.big (aman untuk save lama) ---------- */
+function bigStoryState(){return{v:1,deck:5,chapter:0,chapterDay:{},chapterNotified:-1,
+ side:{},sideDay:{},sideNotified:{},abilityCd:{},abilityUses:{},buffs:{},
+ prediksi:null,lieScan:null,lore:[],flags:{},lastDay:0,beats:0}}
+function bigSideTotal(){const b=ensureBig();
+ return Object.keys(BIG_SIDE).reduce((a,id)=>a+clamp(b.side[id]|0,0,3),0)}
+function bigAbilityTotal(){const b=ensureBig();
+ return Object.values(b.abilityUses).reduce((a,n)=>a+(n|0),0)}
+
+/* ---------- pemeriksa syarat (dipakai chapter + side story) ---------- */
+function bigReqRows(req){req=req||{};const rows=[];
+ const add=(label,cur,need,curText,needText)=>rows.push({label,cur,need,
+  ok:cur>=need,curText:curText!==undefined?curText:fmt(cur),
+  needText:needText!==undefined?needText:fmt(need)});
+ if(req.day)add('Hari ke-'+req.day,S.day,req.day);
+ if(req.sales)add('Total penjualan',S.totalSales||0,req.sales);
+ if(req.laouju)add('Saldo Laouju',S.laouju||0,req.laouju);
+ if(req.shop)add('Toko Logistik level',S.shop||1,req.shop);
+ if(req.stage)add('Tahap kekuasaan',S.stage||1,req.stage);
+ if(req.bracelet)add('Gelang Neuro-Laouju level',(S.bracelet&&S.bracelet.level)||1,req.bracelet);
+ if(req.access)add('Akses Dek '+req.access,S.access&&S.access[req.access]?1:0,1,
+  S.access&&S.access[req.access]?'terbuka':'terkunci','terbuka');
+ if(req.rep)add('Reputasi '+req.rep[0],(S.rep&&S.rep[req.rep[0]])||0,req.rep[1]);
+ if(req.rel)add('Hubungan '+BIG_NPC_NAMES[req.rel[0]],rel(req.rel[0]).v,req.rel[1]);
+ if(req.chatsNpc)add('Chat dengan '+BIG_NPC_NAMES[req.chatsNpc[0]],
+  (rel(req.chatsNpc[0]).mem&&rel(req.chatsNpc[0]).mem.chats)||0,req.chatsNpc[1]);
+ if(req.chats)add('Total chat NPC',(S.stats&&S.stats.chats)||0,req.chats);
+ if(req.deals)add('Deal berhasil',(S.stats&&S.stats.deals)||0,req.deals);
+ if(req.crafted)add('Peluru diproduksi',(S.stats&&S.stats.crafted)||0,req.crafted);
+ if(req.sold)add('Peluru terjual',(S.stats&&S.stats.sold)||0,req.sold);
+ if(req.hanSold)add('Grade 4 terjual ke Han',S.hanSold||0,req.hanSold);
+ if(req.kills)add('Monster dibunuh',(S.stats&&S.stats.kills)||0,req.kills);
+ if(req.scav)add('Scavenging',(S.stats&&S.stats.scav)||0,req.scav);
+ if(req.territories)add('Wilayah dikuasai',
+  Object.values(S.territories||{}).filter(Boolean).length,req.territories);
+ if(req.sideTotal)add('Tahap side story selesai',bigSideTotal(),req.sideTotal);
+ if(req.abilityUses)add('Kemampuan gelang dipakai',bigAbilityTotal(),req.abilityUses);
+ return rows}
+function bigReqOk(req){return bigReqRows(req).every(r=>r.ok)}
+function bigChapterRows(){const b=ensureBig(),ch=BIG_CHAPTERS[b.chapter];
+ if(!ch)return[];const rows=bigReqRows(ch.req);
+ const last=b.chapter>0?b.chapterDay[BIG_CHAPTERS[b.chapter-1].id]:0;
+ if(last)rows.push({label:'Jeda cerita (chapter berikutnya besok)',cur:S.day,
+  need:last+1,ok:S.day>=last+1,curText:'hari '+S.day,needText:'hari '+(last+1)});
+ return rows}
+function bigSideRows(id){const b=ensureBig(),stage=b.side[id]|0;
+ const def=BIG_SIDE[id];if(!def||stage>=3)return[];
+ const rows=bigReqRows(def.stages[stage].req);
+ const last=b.sideDay[id]||0;
+ if(stage>0&&last)rows.push({label:'Jeda hubungan (tahap berikutnya)',cur:S.day,
+  need:last+3,ok:S.day>=last+3,curText:'hari '+S.day,needText:'hari '+(last+3)});
+ return rows}
+
+/* ---------- hadiah naratif ---------- */
+function bigRewardText(r){if(!r)return'—';const p=[];
+ if(r.laouju)p.push(fmt(r.laouju)+' Laouju');
+ if(r.rep)for(const k in r.rep)p.push('reputasi '+k+' +'+r.rep[k]);
+ if(r.rel)for(const k in r.rel)p.push('hubungan '+BIG_NPC_NAMES[k]+' +'+r.rel[k]);
+ if(r.inv)for(const k in r.inv)p.push(r.inv[k]+' '+(BIG_MAT_NAMES[k]||k));
+ if(r.food)for(const k in r.food)p.push(r.food[k]+' '+(BIG_FOOD_NAMES[k]||k));
+ if(r.ammo)for(const k in r.ammo)p.push(r.ammo[k]+' peluru Grade '+k);
+ if(r.health)p.push('kesehatan +'+r.health);
+ if(r.mental)p.push('mental +'+r.mental);
+ if(r.energy)p.push('energi +'+r.energy);
+ if(r.xp)p.push('XP gelang +'+r.xp);
+ if(r.lore)p.push('lore baru');
+ return p.join(' · ')||'—'}
+function bigApplyReward(r,source){if(!r)return;const b=ensureBig();
+ if(r.rep)for(const k in r.rep)S.rep[k]=(S.rep[k]||0)+r.rep[k];
+ if(r.rel)for(const k in r.rel){const rr=rel(k);rr.v=clamp(rr.v+r.rel[k],-100,100)}
+ if(r.inv)for(const k in r.inv)S.inv[k]=(S.inv[k]||0)+r.inv[k];
+ if(r.food)for(const k in r.food)S.food[k]=(S.food[k]||0)+r.food[k];
+ if(r.ammo)for(const k in r.ammo)S.ammo[k]=(S.ammo[k]||0)+r.ammo[k];
+ if(r.health)S.health=clamp(S.health+r.health,0,100);
+ if(r.mental)S.mental=clamp(S.mental+r.mental,0,100);
+ if(r.energy)S.energy=clamp(S.energy+r.energy,0,100);
+ if(r.xp&&S.bracelet)S.bracelet.xp=(S.bracelet.xp||0)+r.xp;
+ if(r.lore&&!b.lore.includes(r.lore)){b.lore.push(r.lore);log('LORE: '+r.lore)}
+ if(r.laouju)tx(r.laouju,source,'Hadiah cerita')}
+
+/* ---------- klaim chapter & side story ---------- */
+function bigChapterClaim(){const b=ensureBig(),ch=BIG_CHAPTERS[b.chapter];
+ if(!ch){toast('Cerita utama selesai. Keputusan akhir menunggu di Dashboard.');return false}
+ if(!bigChapterRows().every(r=>r.ok)){toast('Syarat Chapter '+(b.chapter+1)+' belum terpenuhi.');bigSfx('fail');return false}
+ b.chapter++;b.chapterDay[ch.id]=S.day;b.deck=ch.dek;
+ log('CHAPTER '+(b.chapter)+'/'+BIG_CHAPTERS.length+' SELESAI: "'+ch.title+'" — '+ch.rewardDesc);
+ bigApplyReward(ch.reward,'Cerita Utama');
+ bigSfx('chapter');toast('Chapter '+b.chapter+' selesai: '+ch.title);
+ save();render();return true}
+function bigSideClaim(id){const b=ensureBig(),def=BIG_SIDE[id];
+ if(!def)return false;const stage=b.side[id]|0;
+ if(stage>=3){toast('Side story '+BIG_NPC_NAMES[id]+' sudah tamat.');return false}
+ if(!bigSideRows(id).every(r=>r.ok)){
+  toast('Tahap '+(stage+1)+' '+BIG_NPC_NAMES[id]+' belum terbuka.');bigSfx('fail');return false}
+ const st=def.stages[stage];b.side[id]=stage+1;b.sideDay[id]=S.day;
+ const r=rel(id);r.v=clamp(r.v+4,-100,100);
+ log('SIDE STORY '+BIG_NPC_NAMES[id]+' tahap '+(stage+1)+'/3: "'+st.title+'" — '+st.rewardDesc);
+ bigApplyReward(st.reward,BIG_NPC_NAMES[id]);
+ bigSfx('side');toast(BIG_NPC_NAMES[id]+' — '+st.title+' selesai');
+ save();render();return true}
+function bigSetLoc(dek){const b=ensureBig();dek=clamp(dek|0,1,5);
+ if(dek<=3&&!(S.access&&S.access[dek])){
+  toast('Dek '+dek+' terkunci. Butuh Kartu Akses Dek '+dek+'.');bigSfx('fail');return false}
+ b.deck=dek;log('Saya berpindah ke '+BIG_DEK_NAMES[dek]+'. Udara, suara, dan harga manusia berubah di sini.');
+ bigSfx('travel');save();render();return true}
+
+/* ---------- denyut harian cerita (panggil sekali di endDay) ---------- */
+const BIG_BEATS={
+ 5:['Di koridor Dek 5, anak-anak pemulung bermain perang-perangan dengan selongsong kosong. Mereka selalu memilih jadi saya — katanya pemulung bergelang tidak pernah kalah.',
+    'Lampu koridor berkedip tiga kali. Orang tua Dek 5 bilang itu kapal sedang bermimpi.',
+    'Bau roti hitam dan oli menyambut pagi. Di Dek 5, itu bau kehidupan yang masih berjalan.'],
+ 4:['Pasar Dek 4 membuka hari dengan teriakan harga. Setiap angka adalah doa yang diucapkan terbalik.',
+    'Kurir antar-dek berlari melewati saya, membawa kabar yang lebih mahal dari barangnya.'],
+ 3:['Dari Dek 3 terdengar bunyi monitor jantung yang stabil. Di kapal ini, bunyi paling mewah adalah bunyi orang yang masih hidup.'],
+ 2:['Di Dek 2, ilmuwan berdebat tentang gelang saya seolah saya tidak ada. Mungkin bagi mereka, saya memang hanya data yang berjalan.'],
+ 1:['Dari anjungan, laut bermutasi terlihat seperti langit yang terbalik. Sesuatu yang besar berenang sejajar, menunggu kapal ini membuat kesalahan.']};
+const BIG_CRISIS_BEATS=[
+ 'Sirene krisis membuat semua dek menahan napas. Harga naik, wajah-wajah menegang, dan gelang saya berdenyut lebih cepat dari jantung saya.',
+ 'Dalam krisis, kapal menunjukkan wajah aslinya: yang kaya membeli udara, yang miskin menjual masa depan.'];
+function bigDayStory(){const b=ensureBig();
+ if(b.lastDay===S.day)return{already:true,chapterReady:false,sideReady:[]};
+ b.lastDay=S.day;
+ for(const k in b.buffs)if(b.buffs[k]<S.day){delete b.buffs[k];
+  log('Efek gelang "'+k+'" mereda. Denyut di pelipis saya kembali normal.')}
+ let chapterReady=false;const sideReady=[];
+ const ch=BIG_CHAPTERS[b.chapter];
+ if(ch&&bigChapterRows().every(r=>r.ok)){chapterReady=true;
+  if(b.chapterNotified!==b.chapter){b.chapterNotified=b.chapter;
+   log('CERITA: Chapter '+(b.chapter+1)+' "'+ch.title+'" siap diselesaikan di menu Cerita.');
+   toast('Chapter '+(b.chapter+1)+' siap: '+ch.title);bigSfx('unlock')}}
+ for(const id in BIG_SIDE){const stage=b.side[id]|0;
+  if(stage<3&&bigSideRows(id).every(r=>r.ok)){sideReady.push(id);
+   if(b.sideNotified[id]!==stage){b.sideNotified[id]=stage;
+    log('SIDE STORY: '+BIG_NPC_NAMES[id]+' tahap '+(stage+1)+' "'+
+     BIG_SIDE[id].stages[stage].title+'" siap di menu Cerita.')}}}
+ if(sideReady.length)toast(sideReady.length+' side story siap: '+
+  sideReady.map(id=>BIG_NPC_NAMES[id]).join(', '));
+ for(const a of BIG_ABILITIES)if(b.abilityCd[a.id]===S.day)
+  log('Gelang: kemampuan "'+a.n+'" siap dipakai lagi.');
+ if(S.day%2===0){const crisis=S.market&&S.market.event&&S.market.event.crisis;
+  log(pick(crisis?BIG_CRISIS_BEATS:(BIG_BEATS[b.deck]||BIG_BEATS[5])));b.beats++}
+ return{chapterReady,sideReady,deck:b.deck,mood:bigMusicMood().situation}}
+
+/* ---------- kemampuan gelang aktif ---------- */
+function bigAbility(id){const b=ensureBig();
+ const a=BIG_ABILITIES.find(x=>x.id===id);
+ if(!a){toast('Kemampuan tidak dikenal.');return false}
+ const lv=(S.bracelet&&S.bracelet.level)||1;
+ if(lv<a.lv){toast(a.n+' terkunci: butuh gelang level '+a.lv+' (sekarang '+lv+').');bigSfx('fail');return false}
+ const ready=b.abilityCd[id]||0;
+ if(ready>S.day){toast(a.n+' cooldown: siap hari '+ready+' ('+(ready-S.day)+' hari lagi).');bigSfx('fail');return false}
+ if(S.energy<a.en){toast(a.n+' butuh energi '+a.en+' (sekarang '+Math.round(S.energy)+').');bigSfx('fail');return false}
+ S.energy=clamp(S.energy-a.en,0,100);
+ b.abilityCd[id]=S.day+a.cd;b.abilityUses[id]=(b.abilityUses[id]|0)+1;
+ if(id==='prediksi'){const ev=(S.market&&S.market.event)||{n:'',mult:{}};
+  const rows=[1,2,3,4,5].map(g=>{const m=(ev.mult&&ev.mult[g])||1;
+   const persen=clamp(Math.round((m-1)*100)+RI(-8,12),-60,180);
+   return{g,persen,arah:persen>12?'NAIK':persen<-12?'TURUN':'STABIL',
+    harga:(S.market&&S.market.prices&&S.market.prices[g])||0}});
+  b.prediksi={day:S.day,event:ev.n,rows};b.buffs.prediksi=S.day+2;
+  log('PREDIKSI PASAR: gelang membaca arus "'+ev.n+'". '+
+   rows.map(r=>'Grade '+r.g+' '+r.arah+' ('+(r.persen>=0?'+':'')+r.persen+'%)').join(' · ')+'. Ramalan berlaku 2 hari.')}
+ else if(id==='overclock'){let grade=clamp(S.shop||1,1,3),qty;
+  if((S.inv.selongsong||0)>=5&&(S.inv.mesiu||0)>=5&&(S.inv.proyektil||0)>=5){
+   S.inv.selongsong-=5;S.inv.mesiu-=5;S.inv.proyektil-=5;qty=RI(12,18)}
+  else if((S.scrap||0)>=3){S.scrap-=3;grade=1;qty=RI(6,9)}
+  else{grade=1;qty=RI(4,7)}
+  S.ammo[grade]=(S.ammo[grade]||0)+qty;b.buffs.overclock=S.day+1;
+  if(S.craftSkill!==undefined)S.craftSkill=Math.min(20,S.craftSkill+.1);
+  log('OVERCLOCK PRODUKSI: tangan saya bergerak melampaui manusia — '+qty+
+   ' peluru Grade '+grade+' lahir dalam hitungan menit. Kualitas produksi naik sampai besok.')}
+ else if(id==='pindai'){const rows=Object.keys(BIG_NPC_NAMES).map(nid=>{
+   const r=rel(nid);const verdict=(r.grudge>=40||r.v<=-30)?'BERBAHAYA — menyimpan dendam'
+    :(r.loyal>=40||r.v>=40)?'SETIA':r.v>=15?'hangat':r.v<=-10?'dingin / curiga':'netral';
+   return{id:nid,n:BIG_NPC_NAMES[nid],v:Math.round(r.v),
+    grudge:Math.round(r.grudge||0),loyal:Math.round(r.loyal||0),verdict}});
+  b.lieScan={day:S.day,rows};b.buffs.pindai=S.day+1;
+  const bahaya=rows.filter(r=>r.verdict.indexOf('BERBAHAYA')===0);
+  log('PINDAI KEBOHONGAN: gelang membaca denyut saraf delapan tokoh. '+
+   (bahaya.length?'Peringatan: '+bahaya.map(r=>r.n).join(', ')+' menyimpan dendam.'
+    :'Tidak ada dendam besar terdeteksi hari ini.'))}
+ else if(id==='perisai'){S.health=clamp(S.health+14,0,100);
+  S.mental=clamp(S.mental+16,0,100);b.buffs.perisai=S.day+3;
+  log('PERISAI SARAF AKTIF: gelombang penenang menyapu otak saya. Kesehatan dan mental pulih; perisai bertahan 3 hari.')}
+ else if(id==='sonar'){const mat=pick(['besi','bajaInti','elektronik','asam','fosfor','kristal']);
+  const qty=RI(3,7);S.inv[mat]=(S.inv[mat]||0)+qty;S.scrap=(S.scrap||0)+RI(1,4);
+  const fresh=BIG_SONAR_LORE.filter(l=>!b.lore.includes(l));
+  if(fresh.length){const l=pick(fresh);b.lore.push(l);log('LORE: '+l)}
+  else S.mental=clamp(S.mental+5,0,100);
+  log('RESONANSI SONAR: lambung kapal "berbicara" — ditemukan '+qty+' '+
+   BIG_MAT_NAMES[mat]+' tersembunyi di rongga dinding.')}
+ else if(id==='dominasi'){for(const k in S.rep)S.rep[k]=(S.rep[k]||0)+2;
+  if(S.marketForce)S.marketForce.hostility=clamp((S.marketForce.hostility||0)-12,0,100);
+  for(const nid in BIG_NPC_NAMES){const r=rel(nid);r.v=clamp(r.v+3,-100,100)}
+  S.mental=clamp(S.mental-5,0,100);b.buffs.dominasi=S.day+3;
+  log('DOMINASI NEURO: sinyal wibawa menyapu semua dek. Reputasi naik, hostilitas pasar mereda, dan kepala saya berdenyut seperti lonceng.')}
+ bigSfx(id);toast(a.n+' aktif · cooldown sampai hari '+b.abilityCd[id]);
+ save();render();return true}
+
+/* =====================================================================
+   (4) AUDIO ADAPTIF — bigMusicMood() mengembalikan parameter musik
+   berdasarkan S.big.deck (dek) + situasi (boss / krisis / tegang / tenang).
+   Pemutar musik yang ada bisa membaca: scale (Hz), tempo (bpm),
+   drone (Hz), wave, density (0-1), tension (0-1), sonarMs (interval).
+   ===================================================================== */
+const BIG_MOODS={
+ 5:{name:'Koridor Pemulung — minor karat',root:146.8,tempo:52,wave:'triangle',
+    scale:[146.8,174.6,196,220,261.6,293.7],drone:[73.4,110],density:.35,sonarMs:9000},
+ 4:{name:'Pasar Dek 4 — tawar-menawar',root:164.8,tempo:68,wave:'triangle',
+    scale:[164.8,196,220,246.9,293.7,329.6],drone:[82.4,123.5],density:.55,sonarMs:7000},
+ 3:{name:'Rumah Sakit — putih dan sunyi',root:261.6,tempo:60,wave:'sine',
+    scale:[261.6,293.7,329.6,392,440,523.3],drone:[130.8,196],density:.4,sonarMs:8000},
+ 2:{name:'Laboratorium — nada asing',root:220,tempo:46,wave:'sine',
+    scale:[220,246.9,277.2,311.1,349.2,392],drone:[110,164.8],density:.3,sonarMs:11000},
+ 1:{name:'Anjungan — wibawa dan ancaman',root:130.8,tempo:58,wave:'triangle',
+    scale:[130.8,155.6,196,261.6,311.1,392],drone:[65.4,98,130.8],density:.45,sonarMs:8500}};
+function bigMusicMood(){const b=ensureBig(),base=BIG_MOODS[b.deck]||BIG_MOODS[5];
+ const boss=!!(b.flags&&b.flags.boss)||
+  (typeof combat!=='undefined'&&!!combat);
+ const crisis=!!(S.market&&S.market.event&&S.market.event.crisis);
+ const hostility=(S.marketForce&&S.marketForce.hostility)||0;
+ const tegang=!boss&&!crisis&&((S.health||100)<35||(S.laouju||0)<10||hostility>=60);
+ const situation=boss?'boss':crisis?'krisis':tegang?'tegang':'tenang';
+ const mood={deck:b.deck,situation,name:base.name,root:base.root,wave:base.wave,
+  scale:base.scale.slice(),drone:base.drone.slice(),tempo:base.tempo,
+  density:base.density,sonarMs:base.sonarMs,tension:.25};
+ if(situation==='tegang'){mood.tempo+=12;mood.tension=.6;
+  mood.density=clamp(mood.density+.15,0,1);mood.sonarMs=Math.round(mood.sonarMs*.7);
+  mood.name+=' (tegang)'}
+ if(situation==='krisis'){mood.tempo+=28;mood.tension=.85;
+  mood.density=clamp(mood.density+.3,0,1);mood.sonarMs=3500;
+  mood.scale.push(Math.round(base.root*1.06*10)/10);mood.name+=' (KRISIS)'}
+ if(situation==='boss'){mood.tempo=132;mood.tension=1;mood.density=.9;
+  mood.sonarMs=2500;mood.wave='sawtooth';
+  mood.drone=base.drone.map(f=>Math.round(f*.75*10)/10);
+  mood.scale.push(Math.round(base.root*1.06*10)/10,
+   Math.round(base.root*1.41*10)/10);mood.name='BOSS — '+base.name}
+ return mood}
+
+/* bigSfx(kind): efek Web Audio mandiri (konteks sendiri, hormati S.audio).
+   kind: chapter, side, unlock, claim, travel, lore, fail, boss, crisis,
+         prediksi, overclock, perisai, pindai, sonar, dominasi, ability. */
+let bigAC=null;
+const BIG_SFX_PATTERNS={
+ chapter:[[523,.22,'triangle',0,.2],[659,.22,'triangle',.14,.2],[784,.3,'triangle',.28,.22],[1046,.45,'triangle',.42,.2]],
+ side:[[440,.18,'sine',0,.16],[554,.18,'sine',.12,.16],[659,.32,'sine',.24,.18]],
+ unlock:[[880,.14,'square',0,.1],[1174,.24,'square',.12,.1]],
+ claim:[[659,.16,'triangle',0,.18],[880,.3,'triangle',.13,.18]],
+ travel:[[196,.3,'sine',0,.14],[294,.35,'sine',.16,.12]],
+ lore:[[1174,.5,'sine',0,.1],[880,.7,'sine',.25,.08]],
+ fail:[[160,.22,'sawtooth',0,.12],[120,.3,'sawtooth',.16,.12]],
+ boss:[[65,.8,'sawtooth',0,.25],[69,.8,'sawtooth',.1,.22],[98,.6,'square',.35,.16]],
+ crisis:[[440,.2,'sawtooth',0,.16],[440,.2,'sawtooth',.28,.16],[440,.35,'sawtooth',.56,.16]],
+ prediksi:[[990,.12,'sine',0,.14],[1320,.12,'sine',.1,.14],[1760,.28,'sine',.2,.12]],
+ overclock:[[180,.09,'sawtooth',0,.14],[240,.09,'sawtooth',.08,.14],[320,.09,'sawtooth',.16,.14],[480,.2,'square',.24,.12]],
+ perisai:[[392,.5,'sine',0,.14],[587,.6,'sine',.12,.12],[784,.8,'sine',.24,.1]],
+ pindai:[[1568,.1,'sine',0,.1],[1568,.1,'sine',.18,.1],[2093,.3,'sine',.36,.12]],
+ sonar:[[880,.7,'sine',0,.14],[660,1,'sine',.05,.08]],
+ dominasi:[[130,.6,'triangle',0,.22],[196,.6,'triangle',.15,.2],[261,.9,'triangle',.3,.2]],
+ ability:[[740,.16,'triangle',0,.16],[1108,.3,'triangle',.12,.16]]};
+function bigSfx(kind){try{
+  if(typeof window==='undefined')return false;
+  if(S.audio&&S.audio.mute)return false;
+  const pat=BIG_SFX_PATTERNS[kind]||BIG_SFX_PATTERNS.ability;
+  if(!bigAC){const Ctx=window.AudioContext||window.webkitAudioContext;
+   if(!Ctx)return false;bigAC=new Ctx()}
+  if(bigAC.state==='suspended')bigAC.resume();
+  const vol=((S.audio&&S.audio.fx)!==undefined?S.audio.fx:.8);
+  const t0=bigAC.currentTime;
+  for(const[f,d,type,delay,v]of pat){const o=bigAC.createOscillator(),
+   g=bigAC.createGain();o.type=type;o.frequency.value=f;
+   const t=t0+delay;g.gain.setValueAtTime(v*vol,t);
+   g.gain.exponentialRampToValueAtTime(.001,t+d);
+   o.connect(g).connect(bigAC.destination);o.start(t);o.stop(t+d+.05)}
+  if(kind==='sonar'||kind==='overclock'||kind==='boss'){
+   const dur=kind==='boss'?.5:.25,buf=bigAC.createBuffer(1,
+    Math.floor(bigAC.sampleRate*dur),bigAC.sampleRate),
+    ch=buf.getChannelData(0);
+   for(let i=0;i<ch.length;i++)ch[i]=(Math.random()*2-1)*(1-i/ch.length);
+   const src=bigAC.createBufferSource();src.buffer=buf;
+   const fl=bigAC.createBiquadFilter();fl.type='bandpass';
+   fl.frequency.value=kind==='sonar'?1200:kind==='boss'?300:2000;
+   const g=bigAC.createGain();g.gain.value=.12*vol;
+   src.connect(fl);fl.connect(g);g.connect(bigAC.destination);src.start(t0)}
+  return true}catch(e){return false}}
+
+/* =====================================================================
+   (5) VISUAL — bigLocArt(dek): SVG latar berbeda per dek, beranimasi CSS.
+   Dek 5 koridor pemulung · 4 pasar & izin · 3 rumah sakit ·
+   2 laboratorium · 1 anjungan. Saat krisis, lampu alarm merah menyala.
+   ===================================================================== */
+function bigLocArt(dek){dek=clamp(dek|0,1,5);
+ const crisis=typeof S!=='undefined'&&S.market&&S.market.event&&S.market.event.crisis;
+ const alarm=crisis?'<circle cx="752" cy="42" r="13" fill="#ef4444" class="biga-alarm"/>'+
+  '<text x="752" y="76" text-anchor="middle" font-size="13" fill="#fca5a5">KRISIS</text>':'';
+ const style='<style>'+
+  '.biga-flicker{animation:bigaFlicker 2.6s infinite}'+
+  '.biga-float{animation:bigaFloat 5s ease-in-out infinite}'+
+  '.biga-rise{animation:bigaRise 4s linear infinite}'+
+  '.biga-blink{animation:bigaBlink 1.8s steps(2) infinite}'+
+  '.biga-spin{transform-origin:center;transform-box:fill-box;animation:bigaSpin 14s linear infinite}'+
+  '.biga-sweep{transform-origin:center;transform-box:fill-box;animation:bigaSpin 6s linear infinite}'+
+  '.biga-swim{animation:bigaSwim 16s ease-in-out infinite}'+
+  '.biga-ecg{stroke-dasharray:60 240;animation:bigaDash 2.4s linear infinite}'+
+  '.biga-pulse{animation:bigaPulse 2.2s ease-in-out infinite}'+
+  '.biga-alarm{animation:bigaBlink .8s steps(2) infinite}'+
+  '@keyframes bigaFlicker{0%,100%{opacity:1}8%{opacity:.35}12%{opacity:1}46%{opacity:.55}52%{opacity:1}}'+
+  '@keyframes bigaFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}'+
+  '@keyframes bigaRise{0%{transform:translateY(0);opacity:.9}100%{transform:translateY(-86px);opacity:0}}'+
+  '@keyframes bigaBlink{50%{opacity:.15}}'+
+  '@keyframes bigaSpin{to{transform:rotate(360deg)}}'+
+  '@keyframes bigaSwim{0%,100%{transform:translateX(-26px)}50%{transform:translateX(46px)}}'+
+  '@keyframes bigaDash{to{stroke-dashoffset:-300}}'+
+  '@keyframes bigaPulse{0%,100%{opacity:.55}50%{opacity:1}}'+
+  '@media(prefers-reduced-motion:reduce){.biga-flicker,.biga-float,.biga-rise,.biga-blink,.biga-spin,.biga-sweep,.biga-swim,.biga-ecg,.biga-pulse,.biga-alarm{animation:none}}'+
+  '</style>';
+ const frame=(c1,c2,label,inner)=>
+  '<svg viewBox="0 0 800 260" width="100%" role="img" aria-label="'+esc(label)+
+  '" style="display:block;border:1px solid #33424f;border-radius:4px;background:#0a0f13">'+
+  '<defs><linearGradient id="biga-g'+dek+'" x1="0" y1="0" x2="0" y2="1">'+
+  '<stop offset="0" stop-color="'+c1+'"/><stop offset="1" stop-color="'+c2+'"/></linearGradient></defs>'+
+  style+'<rect width="800" height="260" fill="url(#biga-g'+dek+')"/>'+inner+alarm+
+  '<rect y="226" width="800" height="34" fill="rgba(0,0,0,.55)"/>'+
+  '<text x="16" y="249" font-size="17" letter-spacing="3" fill="#fcd34d" font-family="monospace">'+
+  esc(label)+'</text></svg>';
+ if(dek===5)return frame('#2a2118','#120d08','DEK 5 — KORIDOR PEMULUNG',
+  '<rect x="0" y="26" width="800" height="16" fill="#57402a"/><rect x="0" y="52" width="800" height="9" fill="#3d2c1c"/>'+
+  [90,300,510,700].map(x=>'<line x1="'+x+'" y1="42" x2="'+x+'" y2="86" stroke="#57402a" stroke-width="4"/>'+
+   '<circle cx="'+x+'" cy="98" r="13" fill="#fbbf24" class="biga-flicker"/>'+
+   '<circle cx="'+x+'" cy="98" r="30" fill="#f59e0b" opacity=".14"/>').join('')+
+  '<path d="M0 210 L800 150 M0 150 L800 210 M120 260 L260 110 M540 260 L680 110" stroke="#06b6d4" stroke-width="2" opacity=".28"/>'+
+  [40,150,610,700].map((x,i)=>'<rect x="'+x+'" y="'+(176-(i%2)*26)+'" width="74" height="52" fill="'+(i%2?'#4a3520':'#5b4023')+'" stroke="#2c1e10"/>').join('')+
+  '<circle cx="420" cy="190" r="26" fill="none" stroke="#b45309" stroke-width="7" class="biga-spin"/>'+
+  [200,380,560].map((x,i)=>'<circle cx="'+x+'" cy="222" r="'+(4+i)+'" fill="none" stroke="#67e8f9" opacity=".7" class="biga-rise" style="animation-delay:'+i+'s"/>').join('')+
+  '<path d="M330 228 v-44 a18 18 0 0 1 36 0 v44 z" fill="#0f1419"/><circle cx="348" cy="168" r="13" fill="#0f1419"/>');
+ if(dek===4)return frame('#12303c','#0a1a22','DEK 4 — PASAR & IZIN',
+  [60,300,540].map((x,i)=>'<polygon points="'+x+',120 '+(x+95)+',78 '+(x+190)+',120" fill="'+['#b45309','#0e7490','#7c2d12'][i]+'"/>'+
+   '<rect x="'+(x+14)+'" y="120" width="162" height="104" fill="#1c2b33" stroke="#33424f"/>'+
+   '<rect x="'+(x+28)+'" y="140" width="60" height="34" fill="#06b6d4" opacity=".8" class="biga-blink" style="animation-delay:'+(i*.5)+'s"/>'+
+   '<rect x="'+(x+100)+'" y="140" width="60" height="34" fill="#f59e0b" opacity=".75" class="biga-blink" style="animation-delay:'+(i*.5+.3)+'s"/>').join('')+
+  '<line x1="400" y1="30" x2="400" y2="78" stroke="#d97706" stroke-width="5"/>'+
+  '<line x1="338" y1="52" x2="462" y2="52" stroke="#d97706" stroke-width="5"/>'+
+  '<polygon points="318,86 358,86 338,58" fill="#92400e"/><polygon points="442,86 482,86 462,58" fill="#92400e"/>'+
+  '<rect x="352" y="18" width="96" height="26" fill="#0a0f13" stroke="#06b6d4"/>'+
+  '<text x="400" y="37" text-anchor="middle" font-size="15" fill="#67e8f9" font-family="monospace">IZIN ✓</text>');
+ if(dek===3)return frame('#17323a','#0b1c22','DEK 3 — RUMAH SAKIT',
+  '<rect x="356" y="24" width="88" height="88" rx="10" fill="#e5e7eb"/>'+
+  '<path d="M388 40 h24 v24 h24 v24 h-24 v24 h-24 v-24 h-24 v-24 h24 z" fill="#dc2626" class="biga-pulse"/>'+
+  [70,520].map(x=>'<rect x="'+x+'" y="168" width="210" height="26" rx="8" fill="#d8dee2"/>'+
+   '<rect x="'+x+'" y="194" width="16" height="34" fill="#64748b"/><rect x="'+(x+194)+'" y="194" width="16" height="34" fill="#64748b"/>'+
+   '<rect x="'+(x+8)+'" y="150" width="52" height="20" rx="8" fill="#f1f5f9"/>').join('')+
+  '<rect x="286" y="140" width="228" height="72" rx="8" fill="#0a0f13" stroke="#155e75"/>'+
+  '<polyline points="296,178 336,178 352,150 372,202 388,178 430,178 446,156 462,196 476,178 504,178" fill="none" stroke="#22c55e" stroke-width="4" class="biga-ecg"/>'+
+  [120,660].map((x,i)=>'<rect x="'+x+'" y="52" width="44" height="96" rx="18" fill="#164e63" stroke="#67e8f9"/>'+
+   '<circle cx="'+(x+22)+'" cy="128" r="6" fill="#a5f3fc" class="biga-rise" style="animation-delay:'+i+'s"/>'+
+   '<circle cx="'+(x+14)+'" cy="136" r="4" fill="#a5f3fc" class="biga-rise" style="animation-delay:'+(i+1.4)+'s"/>').join(''));
+ if(dek===2)return frame('#1b2145','#0c0f26','DEK 2 — LABORATORIUM',
+  '<circle cx="400" cy="118" r="86" fill="none" stroke="#06b6d4" stroke-width="3" opacity=".75" class="biga-spin"/>'+
+  '<circle cx="400" cy="118" r="60" fill="none" stroke="#a78bfa" stroke-width="3" stroke-dasharray="18 14" class="biga-spin" style="animation-direction:reverse"/>'+
+  '<polygon points="400,58 438,118 400,184 362,118" fill="#155e75" stroke="#67e8f9" stroke-width="3" class="biga-float"/>'+
+  '<polygon points="400,84 420,118 400,156 380,118" fill="#a5f3fc" class="biga-pulse"/>'+
+  [80,170,590,680].map((x,i)=>'<path d="M'+x+' 70 h34 v26 l16 66 a14 14 0 0 1 -14 18 h-38 a14 14 0 0 1 -14 -18 l16 -66 z" fill="rgba(21,94,117,.55)" stroke="#67e8f9"/>'+
+   '<rect x="'+(x-8)+'" y="140" width="50" height="34" fill="'+['#22c55e','#f59e0b','#a78bfa','#ef4444'][i]+'" opacity=".75" class="biga-pulse" style="animation-delay:'+(i*.4)+'s"/>').join('')+
+  [0,1,2,3,4,5].map(i=>'<circle cx="'+(268+i*18)+'" cy="'+(70+((i%2)?44:0))+'" r="7" fill="#f0abfc" class="biga-float" style="animation-delay:'+(i*.3)+'s"/>').join(''));
+ return frame('#2b1608','#0d0703','DEK 1 — ANJUNGAN',
+  '<path d="M110 224 V96 a290 120 0 0 1 580 0 V224 z" fill="#082f3d" stroke="#d97706" stroke-width="6"/>'+
+  '<path d="M110 190 q90 -26 180 0 t180 0 t180 0 t150 0 V224 H110 z" fill="#0e4a5f" opacity=".85"/>'+
+  '<g class="biga-swim"><path d="M210 132 q90 -44 190 -10 q70 22 128 -6 l-26 30 q18 26 40 34 q-70 22 -140 4 q-110 24 -192 -14 q34 -10 0 -38z" fill="#04141c"/>'+
+  '<circle cx="472" cy="128" r="7" fill="#fbbf24" class="biga-pulse"/></g>'+
+  [150,300,500,650].map(x=>'<circle cx="'+x+'" cy="200" r="5" fill="none" stroke="#a5f3fc" class="biga-rise"/>').join('')+
+  '<rect x="356" y="168" width="88" height="58" rx="10" fill="#451a03" stroke="#d97706" stroke-width="4"/>'+
+  '<path d="M372 168 v-42 a28 28 0 0 1 56 0 v42" fill="#713f12" stroke="#f59e0b" stroke-width="3"/>'+
+  '<circle cx="664" cy="66" r="34" fill="rgba(6,182,212,.12)" stroke="#06b6d4"/>'+
+  '<line x1="664" y1="66" x2="664" y2="34" stroke="#67e8f9" stroke-width="4" class="biga-sweep"/>'+
+  [36,736].map(x=>'<rect x="'+x+'" y="40" width="28" height="186" fill="#713f12" stroke="#d97706"/>').join(''));
+}
+
+/* ---------- halaman Cerita ---------- */
+function bigReqHtml(rows){return rows.map(r=>
+ '<div class="row"><span>'+(r.ok?'<span class="green">✓</span>':'<span class="red">○</span>')+
+ ' '+esc(r.label)+'</span><span>'+esc(r.curText)+' / '+esc(r.needText)+'</span></div>').join('')}
+function pgCerita(){const b=ensureBig(),mood=bigMusicMood();
+ const ch=BIG_CHAPTERS[b.chapter];
+ const buffs=Object.keys(b.buffs).filter(k=>b.buffs[k]>=S.day);
+ let h='<div class="panel"><h2>CERITA — LEVIATHAN-IV</h2>'+bigLocArt(b.deck)+
+  '<p class="mut small">Chapter <b class="gold">'+Math.min(b.chapter+1,BIG_CHAPTERS.length)+
+  '/'+BIG_CHAPTERS.length+'</b> · side story <b class="gold">'+bigSideTotal()+'/24</b> tahap · '+
+  'lore <b class="gold">'+b.lore.length+'</b> · musik: '+esc(mood.name)+' · tempo '+mood.tempo+
+  ' bpm · situasi '+esc(mood.situation)+'</p>'+
+  '<div class="flex">'+[5,4,3,2,1].map(d=>{
+   const locked=d<=3&&!(S.access&&S.access[d]);
+   return '<button class="'+(b.deck===d?'on':'')+'" '+(locked?'disabled ':'')+
+    'onclick="bigSetLoc('+d+')">Dek '+d+(locked?' 🔒':'')+'</button>'}).join('')+'</div>'+
+  (buffs.length?'<p class="small holo">Efek gelang aktif: '+buffs.map(k=>
+   esc(k)+' s.d. hari '+b.buffs[k]).join(' · ')+'</p>':'')+'</div>';
+ /* chapter utama */
+ if(ch){const rows=bigChapterRows(),ready=rows.every(r=>r.ok);
+  h+='<div class="panel"><h2>CHAPTER '+(b.chapter+1)+' — '+esc(ch.title.toUpperCase())+
+   ' <span class="mut">('+esc(BIG_DEK_NAMES[ch.dek])+')</span></h2>'+
+   '<p>'+esc(ch.text)+'</p><p class="mut"><b>Tujuan:</b> '+esc(ch.goal)+'</p>'+
+   bigReqHtml(rows)+
+   '<p class="small">Hadiah: <span class="gold">'+esc(bigRewardText(ch.reward))+'</span> — '+
+   esc(ch.rewardDesc)+'</p>'+
+   '<button class="gold" '+(ready?'':'disabled ')+'onclick="bigChapterClaim()">'+
+   (ready?'Selesaikan Chapter '+(b.chapter+1):'Syarat belum terpenuhi')+'</button></div>'}
+ else h+='<div class="panel"><h2>CERITA UTAMA TAMAT</h2><p>Empat belas chapter selesai. '+
+  'Keputusan akhir Leviathan-IV menunggu di Dashboard — reformasi, monopoli, rezim kejam, '+
+  'atau rahasia gelang.</p></div>';
+ if(b.chapter>0)h+='<div class="panel"><h2>CHAPTER SELESAI</h2>'+
+  BIG_CHAPTERS.slice(0,b.chapter).map((c,i)=>'<div class="row"><span><span class="green">✓</span> '+
+   (i+1)+'. '+esc(c.title)+'</span><span class="mut">hari '+(b.chapterDay[c.id]||'?')+
+   '</span></div>').join('')+'</div>';
+ /* kemampuan gelang */
+ const lv=(S.bracelet&&S.bracelet.level)||1;
+ h+='<div class="panel"><h2>EVOLUSI GELANG — KEMAMPUAN AKTIF (Lv'+lv+')</h2><div class="grid">'+
+  BIG_ABILITIES.map(a=>{const readyDay=b.abilityCd[a.id]||0;
+   const locked=lv<a.lv,cool=readyDay>S.day,noEn=S.energy<a.en;
+   const status=locked?'Terkunci — gelang Lv'+a.lv
+    :cool?'Cooldown — siap hari '+readyDay
+    :noEn?'Energi kurang ('+Math.round(S.energy)+'/'+a.en+')':'SIAP';
+   return '<div class="card"><h3>'+esc(a.n)+'</h3><div class="mut small">'+esc(a.desc)+'</div>'+
+    '<div class="row"><span>Terbuka</span><span>gelang Lv'+a.lv+'</span></div>'+
+    '<div class="row"><span>Cooldown / energi</span><span>'+a.cd+' hari / '+a.en+'</span></div>'+
+    '<div class="row"><span>Dipakai</span><span>'+(b.abilityUses[a.id]|0)+'×</span></div>'+
+    '<button class="holo" '+((locked||cool||noEn)?'disabled ':'')+
+    'onclick="bigAbility(\''+a.id+'\')">'+status+'</button></div>'}).join('')+'</div>';
+ if(b.prediksi)h+='<h3>Prediksi Pasar (hari '+b.prediksi.day+' — '+esc(b.prediksi.event)+')</h3>'+
+  b.prediksi.rows.map(r=>'<div class="row"><span>Grade '+r.g+'</span><span class="'+
+   (r.arah==='NAIK'?'green':r.arah==='TURUN'?'red':'mut')+'">'+r.arah+' ('+
+   (r.persen>=0?'+':'')+r.persen+'%) · harga kini '+fmt(r.harga)+'</span></div>').join('');
+ if(b.lieScan)h+='<h3>Pindai Kebohongan (hari '+b.lieScan.day+')</h3>'+
+  b.lieScan.rows.map(r=>'<div class="row"><span>'+esc(r.n)+'</span><span class="small">'+
+   esc(r.verdict)+' · hub '+r.v+' · dendam '+r.grudge+' · setia '+r.loyal+'</span></div>').join('');
+ h+='</div>';
+ /* side story */
+ h+='<div class="panel"><h2>SIDE STORY — DELAPAN TOKOH</h2>'+
+  '<p class="mut small">Tahap terbuka dari hubungan + chat ketik bebas di menu Jaringan. '+
+  'Jeda 3 hari antar-tahap tokoh yang sama.</p><div class="grid">'+
+  Object.keys(BIG_SIDE).map(id=>{const def=BIG_SIDE[id],stage=b.side[id]|0;
+   const r=rel(id),chats=(r.mem&&r.mem.chats)||0;
+   let card='<div class="card"><h3>'+esc(BIG_NPC_NAMES[id])+'</h3>'+
+    '<div class="mut small">'+esc(def.role)+' · Dek '+def.dek+' · tahap '+stage+'/3 · '+
+    'hubungan '+Math.round(r.v)+' · chat '+chats+'</div>';
+   if(stage>=3)card+='<p class="green">Side story tamat.</p>';
+   else{const st=def.stages[stage],rows=bigSideRows(id),ready=rows.every(x=>x.ok);
+    card+='<h3>Tahap '+(stage+1)+': '+esc(st.title)+'</h3><p class="small">'+esc(st.text)+'</p>'+
+     bigReqHtml(rows)+'<p class="small">Hadiah: <span class="gold">'+
+     esc(bigRewardText(st.reward))+'</span> — '+esc(st.rewardDesc)+'</p>'+
+     '<button class="gold" '+(ready?'':'disabled ')+'onclick="bigSideClaim(\''+id+'\')">'+
+     (ready?'Selesaikan tahap '+(stage+1):'Belum terbuka')+'</button>'}
+   return card+'</div>'}).join('')+'</div></div>';
+ /* lore */
+ if(b.lore.length)h+='<div class="panel"><h2>LORE TERKUMPUL ('+b.lore.length+')</h2>'+
+  b.lore.map(l=>'<div class="row"><span>'+esc(l)+'</span></div>').join('')+'</div>';
+ return h}
+
+/* ringkasan konten untuk QA / integrasi */
+const BIG_COUNTS={chapters:BIG_CHAPTERS.length,
+ sideStories:Object.keys(BIG_SIDE).length,
+ sideStages:Object.values(BIG_SIDE).reduce((a,d)=>a+d.stages.length,0),
+ abilities:BIG_ABILITIES.length,locArt:5,
+ sfxKinds:Object.keys(BIG_SFX_PATTERNS).length,
+ moods:Object.keys(BIG_MOODS).length,sonarLore:BIG_SONAR_LORE.length};
+
+
+/* ===== BIG UPDATE v2: state terpadu (migrasi save lama) ===== */
+function ensureBig(){if(!S.big||typeof S.big!=='object')S.big={};
+ const d={hour:6,loc:'d5-koridor',done:{},visited:{},daySeen:0};
+ for(const k in d)if(S.big[k]===undefined)S.big[k]=d[k];
+ const dl=bigLifeState();for(const k in dl)if(S.big[k]===undefined)S.big[k]=dl[k];
+ for(const sec of['company','war','boss','legacy']){if(!S.big[sec])S.big[sec]={};for(const k in dl[sec])if(S.big[sec][k]===undefined)S.big[sec][k]=dl[sec][k]}
+ if(!S.big.boss.nextDay)S.big.boss.nextDay=S.day+RI(18,35);
+ const ds=bigStoryState();for(const k in ds)if(S.big[k]===undefined)S.big[k]=ds[k];
+ if(!(S.big.deck>=1&&S.big.deck<=5))S.big.deck=5;
+ S.big.chapter=clamp(S.big.chapter|0,0,BIG_CHAPTERS.length);
+ if(typeof S.big.hour!=='number'||isNaN(S.big.hour))S.big.hour=6;
+ if(!LOCATIONS.find(l=>l.id===S.big.loc))S.big.loc='d5-koridor';
+ if(S.big.daySeen!==S.day){S.big.daySeen=S.day;S.big.done={}}
+ return S.big}
+function bigCombo(){const loc=LOCATIONS.length,npc=Math.max(30,allNPCs().length);
+ return{map:loc*18*npc*7,life:8*8*6*7*6*5*4,story:BIG_CHAPTERS.length*24*8*5*6,
+ total:loc*18*npc*7+8*8*6*7*6*5*4+BIG_CHAPTERS.length*24*8*5*6}}
+
 /* ===== UI ===== */
-const PAGES=[['dashboard','⬢ Dashboard'],['bengkel','⚙ Bengkel'],['pasar','⇅ Pasar'],['logistik','▦ Logistik'],['eksplorasi','◎ Eksplorasi'],['jaringan','☰ Jaringan'],['inventaris','▤ Inventaris'],['ekspansi','⬣ Ekspansi'],['sistem','⚿ Sistem']];
+const PAGES=[['dashboard','⬢ Dashboard'],['bengkel','⚙ Bengkel'],['pasar','⇅ Pasar'],['logistik','▦ Logistik'],['eksplorasi','◎ Eksplorasi'],['jaringan','☰ Jaringan'],['inventaris','▤ Inventaris'],['kapal','⬢ Kapal'],['hidup','♥ Hidup'],['cerita','✦ Cerita'],['ekspansi','⬣ Ekspansi'],['sistem','⚿ Sistem']];
 let chatNpc='bibi',chartGrade=1;
 function bar(label,v,cls){return `<div class="small">${label}: <b>${Math.round(v)}</b>/100</div><div class="bar ${cls}"><i style="width:${clamp(v,0,100)}%"></i></div>`}
-function render(){audioInit;$('#hud').innerHTML=`<span class="chip">HARI <b>${S.day}</b></span><span class="chip ${S.laouju<5?'danger':''}">LAOUJU <b id="saldo">${fmt(S.laouju)}</b></span><span class="chip">STAGE <b>${['','SURVIVAL','MERCHANT','INDUSTRIALIST','TYCOON','SOVEREIGN'][S.stage]}</b></span><span class="chip">GELANG Lv<b>${S.bracelet.level}</b></span><span class="chip">${esc(S.market.event.n)}</span><button onclick="toggleMusic()">${musicOn?'♪ Matikan Lagu':'♪ Putar Lagu'}</button>`;
+function render(){ensureBig();audioInit;$('#hud').innerHTML=`<span class="chip">HARI <b>${S.day}</b></span><span class="chip">🕐 <b>${bigClockText()}</b></span><span class="chip">📍 ${esc(bigHere().n)}</span><span class="chip ${S.laouju<5?'danger':''}">LAOUJU <b id="saldo">${fmt(S.laouju)}</b></span><span class="chip">STAGE <b>${['','SURVIVAL','MERCHANT','INDUSTRIALIST','TYCOON','SOVEREIGN'][S.stage]}</b></span><span class="chip">GELANG Lv<b>${S.bracelet.level}</b></span><span class="chip">${esc(S.market.event.n)}</span><button onclick="toggleMusic()">${musicOn?'♪ Matikan Lagu':'♪ Putar Lagu'}</button>`;
  $('#nav').innerHTML=PAGES.map(([id,n])=>`<button class="${S.page===id?'on':''}" onclick="go('${id}')">${n}</button>`).join('')+'<span class="mut small" style="align-self:center;white-space:nowrap">geser ›</span>';
  $('#leftcol').innerHTML=`<div class="panel"><h2>XIAO YAN · P-5094</h2><div class="mut">Pemulung Dek 5 · Gelang Neuro-Laouju Lv${S.bracelet.level}</div>
  ${bar('Energi',S.energy,'en')}${bar('Kelaparan',S.hunger,'hu')}${bar('Haus',S.thirst||25,'hu')}${bar('Kesehatan',S.health,'hp')}${bar('Mental',S.mental,'me')}${bar('Kebersihan',S.hygiene??75,'en')}${bar('Buang Air',S.bladder||20,'hu')}
@@ -608,13 +2498,13 @@ function render(){audioInit;$('#hud').innerHTML=`<span class="chip">HARI <b>${S.
  ${[1,2,3,4,5].map(g=>`<div class="row"><span>Grade ${g}</span><b>${fmt(S.market.prices[g])}</b></div>`).join('')}
  <p class="small mut">${esc(contentPick('3. Berita Kapal + Dampak Ekonomi (60 berita)',{nama:'Xiao Yan',dek:'Dek 5'}))}</p></div>
  <div class="panel"><h2>LOG TERMINAL</h2><div id="log">${S.log.slice(0,40).map(l=>`<div><span class="holo">[Hari ${l.day}]</span> ${esc(l.txt)}</div>`).join('')||'<div>Terminal sunyi.</div>'}</div></div>`;
- const pg={dashboard:pgDashboard,bengkel:pgBengkel,pasar:pgPasar,logistik:pgLogistik,eksplorasi:pgEksplorasi,jaringan:pgJaringan,inventaris:pgInventaris,ekspansi:pgEkspansi,sistem:pgSistem};
+ const pg={dashboard:pgDashboard,bengkel:pgBengkel,pasar:pgPasar,logistik:pgLogistik,eksplorasi:pgEksplorasi,jaringan:pgJaringan,inventaris:pgInventaris,kapal:pgKapal,hidup:pgHidup,cerita:pgCerita,ekspansi:pgEkspansi,sistem:pgSistem};
  $('#page').innerHTML=S.over?pgEnding():(pg[S.page]||pgDashboard)();
  if(S.page==='pasar')drawChart();if(S.page==='ekspansi')drawHist();if(S.page==='jaringan'){const c=$('#chatlog');if(c)c.scrollTop=c.scrollHeight;const i=$('#chatinput');if(i&&innerWidth>760&&document.activeElement!==i)i.focus({preventScroll:true})}}
 function go(p){S.page=p;sfx.click();save();render();window.scrollTo(0,0)}
 function toggleMusic(){audioInit();musicOn?stopMusic():startMusic();render()}
 function pgDashboard(){return `<div class="panel"><h2>DASHBOARD — DEK 5</h2>
- <p>Saya <b>Xiao Yan (P-5094)</b>, pemulung Dek 5 dengan Gelang Neuro-Laouju di otak saya. Saldo <b class="gold">${fmt(S.laouju)} Laouju</b>, retribusi <b class="red">5/hari</b>. Gagal bayar = Financial Collapse.</p>
+ <p class="gold"><b>BIG UPDATE v2:</b> peta kapal 5 dek yang bisa dijelajahi, jam & jadwal NPC, keluarga & perusahaan, perang faksi, boss monster berkala, chapter cerita, dan kemampuan aktif gelang — buka menu <b>Kapal</b>, <b>Hidup</b>, dan <b>Cerita</b>.</p><p>Saya <b>Xiao Yan (P-5094)</b>, pemulung Dek 5 dengan Gelang Neuro-Laouju di otak saya. Saldo <b class="gold">${fmt(S.laouju)} Laouju</b>, retribusi <b class="red">5/hari</b>. Gagal bayar = Financial Collapse.</p>
  <p class="mut">Ini bukan game klik biasa: <b>ketik bebas ke NPC</b> di menu Jaringan — tawar harga dengan kalimatmu sendiri, mengeluh, menolong, mengancam, bahkan mencuri. NPC lahir, mati, hilang, mengingat, bergosip, dan bisa berubah jadi penjahat atau sekutu karena perlakuanmu. Pasar hidup dan bisa krisis. Progres sangat lambat: Sovereign adalah perjalanan ratusan hari.</p>
  <div class="flex"><button class="gold" onclick="actJob()">Pekerjaan Harian (energi 20)</button><button onclick="sellScrap()">Jual Rongsokan (${S.scrap})</button>
  <button onclick="actRest()">Istirahat</button><button onclick="actDrink()">Minum (1)</button><button onclick="actShower()">Mandi (2)</button><button onclick="actToilet()">Ke Toilet</button>
@@ -928,7 +2818,7 @@ function pgSistem(){return `<div class="panel"><h2>SISTEM</h2>
  <h3>Gelang Neuro-Laouju</h3><p class="mut">Level ${S.bracelet.level}/10 · XP ${Math.round(S.bracelet.xp)}/${S.bracelet.level*120}. Gelang berevolusi dari aktivitasmu dan menyimpan rahasia tentang eksperimen pengendalian populasi kapal. Upgrade tersedia:</p>
  <div class="flex"><button onclick="braceletUp('presisi')">Presisi+ (300)</button><button onclick="braceletUp('pasar')">Analisis Pasar (800)</button><button onclick="braceletUp('perisai')">Perisai Saraf (2000)</button></div>
  <p class="small mut">Terpasang: ${S.bracelet.upgrades.join(', ')||'belum ada'}</p>
- <h3>Dunia Hidup — Ruang Kombinasi</h3><p class="mut small">${(()=>{const c=comboStats();return `Dialog NPC: ${c.openers} pembuka × ${c.cores} isi × ${c.tails} penutup × ${VOICES.length} gaya bicara × ${c.emotions} emosi × ${c.contexts} konteks × ${c.traits} sifat = <b class="gold">${fmtBig(c.dialog)}</b> kombinasi.<br>Event dunia: ${c.evParts.join(' × ')} = <b class="gold">${fmtBig(c.event)}</b> kombinasi. Setiap NPC juga punya 8 sifat + penampilan unik dari seed-nya sendiri.<br>Expansion prosedural: <b class="gold">${fmtBig(expansionCombo().total)}</b> kombinasi kontrak/lelang/blueprint/ekspedisi.`})()}</p>
+ <h3>Dunia Hidup — Ruang Kombinasi</h3><p class="mut small">${(()=>{const c=comboStats();return `Dialog NPC: ${c.openers} pembuka × ${c.cores} isi × ${c.tails} penutup × ${VOICES.length} gaya bicara × ${c.emotions} emosi × ${c.contexts} konteks × ${c.traits} sifat = <b class="gold">${fmtBig(c.dialog)}</b> kombinasi.<br>Event dunia: ${c.evParts.join(' × ')} = <b class="gold">${fmtBig(c.event)}</b> kombinasi. Setiap NPC juga punya 8 sifat + penampilan unik dari seed-nya sendiri.<br>Expansion prosedural: <b class="gold">${fmtBig(expansionCombo().total)}</b> kombinasi kontrak/lelang/blueprint/ekspedisi.<br>Big Update v2 (peta/jadwal/relasi/perusahaan/perang/boss/cerita): <b class=\"gold\">${fmtBig(bigCombo().total)}</b> kombinasi keadaan.`})()}</p>
  <h3>Kredit</h3><p class="mut">LEVIATHAN-IV: PENGUASA PELURU oleh <b>Khalid Talal Muhammad Zain Al-Ghunaim</b>, Corinth Interactive. Dukungan: corinthinteractive@gmail.com</p></div>`}
 function braceletUp(k){const cost={presisi:300,pasar:800,perisai:2000}[k];if(S.bracelet.upgrades.includes(k)){toast('Sudah terpasang');return}
  if(S.laouju<cost){toast('Butuh '+cost);return}tx(-cost,'Gelang Neuro-Laouju','Upgrade '+k);S.bracelet.upgrades.push(k);if(k==='presisi')S.craftSkill+=2;save();render()}
@@ -936,10 +2826,10 @@ function exportSave(){const a=document.createElement('a');a.href=URL.createObjec
 function importSave(inp){const f=inp.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(d.v){S=Object.assign(newState(),d);save();render();toast('Save diimpor')}}catch(e){toast('File save tidak valid')}})}
 function pgEnding(){return `<div class="panel" style="text-align:center;padding:30px"><h2 style="font-size:20px">${S.ending==='bangkrut'?'FINANCIAL COLLAPSE':S.ending==='mati'?'XIAO YAN GUGUR':'LEVIATHAN-IV BERUBAH'}</h2>
  <p>${esc(S.log[0]?.txt||'')}</p><p class="mut">Bertahan ${S.day} hari · total penjualan ${fmt(S.totalSales)} Laouju · stage ${S.stage} · karma ${S.flags.karma||0}</p>
- <button class="gold" onclick="localStorage.removeItem('leviathan4-save');S=newState();initWorld();save();render()">Mulai Hidup Baru</button></div>`}
+ <button class="gold" onclick="bigWarisan()">Warisan Generasi Berikutnya (bila ada pewaris)</button> <button onclick="localStorage.removeItem('leviathan4-save');S=newState();initWorld();save();render()">Mulai Hidup Baru</button></div>`}
 function initWorld(){if(!S.pop.length){for(let i=0;i<14;i++)S.pop.push(genNPC())}
  if(!S.log.length)log('Saya Xiao Yan, P-5094. Saldo 6 Laouju, retribusi 5 besok pagi. Di otak saya, Gelang Neuro-Laouju berdenyut untuk pertama kalinya. Bertahan hidup dimulai sekarang.')}
-load();ensureExp();const _qp=new URLSearchParams(location.search).get('page');if(_qp)S.page=_qp;initWorld();initBg();requestAnimationFrame(loop);render();
+load();ensureExp();ensureBig();const _qp=new URLSearchParams(location.search).get('page');if(_qp)S.page=_qp;initWorld();initBg();requestAnimationFrame(loop);render();
 document.addEventListener('click',()=>audioInit(),{once:true});
 setInterval(save,30000);
 </script></body></html>

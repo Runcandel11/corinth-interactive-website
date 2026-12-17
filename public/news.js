@@ -10,6 +10,13 @@
 window.CORINTH_NEWS = [
   {
     tanggal: "2026-12-17",
+    kategori: "Big Update",
+    judul: "LEVIATHAN-IV BIG UPDATE v2: peta kapal hidup, perusahaan, perang faksi, dan boss monster",
+    ringkas: "Update besar LEVIATHAN-IV: PENGUASA PELURU kini live — peta kapal interaktif lima dek dengan jam dan jadwal NPC, relasi yang lebih mendalam, mendirikan perusahaan sendiri, perang antarfaksi, pertarungan boss monster, serta pengembangan cerita, Gelang Neuro-Laouju, audio, dan visual. Save lama tetap terbawa. Dimainkan gratis di browser.",
+    tautan: "leviathan-iv.html"
+  },
+  {
+    tanggal: "2026-12-17",
     kategori: "Rilis Game",
     judul: "LEVIATHAN-IV: PENGUASA PELURU resmi dirilis",
     ringkas: "Industrial survival economy RPG dari Corinth Interactive kini dapat dimainkan di browser — Anda adalah Xiao Yan (P-5094), pemulung Dek 5 bersaldo 6 Laouju di kapal selam raksasa Bahtera Leviathan-IV. Rakit lima grade amunisi, berdagang di pasar dinamis yang bisa krisis, dan bicara serta menawar langsung dengan mengetik bebas ke NPC yang hidup, mengingat, lahir, mati, dan berubah menjadi penjahat atau sekutu tergantung tindakan Anda. Progres sangat lambat dari Survival hingga Sovereign, dengan wajah NPC bergerak, lagu prosedural, dan beberapa ending.",

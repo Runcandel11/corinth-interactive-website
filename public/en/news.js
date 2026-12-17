@@ -2,6 +2,13 @@
 window.CORINTH_NEWS = [
   {
     tanggal: "2026-12-17",
+    kategori: "Big Update",
+    judul: "LEVIATHAN-IV BIG UPDATE v2: living ship map, companies, faction war, and boss monsters",
+    ringkas: "The big update for LEVIATHAN-IV: PENGUASA PELURU is now live — an interactive five-deck ship map with a clock and NPC schedules, deeper relationships, founding your own company, faction warfare, boss monster battles, and expanded story, Neuro-Laouju bracelet, audio, and visuals. Existing saves carry over. Free to play in the browser; the game itself is in Indonesian.",
+    tautan: "leviathan-iv.html"
+  },
+  {
+    tanggal: "2026-12-17",
     kategori: "Game Release",
     judul: "LEVIATHAN-IV: PENGUASA PELURU officially released",
     ringkas: "Corinth Interactive's industrial survival economy RPG is now playable in the browser — you are Xiao Yan (P-5094), a Deck 5 scavenger with 6 Laouju aboard the giant ark submarine Leviathan-IV. Craft five grades of ammunition, trade on a dynamic market that can crash, and talk and haggle by typing freely to living NPCs who remember, are born, die, and become villains or allies depending on your actions. Very slow progression from Survival to Sovereign, with animated NPC faces, procedural music, and multiple endings. The game itself is in Indonesian.",
