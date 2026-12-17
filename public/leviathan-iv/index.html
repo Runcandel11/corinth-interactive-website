@@ -7,9 +7,9 @@
 <meta property="og:type" content="website"><meta property="og:locale" content="id_ID"><meta property="og:url" content="https://corinthinteractive.my.id/leviathan-iv/"><meta property="og:image" content="https://corinthinteractive.my.id/leviathan-iv/assets/og.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="LEVIATHAN-IV: PENGUASA PELURU — Corinth Interactive"><meta name="twitter:image" content="https://corinthinteractive.my.id/leviathan-iv/assets/og.jpg"><meta name="theme-color" content="#0f1419"><link rel="icon" href="assets/logo.jpg" type="image/jpeg"><link rel="author" href="https://corinthinteractive.my.id/khalid-talal-muhammad-zain-al-ghunaim.html"><link rel="canonical" href="https://corinthinteractive.my.id/leviathan-iv/">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"LEVIATHAN-IV: PENGUASA PELURU","genre":["RPG","Survival","Economy"],"author":{"@type":"Person","name":"Khalid Talal Muhammad Zain Al-Ghunaim"},"publisher":{"@type":"Organization","name":"Corinth Interactive","url":"https://corinthinteractive.my.id/","email":"corinthinteractive@gmail.com"}}</script>
 <style>
-:root{--bg:#0f1419;--panel:#171f26;--panel2:#202a33;--rust:#b45309;--brass:#d97706;--red:#ef4444;--holo:#06b6d4;--green:#22c55e;--tx:#e5e7eb;--mut:#94a3b8}
+:root{--bg:#0f1419;--panel:#171f26;--panel2:#202a33;--rust:#b45309;--brass:#d97706;--red:#ef4444;--holo:#06b6d4;--green:#22c55e;--tx:#e5e7eb;--mut:#b8c6d4}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
-body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 2px,rgba(0,0,0,.18) 2px 3px);z-index:99}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 2px,rgba(0,0,0,.07) 2px 3px);z-index:99}
 header{position:sticky;top:0;z-index:50;background:linear-gradient(180deg,#1c262f,#121a21);border-bottom:2px solid var(--rust);padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
 h1{font-size:17px;margin:0;letter-spacing:2px;color:var(--brass)}h1 small{display:block;font-size:10px;color:var(--holo);letter-spacing:3px}
 .hud{display:flex;gap:6px;flex-wrap:wrap}.chip{background:var(--panel2);border:1px solid #33424f;border-left:3px solid var(--brass);padding:4px 8px;border-radius:3px;font-size:12px}
@@ -22,7 +22,7 @@ button.on{background:linear-gradient(180deg,#7c3f06,#5b2d04);color:#fde68a;borde
 button.gold{background:linear-gradient(180deg,#b45309,#7c2d12);color:#fff7ed;font-weight:700}
 button.holo{border-bottom-color:var(--holo)}button.danger{border-bottom-color:var(--red)}
 main{display:grid;grid-template-columns:250px 1fr 300px;gap:10px;padding:10px;max-width:1500px;margin:auto}
-.panel{background:linear-gradient(180deg,var(--panel),#131c23);border:1px solid #2c3a46;border-top:2px solid var(--rust);border-radius:4px;padding:10px;margin-bottom:10px;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+.panel{background:linear-gradient(180deg,#1d2833,#1a242e);border:1px solid #2c3a46;border-top:2px solid var(--rust);border-radius:4px;padding:10px;margin-bottom:10px;box-shadow:0 4px 14px rgba(0,0,0,.45)}
 .panel h2{font-size:12px;letter-spacing:2px;color:var(--brass);margin:0 0 8px;border-bottom:1px dashed #3a4a58;padding-bottom:5px}
 .panel h3{font-size:13px;margin:6px 0;color:#fcd34d}
 .mut{color:var(--mut);font-size:12px}.small{font-size:11px}.green{color:var(--green)}.red{color:var(--red)}.holo{color:var(--holo)}.gold{color:#fbbf24}
@@ -576,7 +576,7 @@ function tickFaces(now){document.querySelectorAll('.face').forEach(f=>{const id=
   else{mouth.setAttribute('ry',3);mouth.setAttribute('rx',9)}}})}
 /* ===== partikel gelembung ===== */
 let bgC,bgX,parts=[];
-function initBg(){bgC=document.createElement('canvas');bgC.style.cssText='position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.55';document.body.prepend(bgC);bgX=bgC.getContext&&bgC.getContext('2d');
+function initBg(){bgC=document.createElement('canvas');bgC.style.cssText='position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.35';document.body.prepend(bgC);bgX=bgC.getContext&&bgC.getContext('2d');
  const size=()=>{bgC.width=innerWidth;bgC.height=innerHeight};addEventListener('resize',size);size();
  const n=innerWidth<700?36:70;for(let i=0;i<n;i++)parts.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:.8+Math.random()*2.6,s:.15+Math.random()*.5,ph:Math.random()*6.28,snow:Math.random()<.35})}
 function drawBg(dt,now){if(!bgX)return;bgX.clearRect(0,0,bgC.width,bgC.height);
