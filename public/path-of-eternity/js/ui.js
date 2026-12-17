@@ -936,6 +936,62 @@
     }
   }
 
+
+  /* ---------------- GOSIP & PERBINCANGAN ---------------- */
+  var chatContactId = null;
+  function pageGossip() {
+    if (!POE.Social) return '<section class="panel"><h2>Gosip Dunia</h2><p>Belum tersedia.</p></section>';
+    POE.Social.ensure(state);
+    var items = state.social.gossip.slice().reverse().map(function (g) {
+      return '<div class="list-row"><span><strong>' + esc(g.from || 'Seseorang') + '</strong>' +
+        (g.place ? ' <small>· ' + esc(g.place) + '</small>' : '') + '<br>' + esc(g.text) + '</span>' +
+        '<span class="badge">panas ' + Math.round(g.heat || 50) + '</span></div>';
+    }).join('');
+    return '<section class="hero panel" style="background-image:url(assets/art/talk-tea.jpg)"><canvas class="hero-canvas" width="960" height="540"></canvas>' +
+      '<div class="hero-overlay"><h1 class="page-title">Gosip Dunia</h1><p>Kabar yang beredar di kedai teh, pasar, sekte, dan klan. Namamu bisa ikut dibicarakan.</p>' +
+      '<div class="btn-row"><button class="btn btn-gold" data-act="gossip-refresh">Dengar Kabar Terbaru</button>' +
+      '<button class="btn" data-goto="chat">Ngobrol Langsung</button></div></div></section>' +
+      '<section class="panel"><h2>Kabar yang Beredar (' + state.social.gossip.length + ')</h2>' + (items || '<p>Belum ada kabar.</p>') + '</section>';
+  }
+  function pageChat() {
+    if (!POE.Social) return '<section class="panel"><h2>Perbincangan</h2><p>Belum tersedia.</p></section>';
+    POE.Social.ensure(state);
+    var contacts = POE.Social.contacts(state);
+    if (!chatContactId || !contacts.some(function (c) { return c.id === chatContactId; })) chatContactId = contacts[0] && contacts[0].id;
+    var cur = contacts.filter(function (c) { return c.id === chatContactId; })[0];
+    var list = contacts.map(function (c) {
+      var aff = state.social.affinity[c.id] || 0;
+      return '<button class="card origin-card' + (c.id === chatContactId ? ' selected' : '') + '" data-chat-contact="' + esc(c.id) + '">' +
+        '<strong>' + esc(c.name) + '</strong><span>' + esc(c.role) + ' · ' + esc(c.personality) + '</span><span>Keakraban ' + aff + '/100</span></button>';
+    }).join('');
+    var msgs = (state.social.chats[chatContactId] || []).map(function (m) {
+      var mine = m.from === 'player' || m.from === 'me';
+      return '<div style="display:flex;justify-content:' + (mine ? 'flex-end' : 'flex-start') + ';margin:6px 0">' +
+        '<div style="max-width:82%;padding:9px 12px;border-radius:14px;background:' + (mine ? 'linear-gradient(135deg,#0f6b4f,#0a4a38)' : 'rgba(20,40,48,.92)') + ';border:1px solid rgba(242,207,107,.35)">' +
+        '<small>' + esc(mine ? state.name : cur.name) + '</small><br>' + esc(m.text) + '</div></div>';
+    }).join('');
+    return '<section class="panel"><h1 class="page-title">Perbincangan</h1>' +
+      '<p>Sapa siapa pun dan ketik bebas. Mereka membalas dengan algoritma matematika: memahami maksudmu, sifatnya, keakraban, dan topik terakhir kalian.</p>' +
+      '<div class="origin-grid">' + list + '</div></section>' +
+      '<section class="panel"><h2>' + esc(cur ? cur.name : '') + '</h2><p class="muted">' + esc(cur ? cur.role + ' · sifat ' + cur.personality : '') + '</p>' +
+      '<div id="chat-log">' + (msgs || '<p class="muted">Belum ada perbincangan. Sapa dia dulu, misalnya: Halo, apa kabar?</p>') + '</div>' +
+      '<div class="btn-row" style="align-items:stretch"><input id="chat-input" type="text" maxlength="300" placeholder="Ketik pesanmu untuk ' + esc(cur ? cur.name : '') + '…" style="flex:1;min-width:180px">' +
+      '<button class="btn btn-gold" data-act="chat-send">Kirim</button></div></section>';
+  }
+  function sendChat() {
+    var input = $('#chat-input'); if (!input) return;
+    var text = (input.value || '').trim(); if (!text) return;
+    POE.Social.ensure(state);
+    var contacts = POE.Social.contacts(state);
+    var cur = contacts.filter(function (c) { return c.id === chatContactId; })[0]; if (!cur) return;
+    if (!state.social.chats[cur.id]) state.social.chats[cur.id] = [];
+    var rep = POE.Social.reply(state, cur, text);
+    if (state.social.chats[cur.id].length > 80) state.social.chats[cur.id] = state.social.chats[cur.id].slice(-80);
+    POE.save(state); render();
+    var ni = $('#chat-input'); if (ni) ni.focus();
+    if (POE.Audio && state.settings.sound) POE.Audio.play('converse');
+  }
+
   /* ---------------- RENDER ---------------- */
   var PAGES = {
     home: [pageHome, 'heaven'], cultivation: [pageCultivation, 'meditation'], character: [function () {
@@ -944,7 +1000,7 @@
     sect: [function () { return orgPage('sect'); }, 'sect'], clan: [function () { return orgPage('clan'); }, 'sect'],
     dwelling: [pageDwelling, 'dwelling'], inventory: [pageInventory, null], alchemy: [pageAlchemy, 'alchemy'],
     blacksmith: [pageBlacksmith, 'forge'], explore: [pageExplore, 'region'], companion: [pageCompanion, null],
-    beast: [pageBeast, 'beast'], market: [pageMarket, 'market'], quest: [pageQuest, null], topup: [pageTopup, 'heaven']
+    beast: [pageBeast, 'beast'], market: [pageMarket, 'market'], quest: [pageQuest, null], gossip: [pageGossip, null], chat: [pageChat, null], topup: [pageTopup, 'heaven']
   };
   function render() {
     if (!state) return;
@@ -1402,6 +1458,8 @@
         } else toast('Kode save tidak valid.', 'bad');
         break;
       }
+      case 'gossip-refresh': POE.Social.ensure(state); POE.Social.refreshGossip(state, 5); POE.save(state); render(); toast('Kabar terbaru dari kedai teh sudah masuk.', 'good'); break;
+      case 'chat-send': sendChat(); break;
       case 'reset-save':
         modal('<h2>Mulai Ulang?</h2><p>Seluruh progres akan hilang.</p><div class="btn-row">' +
           '<button class="btn btn-danger" data-act="reset-do">Ya, Hapus & Mulai Ulang</button></div>');
@@ -1616,12 +1674,15 @@
       if (bag) { bagFilter = bag.dataset.bag; render(); return; }
       var region = e.target.closest('[data-region]');
       if (region) { regionSel = region.dataset.region; render(); return; }
+      var cc = e.target.closest('[data-chat-contact]');
+      if (cc) { chatContactId = cc.dataset.chatContact; render(); return; }
       var actEl = e.target.closest('[data-act]');
       if (actEl && !actEl.disabled) {
         if (POE.Audio && state && state.settings.sound) { POE.Audio.init(); }
         onAction(actEl.dataset.act, actEl.dataset.id, actEl);
       }
     });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && e.target.id === 'chat-input') { e.preventDefault(); sendChat(); } });
     document.addEventListener('change', function (e) {
       var job = e.target.closest('[data-job-for]');
       if (job) act(POE.assignApprentice(state, job.dataset.jobFor, job.value));
