@@ -11,6 +11,13 @@ window.CORINTH_NEWS = [
   {
     tanggal: "2026-12-17",
     kategori: "Rilis Game",
+    judul: "PATH OF ETERNITY – JALAN MENUJU KEABADIAN resmi dirilis",
+    ringkas: "Cultivation idle RPG xianxia dari Corinth Interactive kini dapat dimainkan di browser — 16 realm × 10 sublevel, 200 sekte, 100 klan, 50 wilayah, 200 monster, 356 item, alchemy, blacksmith, companion, spiritual beast, tribulation, klan keluarga satu marga, perjalanan Bumi–Surga dengan proyeksi jiwa, serta event dan percabapan acak, dibalut 1.015 ilustrasi painterly (galeri 608). Top up manual melalui WhatsApp hingga Rp1.800.000.",
+    tautan: "path-of-eternity.html"
+  },
+  {
+    tanggal: "2026-12-17",
+    kategori: "Rilis Game",
     judul: "JANGAN MENDAKI SETELAH SENJA resmi dirilis",
     ringkas: "Visual novel survival, psychological, dan supernatural horror Bahasa Indonesia dari Corinth Interactive kini dapat dimainkan di browser — 16 chapter, 109.143 kata, 349 adegan, 293 titik pilihan, 129 hotspot investigasi, 6 puzzle, survival, inventory, cuaca, dan 4 ending. Dialog para tokoh terdubbing dalam 2.857 baris dengan 10 suara berbeda selama 4,60 jam; narasi orang pertama dan pemain POV tetap diam.",
     tautan: "jangan-mendaki-setelah-senja.html"

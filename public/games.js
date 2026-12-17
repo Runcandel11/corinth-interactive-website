@@ -96,5 +96,19 @@ window.CORINTH_GAMES = [
     platform: "Browser · Bahasa Indonesia",
     link: "https://corinthinteractive.my.id/jangan-mendaki-setelah-senja/",
     linkKedua: null
+  },
+  {
+    id: "path-of-eternity",
+    nama: "PATH OF ETERNITY – JALAN MENUJU KEABADIAN",
+    genre: "Cultivation Idle RPG Xianxia",
+    status: "live",
+    halaman: "path-of-eternity.html",
+    gambar: "assets/keyart-path-of-eternity.jpg", lebar: 1200, tinggi: 630,
+    alt: "Key art PATH OF ETERNITY – JALAN MENUJU KEABADIAN — kultivator xianxia di antara pegunungan dan awan",
+    ringkas: "Cultivation idle RPG xianxia: 16 realm × 10 sublevel, 200 sekte, 100 klan, 50 wilayah, 200 monster, dan 356 item menuju keabadian.",
+    fitur: ["16 realm × 10 sublevel", "200 sekte · 100 klan · 50 wilayah", "Alchemy · blacksmith · tribulation", "Klan keluarga satu marga"],
+    platform: "Browser · Bahasa Indonesia",
+    link: "https://corinthinteractive.my.id/path-of-eternity/",
+    linkKedua: null
   }
 ];

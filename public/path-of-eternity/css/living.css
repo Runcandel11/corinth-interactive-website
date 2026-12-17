@@ -1,0 +1,674 @@
+/* ============================================================
+   PATH OF ETERNITY — living.css
+   Lapisan "gambar hidup": animasi CSS premium, hemat HP.
+   Dimuat SESUDAH main.css. Hanya transform/opacity/filter/
+   box-shadow/background-position yang dianimasikan (tanpa
+   layout shift). Animasi besar mati saat prefers-reduced-motion.
+   ============================================================ */
+
+/* ---------- HERO: Ken Burns bernapas + glow bergerak ---------- */
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  /* background-image dipasang main.css / inline; di sini hanya
+     ukuran & posisi yang bernapas perlahan (24 dtk, bolak-balik) */
+  background-size: 112% auto;
+  background-position: center 38%;
+  animation: poe-hero-kenburns 24s ease-in-out infinite alternate;
+  will-change: background-position;
+}
+@keyframes poe-hero-kenburns {
+  from {
+    background-size: 110% auto;
+    background-position: center 36%;
+  }
+  to {
+    background-size: 120% auto;
+    background-position: center 58%;
+  }
+}
+/* Sapuan cahaya qi yang melayang di atas lukisan hero */
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(38% 30% at 30% 35%, rgba(140, 220, 255, .20), transparent 70%),
+    radial-gradient(30% 26% at 72% 62%, rgba(255, 214, 130, .16), transparent 70%),
+    radial-gradient(22% 20% at 55% 22%, rgba(200, 170, 255, .12), transparent 70%);
+  mix-blend-mode: screen;
+  animation: poe-hero-glow 11s ease-in-out infinite alternate;
+}
+@keyframes poe-hero-glow {
+  from { transform: translate3d(-2.5%, -1.5%, 0) scale(1); opacity: .75; }
+  to   { transform: translate3d(2.5%, 2%, 0) scale(1.08); opacity: 1; }
+}
+/* Isi hero tetap di atas glow */
+.hero > * { position: relative; z-index: 2; }
+.hero .hero-canvas { z-index: 1; }
+
+/* ---------- PORTRAIT: bernapas, zoom, shimmer berkala ---------- */
+.portrait {
+  transform-origin: center 30%;
+  animation:
+    poe-portrait-breathe 7s ease-in-out infinite alternate,
+    poe-portrait-shimmer 9s ease-in-out infinite;
+  transition: transform .45s cubic-bezier(.22, .9, .28, 1), filter .45s ease;
+  will-change: transform;
+}
+@keyframes poe-portrait-breathe {
+  from { transform: scale(1); }
+  to   { transform: scale(1.04); }
+}
+/* Sapuan cahaya: sebentar terang + kilau emas, lalu tenang lagi */
+@keyframes poe-portrait-shimmer {
+  0%, 72%, 100% { filter: brightness(1) saturate(1); }
+  82% { filter: brightness(1.16) saturate(1.12) drop-shadow(0 0 14px rgba(242, 207, 107, .45)); }
+  90% { filter: brightness(1.05) saturate(1.05); }
+}
+@media (hover: hover) and (pointer: fine) {
+  .portrait:hover {
+    animation-play-state: paused;
+    transform: scale(1.09);
+    filter: brightness(1.08) saturate(1.1);
+  }
+}
+.portrait:active { transform: scale(1.06); }
+
+/* ---------- CARD: tilt desktop, tekan mengecil, bayangan emas ---------- */
+.card {
+  transition:
+    transform .35s cubic-bezier(.22, .9, .28, 1),
+    box-shadow .35s ease,
+    border-color .35s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    transform: perspective(900px) rotateX(1.6deg) rotateY(-1.6deg) translateY(-3px);
+    box-shadow:
+      0 16px 38px rgba(0, 0, 0, .5),
+      0 0 0 1px rgba(242, 207, 107, .35),
+      0 0 26px rgba(242, 207, 107, .16);
+    border-color: rgba(242, 207, 107, .55);
+  }
+}
+.card:active {
+  transform: scale(.98);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .5), 0 0 18px rgba(242, 207, 107, .22);
+}
+
+/* ---------- REGION THUMB: zoom lambat bergantian arah ---------- */
+.region-thumb {
+  transform-origin: center;
+  animation: poe-thumb-zoom 16s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.region-thumb:nth-child(even),
+.region-card:nth-child(even) .region-thumb {
+  animation-direction: alternate-reverse;
+  animation-duration: 19s;
+}
+@keyframes poe-thumb-zoom {
+  from { transform: scale(1.02); }
+  to   { transform: scale(1.14) translateY(-1.5%); }
+}
+@media (hover: hover) and (pointer: fine) {
+  .region-thumb:hover { animation-play-state: paused; transform: scale(1.16); }
+}
+
+/* ---------- TOMBOL EMAS & BREAKTHROUGH: denyut cahaya ---------- */
+.btn-gold {
+  animation: poe-gold-pulse 2.6s ease-in-out infinite;
+}
+@keyframes poe-gold-pulse {
+  0%, 100% { box-shadow: 0 0 0 rgba(242, 207, 107, 0), 0 4px 14px rgba(0, 0, 0, .35); }
+  50% {
+    box-shadow:
+      0 0 22px rgba(242, 207, 107, .55),
+      0 0 44px rgba(255, 170, 60, .25),
+      0 4px 14px rgba(0, 0, 0, .35);
+  }
+}
+/* Breakthrough berdenyut lebih kuat + sedikit membesar */
+.btn-breakthrough,
+button[data-act="breakthrough"],
+.btn[data-act="breakthrough"] {
+  animation: poe-breakthrough-pulse 1.5s ease-in-out infinite;
+  transform-origin: center;
+}
+@keyframes poe-breakthrough-pulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 10px rgba(120, 210, 255, .35), 0 0 0 rgba(242, 207, 107, 0);
+    filter: brightness(1);
+  }
+  50% {
+    transform: scale(1.035);
+    box-shadow:
+      0 0 30px rgba(120, 210, 255, .75),
+      0 0 58px rgba(242, 207, 107, .5);
+    filter: brightness(1.14);
+  }
+}
+.btn:active { transform: scale(.97); }
+.btn-breakthrough:active,
+button[data-act="breakthrough"]:active { transform: scale(.98); }
+
+/* ---------- QI ORB (dibuat living.js): bola cahaya melayang ---------- */
+.qi-orb {
+  position: absolute;
+  z-index: 5;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px; /* titik tengah = posisi left/top dari JS */
+  border-radius: 50%;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  background:
+    radial-gradient(circle at 35% 32%, rgba(255, 255, 255, .95), rgba(170, 230, 255, .75) 34%,
+      rgba(90, 180, 255, .35) 58%, rgba(90, 180, 255, 0) 74%);
+  box-shadow:
+    0 0 18px rgba(140, 220, 255, .8),
+    0 0 42px rgba(90, 180, 255, .45);
+  animation:
+    poe-orb-float 3.4s ease-in-out infinite alternate,
+    poe-orb-pulse 1.9s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+@keyframes poe-orb-float {
+  from { transform: translateY(5px); }
+  to   { transform: translateY(-7px); }
+}
+@keyframes poe-orb-pulse {
+  0%, 100% { opacity: .82; filter: brightness(1); }
+  50% { opacity: 1; filter: brightness(1.25); }
+}
+.qi-orb:active { filter: brightness(1.5); }
+/* Label kecil: pakai data-label pada orb ATAU elemen anak .qi-orb-label */
+.qi-orb::after {
+  content: attr(data-label);
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 3px);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: .04em;
+  color: rgba(220, 245, 255, .92);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, .85);
+  pointer-events: none;
+}
+.qi-orb:not([data-label])::after,
+.qi-orb[data-label=""]::after { content: none; }
+.qi-orb-label {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 3px);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 10px;
+  line-height: 1;
+  color: rgba(220, 245, 255, .92);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, .85);
+  pointer-events: none;
+}
+
+/* ---------- TAP RIPPLE: ring membesar lalu memudar ---------- */
+.tap-ripple {
+  position: absolute;
+  z-index: 6;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  border: 2px solid rgba(170, 230, 255, .9);
+  box-shadow: 0 0 14px rgba(140, 220, 255, .65), inset 0 0 10px rgba(140, 220, 255, .4);
+  pointer-events: none;
+  animation: poe-ripple .72s cubic-bezier(.16, .7, .3, 1) forwards;
+  will-change: transform, opacity;
+}
+@keyframes poe-ripple {
+  from { transform: scale(.4); opacity: .95; }
+  to   { transform: scale(5.2); opacity: 0; }
+}
+
+/* ---------- HOTSPOT HINT: titik cahaya samar berdenyut ---------- */
+.hero-hotspot-hint {
+  position: absolute;
+  z-index: 4;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 240, 200, .95), rgba(242, 207, 107, .45) 55%, transparent 72%);
+  animation: poe-hotspot-hint 2.8s ease-in-out infinite;
+}
+@keyframes poe-hotspot-hint {
+  0%, 100% { transform: scale(.75); opacity: .35; }
+  50% { transform: scale(1.35); opacity: .9; }
+}
+
+/* ---------- MUSUH BATTLE: idle bernapas, kena hit goyang ---------- */
+.enemy-idle {
+  transform-origin: center 65%;
+  animation: poe-enemy-idle 3.6s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes poe-enemy-idle {
+  from { transform: scale(1) translateY(0); }
+  to   { transform: scale(1.025) translateY(-3px); }
+}
+.enemy-hit {
+  animation: poe-enemy-hit .45s ease-out;
+}
+@keyframes poe-enemy-hit {
+  0%   { transform: translateX(0); filter: brightness(1); }
+  18%  { transform: translateX(-9px) rotate(-1.2deg); filter: brightness(1.7) sepia(.7) hue-rotate(-38deg) saturate(2.4); }
+  38%  { transform: translateX(8px) rotate(1deg); filter: brightness(1.35) sepia(.5) hue-rotate(-30deg) saturate(2); }
+  58%  { transform: translateX(-5px); filter: brightness(1.15); }
+  78%  { transform: translateX(3px); filter: brightness(1.05); }
+  100% { transform: translateX(0); filter: brightness(1); }
+}
+
+/* ---------- TOAST meluncur masuk ---------- */
+.toast,
+#toasts > * {
+  animation: poe-toast-in .42s cubic-bezier(.2, .9, .3, 1.15) both;
+  will-change: transform, opacity;
+}
+@keyframes poe-toast-in {
+  from { transform: translateY(18px) scale(.96); opacity: 0; }
+  to   { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+/* ---------- MODAL zoom masuk ---------- */
+.modal-card,
+#modal .modal-card,
+#modal > .card {
+  animation: poe-modal-in .38s cubic-bezier(.2, .9, .3, 1.12) both;
+  transform-origin: center 42%;
+  will-change: transform, opacity;
+}
+@keyframes poe-modal-in {
+  from { transform: scale(.9) translateY(14px); opacity: 0; }
+  to   { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+/* ---------- NAV AKTIF: ikon memantul halus ---------- */
+#nav button.active svg,
+#nav button.active img,
+#nav [data-page].active svg,
+#nav [data-page].active img {
+  animation: poe-nav-bounce 1.8s ease-in-out infinite;
+  transform-origin: center bottom;
+  will-change: transform;
+}
+@keyframes poe-nav-bounce {
+  0%, 100% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(-3px) scale(1.08); }
+  55% { transform: translateY(0) scale(1.02); }
+  72% { transform: translateY(-1.5px) scale(1.05); }
+}
+
+/* ---------- Hormati prefers-reduced-motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .hero,
+  .hero::after,
+  .portrait,
+  .region-thumb,
+  .btn-gold,
+  .btn-breakthrough,
+  button[data-act="breakthrough"],
+  .btn[data-act="breakthrough"],
+  .qi-orb,
+  .hero-hotspot-hint,
+  .enemy-idle,
+  .enemy-hit,
+  .toast,
+  #toasts > *,
+  .modal-card,
+  #modal .modal-card,
+  #modal > .card,
+  #nav button.active svg,
+  #nav button.active img,
+  #nav [data-page].active svg,
+  #nav [data-page].active img {
+    animation: none !important;
+  }
+  /* Ripple tetap boleh tampil sesaat tanpa membesar jauh */
+  .tap-ripple { animation: poe-ripple-reduced .3s ease-out forwards; }
+  @keyframes poe-ripple-reduced {
+    from { opacity: .8; }
+    to   { opacity: 0; }
+  }
+  .card,
+  .portrait,
+  .btn {
+    transition: none !important;
+  }
+  .card:hover,
+  .portrait:hover,
+  .region-thumb:hover {
+    transform: none !important;
+  }
+}
+
+/* ============================================================
+   POLES UI — lapisan akhir (ditambah, isi lama tidak diubah)
+   Transisi halaman, scrollbar emas, fokus, panel/kartu dalam,
+   judul serif, tombol emas, input gelap, badge rarity berkilau,
+   bar stripes bergerak, modal blur, toast border emas.
+   Hemat HP: animasi hanya transform/opacity/background-position.
+   ============================================================ */
+
+/* ---------- transisi halaman: fade-slide saat render ---------- */
+@keyframes poe-page-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+#app > * { animation: poe-page-in .38s cubic-bezier(.22,.8,.3,1) both; }
+#app > *:nth-child(2) { animation-delay: .04s; }
+#app > *:nth-child(3) { animation-delay: .08s; }
+#app > *:nth-child(4) { animation-delay: .12s; }
+#app > *:nth-child(n+5) { animation-delay: .15s; }
+
+/* ---------- scrollbar emas tipis ---------- */
+* { scrollbar-width: thin; scrollbar-color: rgba(232,185,74,.55) rgba(4,18,16,.6); }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: rgba(4,18,16,.6); }
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #f2cd72, #9a6b14);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #ffe9a8, #c9973a); }
+
+/* ---------- seleksi teks emas ---------- */
+::selection { background: rgba(232,185,74,.85); color: #2b1d05; text-shadow: none; }
+
+/* ---------- fokus terlihat (keyboard / aksesibilitas) ---------- */
+:focus-visible {
+  outline: 2px solid var(--gold2, #ffe9a8);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(232,185,74,.28), 0 0 18px rgba(232,185,74,.35);
+}
+button:focus-visible, a:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--gold2, #ffe9a8);
+  outline-offset: 2px;
+}
+
+/* ---------- panel & kartu: bayangan dalam + border gradien ---------- */
+.panel {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(165deg, rgba(20,69,58,.94), rgba(8,34,30,.96) 58%, rgba(5,24,21,.97)) padding-box,
+    linear-gradient(160deg, rgba(255,233,168,.75), rgba(232,185,74,.28) 38%, rgba(47,174,134,.4) 72%, rgba(201,151,58,.65)) border-box;
+  box-shadow:
+    0 18px 42px rgba(0,0,0,.58),
+    0 4px 14px rgba(0,0,0,.42),
+    inset 0 1px 0 rgba(255,233,168,.18),
+    inset 0 -18px 34px rgba(0,0,0,.32);
+}
+.card {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(160deg, rgba(24,74,63,.92), rgba(9,36,32,.95)) padding-box,
+    linear-gradient(155deg, rgba(255,233,168,.55), rgba(232,185,74,.22) 45%, rgba(47,174,134,.35)) border-box;
+  box-shadow:
+    0 12px 28px rgba(0,0,0,.5),
+    0 3px 10px rgba(0,0,0,.36),
+    inset 0 1px 0 rgba(255,233,168,.14);
+}
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    box-shadow:
+      0 18px 38px rgba(0,0,0,.56),
+      0 0 22px rgba(232,185,74,.18),
+      inset 0 1px 0 rgba(255,233,168,.2);
+  }
+}
+
+/* ---------- judul halaman: serif + spasi huruf ---------- */
+.page-title {
+  font-family: Georgia, "Times New Roman", "Noto Serif", serif;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #fff6d8, var(--gold2, #ffe9a8) 55%, #d9a83f);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 10px rgba(232,185,74,.35));
+}
+.panel h2, .panel h3 {
+  font-family: Georgia, "Times New Roman", "Noto Serif", serif;
+  letter-spacing: .045em;
+}
+
+/* ---------- tombol utama: gradien emas, hover naik ---------- */
+.btn-gold, .btn-primary {
+  background: linear-gradient(180deg, #ffe9a8 0%, #f2cd72 34%, #c9973a 68%, #9a6b14 100%);
+  border-color: rgba(255,240,190,.9);
+  color: #2b1d05;
+  text-shadow: 0 1px 0 rgba(255,255,255,.45);
+  box-shadow:
+    0 8px 24px rgba(201,151,58,.42),
+    inset 0 1px 0 rgba(255,255,255,.65),
+    inset 0 -2px 0 rgba(90,58,5,.45);
+  transition: transform .16s ease, filter .16s ease, box-shadow .16s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn-gold:hover:not(:disabled), .btn-primary:hover:not(:disabled) {
+    transform: translateY(-2px);
+    filter: brightness(1.07);
+    box-shadow:
+      0 14px 32px rgba(201,151,58,.52),
+      0 0 24px rgba(255,217,120,.35),
+      inset 0 1px 0 rgba(255,255,255,.7),
+      inset 0 -2px 0 rgba(90,58,5,.45);
+  }
+}
+.btn-gold:active:not(:disabled), .btn-primary:active:not(:disabled) {
+  transform: translateY(1px) scale(.99);
+}
+
+/* ---------- input / select / textarea: gelap elegan ---------- */
+input, select, textarea {
+  background: linear-gradient(180deg, rgba(6,26,23,.96), rgba(4,18,16,.98));
+  border: 1px solid rgba(232,185,74,.38);
+  border-radius: 11px;
+  color: var(--ink, #f2ead2);
+  padding: 10px 13px;
+  box-shadow: inset 0 2px 8px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,233,168,.08);
+  transition: border-color .16s ease, box-shadow .16s ease;
+}
+input::placeholder, textarea::placeholder { color: rgba(185,196,174,.62); }
+input:focus, select:focus, textarea:focus {
+  border-color: rgba(255,233,168,.85);
+  box-shadow:
+    inset 0 2px 8px rgba(0,0,0,.55),
+    0 0 0 3px rgba(232,185,74,.22),
+    0 0 18px rgba(232,185,74,.28);
+  outline: none;
+}
+select option { background: #08231f; color: #f2ead2; }
+input[type="checkbox"], input[type="radio"] { accent-color: #c9973a; }
+input[type="range"] { accent-color: #e8b94a; }
+
+/* ---------- badge rarity berkilau ---------- */
+@keyframes poe-badge-shine {
+  0%   { background-position: 180% 0; }
+  100% { background-position: -80% 0; }
+}
+.badge {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255,233,168,.5);
+  background-image: linear-gradient(110deg, transparent 32%, rgba(255,255,255,.5) 50%, transparent 68%);
+  background-size: 220% 100%;
+  background-repeat: no-repeat;
+  animation: poe-badge-shine 3.2s ease-in-out infinite;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 2px 10px rgba(0,0,0,.35);
+}
+.card[class*="rarity-"] .badge, .item-cell[class*="rarity-"] .badge { animation-duration: 2.2s; }
+.rarity-legendary .badge, .rarity-mythic .badge,
+.rarity-immortal .badge, .rarity-divine .badge {
+  border-color: rgba(255,233,168,.9);
+  box-shadow: 0 0 14px rgba(255,217,120,.45), inset 0 1px 0 rgba(255,255,255,.5);
+}
+
+/* ---------- bar progres: stripes bergerak ---------- */
+@keyframes poe-bar-stripes {
+  from { background-position: 0 0, 0 0; }
+  to   { background-position: 28px 0, 0 0; }
+}
+.bar-fill {
+  background-image:
+    repeating-linear-gradient(115deg, rgba(255,255,255,.22) 0 10px, rgba(255,255,255,0) 10px 20px),
+    linear-gradient(90deg, #1d8a6c, #7fe7c4 55%, #ffe9a8);
+  background-size: 28px 100%, 100% 100%;
+  animation: poe-bar-stripes .9s linear infinite;
+}
+.bar.hp .bar-fill {
+  background-image:
+    repeating-linear-gradient(115deg, rgba(255,255,255,.2) 0 10px, rgba(255,255,255,0) 10px 20px),
+    linear-gradient(90deg, #7e2418, #c04a3a 55%, #ff8a7a);
+}
+.bar.qi .bar-fill {
+  background-image:
+    repeating-linear-gradient(115deg, rgba(255,255,255,.22) 0 10px, rgba(255,255,255,0) 10px 20px),
+    linear-gradient(90deg, #1d4468, #4a9fd8 55%, #bfe6ff);
+}
+.bar.xp .bar-fill {
+  background-image:
+    repeating-linear-gradient(115deg, rgba(255,255,255,.25) 0 10px, rgba(255,255,255,0) 10px 20px),
+    linear-gradient(90deg, #9a6b14, #e8b94a 55%, #ffe9a8);
+}
+
+/* ---------- modal: backdrop blur lebih dalam ---------- */
+#modal, .modal-backdrop {
+  background: rgba(2,10,9,.68);
+  -webkit-backdrop-filter: blur(9px) saturate(1.15);
+  backdrop-filter: blur(9px) saturate(1.15);
+}
+.modal-card {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(170deg, rgba(20,69,58,.98), rgba(7,35,31,.98) 60%, rgba(5,24,21,.99)) padding-box,
+    linear-gradient(160deg, rgba(255,233,168,.8), rgba(232,185,74,.3) 45%, rgba(47,174,134,.45)) border-box;
+  box-shadow: 0 28px 70px rgba(0,0,0,.68), inset 0 1px 0 rgba(255,233,168,.2);
+}
+
+/* ---------- toast: border emas + bayangan dalam ---------- */
+.toast, #toasts > * {
+  border: 1px solid rgba(255,217,120,.75);
+  background: linear-gradient(165deg, rgba(24,74,63,.97), rgba(6,28,25,.98));
+  box-shadow:
+    0 16px 40px rgba(0,0,0,.6),
+    0 0 22px rgba(232,185,74,.22),
+    inset 0 1px 0 rgba(255,233,168,.25);
+}
+.toast.gold { border-color: rgba(255,233,168,.95); }
+.toast.error, .toast.bad { border-color: rgba(255,138,122,.85); }
+
+/* ---------- hormati prefers-reduced-motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  #app > *,
+  .badge,
+  .bar-fill {
+    animation: none !important;
+  }
+  .btn-gold, .btn-primary, input, select, textarea {
+    transition: none !important;
+  }
+  .btn-gold:hover:not(:disabled), .btn-primary:hover:not(:disabled) {
+    transform: none !important;
+  }
+  html { scroll-behavior: auto; }
+}
+
+/* ---------- poles gelombang lanjut: galeri/companion/beast/sekte/klan/journey/modal/header/nav/hotspot ---------- */
+/* galeri: hover zoom halus (pointer halus saja) */
+button.card[data-act="gallery"] { overflow: hidden; padding: 0; }
+button.card[data-act="gallery"] img.portrait { transition: transform .45s ease, filter .45s ease; will-change: transform; }
+@media (hover: hover) and (pointer: fine) {
+  button.card[data-act="gallery"]:hover img.portrait { transform: scale(1.09); filter: brightness(1.08) saturate(1.1); }
+}
+button.card[data-act="gallery"]:active img.portrait { transform: scale(1.04); }
+
+/* kartu companion & beast: glow giok/emas */
+.companion-card { box-shadow: 0 10px 28px rgba(0,0,0,.45), 0 0 18px rgba(47,174,134,.18), inset 0 1px 0 rgba(255,233,168,.14); transition: box-shadow .35s ease, transform .25s ease; }
+.companion-card .portrait { box-shadow: 0 0 0 1px rgba(232,185,74,.45), 0 8px 22px rgba(0,0,0,.5); }
+@media (hover: hover) and (pointer: fine) {
+  .companion-card:hover { box-shadow: 0 14px 34px rgba(0,0,0,.5), 0 0 30px rgba(232,185,74,.35), inset 0 1px 0 rgba(255,233,168,.2); }
+}
+
+/* panel sekte/klan: aksen garis atas emas-giok pada kartu organisasi */
+.org-card { position: relative; }
+.org-card::before { content: ""; position: absolute; left: 10px; right: 10px; top: 0; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, transparent, rgba(232,185,74,.85), rgba(47,174,134,.8), transparent); }
+
+/* tombol journey berdenyut */
+button[data-act="journey"] { animation: poe-journey-pulse 2.2s ease-in-out infinite; }
+@keyframes poe-journey-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(232,185,74,.45), 0 8px 20px rgba(0,0,0,.4); }
+  50% { box-shadow: 0 0 0 7px rgba(232,185,74,0), 0 8px 24px rgba(0,0,0,.45), 0 0 22px rgba(232,185,74,.4); }
+}
+
+/* modal event: gambar masuk zoom lembut + bingkai emas */
+.modal-card img { border: 1px solid rgba(232,185,74,.5); box-shadow: 0 12px 30px rgba(0,0,0,.55); animation: poe-modal-img-in .4s ease both; }
+@keyframes poe-modal-img-in { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: scale(1); } }
+
+/* header portrait: ring emas berputar pelan */
+.avatar { position: relative; }
+.avatar::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; pointer-events: none;
+  background: conic-gradient(from 0deg, transparent 0 40%, rgba(255,217,120,.95) 50%, transparent 60% 100%);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  animation: poe-ring-spin 7s linear infinite; }
+@keyframes poe-ring-spin { to { transform: rotate(360deg); } }
+
+/* nav ikon aktif glow */
+#nav button.active .nav-icon, #nav [data-page].active .nav-icon {
+  filter: drop-shadow(0 0 7px rgba(255,217,120,.9)) brightness(1.12); }
+#nav button.active, #nav [data-page].active { text-shadow: 0 0 10px rgba(255,217,120,.65); }
+
+/* hero hotspot: label naik saat disentuh/hover */
+.scene-hotspot { transition: transform .25s ease, background .25s ease, box-shadow .25s ease; }
+.scene-hotspot:hover, .scene-hotspot:focus-visible, .scene-hotspot:active {
+  transform: translateY(-4px); box-shadow: 0 10px 22px rgba(0,0,0,.45), 0 0 16px rgba(232,185,74,.4); }
+.scene-hotspot .hs-diamond { transition: transform .25s ease; }
+.scene-hotspot:hover .hs-diamond, .scene-hotspot:active .hs-diamond { transform: rotate(45deg) scale(1.25); }
+
+/* hemat HP + reduced-motion untuk poles gelombang ini */
+@media (prefers-reduced-motion: reduce) {
+  button.card[data-act="gallery"] img.portrait,
+  .companion-card, .scene-hotspot, .scene-hotspot .hs-diamond { transition: none !important; }
+  button[data-act="journey"], .modal-card img, .avatar::after { animation: none !important; }
+  button.card[data-act="gallery"]:hover img.portrait,
+  .scene-hotspot:hover, .scene-hotspot:active { transform: none !important; }
+}
+
+/* QA visual fix 17 Des */
+#banner{padding-top:10px!important}
+#banner .currency{margin-top:2px}
+#banner .cur-plus{transform:rotate(45deg)}
+#banner .cur-plus span{transform:rotate(-45deg);display:block}
+nav#bottom-nav, .bottom-nav{padding-bottom:env(safe-area-inset-bottom,8px)!important;min-height:72px}
+.bottom-nav button, nav button{padding-bottom:6px}
+.stat .k{display:block;margin-bottom:2px}
+.stat .v{display:block}
+.hero.panel{min-height:300px}
+.top-plus{transform:none!important;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);border:0!important}
+#nav{padding-bottom:10px!important}
+#nav button{padding-bottom:12px!important}
+#banner{clip-path:none!important;padding-bottom:10px}
+.stat-box{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:8px 10px}
+.stat-box span{color:var(--muted,#b8c9c2)}
+.stat-box strong{color:#ffe9b0}
+#banner .currency{height:auto!important;min-height:30px}
+.hero.panel{background-size:cover!important;background-position:center 30%!important;background-repeat:no-repeat!important}

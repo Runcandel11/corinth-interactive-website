@@ -5,7 +5,7 @@
    tiap sprite, latar, CG, atau ikon baru — dan berkas yang tidak ada di
    manifest tidak pernah diminta. Satu aset gagal tidak menggagalkan
    precache lain. Naikkan CACHE_VERSION setiap rilis. */
-const CACHE_VERSION = 'selendang-v4-publik';
+const CACHE_VERSION = 'selendang-v4-publik-2';
 const CORE_CACHE = CACHE_VERSION + '-core';
 const RUNTIME_CACHE = CACHE_VERSION + '-runtime';
 const MANIFEST = [
@@ -206,7 +206,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CORE_CACHE && k !== RUNTIME_CACHE).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => k.startsWith('selendang-') && k !== CORE_CACHE && k !== RUNTIME_CACHE).map((k) => caches.delete(k)))
     ).then(() => self.clients.claim())
   );
 });

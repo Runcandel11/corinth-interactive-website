@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">Path of Eternity</title>
+  <defs>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f7e08b"/>
+      <stop offset="55%" stop-color="#d4af37"/>
+      <stop offset="100%" stop-color="#9a7418"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#06231d"/>
+  <rect x="2.5" y="2.5" width="59" height="59" rx="12" fill="none" stroke="#d4af37" stroke-opacity="0.55" stroke-width="2"/>
+  <!-- awan kecil di sudut -->
+  <path d="M10 14 a6 6 0 1 1 6 6 a4 4 0 1 0 -4 -4" fill="none" stroke="url(#gold)" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M54 50 a6 6 0 1 0 -6 -6 a4 4 0 1 1 4 4" fill="none" stroke="url(#gold)" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- taichi -->
+  <circle cx="32" cy="32" r="17" fill="#0a2e26"/>
+  <path d="M32 15 a17 17 0 0 1 0 34 a8.5 8.5 0 0 1 0 -17 a8.5 8.5 0 0 0 0 -17 Z" fill="url(#gold)"/>
+  <circle cx="32" cy="23.5" r="2.8" fill="url(#gold)"/>
+  <circle cx="32" cy="40.5" r="2.8" fill="#0a2e26"/>
+  <circle cx="32" cy="32" r="17" fill="none" stroke="url(#gold)" stroke-width="2.4"/>
+</svg>

@@ -3,6 +3,13 @@ window.CORINTH_NEWS = [
   {
     tanggal: "2026-12-17",
     kategori: "Game Release",
+    judul: "PATH OF ETERNITY – JALAN MENUJU KEABADIAN officially released",
+    ringkas: "Corinth Interactive's xianxia cultivation idle RPG is now playable in the browser — 16 realms × 10 sublevels, 200 sects, 100 clans, 50 regions, 200 monsters, 356 items, alchemy, blacksmithing, companions, spiritual beasts, tribulations, a single-surname family clan, Earth–Heaven travel with soul projection, and random events and branching encounters, wrapped in 1,015 painterly illustrations (608 in the gallery). Top-ups are handled manually via WhatsApp, up to Rp1,800,000. The game itself is in Indonesian.",
+    tautan: "path-of-eternity.html"
+  },
+  {
+    tanggal: "2026-12-17",
+    kategori: "Game Release",
     judul: "JANGAN MENDAKI SETELAH SENJA officially released",
     ringkas: "Corinth Interactive's Indonesian survival, psychological, and supernatural horror visual novel is now playable in the browser — 16 chapters, 109,143 words, 349 scenes, 293 choice points, 129 investigation hotspots, 6 puzzles, survival, inventory, weather, and 4 endings. The characters' dialogue is dubbed across 2,857 lines with 10 different voices over 4.60 hours; the first-person narration and the player POV remain silent.",
     tautan: "jangan-mendaki-setelah-senja.html"
