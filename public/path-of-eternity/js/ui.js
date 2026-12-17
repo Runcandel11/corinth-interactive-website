@@ -1543,9 +1543,22 @@
   function showCreate() {
     var screen = $('#create-screen');
     screen.style.display = 'flex';
-    var rolled = POE.rollRoot ? POE.rollRoot() : null;
-    var background = rollBackground();
-    var rerollsLeft = 1;
+    var FATE_KEY = 'poe-fate-v1';
+    function loadFate() {
+      try {
+        var f = JSON.parse(localStorage.getItem(FATE_KEY) || 'null');
+        if (f && f.background && f.background.name && typeof f.rerollsLeft === 'number') return f;
+      } catch (e) {}
+      return null;
+    }
+    function saveFate() {
+      try { localStorage.setItem(FATE_KEY, JSON.stringify({ background: background, rolled: rolled, rerollsLeft: rerollsLeft })); } catch (e) {}
+    }
+    var savedFate = loadFate();
+    var rolled = savedFate ? savedFate.rolled : (POE.rollRoot ? POE.rollRoot() : null);
+    var background = savedFate ? savedFate.background : rollBackground();
+    var rerollsLeft = savedFate ? Math.max(0, Math.min(1, savedFate.rerollsLeft)) : 1;
+    if (!savedFate) saveFate();
     function drawBackground() {
       var f = background.father, m = background.mother;
       $('#origin-grid').innerHTML = '<div class="card origin-card selected" style="grid-column:1/-1">' +
@@ -1562,12 +1575,16 @@
         esc(qual ? qual.name : '') + '<br><small>' + esc(root ? root.desc : '') + '</small>';
     }
     drawBackground(); drawRoot();
+    var rerollBtn0 = $('#btn-reroll');
+    rerollBtn0.textContent = 'Acak Ulang Takdir (sisa ' + rerollsLeft + '×)';
+    rerollBtn0.disabled = rerollsLeft <= 0;
     if (POE.Anim) POE.Anim.mount($('#create-canvas'), 'heaven', {});
     $('#btn-reroll').addEventListener('click', function () {
       if (rerollsLeft <= 0) { toast('Kesempatan acak ulang sudah habis. Takdir ini yang harus kamu jalani.', 'bad'); return; }
       rerollsLeft -= 1;
       background = rollBackground();
       rolled = POE.rollRoot ? POE.rollRoot() : rolled;
+      saveFate();
       drawBackground(); drawRoot();
       var b = $('#btn-reroll'); b.textContent = 'Acak Ulang Takdir (sisa ' + rerollsLeft + '×)'; b.disabled = rerollsLeft <= 0;
       toast('Takdir diacak ulang. Sisa kesempatan: ' + rerollsLeft + '×.', 'good');
@@ -1575,6 +1592,7 @@
     $('#btn-start').addEventListener('click', function () {
       var name = ($('#create-name').value || '').trim();
       if (!name) { toast('Tulis dulu nama karaktermu. Nama tidak dibuat acak.', 'bad'); $('#create-name').focus(); return; }
+      try { localStorage.removeItem(FATE_KEY); } catch (e) {}
       state = POE.newState(name, background.origin);
       state.background = background;
       if (background.stone) state.resources.spiritStone = (state.resources.spiritStone || 0) + background.stone;

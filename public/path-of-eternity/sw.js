@@ -3,7 +3,7 @@
    Origin corinthinteractive.my.id dipakai bersama game Corinth lain, jadi
    SEMUA cache berprefix 'poe-' dan aktivasi HANYA menghapus cache 'poe-'
    lama. Cache game lain tidak pernah disentuh. */
-var CACHE_VERSION = 'poe-v5';
+var CACHE_VERSION = 'poe-v6';
 var CORE_CACHE = CACHE_VERSION + '-core';
 var RUNTIME_CACHE = CACHE_VERSION + '-runtime';
 var CORE_ASSETS = [
