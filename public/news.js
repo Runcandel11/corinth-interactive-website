@@ -9,6 +9,13 @@
 // ============================================================
 window.CORINTH_NEWS = [
   {
+    tanggal: "2026-12-18",
+    kategori: "Rilis Game",
+    judul: "THE FOUNDER: GAME INDUSTRY TYCOON resmi dirilis",
+    ringkas: "Simulasi tycoon industri game 2D top-down dari Corinth Interactive kini dapat dimainkan di browser — dirikan studio Anda sendiri, rekrut karyawan, racik dan rilis game, kejar rating terbaik dan penghargaan Game of the Year, lalu bawa perusahaan melantai lewat IPO dan lakukan akuisisi studio lain untuk membangun kerajaan industri game Anda. Sutradara, desainer, dan produser: Khalid Talal Muhammad Zain Al-Ghunaim.",
+    tautan: "the-founder.html"
+  },
+  {
     tanggal: "2026-12-17",
     kategori: "Big Update",
     judul: "LEVIATHAN-IV BIG UPDATE v2: peta kapal hidup, perusahaan, perang faksi, dan boss monster",

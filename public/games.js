@@ -124,5 +124,19 @@ window.CORINTH_GAMES = [
     platform: "Browser · Bahasa Indonesia",
     link: "https://corinthinteractive.my.id/leviathan-iv/",
     linkKedua: null
+  },
+  {
+    id: "the-founder",
+    nama: "THE FOUNDER: GAME INDUSTRY TYCOON",
+    genre: "Simulasi Tycoon Industri Game",
+    status: "live",
+    halaman: "the-founder.html",
+    gambar: "assets/keyart-the-founder.jpg", lebar: 1200, tinggi: 630,
+    alt: "Key art THE FOUNDER: GAME INDUSTRY TYCOON — studio game dan kerajaan industri game",
+    ringkas: "Simulasi tycoon industri game 2D top-down: dirikan studio, rekrut karyawan, racik game, kejar rating dan Game of the Year, lalu IPO dan akuisisi.",
+    fitur: ["Dirikan studio game", "Rekrut & kelola tim", "Rating & Game of the Year", "IPO & akuisisi"],
+    platform: "Browser · Bahasa Indonesia",
+    link: "https://corinthinteractive.my.id/the-founder/",
+    linkKedua: null
   }
 ];
