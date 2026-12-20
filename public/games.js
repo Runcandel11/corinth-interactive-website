@@ -49,8 +49,8 @@ window.CORINTH_GAMES = [
     halaman: "kode-cinta.html",
     gambar: "assets/keyart-kode-cinta.jpg", lebar: 1200, tinggi: 630,
     alt: "Key art Kode Cinta Anak SMP ke Kakak SMA",
-    ringkas: "Visual novel sekolah 24 chapter dan 360 adegan, dengan pilihan-pilihan yang nyaris semuanya terasa benar.",
-    fitur: ["24 chapter", "360 adegan", "Mode Normal & Hard", "PWA offline"],
+    ringkas: "Visual novel sekolah 40 chapter dan 600 adegan, dengan pilihan-pilihan yang nyaris semuanya terasa benar.",
+    fitur: ["40 chapter", "600 adegan", "Mode Normal & Hard", "PWA offline"],
     platform: "Browser · PWA offline · Bahasa Indonesia",
     link: "https://kode-cinta.my.id/",
     linkKedua: null
