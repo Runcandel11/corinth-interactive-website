@@ -19,8 +19,13 @@
   try {
     var tersimpan = localStorage.getItem("corinth-lang");
     var diBeranda = /^\/(en\/)?(index\.html)?$/.test(location.pathname);
-    if (diBeranda && tersimpan && tersimpan !== (EN ? "en" : "id")) {
-      location.replace(EN ? "../" : "en/");
+    /* URL eksplisit menang: /en/ tidak pernah dilempar ke ID oleh
+       preferensi tersimpan; preferensi hanya mengarahkan beranda root
+       ke /en/ bila pengunjung sebelumnya memilih English. */
+    if (diBeranda && EN) {
+      try { localStorage.setItem("corinth-lang", "en"); } catch (e) {}
+    } else if (diBeranda && tersimpan === "en") {
+      location.replace("en/");
     }
     document.querySelectorAll(".bahasa a[data-lang]").forEach(function (x) {
       x.addEventListener("click", function () {
