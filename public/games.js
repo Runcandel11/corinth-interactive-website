@@ -208,5 +208,18 @@ window.CORINTH_GAMES = [
     platform: "Browser · HP & PC · Gratis",
     link: "https://corinthinteractive.my.id/batik-warna/",
     linkKedua: null
+  }  ,{
+    id: "warung-kilat",
+    nama: "Warung Kilat: Dapur Nusantara",
+    genre: "Masak Time-Management",
+    status: "live",
+    halaman: "warung-kilat.html",
+    gambar: "assets/keyart-warung-kilat.jpg", lebar: 1200, tinggi: 630,
+    alt: "Key art Warung Kilat: Dapur Nusantara — piring hidangan Nusantara di warung",
+    ringkas: "Game masak time-management: layani pelanggan, masak rendang, sate, dan nasi goreng sesuai resep dalam 12 level kota kuliner Nusantara. Game web gratis Corinth Interactive oleh Khalid Talal Muhammad Zain Al-Ghunaim.",
+    fitur: ["12 level kota kuliner", "10 hidangan + galeri resep", "Tantangan Harian + 36 bintang", "HP & desktop, ID/EN, offline"],
+    platform: "Browser · HP & PC · Gratis",
+    link: "https://corinthinteractive.my.id/warung-kilat/",
+    linkKedua: null
   }
 ];

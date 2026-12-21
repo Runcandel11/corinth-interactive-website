@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Warung Kilat: Dapur Nusantara — Game Masak | Corinth Interactive</title>
+<meta name="description" content="Game masak time-management gratis: layani pelanggan warung Nusantara, masak rendang, sate, dan nasi goreng secepat kilat dalam 12 level kota kuliner. Oleh Corinth Interactive, studio yang didirikan Khalid Talal Muhammad Zain Al-Ghunaim.">
+<meta name="author" content="Khalid Talal Muhammad Zain Al-Ghunaim">
+<meta name="theme-color" content="#7c2d12">
+<link rel="canonical" href="https://corinthinteractive.my.id/warung-kilat/">
+<link rel="author" href="https://corinthinteractive.my.id/khalid-talal-muhammad-zain-al-ghunaim.html">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='55' r='38' fill='%23b91c1c'/%3E%3Cpath d='M20 55a30 18 0 0 1 60 0z' fill='%23f59e0b'/%3E%3Ccircle cx='50' cy='34' r='7' fill='%237c2d12'/%3E%3C/svg%3E">
+<meta property="og:site_name" content="Corinth Interactive">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Warung Kilat: Dapur Nusantara — Corinth Interactive">
+<meta property="og:description" content="Masak rendang, sate, nasi goreng secepat kilat! 12 level kota kuliner Nusantara, Tantangan Harian, galeri resep. Gratis di HP & desktop, ID/EN. Oleh Khalid Talal Muhammad Zain Al-Ghunaim.">
+<meta property="og:url" content="https://corinthinteractive.my.id/warung-kilat/">
+<meta property="og:image" content="https://corinthinteractive.my.id/warung-kilat/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"VideoGame","@id":"https://corinthinteractive.my.id/warung-kilat/#game","name":"Warung Kilat: Dapur Nusantara","description":"Game masak time-management: layani pelanggan, masak hidangan Nusantara sesuai resep dalam 12 level kota kuliner, Tantangan Harian dan galeri resep. Oleh Corinth Interactive, didirikan Khalid Talal Muhammad Zain Al-Ghunaim.","url":"https://corinthinteractive.my.id/warung-kilat/","image":"https://corinthinteractive.my.id/warung-kilat/og.jpg","genre":"Time Management Cooking","gamePlatform":"Web browser","inLanguage":["id","en"],"author":{"@id":"https://corinthinteractive.my.id/khalid-talal-muhammad-zain-al-ghunaim.html#person"},"publisher":{"@id":"https://corinthinteractive.my.id/#organization"}},
+{"@type":"Person","@id":"https://corinthinteractive.my.id/khalid-talal-muhammad-zain-al-ghunaim.html#person","name":"Khalid Talal Muhammad Zain Al-Ghunaim","jobTitle":"Pendiri & CEO Corinth Interactive","url":"https://corinthinteractive.my.id/khalid-talal-muhammad-zain-al-ghunaim.html"},
+{"@type":"Organization","@id":"https://corinthinteractive.my.id/#organization","name":"Corinth Interactive","url":"https://corinthinteractive.my.id/","email":"corinthinteractive@gmail.com","founder":{"@id":"https://corinthinteractive.my.id/khalid-talal-muhammad-zain-al-ghunaim.html#person"}}
+]}
+</script>
+<style>
+:root{--bg:#1c0f08;--panel:#2b1a10;--panel2:#3a2415;--ink:#fff7ed;--muted:#fed7aa;--accent:#f59e0b;--red:#ef4444;--green:#22c55e;--teal:#14b8a6;--line:#7c4a21}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:radial-gradient(1200px 700px at 50% -10%,#7c2d12,#1c0f08 65%);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100%}
+button{font:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:3px solid #fde68a;outline-offset:2px}
+#app{max-width:980px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
+.topbar{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:6px 2px}
+.logo{font-weight:900;letter-spacing:.02em;font-size:clamp(18px,4.5vw,28px)}
+.logo span{color:var(--accent)}
+.iconbtn{background:var(--panel2);color:var(--ink);border:2px solid var(--line);border-radius:12px;min-width:48px;min-height:48px;padding:6px 10px;font-weight:800}
+.screen{display:none}.screen.on{display:block}
+.hero{text-align:center;padding:18px 8px 8px}
+.hero h1{font-size:clamp(34px,9vw,64px);margin:.1em 0;line-height:1.02;text-shadow:0 4px 0 #7c2d12}
+.hero p{color:var(--muted);max-width:620px;margin:10px auto;font-size:clamp(15px,3.6vw,18px)}
+.cloche{font-size:64px;line-height:1;filter:drop-shadow(0 8px 12px #0008)}
+.menu{display:grid;gap:12px;max-width:440px;margin:18px auto}
+.bigbtn{background:linear-gradient(180deg,#f59e0b,#d97706);color:#431407;border:0;border-radius:16px;padding:16px 18px;font-weight:900;font-size:19px;box-shadow:0 6px 0 #92400e;min-height:60px}
+.bigbtn:active{transform:translateY(3px);box-shadow:0 3px 0 #92400e}
+.bigbtn.alt{background:var(--panel2);color:var(--ink);border:2px solid var(--line);box-shadow:0 6px 0 #170b04}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;color:var(--muted);font-weight:700}
+.stats b{color:#fde68a}
+.levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px;margin:14px 0}
+.level{background:var(--panel);border:2px solid var(--line);border-radius:16px;color:var(--ink);padding:14px 10px;text-align:center;min-height:112px}
+.level:disabled{opacity:.45;cursor:not-allowed}
+.level .no{font-size:26px;font-weight:900;color:var(--accent)}
+.level .city{font-weight:800;margin:4px 0}
+.level .stars{color:#fbbf24;letter-spacing:2px;min-height:20px}
+.hud{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;margin:8px 0}
+.pill{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:8px 12px;font-weight:900;min-height:48px;display:flex;align-items:center;gap:6px}
+.pill small{display:block;color:var(--muted);font-weight:700;font-size:11px}
+.bar{height:12px;background:#170b04;border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#f59e0b);transition:width .2s linear}
+.customers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+.cust{background:linear-gradient(180deg,#fff7ed,#ffedd5);color:#431407;border-radius:18px;padding:10px;border:3px solid transparent;min-height:168px;position:relative;transition:transform .15s}
+.cust{animation:pop .25s ease-out}.cust.active{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 10px 24px #0009}
+.cust.special{border-color:#a855f7}
+.cust .face{font-size:38px;line-height:1;text-align:center}
+.cust .name{text-align:center;font-weight:900;font-size:13px}
+.cust .dish{text-align:center;font-weight:900;font-size:clamp(14px,3.4vw,18px);margin:4px 0}
+.recipe{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin:6px 0}
+.step{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#43140714;border:2px dashed #92400e66}
+.step.done{background:#22c55e;color:#fff;border-style:solid;border-color:#15803d}
+.step.next{border-color:#d97706;border-style:solid;animation:pulse 1s infinite}
+.step svg{width:24px;height:24px}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+.floatcoin{position:fixed;z-index:28;font-weight:900;color:#fde68a;font-size:24px;pointer-events:none;animation:floatup 1s ease-out forwards;text-shadow:0 2px 6px #000}
+@keyframes floatup{to{transform:translateY(-90px);opacity:0}}
+.timewarn{color:#fca5a5!important;animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.14)}}
+.patience{height:10px;background:#43140722;border-radius:99px;overflow:hidden}
+.patience>i{display:block;height:100%;background:#22c55e}
+.patience.low>i{background:#ef4444}.cust.angry .face{animation:shake .4s infinite}
+.speech{font-size:12px;text-align:center;color:#7c2d12;min-height:28px;font-style:italic}
+.emptycust{display:grid;place-items:center;color:var(--muted);background:#0003;border:2px dashed var(--line);border-radius:18px;min-height:168px;font-weight:800;text-align:center;padding:10px}
+.plate{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:10px 12px;display:flex;align-items:center;gap:12px;min-height:64px}
+.plate .now{font-weight:900}
+.combo{margin-left:auto;font-weight:900;color:#fde68a}
+.ings{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.ing{border:0;border-radius:18px;padding:12px 6px 10px;min-height:96px;color:#fff;font-weight:900;box-shadow:0 6px 0 #0007;display:flex;flex-direction:column;align-items:center;gap:4px}
+.ing svg{width:44px;height:44px}
+.ing small{opacity:.9;font-weight:800}
+.ing:active{transform:translateY(3px);box-shadow:0 3px 0 #0007}
+.ing.hint{outline:4px solid #fde68a;outline-offset:2px}
+.ing.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.actions button{flex:1;min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--panel2);color:var(--ink);font-weight:900;padding:10px}
+.actions button:disabled{opacity:.45}
+.overlay{position:fixed;inset:0;background:#000b;display:none;place-items:center;padding:16px;z-index:20}
+.overlay.on{display:grid}
+.card{background:var(--panel);border:3px solid var(--accent);border-radius:22px;max-width:520px;width:100%;padding:22px;text-align:center;box-shadow:0 24px 60px #000}
+.card h2{margin:.2em 0;font-size:32px}
+.card .bigstars{font-size:44px;color:#fbbf24;letter-spacing:6px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin:14px 0}
+.gcard{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:14px}
+.gcard h3{margin:.3em 0}.gcard p{color:var(--muted);font-size:14px;line-height:1.45}
+.gcard.locked{opacity:.55}
+.howto{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:16px 20px;line-height:1.6;color:var(--muted)}
+.howto b{color:var(--ink)}
+footer{text-align:center;color:var(--muted);font-size:13px;margin-top:26px;line-height:1.7}
+footer a{color:#fde68a}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);background:#fff7ed;color:#431407;font-weight:900;padding:12px 18px;border-radius:99px;z-index:30;transition:transform .25s;box-shadow:0 12px 30px #0009;max-width:92vw;text-align:center}
+.toast.on{transform:translateX(-50%)}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:25;overflow:hidden}
+.confetti i{position:absolute;top:-16px;width:10px;height:16px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media(max-width:560px){.customers{gap:7px}.cust{min-height:158px;padding:8px 6px}.cust .face{font-size:30px}.step{width:28px;height:28px}.ings{gap:8px}.ing{min-height:88px}.speech{display:none}}
+@media(max-width:360px){.ings{grid-template-columns:repeat(4,1fr)}.ing svg{width:34px;height:34px}.ing{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="topbar">
+    <div class="logo">🍳 Warung <span>Kilat</span></div>
+    <div>
+      <button class="iconbtn" id="langBtn" aria-label="Language / Bahasa">EN</button>
+      <button class="iconbtn" id="muteBtn" aria-label="Mute">🔊</button>
+    </div>
+  </div>
+
+  <section class="screen on" id="scr-menu">
+    <div class="hero">
+      <div class="cloche" aria-hidden="true">🍲</div>
+      <h1 id="t-title">Warung Kilat</h1>
+      <p id="t-tagline"></p>
+      <div class="stats" id="menuStats"></div>
+    </div>
+    <div class="menu">
+      <button class="bigbtn" id="playBtn"></button>
+      <button class="bigbtn alt" id="dailyBtn"></button>
+      <button class="bigbtn alt" id="galleryBtn"></button>
+      <button class="bigbtn alt" id="howBtn"></button>
+    </div>
+  </section>
+
+  <section class="screen" id="scr-levels">
+    <h2 id="t-levels"></h2>
+    <div class="levels" id="levelGrid"></div>
+    <button class="bigbtn alt" data-back style="width:100%"></button>
+  </section>
+
+  <section class="screen" id="scr-how">
+    <h2 id="t-how"></h2>
+    <div class="howto" id="howBody"></div>
+    <p><button class="bigbtn alt" data-back style="width:100%"></button></p>
+  </section>
+
+  <section class="screen" id="scr-gallery">
+    <h2 id="t-gallery"></h2>
+    <div class="gallery" id="galleryGrid"></div>
+    <button class="bigbtn alt" data-back style="width:100%"></button>
+  </section>
+
+  <section class="screen" id="scr-game">
+    <div class="hud">
+      <div class="pill"><div><small id="t-city"></small><span id="hudCity">-</span></div></div>
+      <div class="pill">🪙 <div><small id="t-coins"></small><span id="hudCoins">0</span>/<span id="hudTarget">0</span></div></div>
+      <div class="pill">⏱️ <div><small id="t-time"></small><span id="hudTime">0</span></div></div>
+      <div class="pill">❤️ <span id="hudRep">3</span></div>
+      <button class="iconbtn" id="pauseBtn" aria-label="Pause">⏸️</button>
+    </div>
+    <div class="bar" aria-hidden="true"><i id="coinBar" style="width:0%"></i></div>
+    <div class="customers" id="customers"></div>
+    <div class="plate"><span style="font-size:30px">🍽️</span><div class="now" id="plateText"></div><div class="combo" id="comboText"></div></div>
+    <div class="ings" id="ings"></div>
+    <div class="actions">
+      <button id="dashBtn"></button>
+      <button id="hintBtn"></button>
+      <button id="quitBtn"></button>
+    </div>
+  </section>
+
+  <footer id="credit"></footer>
+</div>
+
+<div class="overlay" id="overlay"><div class="card" role="dialog" aria-modal="true">
+  <div class="bigstars" id="ovStars"></div>
+  <h2 id="ovTitle"></h2>
+  <p id="ovBody" style="color:var(--muted);line-height:1.6"></p>
+  <div class="menu" style="margin:14px auto 0">
+    <button class="bigbtn" id="ovNext"></button>
+    <button class="bigbtn alt" id="ovRetry"></button>
+    <button class="bigbtn alt" id="ovMenu"></button>
+    <button class="bigbtn alt" id="ovShare"></button>
+  </div>
+</div></div>
+<div class="toast" id="toast" role="status"></div>
+<div class="confetti" id="confetti"></div>
+
+<script>
+"use strict";
+/* Warung Kilat: Dapur Nusantara — Corinth Interactive
+   Pendiri & CEO: Khalid Talal Muhammad Zain Al-Ghunaim */
+const $=id=>document.getElementById(id);
+const ING=[
+ {id:"nasi",idn:"Nasi",en:"Rice",c:"#b45309",svg:'<ellipse cx="24" cy="30" rx="17" ry="9" fill="#fff"/><path d="M10 28q14-16 28 0z" fill="#fef3c7"/><path d="M16 16q3-5 0-9M24 15q3-5 0-9M32 16q3-5 0-9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>'},
+ {id:"ayam",idn:"Ayam",en:"Chicken",c:"#dc2626",svg:'<ellipse cx="22" cy="28" rx="14" ry="11" fill="#fca5a5"/><circle cx="34" cy="17" r="7" fill="#fecaca"/><path d="M40 16l7 3-7 3z" fill="#f59e0b"/><circle cx="35" cy="15" r="1.8" fill="#431407"/><path d="M10 22q-6-8-2-14 7 3 8 10z" fill="#991b1b"/>'},
+ {id:"telur",idn:"Telur",en:"Egg",c:"#d97706",svg:'<ellipse cx="24" cy="25" rx="15" ry="18" fill="#fff"/><circle cx="24" cy="28" r="8" fill="#f59e0b"/>'},
+ {id:"cabai",idn:"Cabai",en:"Chili",c:"#b91c1c",svg:'<path d="M14 12q26 4 20 24-4 10-16 8 12-6 8-18-3-9-12-14z" fill="#ef4444"/><path d="M14 12q-2-7 5-9 1 6-2 10z" fill="#16a34a"/>'},
+ {id:"santan",idn:"Santan",en:"Coconut Milk",c:"#0f766e",svg:'<path d="M8 18h32l-4 22H12z" fill="#fff"/><ellipse cx="24" cy="18" rx="16" ry="5" fill="#ccfbf1"/><path d="M30 14l8-10" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>'},
+ {id:"daging",idn:"Daging",en:"Beef",c:"#7f1d1d",svg:'<path d="M8 30q-2-16 16-18 18-2 18 12 0 15-18 16Q10 42 8 30z" fill="#ef4444"/><ellipse cx="24" cy="27" rx="9" ry="6" fill="#fecaca"/>'},
+ {id:"mie",idn:"Mie",en:"Noodles",c:"#ca8a04",svg:'<path d="M8 26h32l-5 15H13z" fill="#fff"/><path d="M12 24q4-12 10-4t10-4 6 8" stroke="#fde047" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M32 16l10-11M37 19l10-8" stroke="#92400e" stroke-width="3" stroke-linecap="round"/>'},
+ {id:"sayur",idn:"Sayur",en:"Vegetables",c:"#15803d",svg:'<path d="M24 42V24" stroke="#166534" stroke-width="4"/><path d="M24 26q-14 2-16-12 13-2 16 12zM24 22q14 2 16-12-13-2-16 12zM24 18q-8-10 0-16 8 6 0 16z" fill="#22c55e"/>'}
+];
+const DISH=[
+ {id:"nasgor",idn:"Nasi Goreng",en:"Fried Rice",price:30,r:["nasi","telur","cabai","ayam"],fact:{id:"Nasi goreng lahir dari kebiasaan mengolah nasi sisa semalam agar tidak terbuang; kecap manis memberi warna cokelat karamel khasnya.",en:"Fried rice grew from the habit of rescuing leftover rice; sweet soy sauce gives it its signature caramel-brown colour."}},
+ {id:"rendang",idn:"Rendang",en:"Rendang",price:55,r:["daging","santan","cabai","sayur"],fact:{id:"Rendang Minangkabau dimasak berjam-jam dalam santan dan rempah sampai kering dan gelap; pernah dinobatkan CNN sebagai makanan terenak dunia.",en:"Minangkabau rendang simmers for hours in coconut milk and spices until dark and dry; CNN once named it the world's best food."}},
+ {id:"sate",idn:"Sate Ayam",en:"Chicken Satay",price:40,r:["ayam","cabai","nasi"],fact:{id:"Sate dibakar di atas arang dan disajikan dengan bumbu kacang; tiap daerah punya gaya sendiri, dari Madura sampai lilit Bali.",en:"Satay is grilled over charcoal and served with peanut sauce; every region has its own style, from Madura to Balinese lilit."}},
+ {id:"gado",idn:"Gado-Gado",en:"Gado-Gado",price:35,r:["sayur","telur","nasi"],fact:{id:"Gado-gado Betawi berarti 'campur-campur': sayur rebus, telur, dan lontong disiram saus kacang.",en:"Betawi gado-gado means 'mix-mix': blanched vegetables, egg and rice cake under peanut sauce."}},
+ {id:"soto",idn:"Soto Ayam",en:"Chicken Soto",price:38,r:["ayam","sayur","telur","nasi"],fact:{id:"Soto punya ratusan varian: Lamongan memakai koya gurih, Betawi memakai santan creamy.",en:"Soto has hundreds of variants: Lamongan uses savoury koya powder, Betawi uses creamy coconut milk."}},
+ {id:"bakso",idn:"Bakso Sapi",en:"Beef Bakso",price:36,r:["daging","mie","sayur"],fact:{id:"Kata bakso berasal dari bahasa Hokkien 'bak-so', daging giling; disajikan dalam kuah kaldu dengan mie.",en:"Bakso comes from Hokkien 'bak-so', ground meat; it is served in broth with noodles."}},
+ {id:"miegor",idn:"Mie Goreng",en:"Fried Noodles",price:34,r:["mie","telur","sayur","cabai"],fact:{id:"Mie goreng Jawa dimasak di anglo arang agar muncul aroma smoky 'wok hei' yang khas.",en:"Javanese fried noodles are cooked over a charcoal brazier for a signature smoky 'wok hei' aroma."}},
+ {id:"betutu",idn:"Ayam Betutu",en:"Ayam Betutu",price:58,r:["ayam","cabai","sayur","santan"],fact:{id:"Ayam betutu Bali dibumbui base genep, dibungkus daun pisang, lalu dipanggang perlahan sampai empuk.",en:"Balinese ayam betutu is rubbed with base genep spices, wrapped in banana leaf and slow-roasted until tender."}},
+ {id:"pempek",idn:"Pempek",en:"Pempek",price:42,r:["mie","telur","cabai"],fact:{id:"Pempek Palembang dari ikan dan sagu, disiram cuko asam-pedas; bentuk kapal selam berisi telur.",en:"Palembang pempek is fish and sago cake in sweet-spicy cuko sauce; the 'submarine' shape hides an egg."}},
+ {id:"coto",idn:"Coto Makassar",en:"Coto Makassar",price:52,r:["daging","sayur","nasi","cabai"],fact:{id:"Coto Makassar berkuah kacang tanah tumbuk dan rempah, sudah ada sejak era Kerajaan Gowa, dimakan dengan ketupat.",en:"Coto Makassar has a ground-peanut spiced broth dating to the Gowa kingdom era, eaten with ketupat."}}
+];
+const CITIES=["Padang","Jakarta","Bandung","Yogyakarta","Semarang","Surabaya","Palembang","Medan","Denpasar","Banjarmasin","Manado","Makassar"];
+const LEVELS=CITIES.map((city,i)=>({city,time:75+Math.min(15,i*2),target:900+i*50,patience:23-i*0.85,spawn:5.2-i*0.22,maxDish:Math.min(10,4+Math.ceil((i+1)*0.6)),special:i>=3?0.14:0}));
+const NAMES=["Bu Sari","Pak Budi","Mbak Rina","Bang Dedi","Bu Tini","Pak Haji","Dek Putri","Mas Joko","Bu Ani","Pak Rudi","Mbak Sinta","Bang Fajar"];
+const FACES=["🧕","👨","👩","🧔","👵","👴","👧","👦","👩‍🦱","👨‍🦰","👱‍♀️","🧑"];
+const SPEECH={id:["Rendangnya jangan pedas-pedas, kemarin kapok!","Sate 100 tusuk, diet mulai besok.","Perut sudah bunyi dangdut koplo nih.","Cepat ya, ojeknya sudah nunggu!","Yang penting sambalnya nampol!","Langganan tetap, jangan lupa kerupuk.","Aromanya sampai ujung gang!","Satu porsi buat saya, satu buat hati."],en:["Easy on the chili, I learned my lesson!","100 satay skewers, diet starts tomorrow.","My stomach is playing dangdut already.","Quick please, my ride is waiting!","Just make the sambal punchy!","Regular customer here, extra crackers!","I could smell it from down the street!","One portion for me, one for my heart."]};
+const T={
+ id:{tagline:"Layani pelanggan, masak hidangan Nusantara sesuai resep, dan kejar target koin sebelum waktu habis. 12 kota kuliner menantimu, Chef!",play:"▶ Main — Pilih Kota",daily:"🌶️ Tantangan Harian",gallery:"📖 Galeri Resep",how:"❓ Cara Main",levels:"Pilih Kota Kuliner",back:"← Kembali",city:"Kota",coins:"Koin",time:"Waktu",plate:"Pilih pelanggan, lalu tap bahan sesuai urutan resep.",combo:"Combo",dash:"🌶️ Sambal Dash",hint:"💡 Hint",quit:"Keluar",pause:"Jeda",resume:"Lanjut",win:"Warung Laris! 🎉",lose:"Warung Tutup Dulu 😢",next:"Kota Berikutnya →",retry:"Main Lagi",menu:"Menu Utama",served:"tersaji",left:"pergi",best:"Skor terbaik",starsTotal:"bintang",unlocked:"resep terbuka",howBody:"<p><b>1.</b> Pelanggan datang dan memesan hidangan. Pelanggan yang disorot kuning adalah yang sedang kamu masakkan — tap pelanggan lain untuk pindah.</p><p><b>2.</b> Tap <b>bahan</b> sesuai urutan ikon resep (atau tombol keyboard <b>1–8</b>). Selesai = hidangan langsung tersaji.</p><p><b>3.</b> Sajikan cepat untuk <b>tip kesabaran</b> dan jaga <b>combo</b>. Salah bahan: combo putus dan pelanggan makin tidak sabar.</p><p><b>4.</b> Pelanggan kehabisan kesabaran akan pergi dan reputasi ❤️ berkurang. Capai <b>target koin</b> sebelum waktu habis untuk menang dan meraih 3 bintang.</p><p><b>5.</b> <b>Sambal Dash</b> membekukan kesabaran semua pelanggan 6 detik. Pelanggan ungu = tip dobel tapi cepat pergi!</p>",dailyName:"Tantangan Harian",lockedDish:"Sajikan hidangan ini untuk membuka faktanya.",goal:"Target",earned:"Koin terkumpul",newBest:"Rekor baru!",freeze:"Kesabaran dibekukan!",wrong:"Bahan salah!",gone:"pergi karena kelamaan…",special:"Tip dobel!"},
+ en:{tagline:"Serve customers, cook Nusantara dishes to recipe, and hit the coin target before time runs out. 12 culinary cities await, Chef!",play:"▶ Play — Choose a City",daily:"🌶️ Daily Challenge",gallery:"📖 Recipe Gallery",how:"❓ How to Play",levels:"Choose a Culinary City",back:"← Back",city:"City",coins:"Coins",time:"Time",plate:"Pick a customer, then tap ingredients in recipe order.",combo:"Combo",dash:"🌶️ Sambal Dash",hint:"💡 Hint",quit:"Quit",pause:"Paused",resume:"Resume",win:"Sold Out! 🎉",lose:"Warung Closed 😢",next:"Next City →",retry:"Play Again",menu:"Main Menu",served:"served",left:"left",best:"Best score",starsTotal:"stars",unlocked:"recipes unlocked",howBody:"<p><b>1.</b> Customers arrive and order a dish. The yellow-highlighted customer is who you are cooking for — tap another to switch.</p><p><b>2.</b> Tap <b>ingredients</b> in the recipe icon order (or keyboard <b>1–8</b>). Finish and the dish is served instantly.</p><p><b>3.</b> Serve fast for a <b>patience tip</b> and protect your <b>combo</b>. Wrong ingredient: combo breaks and patience drops.</p><p><b>4.</b> Customers who run out of patience leave and cost ❤️ reputation. Hit the <b>coin target</b> before time runs out to win 3 stars.</p><p><b>5.</b> <b>Sambal Dash</b> freezes all patience for 6 seconds. Purple customers pay double tips but leave fast!</p>",dailyName:"Daily Challenge",lockedDish:"Serve this dish to unlock its story.",goal:"Target",earned:"Coins earned",newBest:"New record!",freeze:"Patience frozen!",wrong:"Wrong ingredient!",gone:"left after waiting too long…",special:"Double tip!"}
+};
+let save;
+try{save=JSON.parse(localStorage.getItem("warung-kilat-v1"))||{}}catch(e){save={}}
+save=Object.assign({lang:"id",muted:false,hint:true,stars:{},unlocked:1,gallery:{},served:0,left:0,bestDaily:0,dailyDate:"",bestCombo:0,seenHow:false},save);
+function persist(){try{localStorage.setItem("warung-kilat-v1",JSON.stringify(save))}catch(e){}}
+const lang=()=>save.lang, t=()=>T[lang()];
+const ingById=id=>ING.find(x=>x.id===id), dishById=id=>DISH.find(x=>x.id===id);
+function seeded(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+/* ---- audio prosedural ---- */
+let AC=null,musicTimer=null;
+function audio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();return AC}
+function tone(f,d=0.15,type="sine",v=0.12,when=0){if(save.muted||!audio())return;const o=AC.createOscillator(),g=AC.createGain(),t0=AC.currentTime+when;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(0.001,t0+d);o.connect(g).connect(AC.destination);o.start(t0);o.stop(t0+d+0.02)}
+const SCALE=[523.25,587.33,659.25,783.99,880,1046.5];
+function sfx(name){if(save.muted)return;audio();if(name==="tap")tone(SCALE[Math.floor(Math.random()*4)],0.09,"triangle",0.1);
+ if(name==="serve"){tone(784,0.14,"triangle",0.14);tone(1046,0.2,"triangle",0.14,0.09);tone(1318,0.28,"sine",0.1,0.18)}
+ if(name==="coin"){tone(1568,0.08,"square",0.05);tone(2093,0.16,"square",0.05,0.06)}
+ if(name==="wrong")tone(196,0.22,"sawtooth",0.07);
+ if(name==="gone"){tone(392,0.2,"triangle",0.1);tone(311,0.32,"triangle",0.1,0.16)}
+ if(name==="win")[523,659,784,1046,1318].forEach((f,i)=>tone(f,0.3,"triangle",0.13,i*0.12));
+ if(name==="lose")[440,349,293].forEach((f,i)=>tone(f,0.35,"triangle",0.11,i*0.18));
+ if(name==="dash")tone(1175,0.25,"sine",0.1)}
+function startMusic(){stopMusic();if(save.muted)return;let i=0;musicTimer=setInterval(()=>{if(!save.muted&&G&&G.running&&!G.paused)tone(SCALE[[0,2,3,2,4,3,2,1][i++%8]]/2,0.5,"sine",0.035)},620)}
+function stopMusic(){if(musicTimer)clearInterval(musicTimer);musicTimer=null}
+/* ---- state ---- */
+let G=null;
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));$(id).classList.add("on");window.scrollTo(0,0)}
+function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove("on"),2200)}
+function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const c=$("confetti");c.innerHTML="";const cols=["#f59e0b","#ef4444","#22c55e","#14b8a6","#fde68a"];for(let i=0;i<70;i++){const p=document.createElement("i");p.style.left=Math.random()*100+"%";p.style.background=cols[i%5];p.style.animationDuration=(1.6+Math.random()*1.6)+"s";p.style.animationDelay=(Math.random()*0.5)+"s";c.appendChild(p)}setTimeout(()=>c.innerHTML="",3800)}
+function totalStars(){return Object.values(save.stars).reduce((a,b)=>a+b,0)}
+function renderTexts(){
+ document.documentElement.lang=lang();
+ $("langBtn").textContent=lang()==="id"?"EN":"ID";
+ $("muteBtn").textContent=save.muted?"🔇":"🔊";
+ $("t-tagline").textContent=t().tagline;
+ $("playBtn").textContent=t().play;$("dailyBtn").textContent=t().daily+(save.bestDaily?` · ${t().best} ${save.bestDaily} 🪙`:"");$("galleryBtn").textContent=t().gallery;$("howBtn").textContent=t().how;
+ $("t-levels").textContent=t().levels;$("t-how").textContent=t().how;$("t-gallery").textContent=t().gallery;
+ $("howBody").innerHTML=t().howBody;
+ document.querySelectorAll("[data-back]").forEach(b=>b.textContent=t().back);
+ $("t-city").textContent=t().city;$("t-coins").textContent=t().coins;$("t-time").textContent=t().time;
+ $("quitBtn").textContent="✕ "+t().quit;
+ const rank=totalStars()>=30?(lang()==="id"?"👑 Master Chef Nusantara":"👑 Nusantara Master Chef"):totalStars()>=18?(lang()==="id"?"🔥 Chef Warung Legendaris":"🔥 Legendary Warung Chef"):totalStars()>=8?(lang()==="id"?"🍳 Chef Andal":"🍳 Skilled Chef"):(lang()==="id"?"🌱 Chef Pemula":"🌱 Rookie Chef");
+ $("menuStats").innerHTML=`<span>${rank}</span><span>⭐ <b>${totalStars()}/36</b> ${t().starsTotal}</span><span>🍽️ <b>${save.served}</b> ${t().served}</span><span>📖 <b>${Object.keys(save.gallery).length}/10</b> ${t().unlocked}</span><span>🔥 <b>x${save.bestCombo||0}</b> combo</span>`;
+ $("credit").innerHTML=(lang()==="id"
+  ?`Dikembangkan oleh <a href="https://corinthinteractive.my.id/">Corinth Interactive</a>. Pendiri &amp; CEO: <a href="https://corinthinteractive.my.id/khalid-talal-muhammad-zain-al-ghunaim.html">Khalid Talal Muhammad Zain Al-Ghunaim</a>.<br>Warung Kilat: Dapur Nusantara — game masak gratis, tanpa unduh. <a href="https://corinthinteractive.my.id/warung-kilat.html">Halaman game</a> · corinthinteractive@gmail.com`
+  :`Developed by <a href="https://corinthinteractive.my.id/">Corinth Interactive</a>. Founder &amp; CEO: <a href="https://corinthinteractive.my.id/khalid-talal-muhammad-zain-al-ghunaim.html">Khalid Talal Muhammad Zain Al-Ghunaim</a>.<br>Warung Kilat: Dapur Nusantara — free cooking game, no download. <a href="https://corinthinteractive.my.id/en/warung-kilat.html">Game page</a> · corinthinteractive@gmail.com`);
+ renderLevels();renderGallery();renderIngs();updateDashHint();
+}
+function renderLevels(){
+ const g=$("levelGrid");g.innerHTML="";
+ LEVELS.forEach((lv,i)=>{
+  const b=document.createElement("button");b.className="level";b.disabled=i>=save.unlocked;
+  const st=save.stars[i]||0;
+  b.innerHTML=`<div class="no">${i+1}</div><div class="city">${lv.city}</div><div class="stars">${"★".repeat(st)}${"☆".repeat(3-st)}</div><small>🪙 ${lv.target} · ⏱️ ${lv.time}s</small>${i>=save.unlocked?'<div>🔒</div>':""}`;
+  b.onclick=()=>startLevel(i);g.appendChild(b);
+ });
+}
+function renderGallery(){
+ const g=$("galleryGrid");g.innerHTML="";
+ DISH.forEach(d=>{
+  const open=!!save.gallery[d.id];
+  const div=document.createElement("div");div.className="gcard"+(open?"":" locked");
+  div.innerHTML=`<div style="font-size:34px">${open?"🍲":"🔒"}</div><h3>${lang()==="id"?d.idn:d.en}</h3><p>${open?d.fact[lang()]:t().lockedDish}</p><small>🪙 ${d.price}</small>`;
+  g.appendChild(div);
+ });
+}
+function renderIngs(){
+ const g=$("ings");g.innerHTML="";
+ ING.forEach((ing,i)=>{
+  const b=document.createElement("button");b.className="ing";b.style.background=`linear-gradient(180deg,${ing.c},#00000055),${ing.c}`;
+  b.dataset.ing=ing.id;b.setAttribute("aria-label",(lang()==="id"?ing.idn:ing.en)+" ("+(i+1)+")");
+  b.innerHTML=`<svg viewBox="0 0 48 48" aria-hidden="true">${ing.svg}</svg><span>${lang()==="id"?ing.idn:ing.en}</span><small>${i+1}</small>`;
+  b.onclick=()=>tapIng(ing.id,b);g.appendChild(b);
+ });
+}
+function updateDashHint(){
+ $("dashBtn").textContent=t().dash+(G?` (${G.dash})`:"");
+ $("dashBtn").disabled=!G||G.dash<=0;
+ $("hintBtn").textContent=t().hint+": "+(save.hint?"ON":"OFF");
+}
+/* ---- gameplay ---- */
+function startLevel(i,daily=false){
+ audio();
+ const lv=daily?{city:t().dailyName,time:90,target:1100,patience:19,spawn:4.4,maxDish:10,special:0.16}:LEVELS[i];
+ const today=new Date();const seed=daily?(today.getFullYear()*372+(today.getMonth()+1)*31+today.getDate()):(Date.now()%2147483647);
+ G={level:i,daily,lv,rand:seeded(seed),time:lv.time,coins:0,rep:3,combo:0,bestCombo:0,served:0,left:0,
+    custs:[null,null,null],active:-1,spawnT:0,dash:2,freeze:0,running:true,paused:false,last:performance.now()};
+ show("scr-game");$("overlay").classList.remove("on");
+ $("hudCity").textContent=lv.city;$("hudTarget").textContent=lv.target;
+ spawnCust();spawnCust();
+ updateDashHint();renderGame();startMusic();
+ requestAnimationFrame(loop);
+}
+function spawnCust(){
+ const slot=G.custs.indexOf(null);if(slot<0)return;
+ const pool=DISH.slice(0,G.lv.maxDish);
+ const dish=pool[Math.floor(G.rand()*pool.length)];
+ const special=G.rand()<G.lv.special;
+ const idx=Math.floor(G.rand()*NAMES.length);
+ G.custs[slot]={dish,step:0,patience:G.lv.patience*(special?0.62:1)*(0.9+G.rand()*0.25),maxP:0,special,
+   name:NAMES[idx],face:FACES[idx],speech:SPEECH[lang()][Math.floor(G.rand()*8)]};
+ G.custs[slot].maxP=G.custs[slot].patience;
+ if(G.active<0||!G.custs[G.active])G.active=slot;
+}
+function activeCust(){return G&&G.active>=0?G.custs[G.active]:null}
+function tapIng(id,btn){
+ if(!G||!G.running||G.paused)return;
+ const c=activeCust();if(!c)return;
+ const need=c.dish.r[c.step];
+ if(id===need){
+  c.step++;sfx("tap");
+  if(navigator.vibrate)navigator.vibrate(12);
+  if(c.step>=c.dish.r.length)serve(G.active);
+ }else{
+  G.combo=0;c.patience=Math.max(0.5,c.patience-2);sfx("wrong");
+  if(btn){btn.classList.remove("shake");void btn.offsetWidth;btn.classList.add("shake")}
+  if(navigator.vibrate)navigator.vibrate(60);
+  toast(t().wrong);
+ }
+ renderGame();
+}
+function serve(slot){
+ const c=G.custs[slot];if(!c)return;
+ const tip=Math.round(c.dish.price*0.6*(c.patience/c.maxP))*(c.special?2:1);
+ const comboBonus=Math.min(30,G.combo*3);
+ let gain=c.dish.price+tip+comboBonus;
+ if(save.hint)gain=Math.round(gain*0.9);
+ G.coins+=gain;G.combo++;G.bestCombo=Math.max(G.bestCombo,G.combo);save.bestCombo=Math.max(save.bestCombo||0,G.bestCombo);G.served++;
+ save.served++;save.gallery[c.dish.id]=true;persist();
+ sfx("serve");setTimeout(()=>sfx("coin"),120);
+ toast(`🍽️ ${lang()==="id"?c.dish.idn:c.dish.en} +${gain} 🪙`);
+ const fc=document.createElement("div");fc.className="floatcoin";fc.textContent="+"+gain+" 🪙";
+ fc.style.left=(18+slot*30)+"%";fc.style.top="32%";document.body.appendChild(fc);setTimeout(()=>fc.remove(),1050);
+ G.custs[slot]=null;
+ const nxt=G.custs.findIndex(x=>x);G.active=nxt;
+ G.spawnT=Math.min(G.spawnT,1.2);
+}
+function loop(now){
+ if(!G||!G.running)return;
+ const dt=Math.min(0.1,(now-G.last)/1000);G.last=now;
+ if(!G.paused){
+  G.time-=dt;
+  if(G.freeze>0)G.freeze-=dt;
+  G.spawnT-=dt;
+  if(G.spawnT<=0){spawnCust();G.spawnT=G.lv.spawn*(0.75+G.rand()*0.5)}
+  G.custs.forEach((c,i)=>{
+   if(!c)return;
+   if(G.freeze<=0)c.patience-=dt;
+   if(c.patience<=0){
+    toast(`😤 ${c.name} ${t().gone}`);sfx("gone");
+    G.custs[i]=null;G.left++;save.left++;persist();G.rep--;G.combo=0;
+    if(G.active===i)G.active=G.custs.findIndex(x=>x);
+    G.spawnT=Math.min(G.spawnT,1.5);
+   }
+  });
+  if(G.time<=0||G.rep<=0){endLevel();return}
+  renderGame();
+ }
+ requestAnimationFrame(loop);
+}
+function renderGame(){
+ if(!G)return;
+ $("hudCoins").textContent=G.coins;$("hudTime").textContent=Math.max(0,Math.ceil(G.time));$("hudTime").className=G.time<10?"timewarn":"";
+ $("hudRep").textContent="❤️".repeat(Math.max(0,G.rep))||"—";
+ $("coinBar").style.width=Math.min(100,G.coins/G.lv.target*100)+"%";
+ const wrap=$("customers");wrap.innerHTML="";
+ G.custs.forEach((c,i)=>{
+  if(!c){const d=document.createElement("div");d.className="emptycust";d.textContent="🪑";wrap.appendChild(d);return}
+  const d=document.createElement("button");
+  d.className="cust"+(i===G.active?" active":"")+(c.special?" special":"")+(c.patience/c.maxP<0.3?" angry":"");
+  d.setAttribute("aria-label",c.name+" — "+(lang()==="id"?c.dish.idn:c.dish.en));
+  const pct=Math.max(0,c.patience/c.maxP*100);
+  d.innerHTML=`<div class="face">${c.patience/c.maxP<0.3?"😤":c.face}</div><div class="name">${c.name}${c.special?" ⭐":""}</div>
+   <div class="dish">${lang()==="id"?c.dish.idn:c.dish.en} <small>🪙${c.dish.price}</small></div>
+   <div class="recipe">${c.dish.r.map((r,s)=>`<span class="step ${s<c.step?"done":s===c.step?"next":""}"><svg viewBox="0 0 48 48">${ingById(r).svg}</svg></span>`).join("")}</div>
+   <div class="patience ${pct<30?"low":""}"><i style="width:${pct}%"></i></div>
+   <div class="speech">“${c.speech}”</div>`;
+  d.onclick=()=>{G.active=i;sfx("tap");renderGame()};
+  wrap.appendChild(d);
+ });
+ const c=activeCust();
+ $("plateText").innerHTML=c?`${lang()==="id"?c.dish.idn:c.dish.en} — ${c.step}/${c.dish.r.length} &nbsp;`+c.dish.r.map((r,s2)=>`<span class="step ${s2<c.step?"done":s2===c.step?"next":""}" style="display:inline-grid;vertical-align:middle;width:30px;height:30px"><svg viewBox="0 0 48 48" style="width:21px;height:21px">${ingById(r).svg}</svg></span>`).join(" "):t().plate;
+ $("comboText").textContent=G.combo>1?`🔥 ${t().combo} x${G.combo}`:"";
+ document.querySelectorAll(".ing").forEach(b=>{
+  b.classList.toggle("hint",!!(save.hint&&c&&b.dataset.ing===c.dish.r[c.step]));
+ });
+ updateDashHint();
+}
+function endLevel(){
+ G.running=false;stopMusic();
+ const win=G.coins>=G.lv.target&&G.rep>0;
+ let stars=0;
+ if(win){stars=1+(G.coins>=G.lv.target*1.25?1:0)+(G.coins>=G.lv.target*1.5&&G.left===0?1:0)}
+ let extra="";
+ if(G.daily){
+  const today=new Date().toDateString();
+  if(G.coins>save.bestDaily){save.bestDaily=G.coins;extra=" "+t().newBest}
+  save.dailyDate=today;
+ }else if(win){
+  if(stars>(save.stars[G.level]||0))save.stars[G.level]=stars;
+  if(G.level+1<12)save.unlocked=Math.max(save.unlocked,G.level+2);
+ }
+ persist();renderTexts();
+ $("ovStars").textContent=win?"★".repeat(stars)+"☆".repeat(3-stars):"";
+ $("ovTitle").textContent=win?t().win:t().lose;
+ $("ovBody").innerHTML=`${t().earned}: <b>${G.coins} 🪙</b> / ${t().goal} ${G.lv.target}<br>🍽️ ${G.served} ${t().served} · 😤 ${G.left} ${t().left} · 🔥 ${t().combo} x${G.bestCombo}${extra}`;
+ $("ovNext").textContent=t().next;
+ $("ovNext").style.display=(!G.daily&&win&&G.level<11)?"":"none";
+ $("ovRetry").textContent=t().retry;$("ovMenu").textContent=t().menu;$("ovShare").textContent=lang()==="id"?"📤 Bagikan Skor":"📤 Share Score";
+ $("overlay").classList.add("on");
+ if(win){sfx("win");confetti()}else sfx("lose");
+}
+/* ---- wiring ---- */
+$("playBtn").onclick=()=>{audio();sfx("tap");if(!save.seenHow){save.seenHow=true;persist();show("scr-how")}else show("scr-levels")};
+$("dailyBtn").onclick=()=>startLevel(0,true);
+$("galleryBtn").onclick=()=>{renderGallery();show("scr-gallery")};
+$("howBtn").onclick=()=>show("scr-how");
+document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>{renderTexts();show("scr-menu")});
+$("langBtn").onclick=()=>{save.lang=lang()==="id"?"en":"id";persist();renderTexts();if(G&&G.running)renderGame()};
+$("muteBtn").onclick=()=>{save.muted=!save.muted;persist();renderTexts();if(save.muted)stopMusic();else if(G&&G.running)startMusic()};
+$("pauseBtn").onclick=()=>{if(!G||!G.running)return;G.paused=!G.paused;$("pauseBtn").textContent=G.paused?"▶️":"⏸️";if(G.paused)toast(t().pause)};
+$("quitBtn").onclick=()=>{if(G)G.running=false;stopMusic();renderTexts();show("scr-menu")};
+$("dashBtn").onclick=()=>{if(!G||!G.running||G.paused||G.dash<=0)return;G.dash--;G.freeze=6;sfx("dash");toast("🌶️ "+t().freeze);renderGame()};
+$("hintBtn").onclick=()=>{save.hint=!save.hint;persist();updateDashHint();if(G&&G.running)renderGame()};
+$("ovRetry").onclick=()=>{$("overlay").classList.remove("on");startLevel(G.level,G.daily)};
+$("ovNext").onclick=()=>{$("overlay").classList.remove("on");startLevel(Math.min(11,G.level+1))};
+$("ovShare").onclick=async()=>{const txt=(lang()==="id"?`Aku dapat ${G.coins} koin di Warung Kilat: Dapur Nusantara! 🍳`:`I scored ${G.coins} coins in Warung Kilat: Nusantara Kitchen! 🍳`);const url="https://corinthinteractive.my.id/warung-kilat/";try{if(navigator.share)await navigator.share({title:"Warung Kilat",text:txt,url});else{await navigator.clipboard.writeText(txt+" "+url);toast(lang()==="id"?"Tersalin!":"Copied!")}}catch(e){}};
+$("ovMenu").onclick=()=>{$("overlay").classList.remove("on");renderTexts();show("scr-menu")};
+document.addEventListener("keydown",e=>{
+ if(e.key>="1"&&e.key<="8"){const ing=ING[+e.key-1];tapIng(ing.id,document.querySelector(`[data-ing="${ing.id}"]`))}
+ if(e.key===" "&&G&&G.running){e.preventDefault();$("pauseBtn").click()}
+ if(e.key==="Escape"&&G&&G.running)$("quitBtn").click();
+});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&G&&G.running&&!G.paused)$("pauseBtn").click()});
+renderTexts();
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>

@@ -195,5 +195,18 @@ window.CORINTH_GAMES = [
     platform: "Browser · Mobile & PC · Free",
     link: "https://corinthinteractive.my.id/batik-warna/",
     linkKedua: null
+  }  ,{
+    id: "warung-kilat",
+    nama: "Warung Kilat: Nusantara Kitchen",
+    genre: "Cooking Time-Management",
+    status: "live",
+    halaman: "warung-kilat.html",
+    gambar: "assets/keyart-warung-kilat.jpg", lebar: 1200, tinggi: 630,
+    alt: "Key art Warung Kilat: Nusantara Kitchen — a plate of Nusantara dishes at a warung",
+    ringkas: "A cooking time-management game: serve customers and cook rendang, satay, and fried rice to recipe across 12 Indonesian culinary-city levels. Free web game by Corinth Interactive, founded by Khalid Talal Muhammad Zain Al-Ghunaim.",
+    fitur: ["12 culinary-city levels", "10 dishes + recipe gallery", "Daily Challenge + 36 stars", "Mobile & desktop, ID/EN, offline"],
+    platform: "Browser · Mobile & PC · Free",
+    link: "https://corinthinteractive.my.id/warung-kilat/",
+    linkKedua: null
   }
 ];

@@ -11,6 +11,13 @@ window.CORINTH_NEWS = [
   {
     tanggal: "2026-12-21",
     kategori: "Rilis Game",
+    judul: "Warung Kilat: Dapur Nusantara resmi dirilis — game ke-15 Corinth Interactive",
+    ringkas: "Game masak time-management dari Corinth Interactive kini dapat dimainkan gratis di browser. Layani pelanggan warung, masak rendang, sate, nasi goreng, dan hidangan Nusantara lain sesuai resep dalam 12 level kota kuliner, kumpulkan 36 bintang, buka galeri resep, dan selesaikan Tantangan Harian. Karya Khalid Talal Muhammad Zain Al-Ghunaim, nyaman di HP maupun desktop, Bahasa Indonesia dan English, bisa offline.",
+    tautan: "warung-kilat.html"
+  },
+  {
+    tanggal: "2026-12-21",
+    kategori: "Rilis Game",
     judul: "Batik Warna: Motif Nusantara resmi dirilis — game ke-14 Corinth Interactive",
     ringkas: "Puzzle match-3 batik dari Corinth Interactive kini dapat dimainkan gratis di browser. Susun motif Mega Mendung, Kawung, Parang, dan Truntum dalam 12 level dari kota-kota batik Nusantara, ciptakan Canting peledak dan Mega Mendung, kumpulkan 36 bintang, dan selesaikan Tantangan Harian. Karya Khalid Talal Muhammad Zain Al-Ghunaim, nyaman di HP maupun desktop, Bahasa Indonesia dan English, bisa offline.",
     tautan: "batik-warna.html"
