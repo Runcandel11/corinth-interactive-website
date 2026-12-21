@@ -181,5 +181,19 @@ window.CORINTH_GAMES = [
     platform: "Browser · Mobile & PC · Free",
     link: "https://corinthinteractive.my.id/orbit-sampah/",
     linkKedua: null
+  },
+  {
+    id: "batik-warna",
+    nama: "Batik Warna: Motifs of the Archipelago",
+    genre: "Match-3 Puzzle",
+    status: "live",
+    halaman: "batik-warna.html",
+    gambar: "assets/keyart-batik-warna.jpg", lebar: 1200, tinggi: 630,
+    alt: "Key art Batik Warna: Motifs of the Archipelago — a colourful batik motif board",
+    ringkas: "A batik match-3 puzzle: line up Mega Mendung, Kawung, Parang, and Truntum motifs across 12 Indonesian batik-city levels, with Canting blasts and Mega Mendung tiles. Free web game by Corinth Interactive, founded by Khalid Talal Muhammad Zain Al-Ghunaim.",
+    fitur: ["12 Nusantara motif levels", "Canting blasts & Mega Mendung", "Daily Challenge + 36 stars", "Mobile & desktop, ID/EN, offline"],
+    platform: "Browser · Mobile & PC · Free",
+    link: "https://corinthinteractive.my.id/batik-warna/",
+    linkKedua: null
   }
 ];

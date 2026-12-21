@@ -3,6 +3,13 @@ window.CORINTH_NEWS = [
   {
     tanggal: "2026-12-21",
     kategori: "Game Release",
+    judul: "Batik Warna: Motifs of the Archipelago is out now — Corinth Interactive's 14th game",
+    ringkas: "A batik match-3 puzzle from Corinth Interactive is now free to play in your browser. Line up Mega Mendung, Kawung, Parang, and Truntum motifs across 12 levels from Indonesian batik cities, create Canting blasts and Mega Mendung tiles, collect 36 stars, and beat the Daily Challenge. By Khalid Talal Muhammad Zain Al-Ghunaim, great on mobile and desktop, in Indonesian and English, playable offline.",
+    tautan: "batik-warna.html"
+  },
+  {
+    tanggal: "2026-12-21",
+    kategori: "Game Release",
     judul: "Benteng Rempah and GEMA GAMELAN: Ritme Nusantara officially released",
     ringkas: "Two new browser games from Corinth Interactive are now free to play with no download. Benteng Rempah is tower defense on the Nusantara coast — build cannon, fire-arrow, ice, and lightning towers to hold back 20 waves of pirates after the spice warehouse, then push into endless mode. GEMA GAMELAN: Ritme Nusantara is a gamelan music rhythm game — tap the falling notes right on the gong line across 9 levels from Prambanan to Borobudur and chase stars, combos, and high scores. Both are by Khalid Talal Muhammad Zain Al-Ghunaim and play comfortably on mobile and desktop.",
     tautan: "benteng-rempah.html"

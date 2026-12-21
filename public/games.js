@@ -194,5 +194,19 @@ window.CORINTH_GAMES = [
     platform: "Browser · HP & PC · Gratis",
     link: "https://corinthinteractive.my.id/orbit-sampah/",
     linkKedua: null
+  },
+  {
+    id: "batik-warna",
+    nama: "Batik Warna: Motif Nusantara",
+    genre: "Puzzle Match-3",
+    status: "live",
+    halaman: "batik-warna.html",
+    gambar: "assets/keyart-batik-warna.jpg", lebar: 1200, tinggi: 630,
+    alt: "Key art Batik Warna: Motif Nusantara — papan motif batik warna-warni",
+    ringkas: "Puzzle match-3 batik: susun motif Mega Mendung, Kawung, Parang, dan Truntum dalam 12 level kota batik Nusantara, ciptakan Canting peledak dan Mega Mendung. Game web gratis Corinth Interactive oleh Khalid Talal Muhammad Zain Al-Ghunaim.",
+    fitur: ["12 level motif Nusantara", "Canting peledak & Mega Mendung", "Tantangan Harian + 36 bintang", "HP & desktop, ID/EN, offline"],
+    platform: "Browser · HP & PC · Gratis",
+    link: "https://corinthinteractive.my.id/batik-warna/",
+    linkKedua: null
   }
 ];
