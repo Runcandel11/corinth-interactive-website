@@ -166,5 +166,33 @@ window.CORINTH_GAMES = [
     platform: "Browser · HP & PC · Gratis",
     link: "https://corinthinteractive.my.id/gema-gamelan/",
     linkKedua: null
+  },
+  {
+    id: "lentera-arus",
+    nama: "Lentera Arus: Pulang Sebelum Fajar",
+    genre: "Arcade Refleks",
+    status: "live",
+    halaman: "lentera-arus.html",
+    gambar: "assets/keyart-lentera-arus.jpg", lebar: 1200, tinggi: 630,
+    alt: "Key art Lentera Arus: Pulang Sebelum Fajar",
+    ringkas: "Pandu lentera menyusuri sungai sebelum fajar. Kumpulkan kunang-kunang, hindari batu dan kayu, dan bertahanlah saat arus makin deras. Game web gratis Corinth Interactive oleh Khalid Talal Muhammad Zain Al-Ghunaim.",
+    fitur: ['3 nyawa, level & kecepatan naik', 'Kunang-kunang +25', 'Skor terbaik tersimpan', 'Keyboard + sentuh, ID/EN'],
+    platform: "Browser · HP & PC · Gratis",
+    link: "https://corinthinteractive.my.id/games/lentera-arus/",
+    linkKedua: null
+  },
+  {
+    id: "orbit-sampah",
+    nama: "Orbit Sampah",
+    genre: "Arcade Refleks",
+    status: "live",
+    halaman: "orbit-sampah.html",
+    gambar: "assets/keyart-orbit-sampah.jpg", lebar: 1200, tinggi: 630,
+    alt: "Key art Orbit Sampah",
+    ringkas: "Arcade 60 detik — pilot drone, pungut puing orbit, hindari satelit aktif. Keyboard & sentuh. Game web gratis Corinth Interactive oleh Khalid Talal Muhammad Zain Al-Ghunaim.",
+    fitur: ['Arcade 60 detik', 'Pungut puing orbit', 'Hindari satelit aktif', 'Keyboard + sentuh, ID/EN'],
+    platform: "Browser · HP & PC · Gratis",
+    link: "https://corinthinteractive.my.id/orbit-sampah/",
+    linkKedua: null
   }
 ];

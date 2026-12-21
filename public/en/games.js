@@ -153,5 +153,33 @@ window.CORINTH_GAMES = [
     platform: "Browser · Mobile & PC · Free",
     link: "https://corinthinteractive.my.id/gema-gamelan/",
     linkKedua: null
+  },
+  {
+    id: "lentera-arus",
+    nama: "Lentera Arus: Home Before Dawn",
+    genre: "Reflex Arcade",
+    status: "live",
+    halaman: "lentera-arus.html",
+    gambar: "assets/keyart-lentera-arus.jpg", lebar: 1200, tinggi: 630,
+    alt: "Key art Lentera Arus: Home Before Dawn",
+    ringkas: "Guide the lantern down the river before dawn. Collect fireflies, dodge rocks and logs, and hold on as the current speeds up. Free web game by Corinth Interactive, founded by Khalid Talal Muhammad Zain Al-Ghunaim.",
+    fitur: ['3 lives, rising levels & speed', 'Fireflies +25', 'Saved best score', 'Keyboard + touch, ID/EN'],
+    platform: "Browser · Mobile & PC · Free",
+    link: "https://corinthinteractive.my.id/games/lentera-arus/",
+    linkKedua: null
+  },
+  {
+    id: "orbit-sampah",
+    nama: "Orbital Cleanup",
+    genre: "Reflex Arcade",
+    status: "live",
+    halaman: "orbit-sampah.html",
+    gambar: "assets/keyart-orbit-sampah.jpg", lebar: 1200, tinggi: 630,
+    alt: "Key art Orbital Cleanup",
+    ringkas: "60-second arcade — pilot a drone, collect orbital debris, dodge active satellites. Keyboard & touch. Free web game by Corinth Interactive, founded by Khalid Talal Muhammad Zain Al-Ghunaim.",
+    fitur: ['60-second arcade', 'Collect orbital debris', 'Dodge active satellites', 'Keyboard + touch, ID/EN'],
+    platform: "Browser · Mobile & PC · Free",
+    link: "https://corinthinteractive.my.id/orbit-sampah/",
+    linkKedua: null
   }
 ];

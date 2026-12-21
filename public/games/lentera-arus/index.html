@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lentera Arus: Pulang Sebelum Fajar — Game Web Corinth Interactive</title>
+<meta name="description" content="Lentera Arus: Pulang Sebelum Fajar adalah game arcade web gratis dari Corinth Interactive. Pandu lentera menyusuri sungai, kumpulkan kunang-kunang, dan hindari batu serta kayu. Karya studio yang didirikan Khalid Talal Muhammad Zain Al-Ghunaim.">
+<meta name="author" content="Khalid Talal Muhammad Zain Al-Ghunaim, Corinth Interactive">
+<meta name="keywords" content="Lentera Arus, game web Indonesia, game arcade, Corinth Interactive, Khalid Talal Muhammad Zain Al-Ghunaim, game gratis, kunang-kunang">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Lentera Arus: Pulang Sebelum Fajar — Corinth Interactive">
+<meta property="og:description" content="Pandu lentera pulang sebelum fajar. Kumpulkan kunang-kunang, hindari batu dan kayu. Game arcade web gratis untuk HP dan desktop dari Corinth Interactive, studio Khalid Talal Muhammad Zain Al-Ghunaim.">
+<meta property="og:locale" content="id_ID">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0b2239">
+<link rel="canonical" href="https://corinthinteractive.my.id/games/lentera-arus/">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"VideoGame","name":"Lentera Arus: Pulang Sebelum Fajar","alternateName":"Lentera Arus: Home Before Dawn","genre":"Arcade","gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","inLanguage":["id","en"],"author":{"@type":"Person","name":"Khalid Talal Muhammad Zain Al-Ghunaim"},"publisher":{"@type":"Organization","name":"Corinth Interactive","url":"https://corinthinteractive.my.id/","email":"corinthinteractive@gmail.com"},"offers":{"@type":"Offer","price":"0","priceCurrency":"IDR"}}
+</script>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:#071627;color:#eef6ff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  body{min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:10px 10px 18px;background:radial-gradient(1200px 600px at 50% -10%,#16456e 0%,#071627 60%)}
+  header{text-align:center;max-width:560px}
+  h1{font-size:clamp(22px,6vw,34px);margin:4px 0 2px;letter-spacing:.5px}
+  h1 .gold{color:#ffd166}
+  .tag{margin:0 0 10px;color:#b9d4ea;font-size:14px}
+  #wrap{position:relative;width:min(94vw,430px);aspect-ratio:420/640;max-height:calc(100dvh - 190px);min-height:380px}
+  canvas{width:100%;height:100%;display:block;border-radius:18px;border:2px solid #2b5a83;box-shadow:0 18px 50px rgba(0,0,0,.55);touch-action:none;background:#0b2c47}
+  #hud{position:absolute;inset:0;pointer-events:none;padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between}
+  #topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-weight:700;text-shadow:0 2px 6px rgba(0,0,0,.7)}
+  .pill{background:rgba(4,20,36,.72);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:5px 11px;font-size:14px;white-space:nowrap}
+  #overlay{position:absolute;top:54px;left:12px;right:12px;bottom:12px;max-height:calc(100% - 66px);overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px;background:rgba(4,18,33,.82);border:1px solid rgba(255,255,255,.18);border-radius:18px;backdrop-filter:blur(2px)}
+  #overlay h2{margin:0 0 8px;font-size:clamp(22px,6vw,30px);color:#ffd166}
+  #overlay p{margin:4px 0;color:#dceefc;font-size:15px;line-height:1.5;max-width:330px}
+  .keys{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:10px 0 2px}
+  .key{background:#123a5c;border:1px solid #3a739e;border-bottom-width:3px;border-radius:8px;padding:3px 9px;font-size:13px}
+  button{pointer-events:auto;cursor:pointer;border:0;border-radius:999px;font-weight:800;font-family:inherit}
+  .big{background:linear-gradient(180deg,#ffd166,#f4a259);color:#3a2200;font-size:18px;padding:13px 34px;margin-top:14px;box-shadow:0 6px 0 #b96a1e}
+  .big:active{transform:translateY(3px);box-shadow:0 3px 0 #b96a1e}
+  #controls{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;justify-content:center}
+  .ctl{background:#123a5c;color:#eef6ff;border:1px solid #3a739e;padding:9px 16px;font-size:14px}
+  .ctl:active{background:#1c5280}
+  #pad{display:none;gap:14px;margin-top:10px}
+  #pad button{width:76px;height:56px;font-size:26px;background:rgba(18,58,92,.9);color:#ffd166;border:1px solid #3a739e;border-radius:16px}
+  @media (pointer:coarse){#pad{display:flex}}
+  footer{margin-top:14px;text-align:center;color:#8fb4d2;font-size:12.5px;line-height:1.6;max-width:560px}
+  footer b{color:#cfe6f7}
+  .hidden{display:none!important}
+  @media (max-width:480px){#overlay{top:50px;left:8px;right:8px;bottom:8px;padding:14px}#overlay p{font-size:14px}.big{font-size:16px;padding:11px 28px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🏮 <span class="gold">LENTERA ARUS</span></h1>
+  <p class="tag" id="tagline">Pulang Sebelum Fajar</p>
+</header>
+
+<div id="wrap">
+  <canvas id="game" width="420" height="640" aria-label="Lentera Arus game canvas"></canvas>
+  <div id="hud">
+    <div id="topbar">
+      <span class="pill" id="scorePill">Skor 0</span>
+      <span class="pill" id="levelPill">Level 1</span>
+      <span class="pill" id="livesPill">❤️❤️❤️</span>
+    </div>
+  </div>
+  <div id="overlay">
+    <h2 id="ovTitle">Lentera Arus</h2>
+    <p id="ovText"></p>
+    <div class="keys" id="ovKeys"></div>
+    <p id="ovBest"></p>
+    <button class="big" id="startBtn">▶ Mulai</button>
+  </div>
+</div>
+
+<div id="controls">
+  <button class="ctl" id="pauseBtn">⏸ Jeda</button>
+  <button class="ctl" id="soundBtn">🔊 Suara</button>
+  <button class="ctl" id="langBtn">EN</button>
+  <button class="ctl" id="resetBtn">↺ Skor</button>
+</div>
+<div id="pad">
+  <button id="leftBtn" aria-label="Kiri">◀</button>
+  <button id="rightBtn" aria-label="Kanan">▶</button>
+</div>
+
+<footer id="credit"></footer>
+
+<script>
+"use strict";
+/* Lentera Arus: Pulang Sebelum Fajar — Corinth Interactive.
+   Satu berkas, tanpa aset eksternal. Save: localStorage. */
+const W = 420, H = 640, LANES = [90, 210, 330], PLAYER_Y = 520;
+const SAVE_KEY = "lentera-arus-save-v1";
+const STR = {
+  id: {
+    tagline: "Pulang Sebelum Fajar",
+    score: "Skor", level: "Level", best: "Terbaik",
+    start: "▶ Mulai", again: "▶ Main Lagi", resume: "▶ Lanjut",
+    pause: "⏸ Jeda", soundOn: "🔊 Suara", soundOff: "🔇 Senyap", reset: "↺ Skor",
+    menuTitle: "Lentera Arus",
+    menuText: "Pandu lentera menyusuri sungai sebelum fajar. Kumpulkan kunang-kunang (+25), hindari batu dan kayu. Kamu punya 3 nyawa — arus makin deras tiap level!",
+    keys: ["◀ ▶ / A D : pindah jalur", "Geser / ketuk sisi layar", "Spasi / P : jeda"],
+    pausedTitle: "Jeda", pausedText: "Arus berhenti sebentar. Lentera menunggu.",
+    overTitle: "Fajar Tiba 🌅",
+    overText: (s, b, f) => "Skor akhir " + s + " · kunang-kunang " + f + " · terbaik " + b + ".",
+    newBest: "🏆 Rekor baru!",
+    bestLine: (b) => b > 0 ? "Skor terbaik: " + b : "",
+    ariaCanvas: "Kanvas permainan Lentera Arus", ariaLeft: "Pindah ke kiri", ariaRight: "Pindah ke kanan",
+    credit: "© Corinth Interactive — studio game Indonesia yang didirikan <b>Khalid Talal Muhammad Zain Al-Ghunaim</b>.<br>Lentera Arus: Pulang Sebelum Fajar · main gratis di HP &amp; desktop.<br>Dukungan: <a href='mailto:corinthinteractive@gmail.com' style='color:#ffd166'>corinthinteractive@gmail.com</a>"
+  },
+  en: {
+    tagline: "Home Before Dawn",
+    score: "Score", level: "Level", best: "Best",
+    start: "▶ Start", again: "▶ Play Again", resume: "▶ Resume",
+    pause: "⏸ Pause", soundOn: "🔊 Sound", soundOff: "🔇 Muted", reset: "↺ Score",
+    menuTitle: "Lantern Current",
+    menuText: "Guide the lantern down the river before dawn. Collect fireflies (+25) and dodge rocks and logs. You have 3 lives — the current gets faster every level!",
+    keys: ["◀ ▶ / A D : switch lane", "Swipe / tap screen side", "Space / P : pause"],
+    pausedTitle: "Paused", pausedText: "The current rests a moment. The lantern waits.",
+    overTitle: "Dawn Arrives 🌅",
+    overText: (s, b, f) => "Final score " + s + " · fireflies " + f + " · best " + b + ".",
+    newBest: "🏆 New record!",
+    bestLine: (b) => b > 0 ? "Best score: " + b : "",
+    ariaCanvas: "Lantern Current game canvas", ariaLeft: "Move left", ariaRight: "Move right",
+    credit: "© Corinth Interactive — Indonesian game studio founded by <b>Khalid Talal Muhammad Zain Al-Ghunaim</b>.<br>Lentera Arus: Home Before Dawn · free to play on mobile &amp; desktop.<br>Support: <a href='mailto:corinthinteractive@gmail.com' style='color:#ffd166'>corinthinteractive@gmail.com</a>"
+  }
+};
+
+function loadSave() {
+  try {
+    const s = JSON.parse(localStorage.getItem(SAVE_KEY) || "{}");
+    return { best: +s.best || 0, lang: s.lang === "en" ? "en" : "id",
+             muted: !!s.muted, plays: +s.plays || 0 };
+  } catch (e) { return { best: 0, lang: "id", muted: false, plays: 0 }; }
+}
+let save = loadSave();
+function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
+
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+(function fitDPR() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+})();
+
+const REDUCED_MOTION = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+let state = "menu"; // menu | playing | paused | over
+let lane = 1, px = LANES[1], score = 0, fireflies = 0, lives = 3;
+let level = 1, speed = 210, dist = 0, invuln = 0, spawnT = 0, time = 0, isNewBest = false, lastSafeLane = 1;
+let items = []; // {lane,y,kind:'rock'|'log'|'fly',r,hit}
+let stars = Array.from({length: 70}, () => ({x: Math.random()*W, y: Math.random()*H, s: Math.random()*1.8+.4, tw: Math.random()*6.28}));
+let ripples = Array.from({length: 26}, () => ({x: Math.random()*W, y: Math.random()*H, l: 14+Math.random()*30}));
+
+let audioCtx = null, amb = null; // amb: {gain, timer, noteIdx} — ambience sungai generatif, tanpa aset eksternal
+function ensureAudio() {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  } catch (e) { return null; }
+}
+function beep(freq, dur, type) {
+  if (save.muted) return;
+  const ac = ensureAudio(); if (!ac) return;
+  try {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type || "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(.12, ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + dur);
+    o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + dur);
+  } catch (e) {}
+}
+/* Ambience: desis air (noise -> lowpass, gain berayun pelan) + pad dua nada
+   + petik pentatonik acak-jalan tiap ~1,4 dtk. Semua lewat satu gain induk
+   supaya mute/jeda/tab-tersembunyi cukup meredam gain itu ke 0. */
+const AMBIENCE_NOTES = [392, 440, 523.25, 587.33, 659.25, 783.99]; // G A C D E G
+function ambienceTarget() {
+  return (!save.muted && !document.hidden && state !== "paused") ? 1 : 0;
+}
+function updateAmbience() {
+  if (!amb || !audioCtx) return;
+  const t = audioCtx.currentTime;
+  amb.gain.gain.cancelScheduledValues(t);
+  amb.gain.gain.setTargetAtTime(ambienceTarget(), t, .25);
+}
+function startAmbience() {
+  if (save.muted) return; // jangan buat AudioContext sebelum gestur / saat senyap
+  const ac = ensureAudio(); if (!ac) return;
+  if (amb) { updateAmbience(); return; } // sekali saja, tanpa timer dobel
+  try {
+    const master = ac.createGain(); master.gain.value = 0;
+    master.connect(ac.destination);
+    // air sungai
+    const len = ac.sampleRate * 2, buf = ac.createBuffer(1, len, ac.sampleRate);
+    const data = buf.getChannelData(0); let lastOut = 0;
+    for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; lastOut = (lastOut + .02 * w) / 1.02; data[i] = lastOut * 3.2; }
+    const noise = ac.createBufferSource(); noise.buffer = buf; noise.loop = true;
+    const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 420;
+    const waterGain = ac.createGain(); waterGain.gain.value = .05;
+    noise.connect(lp).connect(waterGain).connect(master); noise.start();
+    const lfo = ac.createOscillator(), lfoGain = ac.createGain();
+    lfo.frequency.value = .07; lfoGain.gain.value = 140;
+    lfo.connect(lfoGain).connect(lp.frequency); lfo.start();
+    // pad malam
+    [196, 293.66].forEach(f => {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = "sine"; o.frequency.value = f; g.gain.value = .012;
+      o.connect(g).connect(master); o.start();
+    });
+    amb = { gain: master, timer: null, noteIdx: 2 };
+    amb.timer = setInterval(() => {
+      if (!amb || ambienceTarget() === 0) return;
+      amb.noteIdx = Math.min(AMBIENCE_NOTES.length - 1,
+        Math.max(0, amb.noteIdx + (Math.random() < .5 ? -1 : 1) * (Math.random() < .25 ? 2 : 1)));
+      try {
+        const o = ac.createOscillator(), g = ac.createGain(), now = ac.currentTime;
+        o.type = "triangle"; o.frequency.value = AMBIENCE_NOTES[amb.noteIdx];
+        g.gain.setValueAtTime(.035, now);
+        g.gain.exponentialRampToValueAtTime(.0001, now + 1.6);
+        o.connect(g).connect(master); o.start(now); o.stop(now + 1.7);
+      } catch (e) {}
+    }, 1400);
+    updateAmbience();
+  } catch (e) { amb = null; }
+}
+
+function t() { return STR[save.lang]; }
+function applyLang() {
+  document.documentElement.lang = save.lang;
+  document.getElementById("tagline").textContent = t().tagline;
+  document.getElementById("pauseBtn").textContent = t().pause;
+  const sb = document.getElementById("soundBtn");
+  sb.textContent = save.muted ? t().soundOff : t().soundOn;
+  sb.setAttribute("aria-pressed", save.muted ? "true" : "false");
+  document.getElementById("langBtn").textContent = save.lang === "id" ? "EN" : "ID";
+  document.getElementById("resetBtn").textContent = t().reset;
+  document.getElementById("credit").innerHTML = t().credit;
+  canvas.setAttribute("aria-label", t().ariaCanvas);
+  document.getElementById("leftBtn").setAttribute("aria-label", t().ariaLeft);
+  document.getElementById("rightBtn").setAttribute("aria-label", t().ariaRight);
+  updateHud(); showOverlay();
+}
+function updateHud() {
+  document.getElementById("scorePill").textContent = t().score + " " + Math.floor(score);
+  document.getElementById("levelPill").textContent = t().level + " " + level;
+  document.getElementById("livesPill").textContent = "❤️".repeat(Math.max(lives,0)) + "🖤".repeat(Math.max(3-lives,0));
+}
+function showOverlay() {
+  const ov = document.getElementById("overlay");
+  if (state === "playing") { ov.classList.add("hidden"); return; }
+  ov.classList.remove("hidden");
+  const title = document.getElementById("ovTitle"),
+        text = document.getElementById("ovText"),
+        keys = document.getElementById("ovKeys"),
+        best = document.getElementById("ovBest"),
+        btn = document.getElementById("startBtn");
+  keys.innerHTML = t().keys.map(k => '<span class="key">' + k + "</span>").join("");
+  if (state === "menu") {
+    title.textContent = t().menuTitle; text.textContent = t().menuText;
+    best.textContent = t().bestLine(save.best); btn.textContent = t().start;
+  } else if (state === "paused") {
+    title.textContent = t().pausedTitle; text.textContent = t().pausedText;
+    best.textContent = t().bestLine(save.best); btn.textContent = t().resume;
+  } else {
+    title.textContent = t().overTitle;
+    text.textContent = t().overText(Math.floor(score), save.best, fireflies);
+    best.textContent = isNewBest ? t().newBest : t().bestLine(save.best);
+    btn.textContent = t().again;
+  }
+}
+function startGame() {
+  lane = 1; px = LANES[1]; score = 0; fireflies = 0; lives = 3;
+  level = 1; speed = 210; dist = 0; invuln = 0; spawnT = .4; items = []; isNewBest = false; lastSafeLane = 1;
+  state = "playing"; save.plays++; persist();
+  updateHud(); showOverlay(); startAmbience(); beep(660, .12, "triangle");
+}
+function gameOver() {
+  state = "over";
+  isNewBest = Math.floor(score) > save.best;
+  if (isNewBest) save.best = Math.floor(score);
+  persist(); updateHud(); showOverlay(); beep(220, .4, "sawtooth");
+}
+function move(dir) {
+  if (state !== "playing") return;
+  const nl = Math.min(2, Math.max(0, lane + dir));
+  if (nl !== lane) { lane = nl; beep(440 + lane * 60, .06, "triangle"); }
+}
+function togglePause() {
+  if (state === "playing") { state = "paused"; showOverlay(); updateAmbience(); }
+  else if (state === "paused") { state = "playing"; showOverlay(); startAmbience(); }
+}
+
+/* Spawn: never block all 3 lanes in one row — always a way through. */
+function spawnRow() {
+  const roll = Math.random();
+  if (roll < .30) { // firefly trail
+    const l = Math.floor(Math.random() * 3);
+    for (let i = 0; i < 3; i++) items.push({lane: l, y: -40 - i * 56, kind: "fly", r: 13, hit: false});
+  } else {
+    const two = level >= 2 && Math.random() < .45;
+    // Safe lane must be reachable from previous row's safe lane (max 1 lane step),
+    // so consecutive rows can never demand an impossible double switch.
+    const reachable = [0, 1, 2].filter(l => Math.abs(l - lastSafeLane) <= 1);
+    const safeLane = reachable[Math.floor(Math.random() * reachable.length)];
+    lastSafeLane = safeLane;
+    const others = [0, 1, 2].filter(l => l !== safeLane).sort(() => Math.random() - .5);
+    const lanes = [safeLane, ...others];
+    const blocked = two ? others : others.slice(0, 1);
+    blocked.forEach(l => items.push({lane: l, y: -50, kind: Math.random() < .5 ? "rock" : "log", r: 30, hit: false}));
+    if (Math.random() < .55) { // reward on the safe lane
+      const safe = lanes.find(l => !blocked.includes(l));
+      items.push({lane: safe, y: -50, kind: "fly", r: 13, hit: false});
+    }
+  }
+}
+
+function step(dt) {
+  time += dt;
+  const flow = state === "playing" ? speed : 60;
+  stars.forEach(s => { s.y += flow * .12 * dt; if (s.y > H) { s.y = -4; s.x = Math.random() * W; } });
+  ripples.forEach(r => { r.y += flow * dt; if (r.y > H + 10) { r.y = -10; r.x = Math.random() * W; } });
+  px += (LANES[lane] - px) * Math.min(1, dt * 10);
+  if (state !== "playing") return;
+
+  dist += speed * dt; score += speed * dt * .06;
+  const nl = 1 + Math.floor(score / 300);
+  if (nl > level) { level = nl; speed = Math.min(520, 210 + (level - 1) * 42); beep(880, .15, "triangle"); }
+  if (invuln > 0) invuln -= dt;
+  spawnT -= dt;
+  if (spawnT <= 0) { spawnRow(); spawnT = Math.max(.62, 1.15 - level * .06) * (0.85 + Math.random() * .3); }
+
+  for (const it of items) {
+    it.y += speed * dt;
+    if (it.hit) continue;
+    const dx = LANES[it.lane] - px, dy = it.y - PLAYER_Y;
+    if (Math.hypot(dx, dy) < it.r + 24) {
+      it.hit = true;
+      if (it.kind === "fly") { fireflies++; score += 25; beep(990 + fireflies % 5 * 60, .09); }
+      else if (invuln <= 0) {
+        lives--; invuln = 1.3; beep(140, .25, "sawtooth"); updateHud();
+        if (lives <= 0) { gameOver(); return; }
+      }
+    }
+  }
+  items = items.filter(it => it.y < H + 70 && !(it.hit && it.kind === "fly"));
+  updateHud();
+}
+
+function draw() {
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, "#0a2e4f"); g.addColorStop(.6, "#0d4066"); g.addColorStop(1, "#0a3557");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  // banks
+  ctx.fillStyle = "#123524"; ctx.fillRect(0, 0, 26, H); ctx.fillRect(W - 26, 0, 26, H);
+  ctx.fillStyle = "#1a4a30";
+  for (let y = (dist * .9) % 90 - 90; y < H; y += 90) {
+    ctx.beginPath(); ctx.arc(12, y, 16, 0, 7); ctx.arc(W - 12, y + 45, 16, 0, 7); ctx.fill();
+  }
+  // stars reflection + ripples
+  stars.forEach(s => { ctx.globalAlpha = .35 + .3 * Math.sin(time * 2 + s.tw);
+    ctx.fillStyle = "#cfe9ff"; ctx.beginPath(); ctx.arc(s.x, s.y, s.s, 0, 7); ctx.fill(); });
+  ctx.globalAlpha = 1; ctx.strokeStyle = "rgba(160,210,245,.35)"; ctx.lineWidth = 2;
+  ripples.forEach(r => { ctx.beginPath(); ctx.moveTo(r.x, r.y); ctx.lineTo(r.x + r.l, r.y); ctx.stroke(); });
+  // lane guides
+  ctx.strokeStyle = "rgba(255,255,255,.10)"; ctx.setLineDash([8, 14]);
+  [150, 270].forEach(x => { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); });
+  ctx.setLineDash([]);
+
+  for (const it of items) {
+    const x = LANES[it.lane];
+    if (it.kind === "fly") {
+      const glow = ctx.createRadialGradient(x, it.y, 2, x, it.y, 26);
+      glow.addColorStop(0, "rgba(255,240,160,.95)"); glow.addColorStop(1, "rgba(255,240,160,0)");
+      ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(x, it.y, 26, 0, 7); ctx.fill();
+      ctx.font = "20px serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("✨", x, it.y);
+    } else if (it.kind === "rock") {
+      ctx.fillStyle = "#5b6b7a"; ctx.beginPath();
+      ctx.moveTo(x - 34, it.y + 22); ctx.lineTo(x - 18, it.y - 24); ctx.lineTo(x + 14, it.y - 30);
+      ctx.lineTo(x + 36, it.y + 18); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#7d8fa1"; ctx.beginPath();
+      ctx.moveTo(x - 18, it.y - 24); ctx.lineTo(x + 14, it.y - 30); ctx.lineTo(x + 8, it.y + 2);
+      ctx.lineTo(x - 10, it.y + 2); ctx.closePath(); ctx.fill();
+    } else {
+      ctx.fillStyle = "#6e4a26"; ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(x - 42, it.y - 15, 84, 30, 15);
+      else ctx.rect(x - 42, it.y - 15, 84, 30);
+      ctx.fill();
+      ctx.strokeStyle = "#4c3016"; ctx.lineWidth = 3;
+      [-24, 0, 24].forEach(o => { ctx.beginPath(); ctx.moveTo(x + o, it.y - 13); ctx.lineTo(x + o, it.y + 13); ctx.stroke(); });
+      ctx.fillStyle = "#8a6136"; ctx.beginPath(); ctx.arc(x - 42, it.y, 13, 0, 7); ctx.arc(x + 42, it.y, 13, 0, 7); ctx.fill();
+    }
+  }
+
+  // lantern boat
+  const bob = REDUCED_MOTION ? 0 : Math.sin(time * 3) * 4, tilt = (LANES[lane] - px) * -.0016;
+  const blink = invuln > 0 && !REDUCED_MOTION && Math.floor(time * 10) % 2 === 0;
+  ctx.save(); ctx.translate(px, PLAYER_Y + bob); ctx.rotate(tilt);
+  if (!blink) {
+    const glow = ctx.createRadialGradient(0, -18, 4, 0, -18, 86);
+    glow.addColorStop(0, "rgba(255,190,80,.85)"); glow.addColorStop(1, "rgba(255,190,80,0)");
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(0, -18, 86, 0, 7); ctx.fill();
+  }
+  ctx.fillStyle = "#7a4a21"; ctx.beginPath(); // hull
+  ctx.moveTo(-40, 16); ctx.lineTo(40, 16); ctx.lineTo(26, 36); ctx.lineTo(-26, 36); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#96602e"; ctx.fillRect(-40, 10, 80, 8);
+  ctx.strokeStyle = "#4c3016"; ctx.lineWidth = 4; // mast
+  ctx.beginPath(); ctx.moveTo(0, 12); ctx.lineTo(0, -44); ctx.stroke();
+  ctx.font = "40px serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.globalAlpha = blink ? .35 : (invuln > 0 && REDUCED_MOTION ? .55 : 1);
+  ctx.fillText("🏮", 0, -20);
+  ctx.globalAlpha = 1; ctx.restore();
+
+  // dawn progress bar
+  ctx.fillStyle = "rgba(255,255,255,.18)"; ctx.fillRect(40, H - 16, W - 80, 5);
+  ctx.fillStyle = "#ffd166"; ctx.fillRect(40, H - 16, (W - 80) * ((score % 300) / 300), 5);
+}
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  step(dt); draw();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* input */
+document.addEventListener("keydown", e => {
+  if (["ArrowLeft","ArrowRight"," "].includes(e.key)) e.preventDefault();
+  if (e.repeat) return; // tombol ditahan: satu tekan = satu aksi (temuan mata kedua seq1123)
+  if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") move(-1);
+  else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") move(1);
+  else if (e.key === " " || e.key === "p" || e.key === "P") {
+    if (state === "playing" || state === "paused") togglePause(); else startGame();
+  } else if (e.key === "m" || e.key === "M") toggleSound();
+});
+let touch = null; // {id, x, swiped}
+canvas.addEventListener("pointerdown", e => {
+  if (touch) return; // ignore extra fingers
+  touch = {id: e.pointerId, x: e.clientX, swiped: false};
+  try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+});
+canvas.addEventListener("pointermove", e => {
+  if (!touch || e.pointerId !== touch.id || touch.swiped || state !== "playing") return;
+  const dx = e.clientX - touch.x;
+  if (Math.abs(dx) > 24) { move(dx > 0 ? 1 : -1); touch.swiped = true; touch.x = e.clientX; }
+});
+function endTouch(e, cancelled) {
+  if (!touch || e.pointerId !== touch.id) return;
+  if (!cancelled && !touch.swiped && state === "playing") {
+    const r = canvas.getBoundingClientRect();
+    move(e.clientX - r.left < r.width / 2 ? -1 : 1);
+  }
+  touch = null;
+}
+canvas.addEventListener("pointerup", e => endTouch(e, false));
+canvas.addEventListener("pointercancel", e => endTouch(e, true));
+/* pointer capture: drag keluar canvas lalu lepas di luar tetap berakhir di pointerup/cancel di atas */
+document.getElementById("startBtn").addEventListener("click", () => {
+  if (state === "paused") togglePause(); else startGame();
+});
+document.getElementById("pauseBtn").addEventListener("click", togglePause);
+document.getElementById("leftBtn").addEventListener("click", () => move(-1));
+document.getElementById("rightBtn").addEventListener("click", () => move(1));
+function toggleSound() {
+  save.muted = !save.muted; persist(); applyLang();
+  if (save.muted) updateAmbience(); else startAmbience();
+}
+document.getElementById("soundBtn").addEventListener("click", toggleSound);
+document.getElementById("langBtn").addEventListener("click", () => {
+  save.lang = save.lang === "id" ? "en" : "id"; persist(); applyLang();
+});
+document.getElementById("resetBtn").addEventListener("click", () => {
+  save.best = 0; persist(); applyLang();
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && state === "playing") togglePause();
+  updateAmbience();
+});
+document.querySelectorAll("button").forEach(b =>
+  b.addEventListener("click", () => b.blur()));
+applyLang();
+
+/* QA hook: lets muse-qa verify state without playing by hand. */
+window.__LENTERA__ = { get state(){return state}, get score(){return Math.floor(score)},
+  get lives(){return lives}, get level(){return level}, get lane(){return lane}, get lang(){return save.lang},
+  get muted(){return save.muted}, get ambienceOn(){return !!amb},
+  get ambienceGain(){return amb ? amb.gain.gain.value : 0},
+  start: startGame, move: move, toggleSound: toggleSound, togglePause: togglePause };
+</script>
+</body>
+</html>
