@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="id"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aliran Sawah: Irigasi Nusantara — Game Puzzle | Corinth Interactive</title>
+<meta name="description" content="Game puzzle rotasi saluran air gratis: putar pipa bambu, alirkan air mata air ke petak sawah terasering Nusantara dalam 18 level, Tantangan Harian, galeri fakta subak. Corinth Interactive oleh Khalid Talal Muhammad Zain Al-Ghunaim.">
+<meta name="author" content="Khalid Talal Muhammad Zain Al-Ghunaim"><meta name="theme-color" content="#14532d">
+<link rel="canonical" href="https://corinthinteractive.my.id/aliran-sawah/">
+<link rel="author" href="https://corinthinteractive.my.id/khalid-talal-muhammad-zain-al-ghunaim.html">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M5 70 Q30 45 50 62 T95 55 V95 H5z' fill='%2322c55e'/%3E%3Cpath d='M5 82 Q35 62 60 76 T95 72 V95 H5z' fill='%2316a34a'/%3E%3Cpath d='M50 8 q16 22 16 34 a16 16 0 1 1 -32 0 q0-12 16-34z' fill='%2338bdf8'/%3E%3C/svg%3E">
+<meta property="og:site_name" content="Corinth Interactive"><meta property="og:type" content="website">
+<meta property="og:title" content="Aliran Sawah: Irigasi Nusantara — Corinth Interactive">
+<meta property="og:description" content="Putar saluran bambu, hidupkan sawah terasering! 18 level puzzle irigasi, Tantangan Harian, fakta subak. Gratis HP & desktop, ID/EN. Oleh Khalid Talal Muhammad Zain Al-Ghunaim.">
+<meta property="og:url" content="https://corinthinteractive.my.id/aliran-sawah/">
+<meta property="og:image" content="https://corinthinteractive.my.id/aliran-sawah/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"VideoGame","name":"Aliran Sawah: Irigasi Nusantara","description":"Puzzle rotasi saluran air sawah terasering Nusantara, 18 level, Tantangan Harian, galeri fakta subak.","url":"https://corinthinteractive.my.id/aliran-sawah/","image":"https://corinthinteractive.my.id/aliran-sawah/og.jpg","genre":"Puzzle","gamePlatform":"Web browser","inLanguage":["id","en"],"author":{"@type":"Person","name":"Khalid Talal Muhammad Zain Al-Ghunaim","url":"https://corinthinteractive.my.id/khalid-talal-muhammad-zain-al-ghunaim.html"},"publisher":{"@type":"Organization","name":"Corinth Interactive","url":"https://corinthinteractive.my.id/","email":"corinthinteractive@gmail.com","founder":{"@type":"Person","name":"Khalid Talal Muhammad Zain Al-Ghunaim"}}}]}</script>
+<style>
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(180deg,#bae6fd 0,#dcfce7 34%,#86efac 62%,#166534 130%);color:#052e16;min-height:100vh;overflow-x:hidden}
+.sun{position:fixed;top:26px;right:6vw;width:74px;height:74px;border-radius:50%;background:radial-gradient(circle,#fef9c3,#fde047 60%,#facc15);box-shadow:0 0 60px 24px #fef08a99;z-index:0}
+.hills{position:fixed;left:0;right:0;bottom:0;height:34vh;z-index:0;pointer-events:none}
+.wrap{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:14px 14px 40px}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.logo{font-size:34px}.title{flex:1;min-width:200px}
+h1{margin:0;font-size:clamp(24px,5vw,40px);letter-spacing:.5px;text-shadow:0 2px 0 #ffffff88}
+.sub{margin:2px 0 0;font-weight:600;color:#14532d}
+.btn{border:0;border-radius:14px;padding:10px 16px;font:inherit;font-weight:800;cursor:pointer;background:#166534;color:#fff;box-shadow:0 4px 0 #052e16;transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #052e16}
+.btn.alt{background:#fff;color:#14532d;box-shadow:0 4px 0 #86efac;border:2px solid #16a34a}
+.btn.gold{background:#f59e0b;box-shadow:0 4px 0 #92400e}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.iconbtn{width:46px;height:46px;padding:0;font-size:20px;border-radius:14px}
+.card{background:#ffffffee;border:3px solid #16a34a;border-radius:22px;padding:18px;box-shadow:0 14px 34px #052e1633;margin-top:16px}
+.hud{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pill{background:#dcfce7;border:2px solid #16a34a;border-radius:999px;padding:6px 14px;font-weight:800}
+.boardwrap{display:flex;justify-content:center;padding:14px 0 4px}
+.board{display:grid;gap:5px;width:min(92vw,560px)}
+.tile{position:relative;aspect-ratio:1;border:0;border-radius:16%;cursor:pointer;padding:0;overflow:hidden;
+ background:linear-gradient(160deg,#bbf7d0,#4ade80 55%,#22c55e);box-shadow:inset 0 -6px 0 #15803d66,0 3px 6px #052e1633;transition:transform .15s}
+.tile:hover{transform:scale(1.04)}.tile:focus-visible{outline:4px solid #f59e0b;outline-offset:2px}
+.tile svg{position:absolute;inset:0;width:100%;height:100%}
+.tile .pipe{transition:transform .28s cubic-bezier(.34,1.56,.64,1);transform-origin:50% 50%}
+.tile.wet{background:linear-gradient(160deg,#a5f3fc,#38bdf8 55%,#0284c7)}
+.tile.sink{background:linear-gradient(160deg,#fef9c3,#fde68a 60%,#f59e0b)}
+.tile.sink.wet{background:linear-gradient(160deg,#bbf7d0,#4ade80 60%,#16a34a)}
+.tile.hint{outline:5px solid #f59e0b;outline-offset:-2px;animation:pulse .7s infinite alternate}
+@keyframes pulse{from{filter:brightness(1)}to{filter:brightness(1.35)}}
+.mark{position:absolute;right:4px;top:2px;font-size:clamp(13px,3.4vw,22px);z-index:2;filter:drop-shadow(0 1px 1px #0006)}
+.levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
+.lv{text-align:left;background:#f0fdf4;border:2px solid #16a34a;border-radius:16px;padding:12px;cursor:pointer;font:inherit}
+.lv:hover{background:#dcfce7}.lv.locked{opacity:.72;cursor:not-allowed;background:#e7e5e4}
+.lv b{display:block;font-size:15px}.lv .st{color:#f59e0b;font-size:17px;letter-spacing:2px}
+.fact{background:#f0fdf4;border-left:6px solid #16a34a;border-radius:12px;padding:12px 14px;margin:10px 0}
+.overlay{position:fixed;inset:0;background:#052e16aa;display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+.overlay.on{display:flex}.sheet{background:#fff;border-radius:24px;max-width:440px;width:100%;padding:26px;text-align:center;border:4px solid #16a34a;box-shadow:0 24px 60px #0008}
+.bigstars{font-size:52px;color:#f59e0b;letter-spacing:8px;text-shadow:0 3px 0 #92400e}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+footer{margin-top:26px;text-align:center;font-weight:600;color:#052e16}
+footer a{color:#14532d}
+.hidden{display:none!important}
+.progress{height:14px;background:#bbf7d0;border-radius:999px;overflow:hidden;border:2px solid #16a34a;flex:1;min-width:130px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,#38bdf8,#0284c7);width:0;transition:width .4s}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:560px){.sun{width:40px;height:40px;top:14px;opacity:.75}
+ header{flex-wrap:nowrap}.title{min-width:0}.sub{white-space:nowrap;font-size:13px;overflow:hidden;text-overflow:ellipsis}
+ .iconbtn{width:42px;height:42px;flex:none}.logo{font-size:26px}
+ .hud{gap:6px}.pill{padding:5px 10px;font-size:14px}.progress{min-width:80px}}
+@media (max-width:420px){.card{padding:12px}.btn{padding:9px 12px}}
+footer p{background:#ffffffd9;border-radius:16px;padding:10px 16px;display:inline-block}
+.board{gap:3px}.tile{border-radius:11%}
+.tile.fixed{cursor:default}.tile.fixed:hover{transform:none}
+.tile.sink{box-shadow:inset 0 0 0 3px #b45309,inset 0 -6px 0 #15803d66}
+.lv.locked{opacity:1;color:#44403c}
+@media (min-width:900px){.board{width:min(92vw,620px)}}
+</style></head><body>
+<div class="sun" aria-hidden="true"></div>
+<svg class="hills" viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true">
+<path d="M0 190 Q240 90 480 160 T960 140 T1440 180 V320 H0z" fill="#22c55e" opacity=".55"/>
+<path d="M0 240 Q260 150 560 220 T1120 205 T1440 235 V320 H0z" fill="#16a34a" opacity=".7"/>
+<path d="M0 290 Q320 220 720 270 T1440 275 V320 H0z" fill="#14532d" opacity=".85"/></svg>
+<div class="wrap">
+<header>
+<div class="logo" aria-hidden="true">🌾</div>
+<div class="title"><h1 id="t-title">Aliran Sawah</h1><p class="sub" id="t-sub">Irigasi Nusantara · Corinth Interactive</p></div>
+<button class="btn alt iconbtn" id="btn-lang" aria-label="Language / Bahasa">EN</button>
+<button class="btn alt iconbtn" id="btn-mute" aria-label="Mute">🔊</button>
+</header>
+
+<section class="card" id="screen-menu">
+<p id="t-intro" style="font-size:17px;line-height:1.55"></p>
+<div class="hud"><span class="pill" id="pill-stars">⭐ 0/54</span><span class="pill" id="pill-rank"></span></div>
+<div class="row" style="justify-content:flex-start">
+<button class="btn gold" id="btn-play"></button>
+<button class="btn" id="btn-daily"></button>
+<button class="btn alt" id="btn-facts"></button>
+<button class="btn alt" id="btn-how"></button>
+</div>
+<h2 id="t-levels"></h2>
+<div class="levels" id="level-grid"></div>
+</section>
+
+<section class="card hidden" id="screen-game">
+<div class="hud">
+<span class="pill" id="hud-level"></span><span class="pill" id="hud-moves"></span><span class="pill" id="hud-par"></span><span class="pill" id="hud-time">⏱ 0:00</span>
+<div class="progress" aria-hidden="true"><i id="hud-flow"></i></div><span class="pill" id="hud-wet"></span>
+</div>
+<div class="boardwrap"><div class="board" id="board" role="grid" aria-label="board"></div></div>
+<p id="tutorial" class="hidden" style="text-align:center;font-weight:800;background:#fef9c3;border:2px dashed #f59e0b;border-radius:14px;padding:10px"></p>
+<p id="game-msg" style="text-align:center;font-weight:700;min-height:24px"></p>
+<div class="row">
+<button class="btn alt" id="btn-back"></button>
+<button class="btn alt" id="btn-reset"></button>
+<button class="btn alt" id="btn-undo"></button>
+<button class="btn gold" id="btn-hint"></button>
+</div>
+</section>
+
+<section class="card hidden" id="screen-facts">
+<h2 id="t-facts-title"></h2><div id="facts-list"></div>
+<div class="row" style="justify-content:flex-start"><button class="btn" id="btn-facts-back"></button></div>
+</section>
+
+<footer>
+<p><span id="t-foot1"></span> <a href="https://corinthinteractive.my.id/">Corinth Interactive</a> · <span id="t-foot2"></span>
+<a href="https://corinthinteractive.my.id/khalid-talal-muhammad-zain-al-ghunaim.html">Khalid Talal Muhammad Zain Al-Ghunaim</a><br>
+<a href="https://corinthinteractive.my.id/aliran-sawah.html">Aliran Sawah: Irigasi Nusantara</a> · corinthinteractive@gmail.com</p>
+</footer>
+</div>
+
+<div class="overlay" id="overlay"><div class="sheet" role="dialog" aria-modal="true">
+<h2 id="ov-title"></h2><div class="bigstars" id="ov-stars"></div><p id="ov-text" style="font-weight:700"></p>
+<p id="ov-fact" style="background:#f0fdf4;border-radius:12px;padding:10px;font-size:14px"></p><div class="row"><button class="btn alt" id="ov-menu"></button><button class="btn alt" id="ov-share"></button><button class="btn gold" id="ov-next"></button></div>
+</div></div>
+<canvas id="confetti" style="position:fixed;inset:0;pointer-events:none;z-index:30"></canvas>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const LEVELS=[
+["Tegallalang","Bali"],["Ceking","Bali"],["Jatiluwih","Bali"],["Sidemen","Bali"],["Munduk","Bali"],["Belimbing","Bali"],
+["Panyaweuyan","Jawa Barat"],["Argapura","Jawa Barat"],["Cicalengka","Jawa Barat"],["Dieng","Jawa Tengah"],["Baturraden","Jawa Tengah"],["Sembalun","Lombok"],
+["Lingko Cancar","Flores"],["Tana Toraja","Sulawesi"],["Mamasa","Sulawesi"],["Lembah Harau","Sumatra"],["Solok","Sumatra"],["Kerinci","Sumatra"]];
+const FACTS=[
+["Subak adalah sistem irigasi kooperatif Bali: petani satu daerah aliran air mengatur pembagian air bersama, dipimpin pekaseh.","Subak is Bali's cooperative irrigation system: farmers sharing one watershed manage water together, led by a pekaseh."],
+["Lanskap Budaya Bali, termasuk subak Jatiluwih, diakui UNESCO sebagai Warisan Dunia pada 2012.","Bali's Cultural Landscape, including the Jatiluwih subak, was inscribed as a UNESCO World Heritage Site in 2012."],
+["Subak berlandaskan Tri Hita Karana: harmoni manusia dengan Tuhan, sesama, dan alam.","Subak rests on Tri Hita Karana: harmony between people and God, each other, and nature."],
+["Pura air (pura ulun danu) menjadi pusat ritual dan koordinasi jadwal tanam subak.","Water temples (pura ulun danu) anchor subak rituals and planting-schedule coordination."],
+["Air dibagi bergilir dan proporsional menurut luas lahan, bukan siapa cepat dia dapat.","Water is shared in turns and in proportion to land area, not first-come-first-served."],
+["Terasering menahan air hujan, mencegah erosi, dan menjaga tanah tetap subur di lereng.","Terraces hold rainwater, prevent erosion, and keep slope soil fertile."],
+["Di Manggarai, Flores, sawah lingko berbentuk jaring laba-laba yang dibagi dari satu titik pusat (lodok).","In Manggarai, Flores, lingko rice fields form a spiderweb divided from one central point (lodok)."],
+["Tanam serentak dalam satu subak memutus siklus hama karena sawah kering bersamaan.","Synchronised planting across a subak breaks pest cycles because fields dry at the same time."]];
+const T={
+id:{sub:"Irigasi Nusantara · Corinth Interactive",intro:"💧 Putar saluran bambu agar air mata air mengalir ke semua petak sawah kering 🌾. Selesaikan dalam gerakan sesedikit mungkin untuk meraih 3 bintang!",
+play:"▶ Main",daily:"📅 Tantangan Harian",facts:"📖 Fakta Subak",how:"❓ Cara Main",levels:"Pilih Level",
+moves:"Gerakan",par:"Target",wet:"Petak basah",back:"← Menu",reset:"↺ Ulang",hint:"💡 Petunjuk (+2)",undo:"↩ Urungkan",
+factsTitle:"📖 Galeri Fakta Subak & Irigasi",win:"Sawah Hidup Lagi! 🌾",next:"Level Berikutnya →",menu:"Menu",share:"📤 Bagikan",
+copied:"Tersalin! Tempel di mana saja 📋",dailyName:"Tantangan Harian",locked:"Terkunci",
+howText:"Ketuk ubin untuk memutar saluran 90°. Sambungkan mata air 💧 ke semua petak kering 🌾. Ubin biru = sudah dialiri air. Makin sedikit gerakan, makin banyak bintang. Keyboard: panah + Spasi. Klik kanan = putar balik arah.",
+foot1:"Game gratis dari",foot2:"didirikan oleh",rank:["Petani Pemula","Penjaga Saluran","Ahli Irigasi","Pekaseh Muda","Pekaseh Agung"],
+winText:(m,p)=>`Selesai dalam ${m} gerakan (target ${p}). Air mengalir, padi pun bersemi!`,
+msg:(w,s)=>w>=s?"Semua petak basah! 🎉":`Baru ${w} dari ${s} petak yang basah… terus putar salurannya!`},
+en:{sub:"Terrace Irrigation · Corinth Interactive",intro:"💧 Rotate the bamboo channels so spring water reaches every dry rice terrace 🌾. Finish in as few moves as possible to earn 3 stars!",
+play:"▶ Play",daily:"📅 Daily Challenge",facts:"📖 Subak Facts",how:"❓ How to Play",levels:"Choose a Level",
+moves:"Moves",par:"Target",wet:"Wet fields",back:"← Menu",reset:"↺ Reset",hint:"💡 Hint (+2)",undo:"↩ Undo",
+factsTitle:"📖 Subak & Irrigation Fact Gallery",win:"The Terraces Live Again! 🌾",next:"Next Level →",menu:"Menu",share:"📤 Share",
+copied:"Copied! Paste it anywhere 📋",dailyName:"Daily Challenge",locked:"Locked",
+howText:"Tap a tile to rotate its channel 90°. Connect the spring 💧 to every dry field 🌾. Blue tiles already carry water. Fewer moves, more stars. Keyboard: arrows + Space. Right-click rotates back.",
+foot1:"A free game by",foot2:"founded by",rank:["Novice Farmer","Channel Keeper","Irrigation Expert","Young Pekaseh","Grand Pekaseh"],
+winText:(m,p)=>`Finished in ${m} moves (par ${p}). The water flows, the rice turns green!`,
+msg:(w,s)=>w>=s?"Every field is wet! 🎉":`Only ${w} of ${s} fields are wet… keep rotating!`}};
+// arah: 0 atas,1 kanan,2 bawah,3 kiri
+const DIRS=[[-1,0],[0,1],[1,0],[0,-1]], OPP=[2,3,0,1];
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function genLevel(idx,seedOverride){
+ const size=idx<3?4:idx<7?5:idx<12?6:7;
+ const sinksWanted=idx<2?1:idx<6?2:3;
+ const R=rng(seedOverride??(987654+idx*7919));
+ for(let attempt=0;attempt<300;attempt++){
+  const srcRow=Math.floor(R()*size);
+  const cells=Array.from({length:size*size},()=>({conn:new Set(),type:"decoy"}));
+  const src=srcRow*size; cells[src].type="source"; cells[src].conn.add(3); // masuk dari kiri luar
+  // jalan acak menjangkau petak-petak sink
+  const visited=new Set([src]); let frontier=[src]; const sinks=[];
+  let guard=0;
+  while(sinks.length<sinksWanted&&guard++<400){
+    // tumbuhkan jalur acak dari frontier
+    let cur=frontier[Math.floor(R()*frontier.length)];
+    const steps=2+Math.floor(R()*size);
+    for(let s=0;s<steps;s++){
+      const r=Math.floor(cur/size),c=cur%size;
+      const opts=[0,1,2,3].filter(d=>{const nr=r+DIRS[d][0],nc=c+DIRS[d][1];return nr>=0&&nr<size&&nc>=0&&nc<size&&!visited.has(nr*size+nc)});
+      if(!opts.length)break;
+      const d=opts[Math.floor(R()*opts.length)],nr=r+DIRS[d][0],nc=c+DIRS[d][1],nxt=nr*size+nc;
+      cells[cur].conn.add(d);cells[nxt].conn.add(OPP[d]);visited.add(nxt);frontier.push(nxt);cur=nxt;
+    }
+    if(cur!==src&&!sinks.includes(cur)&&cells[cur].conn.size===1)sinks.push(cur);
+  }
+  if(sinks.length<sinksWanted)continue;
+  // cabang tambahan agar mayoritas ubin relevan (bukan pengecoh)
+  let extra=Math.floor(size*size*.38),eg=0;
+  while(extra>0&&eg++<300){
+    let cur=frontier[Math.floor(R()*frontier.length)];
+    const r=Math.floor(cur/size),c=cur%size;
+    const opts=[0,1,2,3].filter(d=>{const nr=r+DIRS[d][0],nc=c+DIRS[d][1];return nr>=0&&nr<size&&nc>=0&&nc<size&&!visited.has(nr*size+nc)});
+    if(!opts.length)continue;
+    const d=opts[Math.floor(R()*opts.length)],nxt=(r+DIRS[d][0])*size+(c+DIRS[d][1]);
+    cells[cur].conn.add(d);cells[nxt].conn.add(OPP[d]);visited.add(nxt);frontier.push(nxt);extra--;
+  }
+  sinks.forEach(i=>cells[i].type="sink");
+  const parent=new Map([[src,-1]]),stack=[src];
+  while(stack.length){const cur=stack.pop(),r=Math.floor(cur/size),c=cur%size;
+    for(const d of cells[cur].conn){const nr=r+DIRS[d][0],nc=c+DIRS[d][1];
+      if(nr<0||nr>=size||nc<0||nc>=size)continue;const n=nr*size+nc;
+      if(visited.has(n)&&!parent.has(n)){parent.set(n,cur);stack.push(n);}}}
+  const required=new Set();
+  sinks.forEach(sink=>{let cur=sink;while(cur!==-1&&cur!==undefined){required.add(cur);cur=parent.get(cur)}});
+  // ubin pengecoh: bentuk acak
+  cells.forEach(cell=>{if(cell.type==="decoy"&&cell.conn.size===0){
+    const shapes=[[0,2],[0,1],[0,1,2],[0,1,2,3],[0]];const sh=shapes[Math.floor(R()*shapes.length)];
+    sh.forEach(d=>cell.conn.add(d));}});
+  // solusi = conn; acak rotasi awal (sumber tetap)
+  let par=0;
+  const tiles=cells.map((cell,i)=>{
+    const sol=[...cell.conn].sort();
+    let rot=0;
+    if(cell.type!=="source"){
+      const key=r=>sol.map(d=>(d+r)%4).sort().join(",");
+      const effNeed=r=>{for(let k=0;k<4;k++)if(key((r+k)%4)===key(0))return k;return 0};
+      if(required.has(i)){const roll=R(),want=roll<.55?1:roll<.85?2:3;
+        const cands=[0,1,2,3].filter(r=>effNeed(r)===want);
+        rot=cands.length?cands[Math.floor(R()*cands.length)]:1;
+        par+=effNeed(rot);
+      }else rot=Math.floor(R()*4);
+    }
+    return{type:cell.type,sol,rot,path:required.has(i)};
+  });
+  if(par>size*3.6)continue; // jaga kurva kesulitan mulus
+  return{size,tiles,src,sinks,par:Math.max(1,par)};
+ }
+ throw new Error("gen fail");
+}
+function openings(tile){return tile.sol.map(d=>(d+tile.rot)%4)}
+function flow(state){
+ const{size,tiles,src}=state,wet=new Set([src]),q=[src];
+ while(q.length){const cur=q.shift(),r=Math.floor(cur/size),c=cur%size;
+  for(const d of openings(tiles[cur])){const nr=r+DIRS[d][0],nc=c+DIRS[d][1];
+   if(nr<0||nr>=size||nc<0||nc>=size)continue;const n=nr*size+nc;
+   if(!wet.has(n)&&openings(tiles[n]).includes(OPP[d])){wet.add(n);q.push(n);}}}
+ return wet;
+}
+// ---------- state & save ----------
+let save;try{save=JSON.parse(localStorage.getItem("aliran-sawah-save")||"{}")}catch(e){save={}}
+save.stars=save.stars||{};save.unlocked=save.unlocked||1;save.lang=save.lang||"id";save.muted=!!save.muted;save.daily=save.daily||{};save.best=save.best||{};
+const persist=()=>{try{localStorage.setItem("aliran-sawah-save",JSON.stringify(save))}catch(e){}};
+let lang=save.lang,cur=null,curIdx=0,isDaily=false,moves=0,hintsUsed=0,focusIdx=0,won=false,history=[],startTime=0,timerInt=null;
+// ---------- audio ----------
+let AC=null,master=null,musicTimer=null;
+function audio(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=save.muted?0:.5;master.connect(AC.destination);startMusic()}catch(e){}}
+function tone(f,t=.18,type="sine",v=.22,when=0){if(!AC||save.muted)return;const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+when;
+ o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+t);o.connect(g);g.connect(master);o.start(s);o.stop(s+t+.02)}
+const PENTA=[523.25,587.33,659.25,783.99,880,1046.5];
+function startMusic(){if(musicTimer)return;let step=0;const seq=[0,2,4,3,2,1,2,4,5,4,2,1];
+ musicTimer=setInterval(()=>{if(!save.muted&&document.visibilityState==="visible")tone(PENTA[seq[step++%seq.length]]/2,1.4,"triangle",.07)},620)}
+const sfx={
+ rotate:()=>{tone(340,.09,"triangle",.18);tone(510,.12,"sine",.12,.05)},
+ wet:()=>tone(880,.25,"sine",.16),
+ win:()=>[0,2,4,5].forEach((n,i)=>tone(PENTA[n],.5,"triangle",.22,i*.14)),
+ click:()=>tone(660,.07,"sine",.1)};
+// ---------- render ----------
+function pipeSVG(tile,wet){
+ const col=wet?"#0284c7":"#a16207",inner=wet?"#7dd3fc":"#fde68a";
+ let paths="";
+ for(const d of tile.sol){const[x2,y2]=[[50,0],[100,50],[50,100],[0,50]][d];
+  paths+=`<line x1="50" y1="50" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="30" stroke-linecap="round"/>
+          <line x1="50" y1="50" x2="${x2}" y2="${y2}" stroke="${inner}" stroke-width="15" stroke-linecap="round"/>`;}
+ const flowAnim=wet?`<circle cx="50" cy="50" r="10" fill="#e0f2fe"><animate attributeName="r" values="7;12;7" dur="1.2s" repeatCount="indefinite"/></circle>`:"";
+ return`<svg viewBox="0 0 100 100" aria-hidden="true"><g class="pipe" style="transform:rotate(${tile.rot*90}deg)">${paths}<circle cx="50" cy="50" r="17" fill="${col}"/><circle cx="50" cy="50" r="10" fill="${inner}"/></g>${flowAnim}</svg>`;
+}
+function show(id){["screen-menu","screen-game","screen-facts"].forEach(s=>$(s).classList.toggle("hidden",s!==id))}
+function totalStars(){return Object.values(save.stars).reduce((a,b)=>a+b,0)}
+function renderMenu(){
+ const t=T[lang];document.documentElement.lang=lang;
+ $("t-sub").textContent=t.sub;$("t-intro").textContent=t.intro;
+ $("btn-play").textContent=t.play;$("btn-daily").textContent=t.daily;$("btn-facts").textContent=t.facts;$("btn-how").textContent=t.how;
+ $("t-levels").textContent=t.levels;$("btn-lang").textContent=lang==="id"?"EN":"ID";
+ $("btn-mute").textContent=save.muted?"🔇":"🔊";
+ const ts=totalStars();
+ let streak=0;for(let i=0;i<60;i++){const d=new Date(Date.now()-i*864e5),k=`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+  if(save.daily[k])streak++;else if(i>0)break;}
+ if(streak>0)$("btn-daily").textContent=t.daily+` 🔥${streak}`;$("pill-stars").textContent=`⭐ ${ts}/54`;
+ $("pill-rank").textContent="🏅 "+t.rank[Math.min(4,Math.floor(ts/12))];
+ $("t-foot1").textContent=t.foot1;$("t-foot2").textContent=t.foot2;
+ const g=$("level-grid");g.innerHTML="";
+ LEVELS.forEach(([name,region],i)=>{
+  const b=document.createElement("button");const locked=i>=save.unlocked;
+  b.className="lv"+(locked?" locked":"");b.disabled=locked;
+  const st=save.stars[i]||0;
+  b.innerHTML=`<b>${i+1}. ${name}</b><small>${region}${save.best[i]?` · 🏆 ${save.best[i]}`:""}</small><br><span class="st">${locked?"🔒":"★".repeat(st)+"☆".repeat(3-st)}</span>`;
+  b.setAttribute("aria-label",locked?`${name} ${t.locked}`:name);
+  b.onclick=()=>{audio();sfx.click();startLevel(i,false)};
+  g.appendChild(b);});
+}
+function renderBoard(){
+ const t=T[lang],wet=flow(cur),board=$("board");
+ board.style.gridTemplateColumns=`repeat(${cur.size},1fr)`;board.innerHTML="";
+ cur.tiles.forEach((tile,i)=>{
+  const b=document.createElement("button");
+  b.className="tile"+(wet.has(i)?" wet":"")+(tile.type==="sink"?" sink":"")+((tile.type==="source"||tile.sol.length===4)?" fixed":"");
+  b.innerHTML=pipeSVG(tile,wet.has(i))+(tile.type==="source"?'<span class="mark" style="font-size:26px">💧</span>':tile.type==="sink"?`<span class="mark">${wet.has(i)?"🌾":"🌱"}</span>`:"");
+  b.setAttribute("role","gridcell");b.dataset.i=i;
+  b.setAttribute("aria-label",`${Math.floor(i/cur.size)+1},${i%cur.size+1}`);
+  b.onclick=()=>rotate(i,1);b.oncontextmenu=e=>{e.preventDefault();rotate(i,-1)};
+  board.appendChild(b);});
+ const wetSinks=cur.sinks.filter(s=>wet.has(s)).length;
+ $("hud-moves").textContent=`${t.moves}: ${moves}`;
+ $("hud-par").textContent=`🎯 ${t.par}: ${cur.par}`;
+ $("hud-wet").textContent=`🌾 ${wetSinks}/${cur.sinks.length}`;
+ $("hud-flow").style.width=(wetSinks/cur.sinks.length*100)+"%";
+ $("game-msg").textContent=t.msg(wetSinks,cur.sinks.length);
+ $("btn-undo").disabled=!history.length;$("btn-reset").disabled=moves===0;
+ return wetSinks;
+}
+function startLevel(idx,daily){
+ isDaily=daily;curIdx=idx;moves=0;hintsUsed=0;won=false;history=[];startTime=Date.now();
+ clearInterval(timerInt);timerInt=setInterval(()=>{if(won)return;const sec=Math.floor((Date.now()-startTime)/1000);
+  $("hud-time").textContent=`⏱ ${Math.floor(sec/60)}:${String(sec%60).padStart(2,"0")}`},500);
+ if(daily){const d=new Date(),seed=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
+  cur=genLevel(9,seed*31+7);$("hud-level").textContent="📅 "+T[lang].dailyName+" "+d.toLocaleDateString(lang==="id"?"id-ID":"en-GB");}
+ else{cur=genLevel(idx);$("hud-level").textContent=`${idx+1}. ${LEVELS[idx][0]} · ${LEVELS[idx][1]}`;}
+ const t=T[lang];$("btn-back").textContent=t.back;$("btn-reset").textContent=t.reset;$("btn-hint").textContent=t.hint;$("btn-undo").textContent=t.undo;
+ const tut=$("tutorial");
+ if(!isDaily&&curIdx===0&&!save.stars[0]){tut.textContent="👆 "+t.howText;tut.classList.remove("hidden")}else tut.classList.add("hidden");
+ show("screen-game");renderBoard();
+}
+function rotate(i,dir=1){
+ if(won||cur.tiles[i].type==="source"||cur.tiles[i].sol.length===4)return;audio();
+ const before=flow(cur).size;history.push({i,dir});
+ cur.tiles[i].rot=(cur.tiles[i].rot+dir+4)%4;moves++;sfx.rotate();
+ const wetSinks=renderBoard();
+ if(flow(cur).size>before)sfx.wet();
+ if(wetSinks>=cur.sinks.length)win();
+}
+function win(){
+ won=true;sfx.win();confetti();if(navigator.vibrate)navigator.vibrate([60,40,120]);
+ const stars=moves<=cur.par?3:moves<=Math.ceil(cur.par*1.6)?2:1;
+ if(isDaily){const d=new Date(),k=`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;save.daily[k]=Math.max(save.daily[k]||0,stars);}
+ else{save.stars[curIdx]=Math.max(save.stars[curIdx]||0,stars);save.best[curIdx]=Math.min(save.best[curIdx]||1e9,moves);save.unlocked=Math.max(save.unlocked,Math.min(18,curIdx+2));}
+ persist();
+ const t=T[lang];$("ov-title").textContent=t.win;
+ $("ov-stars").textContent="★".repeat(stars)+"☆".repeat(3-stars);
+ $("ov-text").textContent=t.winText(moves,cur.par);
+ $("ov-fact").textContent="🌾 "+FACTS[(isDaily?new Date().getDate():curIdx)%FACTS.length][lang==="id"?0:1];
+ $("ov-menu").textContent=t.menu;$("ov-share").textContent=t.share;$("ov-next").textContent=t.next;
+ $("ov-next").style.display=(!isDaily&&curIdx<17)?"":"none";
+ setTimeout(()=>$("overlay").classList.add("on"),650);
+}
+function confetti(){
+ const c=$("confetti"),x=c.getContext&&c.getContext("2d");if(!x)return;c.width=innerWidth;c.height=innerHeight;
+ const cols=["#22c55e","#38bdf8","#f59e0b","#fde047","#fff"];
+ const ps=Array.from({length:130},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.4,v:2+Math.random()*3.5,s:5+Math.random()*7,col:cols[Math.floor(Math.random()*cols.length)],r:Math.random()*6.28}));
+ let frames=0;(function tick(){x.clearRect(0,0,c.width,c.height);
+  ps.forEach(p=>{p.y+=p.v;p.r+=.08;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.col;x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);x.restore()});
+  if(frames++<150)requestAnimationFrame(tick);else x.clearRect(0,0,c.width,c.height)})();
+}
+// ---------- events ----------
+$("btn-play").onclick=()=>{audio();sfx.click();startLevel(Math.min(save.unlocked-1,17),false)};
+$("btn-daily").onclick=()=>{audio();sfx.click();startLevel(9,true)};
+$("btn-facts").onclick=()=>{audio();sfx.click();$("t-facts-title").textContent=T[lang].factsTitle;
+ $("facts-list").innerHTML=FACTS.map(f=>`<div class="fact">🌾 ${f[lang==="id"?0:1]}</div>`).join("");
+ $("btn-facts-back").textContent=T[lang].back;show("screen-facts")};
+$("btn-facts-back").onclick=()=>{renderMenu();show("screen-menu")};
+$("btn-how").onclick=()=>{audio();alert(T[lang].howText)};
+$("btn-back").onclick=()=>{renderMenu();show("screen-menu")};
+$("btn-reset").onclick=()=>startLevel(curIdx,isDaily);
+$("btn-undo").onclick=()=>{if(won||!history.length)return;const h=history.pop();
+ cur.tiles[h.i].rot=(cur.tiles[h.i].rot-h.dir+4)%4;moves=Math.max(0,moves-1);sfx.click();renderBoard()};
+$("btn-hint").onclick=()=>{audio();hintsUsed++;moves+=2;
+ const wrong=cur.tiles.findIndex((tile,i)=>tile.path&&tile.type!=="source"&&
+   openings(tile).sort().join()!==[...tile.sol].sort().join());
+ renderBoard();
+ if(wrong>=0){const el=$("board").children[wrong];el.classList.add("hint");setTimeout(()=>el.classList.remove("hint"),1600);}};
+$("btn-lang").onclick=()=>{lang=lang==="id"?"en":"id";save.lang=lang;persist();renderMenu();
+ if(!$("screen-game").classList.contains("hidden")&&cur){const t=T[lang];
+  $("btn-back").textContent=t.back;$("btn-reset").textContent=t.reset;$("btn-hint").textContent=t.hint;$("btn-undo").textContent=t.undo;
+  if(!isDaily)$("hud-level").textContent=`${curIdx+1}. ${LEVELS[curIdx][0]} · ${LEVELS[curIdx][1]}`;
+  renderBoard()}};
+$("btn-mute").onclick=()=>{audio();save.muted=!save.muted;persist();if(master)master.gain.value=save.muted?0:.5;$("btn-mute").textContent=save.muted?"🔇":"🔊"};
+$("ov-menu").onclick=()=>{$("overlay").classList.remove("on");renderMenu();show("screen-menu")};
+$("ov-next").onclick=()=>{$("overlay").classList.remove("on");startLevel(curIdx+1,false)};
+$("ov-share").onclick=async()=>{const txt=`🌾 Aliran Sawah: Irigasi Nusantara — ${moves} moves! https://corinthinteractive.my.id/aliran-sawah/`;
+ try{if(navigator.share)await navigator.share({text:txt});else{await navigator.clipboard.writeText(txt);alert(T[lang].copied)}}catch(e){}};
+document.addEventListener("keydown",e=>{
+ if($("screen-game").classList.contains("hidden"))return;
+ const size=cur.size;let r=Math.floor(focusIdx/size),c=focusIdx%size;
+ if(e.key==="ArrowUp")r=Math.max(0,r-1);else if(e.key==="ArrowDown")r=Math.min(size-1,r+1);
+ else if(e.key==="ArrowLeft")c=Math.max(0,c-1);else if(e.key==="ArrowRight")c=Math.min(size-1,c+1);
+ else if(e.key===" "||e.key==="Enter"){e.preventDefault();rotate(focusIdx);return}
+ else if(e.key==="Escape"){$("btn-back").click();return}else return;
+ e.preventDefault();focusIdx=r*size+c;$("board").children[focusIdx]?.focus();});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+renderMenu();window.__aliran={get cur(){return cur},startLevel,rotate};
+const qp=new URLSearchParams(location.search);if(qp.get("lang")==="en"&&lang!=="en"){lang="en";renderMenu()}
+if(qp.get("level"))startLevel(Math.max(0,Math.min(17,parseInt(qp.get("level"))-1||0)),false);
+if(qp.get("daily"))startLevel(9,true);
+</script></body></html>

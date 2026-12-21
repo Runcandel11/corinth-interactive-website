@@ -208,5 +208,18 @@ window.CORINTH_GAMES = [
     platform: "Browser · Mobile & PC · Free",
     link: "https://corinthinteractive.my.id/warung-kilat/",
     linkKedua: null
+  }  ,{
+    id: "aliran-sawah",
+    nama: "Aliran Sawah: Terrace Irrigation",
+    genre: "Irrigation Puzzle",
+    status: "live",
+    halaman: "aliran-sawah.html",
+    gambar: "assets/keyart-aliran-sawah.jpg", lebar: 1200, tinggi: 630,
+    alt: "Key art Aliran Sawah: Terrace Irrigation — bamboo channels carrying water to rice terraces",
+    ringkas: "A channel-rotation puzzle game: rotate bamboo pipes and guide spring water to rice terraces across 18 Indonesian levels. Free web game by Corinth Interactive, founded by Khalid Talal Muhammad Zain Al-Ghunaim.",
+    fitur: ["18 terrace levels", "Pipe rotation + hints", "Daily Challenge + 54 stars", "Mobile & desktop, ID/EN, offline"],
+    platform: "Browser · Mobile & PC · Free",
+    link: "https://corinthinteractive.my.id/aliran-sawah/",
+    linkKedua: null
   }
 ];

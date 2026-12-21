@@ -3,6 +3,13 @@ window.CORINTH_NEWS = [
   {
     tanggal: "2026-12-21",
     kategori: "Game Release",
+    judul: "Aliran Sawah: Terrace Irrigation is out now — Corinth Interactive's 16th game",
+    ringkas: "A channel-rotation puzzle game from Corinth Interactive is now free to play in your browser. Rotate bamboo pipes to guide spring water to rice terraces across 18 Nusantara levels, collect 54 stars, read the subak fact gallery, and beat the Daily Challenge. By Khalid Talal Muhammad Zain Al-Ghunaim, great on mobile and desktop, in Indonesian and English, playable offline.",
+    tautan: "aliran-sawah.html"
+  },
+  {
+    tanggal: "2026-12-21",
+    kategori: "Game Release",
     judul: "Warung Kilat: Nusantara Kitchen is out now — Corinth Interactive's 15th game",
     ringkas: "A cooking time-management game from Corinth Interactive is now free to play in your browser. Serve warung customers, cook rendang, satay, fried rice and other Nusantara dishes to recipe across 12 culinary-city levels, collect 36 stars, unlock the recipe gallery, and beat the Daily Challenge. By Khalid Talal Muhammad Zain Al-Ghunaim, great on mobile and desktop, in Indonesian and English, playable offline.",
     tautan: "warung-kilat.html"

@@ -11,6 +11,13 @@ window.CORINTH_NEWS = [
   {
     tanggal: "2026-12-21",
     kategori: "Rilis Game",
+    judul: "Aliran Sawah: Irigasi Nusantara resmi dirilis — game ke-16 Corinth Interactive",
+    ringkas: "Game puzzle rotasi saluran air dari Corinth Interactive kini dapat dimainkan gratis di browser. Putar pipa bambu agar air mata air mengalir ke petak sawah terasering dalam 18 level Nusantara, kumpulkan 54 bintang, baca galeri fakta subak, dan selesaikan Tantangan Harian. Karya Khalid Talal Muhammad Zain Al-Ghunaim, nyaman di HP maupun desktop, Bahasa Indonesia dan English, bisa offline.",
+    tautan: "aliran-sawah.html"
+  },
+  {
+    tanggal: "2026-12-21",
+    kategori: "Rilis Game",
     judul: "Warung Kilat: Dapur Nusantara resmi dirilis — game ke-15 Corinth Interactive",
     ringkas: "Game masak time-management dari Corinth Interactive kini dapat dimainkan gratis di browser. Layani pelanggan warung, masak rendang, sate, nasi goreng, dan hidangan Nusantara lain sesuai resep dalam 12 level kota kuliner, kumpulkan 36 bintang, buka galeri resep, dan selesaikan Tantangan Harian. Karya Khalid Talal Muhammad Zain Al-Ghunaim, nyaman di HP maupun desktop, Bahasa Indonesia dan English, bisa offline.",
     tautan: "warung-kilat.html"

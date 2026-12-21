@@ -221,5 +221,18 @@ window.CORINTH_GAMES = [
     platform: "Browser · HP & PC · Gratis",
     link: "https://corinthinteractive.my.id/warung-kilat/",
     linkKedua: null
+  }  ,{
+    id: "aliran-sawah",
+    nama: "Aliran Sawah: Irigasi Nusantara",
+    genre: "Puzzle Irigasi",
+    status: "live",
+    halaman: "aliran-sawah.html",
+    gambar: "assets/keyart-aliran-sawah.jpg", lebar: 1200, tinggi: 630,
+    alt: "Key art Aliran Sawah: Irigasi Nusantara — saluran bambu mengalirkan air ke sawah terasering",
+    ringkas: "Game puzzle rotasi saluran air: putar pipa bambu, alirkan air mata air ke petak sawah terasering dalam 18 level Nusantara. Game web gratis Corinth Interactive oleh Khalid Talal Muhammad Zain Al-Ghunaim.",
+    fitur: ["18 level terasering", "Rotasi pipa + petunjuk", "Tantangan Harian + 54 bintang", "HP & desktop, ID/EN, offline"],
+    platform: "Browser · HP & PC · Gratis",
+    link: "https://corinthinteractive.my.id/aliran-sawah/",
+    linkKedua: null
   }
 ];
