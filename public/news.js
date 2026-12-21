@@ -9,6 +9,13 @@
 // ============================================================
 window.CORINTH_NEWS = [
   {
+    tanggal: "2026-12-21",
+    kategori: "Rilis Game",
+    judul: "Benteng Rempah dan GEMA GAMELAN: Ritme Nusantara resmi dirilis",
+    ringkas: "Dua game browser baru dari Corinth Interactive kini dapat dimainkan gratis tanpa unduh. Benteng Rempah adalah tower defense di pesisir Nusantara — bangun menara meriam, panah api, es, dan petir untuk menahan 20 gelombang perompak yang mengincar gudang rempah, lalu lanjutkan ke mode tanpa akhir. GEMA GAMELAN: Ritme Nusantara adalah game ritme musik gamelan — ketuk nada yang jatuh tepat pada garis gong di 9 level dari Prambanan sampai Borobudur dan kejar bintang, combo, serta skor tertinggi. Keduanya karya Khalid Talal Muhammad Zain Al-Ghunaim dan nyaman dimainkan di HP maupun desktop.",
+    tautan: "benteng-rempah.html"
+  },
+  {
     tanggal: "2026-12-18",
     kategori: "Rilis Game",
     judul: "THE FOUNDER: GAME INDUSTRY TYCOON resmi dirilis",

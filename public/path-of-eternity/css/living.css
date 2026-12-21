@@ -675,3 +675,65 @@ nav#bottom-nav, .bottom-nav{padding-bottom:env(safe-area-inset-bottom,8px)!impor
 /* Perbaikan 17 Des: tombol hero (Breakthrough/Jelajah) tidak bisa dipencet karena .hero-overlay pointer-events:none */
 .hero-overlay{pointer-events:auto!important}
 .hero-overlay button,.hero-overlay .btn{pointer-events:auto!important;position:relative;z-index:6}
+
+/* ===== Update 21 Des 2026: Berkah Fajar + perbaikan HP =====
+   Banner HP sebelumnya meluber (nama lebar 0, tombol + keluar layar,
+   overflow 408px di layar 390px). Aturan di bawah menahan semuanya
+   di dalam layar tanpa mengubah tampilan desktop. */
+html, body { overflow-x: clip; }
+.daily-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.daily-head h2 { margin: 0; }
+.daily-panel p { margin: 8px 0 0; line-height: 1.55; }
+.daily-dots { display: flex; gap: 7px; margin: 12px 0 2px; flex-wrap: wrap; }
+.daily-dot {
+  width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+  border: 1px solid var(--line); color: var(--muted); font-weight: 800; font-size: .85rem;
+  background: rgba(4, 20, 18, .66);
+}
+.daily-dot.done { background: linear-gradient(180deg, #1d7a5f, #12503f); background-color: #16634d; color: #eafff5; border-color: rgba(127,231,196,.6); }
+.daily-dot.now { background: linear-gradient(180deg, #f2cd72, #c9973a); background-color: #e3b954; color: #2b1d05; border-color: rgba(255,233,168,.9); box-shadow: 0 0 14px rgba(242,207,107,.55); }
+/* .btn-small dipakai di banyak tombol tapi belum pernah didefinisikan */
+.btn-small { min-height: 44px; padding: 8px 13px; font-size: .9rem; border-radius: 11px; }
+@media (max-width: 899px) {
+  :root { --nav-h: 82px; }
+  #nav { height: calc(82px + env(safe-area-inset-bottom)); }
+  #nav button { min-height: 62px; }
+  .top-shortcuts button { min-width: 60px; min-height: 52px; }
+  .scene-hotspot { min-height: 44px; }
+  input, select, textarea { font-size: 16px; } /* cegah zoom otomatis iOS saat fokus */
+}
+@media (max-width: 640px) {
+  #banner { height: auto; min-height: 60px; gap: 6px; padding: 6px 8px !important; }
+  #banner .avatar { width: 44px; height: 44px; }
+  #banner .who { min-width: 58px; }
+  #banner .who .name { font-size: .95rem; }
+  #banner .currencies { gap: 4px; flex-wrap: nowrap; }
+  #banner .currency { min-width: 0; padding: 3px 8px 3px 3px !important; gap: 4px; }
+  #banner .currency .label { display: none; } /* ikon + angka cukup di HP; label tetap ada di title */
+  #banner .currency .value { font-size: .82rem; }
+  .cur-ico-img { width: 22px; height: 22px; }
+  .top-plus { width: 42px; height: 42px; min-width: 42px; }
+  .hero { min-height: 0; }
+  .hero-overlay { margin-top: 24vh; padding: 44px 14px 14px; }
+  .daily-dot { width: 32px; height: 32px; }
+}
+/* kartu cepat beranda: teksnya hitam di atas hijau gelap (kontras buruk) */
+button.card.quick { color: var(--ink); text-align: center; }
+button.card.quick .quick-title { color: var(--muted); font-size: .85rem; }
+button.card.quick strong { color: var(--gold2); margin: 3px 0; }
+button.card.quick span:last-child { color: var(--muted); font-size: .85rem; }
+
+/* QA 21 Des: petunjuk geser sidebar desktop (menu bawah tidak boleh tersembunyi diam-diam) */
+@media (min-width: 900px) {
+  #nav { scrollbar-width: thin; scrollbar-color: rgba(242,207,107,.45) transparent; }
+  #nav::-webkit-scrollbar { display: block; width: 6px; }
+  #nav::-webkit-scrollbar-thumb { background: rgba(242,207,107,.4); border-radius: 3px; }
+  #nav::-webkit-scrollbar-track { background: transparent; }
+}
+
+/* QA 21 Des: layar buat karakter — subjudul kontras di atas langit terang,
+   baris latar belakang tidak menyatu (span inline -> blok). */
+.create-title { text-shadow: 0 2px 18px rgba(0,0,0,.85), 0 3px 26px rgba(232,185,74,.5); }
+.create-sub { color: #eef7f0; text-shadow: 0 1px 10px rgba(0,0,0,.9), 0 0 22px rgba(0,0,0,.65); font-weight: 600; }
+.origin-card > span { display: block; margin-top: 5px; line-height: 1.5; }
+.origin-card > span strong { display: inline; }

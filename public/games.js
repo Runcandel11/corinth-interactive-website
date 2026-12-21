@@ -138,5 +138,33 @@ window.CORINTH_GAMES = [
     platform: "Browser · Bahasa Indonesia",
     link: "https://corinthinteractive.my.id/the-founder/",
     linkKedua: null
+    },
+  {
+    id: "benteng-rempah",
+    nama: "Benteng Rempah",
+    genre: "Tower Defense",
+    status: "live",
+    halaman: "benteng-rempah.html",
+    gambar: "assets/keyart-benteng-rempah.jpg", lebar: 1200, tinggi: 630,
+    alt: "Key art Benteng Rempah — menara pertahanan menjaga gudang rempah Nusantara dari perompak",
+    ringkas: "Tower defense di pesisir Nusantara: bangun menara meriam, panah api, es, dan petir, tahan 20 gelombang perompak, dan selamatkan gudang rempah.",
+    fitur: ["20 gelombang + mode tanpa akhir", "4 jenis menara · upgrade & jual", "3 tingkat kesulitan", "Autosave — lanjut kapan saja"],
+    platform: "Browser · HP & PC · Gratis",
+    link: "https://corinthinteractive.my.id/benteng-rempah/",
+    linkKedua: null
+  },
+  {
+    id: "gema-gamelan",
+    nama: "GEMA GAMELAN: Ritme Nusantara",
+    genre: "Game Ritme Musik",
+    status: "live",
+    halaman: "gema-gamelan.html",
+    gambar: "assets/keyart-gema-gamelan.jpg", lebar: 1200, tinggi: 630,
+    alt: "Key art GEMA GAMELAN: Ritme Nusantara — gamelan dan candi Nusantara",
+    ringkas: "Game ritme musik gamelan: ketuk nada yang jatuh tepat pada garis gong di 9 level dari Prambanan sampai Borobudur, kejar bintang, combo, dan skor tertinggi.",
+    fitur: ["9 level Nusantara", "Bintang, combo & skor tertinggi", "Suara gamelan prosedural", "HP & desktop"],
+    platform: "Browser · HP & PC · Gratis",
+    link: "https://corinthinteractive.my.id/gema-gamelan/",
+    linkKedua: null
   }
 ];

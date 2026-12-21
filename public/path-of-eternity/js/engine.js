@@ -1076,7 +1076,9 @@
   POE.claimDailyLogin = function (state, nowMs) {
     nowMs = nowMs || Date.now();
     var day = Math.floor(nowMs / 86400000);
-    if (state.daily.lastClaim === day) return fail('Hadiah login hari ini sudah diklaim.');
+    if (!state.daily || typeof state.daily !== 'object') state.daily = { lastClaim: null, loginStreak: 0, questDone: {} };
+    /* >= : save dari "masa depan" (jam perangkat miring) tidak mereset runtutan. */
+    if (state.daily.lastClaim >= day) return fail('Hadiah login hari ini sudah diklaim.');
     state.daily.loginStreak = state.daily.lastClaim === day - 1 ? (state.daily.loginStreak || 0) + 1 : 1;
     state.daily.lastClaim = day;
     var table = arr('DAILY_LOGIN');

@@ -189,35 +189,83 @@
   function deepFill(target, defaults) {
     Object.keys(defaults).forEach(function (k) {
       var dv = defaults[k];
-      if (target[k] === undefined || target[k] === null && dv !== null && typeof dv === 'object') {
-        if (target[k] === undefined) target[k] = (dv && typeof dv === 'object') ? JSON.parse(JSON.stringify(dv)) : dv;
-      } else if (dv && typeof dv === 'object' && !Array.isArray(dv) && target[k] && typeof target[k] === 'object' && !Array.isArray(target[k])) {
-        deepFill(target[k], dv);
+      var dvObj = dv && typeof dv === 'object' && !Array.isArray(dv);
+      var tvObj = target[k] && typeof target[k] === 'object' && !Array.isArray(target[k]);
+      if (dvObj) {
+        /* Save lama/rusak bisa berisi null atau tipe salah (mis. daily: null,
+           sect: "x") — ganti dengan default, jangan biarkan crash di UI/engine. */
+        if (!tvObj) target[k] = JSON.parse(JSON.stringify(dv));
+        else deepFill(target[k], dv);
+      } else if (Array.isArray(dv)) {
+        if (!Array.isArray(target[k])) target[k] = JSON.parse(JSON.stringify(dv));
+      } else if (target[k] === undefined) {
+        target[k] = dv;
       }
     });
     return target;
   }
   POE.migrate = function (state) {
-    if (!state || typeof state !== 'object') return POE.defaultState();
+    if (!state || typeof state !== 'object' || Array.isArray(state)) return POE.defaultState();
     var d = POE.defaultState();
     deepFill(state, d);
+    if (typeof state.name !== 'string' || !state.name.trim()) state.name = d.name;
+    state.name = state.name.trim().slice(0, 40);
     // Jaga angka tidak negatif / tidak NaN.
-    ['cb', 'qi', 'playSec', 'years', 'realmIdx', 'sub', 'storageLevel', 'formationLevel', 'permMult', 'offlineCapHours'].forEach(function (k) {
+    ['cb', 'qi', 'playSec', 'years', 'realmIdx', 'sub', 'storageLevel', 'formationLevel',
+     'permMult', 'offlineCapHours', 'hp', 'injuryUntil', 'createdAt', 'lastSeen'].forEach(function (k) {
       if (!isNum(state[k])) state[k] = d[k];
     });
     state.realmIdx = clamp(Math.floor(state.realmIdx), 0, Math.max(0, arr('REALMS').length - 1 || 15));
     state.sub = clamp(Math.floor(state.sub), 1, 10);
     state.cb = Math.max(0, state.cb); state.qi = Math.max(0, state.qi);
-    Object.keys(state.resources || {}).forEach(function (k) {
+    state.hp = Math.max(1, state.hp); state.injuryUntil = Math.max(0, state.injuryUntil);
+    state.storageLevel = Math.max(1, Math.floor(state.storageLevel));
+    state.formationLevel = Math.max(0, Math.floor(state.formationLevel));
+    Object.keys(state.resources).forEach(function (k) {
       if (!isNum(state.resources[k]) || state.resources[k] < 0) state.resources[k] = 0;
     });
-    Object.keys(state.inventory || {}).forEach(function (k) {
+    Object.keys(state.inventory).forEach(function (k) {
       if (!isNum(state.inventory[k]) || state.inventory[k] <= 0) delete state.inventory[k];
     });
-    if (!Array.isArray(state.buffs)) state.buffs = [];
-    if (!Array.isArray(state.apprentices)) state.apprentices = [];
-    if (!Array.isArray(state.beasts)) state.beasts = [];
-    if (!Array.isArray(state.log)) state.log = [];
+    Object.keys(d.attrs).forEach(function (k) {
+      if (!isNum(state.attrs[k])) state.attrs[k] = d.attrs[k];
+    });
+    // ID yang tidak dikenal lagi (save sangat lama / data berubah) -> default aman.
+    if (!byId('ROOTS', state.root.id)) state.root.id = d.root.id;
+    if (!byId('ROOT_QUALITIES', state.root.qualityId)) state.root.qualityId = d.root.qualityId;
+    if (!byId('ORIGINS', state.originId)) state.originId = d.originId;
+    if (!byId('TECHNIQUES', state.techniqueId)) state.techniqueId = d.techniqueId;
+    ['sect', 'clan'].forEach(function (k) {
+      var coll = k === 'sect' ? 'SECTS' : 'CLANS';
+      if (state[k].id && !byId(coll, state[k].id)) state[k].id = null;
+      state[k].rankIdx = isNum(state[k].rankIdx) ? clamp(Math.floor(state[k].rankIdx), 0, 20) : 0;
+      state[k].contrib = isNum(state[k].contrib) ? Math.max(0, state[k].contrib) : 0;
+      if (k === 'sect') state[k].rep = isNum(state[k].rep) ? Math.max(0, state[k].rep) : 0;
+    });
+    if (state.titleEquipped && !byId('TITLES', state.titleEquipped)) state.titleEquipped = null;
+    state.regionsUnlocked = state.regionsUnlocked.filter(function (id) { return !!byId('REGIONS', id); });
+    if (!state.regionsUnlocked.length) state.regionsUnlocked = d.regionsUnlocked.slice();
+    // Berkah Fajar: sanitasi agar klaim dari save lama tidak pernah crash.
+    state.daily.lastClaim = isNum(state.daily.lastClaim) ? Math.floor(state.daily.lastClaim) : null;
+    state.daily.loginStreak = isNum(state.daily.loginStreak)
+      ? clamp(Math.floor(state.daily.loginStreak), 0, 3650) : 0;
+    if (!state.daily.questDone || typeof state.daily.questDone !== 'object' || Array.isArray(state.daily.questDone)) {
+      state.daily.questDone = {};
+    }
+    if (typeof state.settings.sound !== 'boolean') state.settings.sound = true;
+    if (typeof state.settings.anim !== 'boolean') state.settings.anim = true;
+    ['buffs', 'apprentices', 'beasts'].forEach(function (k) {
+      state[k] = state[k].filter(function (x) { return x && typeof x === 'object'; });
+    });
+    state.beasts = state.beasts.filter(function (b) {
+      if (!b.beastId && byId('BEASTS', b.id)) b.beastId = b.id;
+      if (!byId('BEASTS', b.beastId)) return false;
+      b.level = isNum(b.level) ? Math.max(1, Math.floor(b.level)) : 1;
+      b.loyalty = isNum(b.loyalty) ? clamp(b.loyalty, 0, 100) : 50;
+      b.stage = isNum(b.stage) ? clamp(Math.floor(b.stage), 0, 2) : 0;
+      return true;
+    });
+    state.log = state.log.filter(function (l) { return l && typeof l.text === 'string'; });
     if (state.log.length > 80) state.log.length = 80;
     state.v = 1;
     return state;

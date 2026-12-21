@@ -114,6 +114,39 @@
     return '<div class="bar ' + (cls || '') + '"><div class="bar-fill" style="width:' + pct + '%"></div></div>';
   }
 
+  /* Berkah Fajar: hadiah login harian (engine POE.claimDailyLogin).
+     Hari dihitung sama persis dengan engine agar label & status tombol
+     tidak pernah beda dari keputusan klaim. */
+  function dailyInfo() {
+    var day = Math.floor(Date.now() / 86400000);
+    var claimed = state.daily.lastClaim >= day;
+    var streak = state.daily.loginStreak || 0;
+    var nextStreak = claimed ? Math.max(1, streak)
+      : (state.daily.lastClaim === day - 1 ? streak + 1 : 1);
+    var table = D.DAILY_LOGIN || [];
+    var entry = table.length ? table[(nextStreak - 1) % table.length] : null;
+    return { claimed: claimed, streak: streak, nextStreak: nextStreak,
+      cycleDay: table.length ? ((nextStreak - 1) % table.length) + 1 : 1,
+      reward: entry ? (entry.reward || entry) : {} };
+  }
+  function dailyPanel() {
+    var info = dailyInfo();
+    var dots = (D.DAILY_LOGIN || []).map(function (e, i) {
+      var cls = i + 1 < info.cycleDay || (info.claimed && i + 1 === info.cycleDay) ? 'done'
+        : (i + 1 === info.cycleDay ? 'now' : '');
+      return '<span class="daily-dot ' + cls + '" title="Hari ' + (i + 1) + '">' + (i + 1) + '</span>';
+    }).join('');
+    return '<section class="panel daily-panel"><div class="daily-head"><h2>Berkah Fajar</h2>' +
+      '<span class="badge">' + (info.streak > 0 ? 'Runtutan ' + info.streak + ' hari' : 'Hadiah login harian') + '</span></div>' +
+      '<p class="muted small">' + (info.claimed
+        ? 'Berkah hari ini sudah kamu terima. Kembali besok untuk melanjutkan runtutanmu.'
+        : 'Klaim hadiah hari ke-' + info.cycleDay + ': <strong>' + esc(rewardText(info.reward)) + '</strong>. ' +
+          'Masuk tiap hari berturut-turut untuk hadiah yang makin besar sampai hari ke-7.') + '</p>' +
+      '<div class="daily-dots" aria-hidden="true">' + dots + '</div>' +
+      '<div class="btn-row"><button class="btn btn-gold" data-act="daily-login"' + (info.claimed ? ' disabled' : '') + '>' +
+      (info.claimed ? 'Sudah Diklaim Hari Ini' : 'Klaim Berkah Hari ' + info.cycleDay) + '</button></div></section>';
+  }
+
   /* ---------------- HOME ---------------- */
   function pageHome() {
     var req = POE.realmReq(state);
@@ -144,7 +177,7 @@
       '<button class="btn" data-act="toggle-cult">' + (state.cultivating ? 'Berhenti Latihan' : 'Mulai Kultivasi') + '</button>' +
       '<button class="btn btn-gold" data-act="breakthrough" ' + (state.cb >= req ? '' : 'disabled') + '>Breakthrough</button>' +
       '<button class="btn btn-ghost" data-goto="explore">Jelajah Dunia</button></div>' +
-      '</div></section>' +
+      '</div></section>' + dailyPanel() +
       '<section class="grid">' +
       quickCard('Sekte', state.sect.id ? byId(D.SECTS, state.sect.id).name : 'Belum bergabung', 'sect', '200 sekte menanti') +
       quickCard('Klan', state.clan && state.clan.id ? byId(D.CLANS, state.clan.id).name : 'Belum bergabung', 'clan', '100 klan menanti') +
@@ -154,7 +187,7 @@
       '</section>' + planePanel() +
       (story ? '<section class="panel"><h2>' + esc(story.title) + '</h2><p>' + esc(story.text) + '</p></section>' : '') +
       '<section class="panel"><h2>Catatan Perjalanan</h2>' +
-      (state.log.slice(-8).reverse().map(function (l) { return '<div class="list-row"><span>' + esc(l.text) + '</span></div>'; }).join('') || '<p>Perjalanan baru dimulai.</p>') +
+      (state.log.slice(0, 8).map(function (l) { return '<div class="list-row"><span>' + esc(l.text) + '</span></div>'; }).join('') || '<p>Perjalanan baru dimulai.</p>') +
       '</section>';
   }
   function quickCard(title, main, gotoPage, sub) {
@@ -175,7 +208,7 @@
         '<span>' + (i === state.realmIdx ? 'Level ' + state.sub + '/10' : i < state.realmIdx ? 'Tercapai' : 'Terkunci') + '</span></div>';
     }).join('');
     var techs = D.TECHNIQUES.map(function (t) {
-      var owned = state.techniqueId === t.id || (state.techniquesOwned || []).includes(t.id);
+      var owned = state.techniqueId === t.id || (state.techniquesLearned || []).includes(t.id);
       var locked = state.realmIdx < t.reqRealmIdx;
       return '<div class="card"><h3>' + esc(t.name) + '</h3><p>' + esc(t.desc) + '</p>' +
         '<p>Pengganda kultivasi x' + t.cultMult + ' · Syarat ' + esc(D.REALMS[t.reqRealmIdx].name) + '</p>' +
@@ -708,7 +741,7 @@
     }).join('');
     var npcList = POE.World && POE.World.livingNpcs ? POE.World.livingNpcs(state) : D.NPCS;
     var npcs = npcList.map(function (n) {
-      return '<div class="list-row"><img class="npc-thumb" loading="lazy" alt="" src="assets/art/' + ({'npc-alkemis-tua-feng':'npc-alkemis-feng','npc-tetua-sekte-pedang':'npc-tetua-sekte','npc-ratu-bulan-darah':'npc-blood-queen','npc-kakek-tua-misterius':'npc-hermit'}[n.id] || n.id) + '.jpg" onerror="this.onerror=null;this.src=&quot;assets/art/npc-hermit.jpg&quot;"><span><strong>' + esc(n.name) + '</strong> · ' + esc(n.role) + (n.gen && n.gen > 1 ? ' <span class="badge">gen-' + n.gen + '</span>' : '') + '<br><small>' + esc(n.desc || n.background || '') + '</small></span>' +
+      return '<div class="list-row"><img class="npc-thumb" loading="lazy" alt="" src="assets/art/' + ({'npc-wang-weiye':'npc-pak-wiryo','npc-liu-suyin':'npc-healer','npc-lao-xuanji':'npc-hermit','npc-liang-shangren':'npc-pedagang-liang','npc-jian-wuji':'npc-tetua-sekte','npc-mei-yaolan':'npc-nenek-sari','npc-lie-shanhu':'origin-hunter','npc-feng-danqing':'npc-alkemis-feng','npc-tie-huoyan':'npc-pandai-besi-bara','npc-tian-menjiang':'heaven-general','npc-xue-yuehou':'npc-demon-queen','npc-lian-seng':'npc-biksu-teratai','npc-xing-yunzi':'npc-peramal-bintang','npc-ma-xingyun':'npc-merchant2','npc-zhen-fashi':'facility-formation','npc-shou-yelan':'beast-train2','npc-yun-xiaoxian':'heaven-fairy','npc-shu-wenlan':'icon-book','npc-cha-guilan':'talk-tea','npc-qi-tianyou':'npc-wandering-swordsman','npc-alkemis-tua-feng':'npc-alkemis-feng','npc-tetua-sekte-pedang':'npc-tetua-sekte','npc-ratu-bulan-darah':'npc-blood-queen','npc-kakek-tua-misterius':'npc-hermit'}[n.id] || 'npc-hermit') + '.jpg" onerror="this.onerror=null;this.src=&quot;assets/art/npc-hermit.jpg&quot;"><span><strong>' + esc(n.name) + '</strong> · ' + esc(n.role) + (n.gen && n.gen > 1 ? ' <span class="badge">gen-' + n.gen + '</span>' : '') + '<br><small>' + esc(n.desc || n.background || '') + '</small></span>' +
         '<button class="btn btn-small btn-ghost" data-act="npc" data-id="' + n.id + '">Sapa</button></div>';
     }).join('');
     return '<section class="panel"><h1 class="page-title">Companion</h1><p>Berbicara, beri hadiah kesukaan, dan buka cerita mereka sampai Soulbound.</p>' +
@@ -783,9 +816,8 @@
       return '<div class="list-row"><span><strong>' + esc(a.name) + '</strong><br><small>' + esc(a.desc) + '</small></span>' +
         '<span class="badge' + (got ? '' : ' muted') + '">' + (got ? 'Terbuka' : 'Terkunci') + '</span></div>';
     }).join('');
-    var loginDay = ((state.daily.streak || 0) % D.DAILY_LOGIN.length) + 1;
-    return '<section class="panel"><h1 class="page-title">Quest & Cerita</h1>' +
-      '<div class="btn-row"><button class="btn btn-gold" data-act="daily-login">Klaim Hadiah Login Hari ' + loginDay + '</button></div>' +
+    return '<section class="panel"><h1 class="page-title">Quest & Cerita</h1></section>' + dailyPanel() +
+      '<section class="panel">' +
       '<h2>Cerita Utama</h2>' + story + '</section>' +
       '<section class="panel"><h2>Quest (' + D.QUESTS.length + ')</h2>' + D.QUESTS.map(questRow).join('') + '</section>' +
       '<section class="panel"><h2>Pencapaian (' + Object.keys(state.achievements).length + '/' + D.ACHIEVEMENTS.length + ')</h2>' + ach + '</section>';
@@ -975,7 +1007,7 @@
       '<div class="origin-grid">' + list + '</div></section>' +
       '<section class="panel"><h2>' + esc(cur ? cur.name : '') + '</h2><p class="muted">' + esc(cur ? cur.role + ' · sifat ' + cur.personality : '') + '</p>' +
       '<div id="chat-log">' + (msgs || '<p class="muted">Belum ada perbincangan. Sapa dia dulu, misalnya: Halo, apa kabar?</p>') + '</div>' +
-      '<div class="btn-row" style="align-items:stretch"><input id="chat-input" type="text" maxlength="300" placeholder="Ketik pesanmu untuk ' + esc(cur ? cur.name : '') + '…" style="flex:1;min-width:180px">' +
+      '<div class="btn-row" style="align-items:stretch"><input id="chat-input" type="text" aria-label="Pesan perbincangan" maxlength="300" placeholder="Ketik pesanmu untuk ' + esc(cur ? cur.name : '') + '…" style="flex:1;min-width:180px">' +
       '<button class="btn btn-gold" data-act="chat-send">Kirim</button></div></section>';
   }
   function sendChat() {
@@ -1002,12 +1034,24 @@
     blacksmith: [pageBlacksmith, 'forge'], explore: [pageExplore, 'region'], companion: [pageCompanion, null],
     beast: [pageBeast, 'beast'], market: [pageMarket, 'market'], quest: [pageQuest, null], gossip: [pageGossip, null], chat: [pageChat, null], topup: [pageTopup, 'heaven']
   };
+  var lastNavPage = null;
   function render() {
     if (!state) return;
     header();
     document.querySelectorAll('#nav [data-page]').forEach(function (b) {
-      b.classList.toggle('active', b.dataset.page === page);
+      var on = b.dataset.page === page;
+      b.classList.toggle('active', on);
+      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
+    /* Nav bawah HP bisa digeser: pastikan menu aktif selalu terlihat,
+       terutama saat pindah lewat hotspot/shortcut ke menu jauh (Top Up dll). */
+    if (page !== lastNavPage) {
+      lastNavPage = page;
+      var activeBtn = document.querySelector('#nav [data-page].active');
+      if (activeBtn && activeBtn.scrollIntoView) {
+        activeBtn.scrollIntoView({ block: 'nearest', inline: 'center' });
+      }
+    }
     document.body.dataset.page = page;
     var entry = PAGES[page] || PAGES.home;
     $('#app').innerHTML = entry[0]();
@@ -1367,7 +1411,7 @@
           if (battle.won && wasBoss) recordDeed(battle.enemy.tier === 'worldBoss' ? 'worldBoss' : 'bossKill',
             'mengalahkan ' + enemyName);
           if (battle.won) maybeGenesis('explore');
-          toast(battle.won ? 'Menang! Rampasan masuk tas.' : 'Kalah, tapi jalan Dao belum berakhir.', battle.won ? 'good' : 'bad');
+          toast(battle.fled ? 'Berhasil kabur. Jalan Dao berlanjut.' : battle.won ? 'Menang! Rampasan masuk tas.' : 'Kalah, tapi jalan Dao belum berakhir.', battle.won ? 'good' : 'bad');
           if (POE.Audio) POE.Audio.play(battle.won ? 'combatWin' : 'tribulation');
           battle = null;
         }
@@ -1444,18 +1488,18 @@
       case 'export-save': {
         var code = POE.exportSave(state);
         modal('<h2>Export Save</h2><p>Salin kode ini dan simpan baik-baik.</p>' +
-          '<textarea id="save-code" rows="6" style="width:100%">' + esc(code) + '</textarea>');
+          '<textarea id="save-code" rows="6" style="width:100%" aria-label="Kode save">' + esc(code) + '</textarea>');
         break;
       }
       case 'import-save':
-        modal('<h2>Import Save</h2><textarea id="save-code" rows="6" style="width:100%" placeholder="Tempel kode save"></textarea>' +
+        modal('<h2>Import Save</h2><textarea id="save-code" rows="6" style="width:100%" aria-label="Kode save" placeholder="Tempel kode save"></textarea>' +
           '<div class="btn-row"><button class="btn btn-gold" data-act="import-do">Import</button></div>');
         break;
       case 'import-do': {
-        var imported = POE.importSave($('#save-code').value.trim());
-        if (imported) {
-          state = imported; afterLoad(); closeModal(); toast('Save berhasil diimpor.', 'good'); render();
-        } else toast('Kode save tidak valid.', 'bad');
+        try {
+          var imported = POE.importSave($('#save-code').value.trim());
+          state = imported; afterLoad(); closeModal(); toast('Save berhasil diimpor.', 'good'); render(); POE.save(state);
+        } catch (e) { toast('Kode save tidak valid.', 'bad'); }
         break;
       }
       case 'gossip-refresh': POE.Social.ensure(state); POE.Social.refreshGossip(state, 5); POE.save(state); render(); toast('Kabar terbaru dari kedai teh sudah masuk.', 'good'); break;
@@ -1605,7 +1649,11 @@
     function loadFate() {
       try {
         var f = JSON.parse(localStorage.getItem(FATE_KEY) || 'null');
-        if (f && f.background && f.background.name && typeof f.rerollsLeft === 'number') return f;
+        var bg = f && f.background;
+        var parentOk = function (par) { return !par || (typeof par.name === 'string' && par.power && typeof par.power.realm === 'string'); };
+        if (bg && typeof bg.name === 'string' && typeof bg.desc === 'string' && typeof bg.origin === 'string' &&
+            typeof f.rerollsLeft === 'number' && parentOk(bg.father) && parentOk(bg.mother) &&
+            f.rolled && byId(D.ROOTS, f.rolled.id || f.rolled.rootId) && byId(D.ROOT_QUALITIES, f.rolled.qualityId)) return f;
       } catch (e) {}
       return null;
     }
@@ -1682,7 +1730,13 @@
         onAction(actEl.dataset.act, actEl.dataset.id, actEl);
       }
     });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && e.target.id === 'chat-input') { e.preventDefault(); sendChat(); } });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && e.target && e.target.id === 'chat-input') { e.preventDefault(); sendChat(); }
+      if (e.key === 'Escape' && $('#modal').classList.contains('open')) closeModal();
+    });
+    /* Simpan saat tab disembunyikan/ditutup (HP) — localStorage sinkron di POE.save. */
+    document.addEventListener('visibilitychange', function () { if (document.hidden && state) POE.save(state); });
+    window.addEventListener('pagehide', function () { if (state) POE.save(state); });
     document.addEventListener('change', function (e) {
       var job = e.target.closest('[data-job-for]');
       if (job) act(POE.assignApprentice(state, job.dataset.jobFor, job.value));
