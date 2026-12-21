@@ -154,4 +154,18 @@ window.CORINTH_GAMES = [
     link: "https://corinthinteractive.my.id/pelabuhan/",
     linkKedua: null
   },
+  {
+    id: "liga-nusantara",
+    nama: "LIGA NUSANTARA: Football Manager",
+    genre: "Football Manager Simulation",
+    status: "live",
+    halaman: "liga-nusantara.html",
+    gambar: "assets/keyart-liga-nusantara.jpg", lebar: 1200, tinggi: 630,
+    alt: "Key art LIGA NUSANTARA — football pitch and ball at centre",
+    ringkas: "A weighty football manager sim: 16 fictional Nusantara clubs, 288 aging players, transfers and AI bids, tactics, academy, finances, board confidence, and the Nusantara Cup season after season.",
+    fitur: ["16 clubs · 30 weeks", "Transfers · academy · injuries", "Tactics · board · finances", "ID/EN · offline-first"],
+    platform: "Browser · Android & PC · Indonesian & English",
+    link: "https://corinthinteractive.my.id/liga-nusantara/",
+    linkKedua: null
+  },
 ];

@@ -3,6 +3,13 @@ window.CORINTH_NEWS = [
   {
     tanggal: "2026-12-21",
     kategori: "Game Release",
+    judul: "LIGA NUSANTARA: Football Manager officially released",
+    ringkas: "A weighty football manager simulation from Corinth Interactive is now live — 16 fictional Nusantara clubs, 288 aging players, transfers and AI bids, tactics and training, academy, finances and board confidence, the Nusantara Cup, season after season. Creator: Khalid Talal Muhammad Zain Al-Ghunaim. Indonesian & English, offline-first.",
+    tautan: "liga-nusantara.html"
+  },
+  {
+    tanggal: "2026-12-21",
+    kategori: "Game Release",
     judul: "PELABUHAN: Syahbandar Nusantara officially released",
     ringkas: "Indonesian port tycoon simulation from Corinth Interactive, free in your browser — start with one pinisi in Tanjung Priok, sail 12 Nusantara ports, read living cargo markets, lead crew who remember, age, and retire, weather storms, fulfil contracts, manage loans, and build your docks into a Grand Harbourmaster empire. Creator, director, designer, and producer: Khalid Talal Muhammad Zain Al-Ghunaim. Indonesian & English, phone and desktop, offline-capable.",
     tautan: "pelabuhan.html"

@@ -246,4 +246,16 @@
   </url>
   <url><loc>https://corinthinteractive.my.id/pelabuhan/</loc><lastmod>2026-12-21</lastmod>
   </url>
+  <url><loc>https://corinthinteractive.my.id/liga-nusantara.html</loc><lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="id" href="https://corinthinteractive.my.id/liga-nusantara.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://corinthinteractive.my.id/en/liga-nusantara.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://corinthinteractive.my.id/liga-nusantara.html"/>
+  </url>
+  <url><loc>https://corinthinteractive.my.id/en/liga-nusantara.html</loc><lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="id" href="https://corinthinteractive.my.id/liga-nusantara.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://corinthinteractive.my.id/en/liga-nusantara.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://corinthinteractive.my.id/liga-nusantara.html"/>
+  </url>
+  <url><loc>https://corinthinteractive.my.id/liga-nusantara/</loc><lastmod>2026-12-21</lastmod>
+  </url>
 </urlset>

@@ -11,6 +11,13 @@ window.CORINTH_NEWS = [
   {
     tanggal: "2026-12-21",
     kategori: "Rilis Game",
+    judul: "LIGA NUSANTARA: Manajer Sepak Bola resmi dirilis",
+    ringkas: "Simulasi manajer sepak bola berbobot dari Corinth Interactive kini live — 16 klub fiktif Nusantara, 288 pemain yang menua dan cedera, transfer dan tawaran AI, taktik dan latihan, akademi, keuangan dan board, Piala Nusantara, musim demi musim. Kreator: Khalid Talal Muhammad Zain Al-Ghunaim. Bahasa Indonesia & English, offline-first.",
+    tautan: "liga-nusantara.html"
+  },
+  {
+    tanggal: "2026-12-21",
+    kategori: "Rilis Game",
     judul: "PELABUHAN: Syahbandar Nusantara resmi dirilis",
     ringkas: "Simulasi tycoon pelabuhan Indonesia dari Corinth Interactive kini dapat dimainkan gratis di browser — mulai dengan satu pinisi di Tanjung Priok, layari 12 pelabuhan Nusantara, baca pasar kargo yang hidup, pimpin awak yang beringatan, menua, dan pensiun, hadapi badai, penuhi kontrak, kelola pinjaman, dan bangun dermaga sampai menjadi Syahbandar Agung. Kreator, sutradara, desainer, dan produser: Khalid Talal Muhammad Zain Al-Ghunaim. Bahasa Indonesia & English, nyaman di HP maupun desktop, bisa offline.",
     tautan: "pelabuhan.html"

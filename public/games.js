@@ -167,4 +167,18 @@ window.CORINTH_GAMES = [
     link: "https://corinthinteractive.my.id/pelabuhan/",
     linkKedua: null
   },
+  {
+    id: "liga-nusantara",
+    nama: "LIGA NUSANTARA: Manajer Sepak Bola",
+    genre: "Simulasi Manajer Sepak Bola",
+    status: "live",
+    halaman: "liga-nusantara.html",
+    gambar: "assets/keyart-liga-nusantara.jpg", lebar: 1200, tinggi: 630,
+    alt: "Key art LIGA NUSANTARA — lapangan sepak bola dan bola di tengah",
+    ringkas: "Manajer sepak bola berbobot: 16 klub fiktif Nusantara, 288 pemain yang menua, transfer dan tawaran AI, taktik, akademi, keuangan, board, dan Piala Nusantara musim demi musim.",
+    fitur: ["16 klub · 30 pekan", "Transfer · akademi · cedera", "Taktik · board · keuangan", "ID/EN · offline-first"],
+    platform: "Browser · Android & PC · Bahasa Indonesia & English",
+    link: "https://corinthinteractive.my.id/liga-nusantara/",
+    linkKedua: null
+  },
 ];
