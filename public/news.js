@@ -11,37 +11,26 @@ window.CORINTH_NEWS = [
   {
     tanggal: "2026-12-21",
     kategori: "Rilis Game",
-    judul: "Permata Rempah: Tukar Tiga resmi dirilis — game ke-17 Corinth Interactive",
     ringkas: "Game match-3 rempah Nusantara: tukar tiga pala, cengkih, lada, dan kopi dalam 18 level dari Banda sampai Gayo. Game web gratis Corinth Interactive oleh Khalid Talal Muhammad Zain Al-Ghunaim.",
-    tautan: "permata-rempah.html"
   },
   {
     tanggal: "2026-12-21",
     kategori: "Rilis Game",
-    judul: "Aliran Sawah: Irigasi Nusantara resmi dirilis — game ke-16 Corinth Interactive",
     ringkas: "Game puzzle rotasi saluran air dari Corinth Interactive kini dapat dimainkan gratis di browser. Putar pipa bambu agar air mata air mengalir ke petak sawah terasering dalam 18 level Nusantara, kumpulkan 54 bintang, baca galeri fakta subak, dan selesaikan Tantangan Harian. Karya Khalid Talal Muhammad Zain Al-Ghunaim, nyaman di HP maupun desktop, Bahasa Indonesia dan English, bisa offline.",
-    tautan: "aliran-sawah.html"
   },
   {
     tanggal: "2026-12-21",
     kategori: "Rilis Game",
-    judul: "Warung Kilat: Dapur Nusantara resmi dirilis — game ke-15 Corinth Interactive",
     ringkas: "Game masak time-management dari Corinth Interactive kini dapat dimainkan gratis di browser. Layani pelanggan warung, masak rendang, sate, nasi goreng, dan hidangan Nusantara lain sesuai resep dalam 12 level kota kuliner, kumpulkan 36 bintang, buka galeri resep, dan selesaikan Tantangan Harian. Karya Khalid Talal Muhammad Zain Al-Ghunaim, nyaman di HP maupun desktop, Bahasa Indonesia dan English, bisa offline.",
-    tautan: "warung-kilat.html"
   },
   {
     tanggal: "2026-12-21",
     kategori: "Rilis Game",
-    judul: "Batik Warna: Motif Nusantara resmi dirilis — game ke-14 Corinth Interactive",
     ringkas: "Puzzle match-3 batik dari Corinth Interactive kini dapat dimainkan gratis di browser. Susun motif Mega Mendung, Kawung, Parang, dan Truntum dalam 12 level dari kota-kota batik Nusantara, ciptakan Canting peledak dan Mega Mendung, kumpulkan 36 bintang, dan selesaikan Tantangan Harian. Karya Khalid Talal Muhammad Zain Al-Ghunaim, nyaman di HP maupun desktop, Bahasa Indonesia dan English, bisa offline.",
-    tautan: "batik-warna.html"
   },
   {
     tanggal: "2026-12-21",
     kategori: "Rilis Game",
-    judul: "Benteng Rempah dan GEMA GAMELAN: Ritme Nusantara resmi dirilis",
-    ringkas: "Dua game browser baru dari Corinth Interactive kini dapat dimainkan gratis tanpa unduh. Benteng Rempah adalah tower defense di pesisir Nusantara — bangun menara meriam, panah api, es, dan petir untuk menahan 20 gelombang perompak yang mengincar gudang rempah, lalu lanjutkan ke mode tanpa akhir. GEMA GAMELAN: Ritme Nusantara adalah game ritme musik gamelan — ketuk nada yang jatuh tepat pada garis gong di 9 level dari Prambanan sampai Borobudur dan kejar bintang, combo, serta skor tertinggi. Keduanya karya Khalid Talal Muhammad Zain Al-Ghunaim dan nyaman dimainkan di HP maupun desktop.",
-    tautan: "benteng-rempah.html"
   },
   {
     tanggal: "2026-12-18",
