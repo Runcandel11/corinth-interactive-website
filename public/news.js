@@ -11,26 +11,9 @@ window.CORINTH_NEWS = [
   {
     tanggal: "2026-12-21",
     kategori: "Rilis Game",
-    ringkas: "Game match-3 rempah Nusantara: tukar tiga pala, cengkih, lada, dan kopi dalam 18 level dari Banda sampai Gayo. Game web gratis Corinth Interactive oleh Khalid Talal Muhammad Zain Al-Ghunaim.",
-  },
-  {
-    tanggal: "2026-12-21",
-    kategori: "Rilis Game",
-    ringkas: "Game puzzle rotasi saluran air dari Corinth Interactive kini dapat dimainkan gratis di browser. Putar pipa bambu agar air mata air mengalir ke petak sawah terasering dalam 18 level Nusantara, kumpulkan 54 bintang, baca galeri fakta subak, dan selesaikan Tantangan Harian. Karya Khalid Talal Muhammad Zain Al-Ghunaim, nyaman di HP maupun desktop, Bahasa Indonesia dan English, bisa offline.",
-  },
-  {
-    tanggal: "2026-12-21",
-    kategori: "Rilis Game",
-    ringkas: "Game masak time-management dari Corinth Interactive kini dapat dimainkan gratis di browser. Layani pelanggan warung, masak rendang, sate, nasi goreng, dan hidangan Nusantara lain sesuai resep dalam 12 level kota kuliner, kumpulkan 36 bintang, buka galeri resep, dan selesaikan Tantangan Harian. Karya Khalid Talal Muhammad Zain Al-Ghunaim, nyaman di HP maupun desktop, Bahasa Indonesia dan English, bisa offline.",
-  },
-  {
-    tanggal: "2026-12-21",
-    kategori: "Rilis Game",
-    ringkas: "Puzzle match-3 batik dari Corinth Interactive kini dapat dimainkan gratis di browser. Susun motif Mega Mendung, Kawung, Parang, dan Truntum dalam 12 level dari kota-kota batik Nusantara, ciptakan Canting peledak dan Mega Mendung, kumpulkan 36 bintang, dan selesaikan Tantangan Harian. Karya Khalid Talal Muhammad Zain Al-Ghunaim, nyaman di HP maupun desktop, Bahasa Indonesia dan English, bisa offline.",
-  },
-  {
-    tanggal: "2026-12-21",
-    kategori: "Rilis Game",
+    judul: "TRAYEK: Juragan Angkot Nusantara resmi dirilis",
+    ringkas: "Simulasi tycoon angkot Indonesia dari Corinth Interactive kini dapat dimainkan gratis di browser — mulai sebagai sopir satu angkot bekas kredit di Kota Arunika, kelola 15 distrik dan 14 trayek, pimpin sopir & kernet yang hidup, beringatan, menua, dan pensiun, atur setoran versus gaji, BBM, cicilan, dan perang tarif melawan kompetitor, sampai menjadi Juragan Legendaris dengan 60 armada. Kreator, sutradara, desainer, dan produser: Khalid Talal Muhammad Zain Al-Ghunaim. Bahasa Indonesia & English, nyaman di HP maupun desktop, bisa offline.",
+    tautan: "trayek.html"
   },
   {
     tanggal: "2026-12-18",

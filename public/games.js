@@ -139,9 +139,18 @@ window.CORINTH_GAMES = [
     link: "https://corinthinteractive.my.id/the-founder/",
     linkKedua: null
     },
-  
-  
-  
-  
-    ,  ,  ,
+  {
+    id: "trayek",
+    nama: "TRAYEK: Juragan Angkot Nusantara",
+    genre: "Simulasi Tycoon Angkot",
+    status: "live",
+    halaman: "trayek.html",
+    gambar: "assets/keyart-trayek.jpg", lebar: 1200, tinggi: 630,
+    alt: "Key art TRAYEK: Juragan Angkot Nusantara — angkot oranye trayek 01 Terminal–Kampus di Kota Arunika",
+    ringkas: "Tycoon angkot Indonesia: dari satu angkot bekas kredit menjadi Juragan Legendaris. 15 distrik, 14 trayek, sopir & kernet yang hidup beringatan, setoran vs gaji, BBM, macet, hujan, dan kompetitor.",
+    fitur: ["15 distrik · 14 trayek", "Sopir beringatan & menua", "Setoran vs gaji · cicilan · BBM", "ID/EN · offline-first"],
+    platform: "Browser · Android & PC · Bahasa Indonesia & English",
+    link: "https://corinthinteractive.my.id/trayek/",
+    linkKedua: null
+  },
 ];

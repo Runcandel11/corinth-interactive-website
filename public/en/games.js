@@ -126,9 +126,18 @@ window.CORINTH_GAMES = [
     link: "https://corinthinteractive.my.id/the-founder/",
     linkKedua: null
     },
-  
-  
-  
-  
-    ,  ,  ,
+  {
+    id: "trayek",
+    nama: "TRAYEK: Juragan Angkot Nusantara",
+    genre: "Minibus Tycoon Simulation",
+    status: "live",
+    halaman: "trayek.html",
+    gambar: "assets/keyart-trayek.jpg", lebar: 1200, tinggi: 630,
+    alt: "Key art TRAYEK: Juragan Angkot Nusantara — orange route 01 Terminal–Campus minibus in Arunika City",
+    ringkas: "Indonesian minibus tycoon: from one used minibus on credit to Legendary Boss. 15 districts, 14 routes, drivers and conductors who live, remember, and age, setoran vs wages, fuel, traffic, rain, and competitors.",
+    fitur: ["15 districts · 14 routes", "Drivers with memory & aging", "Setoran vs wages · installments · fuel", "ID/EN · offline-first"],
+    platform: "Browser · Android & PC · Indonesian & English",
+    link: "https://corinthinteractive.my.id/trayek/",
+    linkKedua: null
+  },
 ];
