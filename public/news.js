@@ -11,6 +11,13 @@ window.CORINTH_NEWS = [
   {
     tanggal: "2026-12-21",
     kategori: "Rilis Game",
+    judul: "PELABUHAN: Syahbandar Nusantara resmi dirilis",
+    ringkas: "Simulasi tycoon pelabuhan Indonesia dari Corinth Interactive kini dapat dimainkan gratis di browser — mulai dengan satu pinisi di Tanjung Priok, layari 12 pelabuhan Nusantara, baca pasar kargo yang hidup, pimpin awak yang beringatan, menua, dan pensiun, hadapi badai, penuhi kontrak, kelola pinjaman, dan bangun dermaga sampai menjadi Syahbandar Agung. Kreator, sutradara, desainer, dan produser: Khalid Talal Muhammad Zain Al-Ghunaim. Bahasa Indonesia & English, nyaman di HP maupun desktop, bisa offline.",
+    tautan: "pelabuhan.html"
+  },
+  {
+    tanggal: "2026-12-21",
+    kategori: "Rilis Game",
     judul: "TRAYEK: Juragan Angkot Nusantara resmi dirilis",
     ringkas: "Simulasi tycoon angkot Indonesia dari Corinth Interactive kini dapat dimainkan gratis di browser — mulai sebagai sopir satu angkot bekas kredit di Kota Arunika, kelola 15 distrik dan 14 trayek, pimpin sopir & kernet yang hidup, beringatan, menua, dan pensiun, atur setoran versus gaji, BBM, cicilan, dan perang tarif melawan kompetitor, sampai menjadi Juragan Legendaris dengan 60 armada. Kreator, sutradara, desainer, dan produser: Khalid Talal Muhammad Zain Al-Ghunaim. Bahasa Indonesia & English, nyaman di HP maupun desktop, bisa offline.",
     tautan: "trayek.html"

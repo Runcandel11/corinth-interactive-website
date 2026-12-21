@@ -140,4 +140,18 @@ window.CORINTH_GAMES = [
     link: "https://corinthinteractive.my.id/trayek/",
     linkKedua: null
   },
+  {
+    id: "pelabuhan",
+    nama: "PELABUHAN: Syahbandar Nusantara",
+    genre: "Port Tycoon Simulation",
+    status: "live",
+    halaman: "pelabuhan.html",
+    gambar: "assets/keyart-pelabuhan.jpg", lebar: 1200, tinggi: 630,
+    alt: "Key art PELABUHAN: Syahbandar Nusantara — pinisi schooner sailing between islands",
+    ringkas: "Indonesian port tycoon: from one pinisi schooner to Grand Harbourmaster. 12 ports, living cargo markets, crew who remember and age, storms, contracts, loans, and dock upgrades.",
+    fitur: ["12 ports · 10 commodities", "Crew with memory & aging", "Storms · contracts · loans", "ID/EN · offline-first"],
+    platform: "Browser · Android & PC · Indonesian & English",
+    link: "https://corinthinteractive.my.id/pelabuhan/",
+    linkKedua: null
+  },
 ];

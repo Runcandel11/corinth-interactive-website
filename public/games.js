@@ -153,4 +153,18 @@ window.CORINTH_GAMES = [
     link: "https://corinthinteractive.my.id/trayek/",
     linkKedua: null
   },
+  {
+    id: "pelabuhan",
+    nama: "PELABUHAN: Syahbandar Nusantara",
+    genre: "Simulasi Tycoon Pelabuhan",
+    status: "live",
+    halaman: "pelabuhan.html",
+    gambar: "assets/keyart-pelabuhan.jpg", lebar: 1200, tinggi: 630,
+    alt: "Key art PELABUHAN: Syahbandar Nusantara — kapal pinisi berlayar antarpulau",
+    ringkas: "Tycoon pelabuhan Indonesia: dari satu pinisi menjadi Syahbandar Agung. 12 pelabuhan, pasar kargo yang hidup, awak beringatan dan menua, badai, kontrak, pinjaman, dan upgrade dermaga.",
+    fitur: ["12 pelabuhan · 10 komoditas", "Awak beringatan & menua", "Badai · kontrak · pinjaman", "ID/EN · offline-first"],
+    platform: "Browser · Android & PC · Bahasa Indonesia & English",
+    link: "https://corinthinteractive.my.id/pelabuhan/",
+    linkKedua: null
+  },
 ];

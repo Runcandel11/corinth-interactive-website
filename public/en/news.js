@@ -3,6 +3,13 @@ window.CORINTH_NEWS = [
   {
     tanggal: "2026-12-21",
     kategori: "Game Release",
+    judul: "PELABUHAN: Syahbandar Nusantara officially released",
+    ringkas: "Indonesian port tycoon simulation from Corinth Interactive, free in your browser — start with one pinisi in Tanjung Priok, sail 12 Nusantara ports, read living cargo markets, lead crew who remember, age, and retire, weather storms, fulfil contracts, manage loans, and build your docks into a Grand Harbourmaster empire. Creator, director, designer, and producer: Khalid Talal Muhammad Zain Al-Ghunaim. Indonesian & English, phone and desktop, offline-capable.",
+    tautan: "pelabuhan.html"
+  },
+  {
+    tanggal: "2026-12-21",
+    kategori: "Game Release",
     judul: "TRAYEK: Juragan Angkot Nusantara resmi dirilis",
     ringkas: "An Indonesian minibus tycoon simulation from Corinth Interactive is now free to play in your browser — start as the driver of one used minibus on credit in Arunika City, run 15 districts and 14 routes, lead drivers and conductors who live, remember, age, and retire, balance setoran versus wages, fuel, installments, and fare wars against competitors, all the way to Legendary Boss with 60 vehicles. Creator, director, designer, and producer: Khalid Talal Muhammad Zain Al-Ghunaim. Indonesian & English, great on mobile and desktop, playable offline.",
     tautan: "trayek.html"
