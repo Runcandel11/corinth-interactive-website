@@ -270,4 +270,16 @@
   </url>
   <url><loc>https://corinthinteractive.my.id/rumah-sakit/</loc><lastmod>2026-12-21</lastmod>
   </url>
+  <url><loc>https://corinthinteractive.my.id/kota-nusantara.html</loc><lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="id" href="https://corinthinteractive.my.id/kota-nusantara.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://corinthinteractive.my.id/en/kota-nusantara.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://corinthinteractive.my.id/kota-nusantara.html"/>
+  </url>
+  <url><loc>https://corinthinteractive.my.id/en/kota-nusantara.html</loc><lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="id" href="https://corinthinteractive.my.id/kota-nusantara.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://corinthinteractive.my.id/en/kota-nusantara.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://corinthinteractive.my.id/kota-nusantara.html"/>
+  </url>
+  <url><loc>https://corinthinteractive.my.id/kota-nusantara/</loc><lastmod>2026-12-21</lastmod>
+  </url>
 </urlset>

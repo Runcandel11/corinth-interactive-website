@@ -11,6 +11,13 @@ window.CORINTH_NEWS = [
   {
     tanggal: "2026-12-21",
     kategori: "Rilis Game",
+    judul: "KOTA NUSANTARA: Wali Kota resmi dirilis",
+    ringkas: "Simulasi wali kota berbobot dari Corinth Interactive kini live — 12 distrik, pajak dan anggaran, 5 layanan publik, 20 proyek infrastruktur, populasi dan pengangguran, utang dan peringkat kredit, peristiwa berpilihan, dan pemilu tiap 4 tahun. Kreator: Khalid Talal Muhammad Zain Al-Ghunaim. Bahasa Indonesia & English, offline-first.",
+    tautan: "kota-nusantara.html"
+  },
+  {
+    tanggal: "2026-12-21",
+    kategori: "Rilis Game",
     judul: "RUMAH SAKIT NUSANTARA: Direktur resmi dirilis",
     ringkas: "Simulasi manajemen rumah sakit berbobot dari Corinth Interactive kini live — 12 kota kampanye, 8 departemen dari IGD sampai ICU, dokter dan perawat, antrean pasien dan triase, wabah, riset medis, tarif, lembur, dan keuangan. Kreator: Khalid Talal Muhammad Zain Al-Ghunaim. Bahasa Indonesia & English, offline-first.",
     tautan: "rumah-sakit.html"

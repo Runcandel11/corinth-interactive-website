@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KOTA NUSANTARA — Simulasi Wali Kota | Corinth Interactive</title>
+<meta name="description" content="KOTA NUSANTARA: simulasi wali kota berbobot dari Corinth Interactive. Kelola 12 distrik, pajak, layanan publik, proyek infrastruktur, utang, peristiwa, dan pemilu tiap 4 tahun. Game karya Khalid Talal Muhammad Zain Al-Ghunaim.">
+<meta name="author" content="Khalid Talal Muhammad Zain Al-Ghunaim">
+<meta name="keywords" content="Kota Nusantara, simulasi wali kota, city builder, game strategi, Corinth Interactive, Khalid Talal Muhammad Zain Al-Ghunaim">
+<link rel="canonical" href="https://corinthinteractive.my.id/kota-nusantara/">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Corinth Interactive">
+<meta property="og:title" content="KOTA NUSANTARA — Simulasi Wali Kota">
+<meta property="og:description" content="12 distrik. Satu kursi wali kota. Pajak, layanan, utang, dan pemilu tiap 4 tahun — kota ini hidup atau tenggelam di tanganmu. Karya Khalid Talal Muhammad Zain Al-Ghunaim, Corinth Interactive.">
+<meta property="og:url" content="https://corinthinteractive.my.id/kota-nusantara/">
+<meta property="og:image" content="https://corinthinteractive.my.id/kota-nusantara/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="KOTA NUSANTARA — Simulasi Wali Kota">
+<meta name="twitter:description" content="Kelola 12 distrik, menangkan pemilu, jangan bangkrut. Karya Khalid Talal Muhammad Zain Al-Ghunaim — Corinth Interactive.">
+<meta name="twitter:image" content="https://corinthinteractive.my.id/kota-nusantara/og.jpg">
+<meta name="theme-color" content="#0b2e35">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"VideoGame","name":"KOTA NUSANTARA","alternateName":"Kota Nusantara — Simulasi Wali Kota","url":"https://corinthinteractive.my.id/kota-nusantara/","image":"https://corinthinteractive.my.id/kota-nusantara/og.jpg","description":"Simulasi wali kota: kelola 12 distrik, anggaran dan pajak, lima layanan publik, proyek infrastruktur, utang dan bunga, peristiwa acak, serta pemilu tiap empat tahun.","genre":["Simulation","Strategy","City Builder"],"gamePlatform":["Web Browser","Android","iOS"],"applicationCategory":"Game","operatingSystem":"Any","inLanguage":["id","en"],"author":{"@type":"Person","name":"Khalid Talal Muhammad Zain Al-Ghunaim"},"creator":{"@type":"Person","name":"Khalid Talal Muhammad Zain Al-Ghunaim"},"publisher":{"@type":"Organization","name":"Corinth Interactive","url":"https://corinthinteractive.my.id/","email":"corinthinteractive@gmail.com"},"offers":{"@type":"Offer","price":"0","priceCurrency":"IDR"}},
+{"@type":"Person","name":"Khalid Talal Muhammad Zain Al-Ghunaim","jobTitle":"Founder & CEO, Corinth Interactive","worksFor":{"@type":"Organization","name":"Corinth Interactive","url":"https://corinthinteractive.my.id/"}},
+{"@type":"Organization","name":"Corinth Interactive","url":"https://corinthinteractive.my.id/","email":"corinthinteractive@gmail.com","founder":{"@type":"Person","name":"Khalid Talal Muhammad Zain Al-Ghunaim"}}
+]}
+</script>
+<style>
+:root{
+  --bg:#07222a;--bg2:#0b2e35;--panel:#0e3a42;--panel2:#11454e;--line:#1d5a63;
+  --ink:#f3ead8;--muted:#b9c9c2;--gold:#e8b64c;--gold2:#f6d488;--teal:#2ec4b6;
+  --red:#ff6b5e;--green:#7bd88a;--amber:#ffb454;--shadow:0 10px 30px rgba(0,0,0,.35);
+  --radius:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:radial-gradient(1200px 600px at 80% -10%,#155e63 0,transparent 60%),
+             radial-gradient(900px 500px at -10% 20%,#134e4a 0,transparent 55%),
+             linear-gradient(180deg,var(--bg2),var(--bg) 40%,#051a20);
+  color:var(--ink);min-height:100vh}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.05;
+  background-image:radial-gradient(circle at 8px 8px,#fff 1.6px,transparent 1.7px),radial-gradient(circle at 24px 24px,#fff 1.2px,transparent 1.3px);
+  background-size:32px 32px}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 14px 110px;position:relative}
+/* ---------- header ---------- */
+header.hero{position:relative;overflow:hidden;border-bottom:3px solid var(--gold);
+  background:linear-gradient(180deg,#0d3d47,#082831)}
+#skyline{display:block;width:100%;height:118px}
+.hero-inner{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  max-width:1280px;margin:0 auto;padding:10px 18px}
+.brand h1{margin:0;font-size:clamp(26px,4.6vw,44px);letter-spacing:.14em;font-weight:900;
+  color:var(--gold2);text-shadow:0 2px 0 #7a5210,0 6px 22px rgba(0,0,0,.6)}
+.brand .sub{margin:2px 0 0;color:var(--ink);font-size:clamp(12px,2vw,15px);opacity:.95;text-shadow:0 1px 4px #000,0 0 12px rgba(0,0,0,.8)}
+.brand .credit{margin:3px 0 0;color:var(--gold2);font-size:12px;text-shadow:0 1px 4px #000,0 0 12px rgba(0,0,0,.85)}
+.hero-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.icon-btn{background:rgba(8,40,49,.78);color:var(--ink);border:1.5px solid var(--line);
+  border-radius:12px;padding:9px 13px;font-weight:700;backdrop-filter:blur(4px)}
+.icon-btn:hover{border-color:var(--gold);color:var(--gold2)}
+/* ---------- HUD ---------- */
+.hud{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;margin:14px 0 6px}
+.hud-card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1.5px solid var(--line);
+  border-radius:var(--radius);padding:10px 12px;box-shadow:var(--shadow);min-width:0}
+.hud-card .k{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud-card .v{font-size:clamp(15px,1.75vw,20px);font-weight:800;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud-card .d{font-size:11.5px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pos{color:var(--green)}.neg{color:var(--red)}.warn{color:var(--amber)}
+.bar{height:7px;background:#06222a;border-radius:99px;overflow:hidden;margin-top:6px;border:1px solid var(--line)}
+.bar>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--green));transition:width .5s}
+.bar>i.low{background:linear-gradient(90deg,#c0392b,var(--red))}
+.bar>i.mid{background:linear-gradient(90deg,#d98a1f,var(--amber))}
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(340px,1fr);gap:14px;margin-top:10px;align-items:start}
+.panel{background:linear-gradient(180deg,rgba(17,69,78,.92),rgba(11,46,53,.95));border:1.5px solid var(--line);
+  border-radius:var(--radius);box-shadow:var(--shadow);padding:14px}
+.panel h2{margin:0 0 4px;font-size:18px;color:var(--gold2)}
+.panel .hint{color:var(--muted);font-size:13px;margin:0 0 10px}
+.advisor{display:flex;gap:10px;align-items:flex-start;background:rgba(232,182,76,.1);
+  border:1.5px dashed rgba(232,182,76,.55);border-radius:var(--radius);padding:11px 13px;margin-top:10px;font-size:14px}
+.advisor .face{font-size:24px;line-height:1}
+/* ---------- district map ---------- */
+.map{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.tile{position:relative;text-align:left;border:2px solid var(--line);border-radius:14px;padding:10px 10px 9px;
+  color:var(--ink);min-height:118px;overflow:hidden;transition:transform .15s,border-color .15s}
+.tile:hover{transform:translateY(-2px);border-color:var(--gold)}
+.tile.sel{border-color:var(--gold);box-shadow:0 0 0 2px rgba(232,182,76,.45),var(--shadow)}
+.tile .spec-ic{font-size:22px}
+.tile .nm{font-weight:800;font-size:14.5px;line-height:1.15;margin-top:2px;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.tile .meta{font-size:11.5px;color:#e8f0ea;opacity:.92;margin-top:3px;line-height:1.45}
+.tile .built-ics{font-size:13px;letter-spacing:2px;margin-top:4px;min-height:17px}
+.tile .queue-badge{position:absolute;top:8px;right:8px;background:var(--gold);color:#3a2703;
+  font-size:11px;font-weight:900;border-radius:99px;padding:2px 8px}
+.tile .sky{position:absolute;left:0;right:0;bottom:0;height:26px;opacity:.35;pointer-events:none}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+/* ---------- tabs ---------- */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tab{background:#082831;color:var(--muted);border:1.5px solid var(--line);border-radius:99px;padding:8px 14px;font-weight:700}
+.tab.on{background:var(--gold);color:#3a2703;border-color:var(--gold)}
+.tabpage{display:none}.tabpage.on{display:block;animation:fade .25s}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+/* ---------- rows / sliders ---------- */
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(29,90,99,.55)}
+.row:last-child{border-bottom:0}
+.row .lab{font-weight:700}
+.row .lab small{display:block;color:var(--muted);font-weight:400;font-size:12px;margin-top:1px}
+.row .val{font-weight:800;text-align:right;white-space:nowrap}
+.slider-row{padding:10px 0;border-bottom:1px solid rgba(29,90,99,.55)}
+.slider-head{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.slider-head .amt{color:var(--gold2);white-space:nowrap}
+.slider-sub{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:2px}
+input[type=range]{width:100%;accent-color:var(--gold);height:30px;margin:2px 0 0}
+.btn{background:linear-gradient(180deg,#f0c35e,#d99f2b);color:#3a2703;border:0;border-radius:12px;
+  padding:10px 16px;font-weight:900;box-shadow:0 4px 0 #8a5f10}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #8a5f10}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.ghost{background:#082831;color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
+.btn.ghost:hover{border-color:var(--gold)}
+.btn.danger{background:linear-gradient(180deg,#ff8a7a,#e04a3a);color:#fff;box-shadow:0 4px 0 #8c2418}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{background:#082831;border:1.5px solid var(--line);color:var(--muted);border-radius:99px;padding:6px 12px;font-weight:700;font-size:13px}
+.chip.on{background:var(--teal);color:#04262b;border-color:var(--teal)}
+/* ---------- project cards ---------- */
+.proj{display:flex;gap:12px;background:rgba(8,40,49,.65);border:1.5px solid var(--line);
+  border-radius:14px;padding:11px 12px;margin-bottom:9px}
+.proj .ic{font-size:30px;line-height:1.1}
+.proj .body{flex:1;min-width:0}
+.proj .nm{font-weight:800}
+.proj .ds{color:var(--muted);font-size:12.5px;margin:2px 0 5px;line-height:1.45}
+.proj .fx{font-size:12px;color:var(--teal);line-height:1.5}
+.proj .side{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.proj .cost{font-weight:900;color:var(--gold2);white-space:nowrap}
+.proj .cost small{display:block;color:var(--muted);font-weight:400;font-size:11px}
+.proj .btn{padding:8px 13px}
+.why{font-size:11px;color:var(--amber);max-width:130px}
+/* ---------- goals / log ---------- */
+.goal{display:flex;gap:11px;align-items:flex-start;padding:9px 0;border-bottom:1px solid rgba(29,90,99,.55)}
+.goal .st{font-size:20px}
+.goal .nm{font-weight:700}
+.goal .ds{color:var(--muted);font-size:12.5px}
+.goal.done .nm{color:var(--green)}
+.log{max-height:340px;overflow:auto;padding-right:4px}
+.log-item{padding:8px 0;border-bottom:1px solid rgba(29,90,99,.45);font-size:13.5px;line-height:1.5}
+.log-item .when{color:var(--gold2);font-weight:800;font-size:12px;margin-right:7px}
+#chart{width:100%;height:190px;background:rgba(6,34,42,.7);border:1.5px solid var(--line);border-radius:12px}
+.chart-legend{display:flex;gap:16px;font-size:12.5px;color:var(--muted);margin-top:7px;flex-wrap:wrap}
+.chart-legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+/* ---------- action bar ---------- */
+.actionbar{position:fixed;left:0;right:0;bottom:0;z-index:40;
+  background:linear-gradient(180deg,rgba(8,40,49,.92),rgba(5,26,32,.97));border-top:2px solid var(--gold);
+  backdrop-filter:blur(8px);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.actionbar-in{max-width:1280px;margin:0 auto;display:flex;gap:10px;align-items:center}
+#btn-next{flex:1;font-size:clamp(16px,2.6vw,20px);padding:14px}
+.save-note{color:var(--muted);font-size:12px;white-space:nowrap}
+/* ---------- modal / toast ---------- */
+.overlay{position:fixed;inset:0;background:rgba(3,16,20,.78);z-index:60;display:none;
+  align-items:center;justify-content:center;padding:16px}
+.overlay.on{display:flex}
+.modal{background:linear-gradient(180deg,#11454e,#0b2e35);border:2px solid var(--gold);border-radius:20px;
+  max-width:560px;width:100%;max-height:88vh;overflow:auto;padding:24px;box-shadow:var(--shadow);animation:pop .25s}
+@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:scale(1)}}
+.modal h2{margin:0 0 6px;color:var(--gold2);font-size:24px}
+.modal p{line-height:1.65;color:var(--ink)}
+.modal .big-ic{font-size:52px;text-align:center;margin:4px 0}
+.choice{display:block;width:100%;text-align:left;background:rgba(8,40,49,.8);color:var(--ink);
+  border:1.5px solid var(--line);border-radius:14px;padding:13px 15px;margin-top:10px;font-weight:700;line-height:1.5}
+.choice:hover{border-color:var(--gold)}
+.choice small{display:block;color:var(--muted);font-weight:400}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);z-index:70;
+  background:#082831;border:1.5px solid var(--gold);color:var(--ink);border-radius:99px;
+  padding:10px 20px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;max-width:92vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%)}
+footer.site{margin-top:26px;text-align:center;color:var(--muted);font-size:13px;line-height:1.8}
+footer.site a{color:var(--gold2)}
+.kbd{background:#06222a;border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:0 6px;font-size:12px}
+@media(max-width:1020px){
+  .layout{grid-template-columns:1fr}
+  .hud{grid-template-columns:repeat(4,1fr)}
+}
+@media(max-width:640px){
+  .hud{grid-template-columns:repeat(2,1fr)}
+  .map{grid-template-columns:repeat(3,1fr)}
+  .tile{min-height:104px;padding:8px}
+  .tile .nm{font-size:12.5px}
+  .tile .meta{font-size:10.5px}
+  #skyline{height:196px}
+  .hero-inner{flex-direction:column;align-items:flex-start;justify-content:center;gap:8px}
+  .brand h1{font-size:27px;letter-spacing:.08em}
+  .brand .sub{font-size:12.5px}
+  .brand .credit{font-size:11.5px}
+  .hero-btns{justify-content:flex-start}
+  .icon-btn{padding:7px 10px;font-size:13.5px}
+  .hero-inner{align-items:flex-start}
+  .save-note{display:none}
+  .proj .ic{font-size:24px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <canvas id="skyline" width="1600" height="240" aria-hidden="true"></canvas>
+  <div class="hero-inner">
+    <div class="brand">
+      <h1>🏛️ KOTA NUSANTARA</h1>
+      <p class="sub" data-i18n="tagline">Simulasi wali kota — 12 distrik, satu kursi, empat tahun untuk membuktikan diri.</p>
+      <p class="credit" data-i18n="credit">Karya Khalid Talal Muhammad Zain Al-Ghunaim · Corinth Interactive</p>
+    </div>
+    <div class="hero-btns">
+      <button class="icon-btn" id="btn-lang" aria-label="Language / Bahasa">🌐 EN</button>
+      <button class="icon-btn" id="btn-mute" aria-label="Suara / Sound">🔊</button>
+      <button class="icon-btn" id="btn-help" aria-label="Bantuan / Help">❓</button>
+      <button class="icon-btn" id="btn-new" data-i18n="newGame">🆕 Kota Baru</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="hud" id="hud" aria-live="polite"></section>
+
+  <div class="advisor" id="advisor"><span class="face">🧕</span><div id="advisor-text"></div></div>
+
+  <div class="layout">
+    <section class="panel">
+      <h2 data-i18n="mapTitle">🗺️ Peta 12 Distrik</h2>
+      <p class="hint" data-i18n="mapHint">Ketuk distrik untuk melihat detail dan membangun proyek di sana. Warna menunjukkan kebahagiaan warga.</p>
+      <div class="map" id="map"></div>
+      <div class="legend">
+        <span><i style="background:#2e9e6b"></i><span data-i18n="happyHigh">Bahagia</span></span>
+        <span><i style="background:#d9a441"></i><span data-i18n="happyMid">Biasa saja</span></span>
+        <span><i style="background:#c2503f"></i><span data-i18n="happyLow">Tidak puas</span></span>
+        <span>🏗️ <span data-i18n="underConstruction">sedang dibangun</span></span>
+      </div>
+      <h2 style="margin-top:18px" data-i18n="queueTitle">🏗️ Antrean Pembangunan</h2>
+      <div id="queue"></div>
+    </section>
+
+    <section class="panel">
+      <nav class="tabs" id="tabs">
+        <button class="tab on" data-tab="district" data-i18n="tabDistrict">🏘️ Distrik</button>
+        <button class="tab" data-tab="budget" data-i18n="tabBudget">💰 Anggaran</button>
+        <button class="tab" data-tab="projects" data-i18n="tabProjects">🏗️ Proyek</button>
+        <button class="tab" data-tab="goals" data-i18n="tabGoals">🎯 Tujuan</button>
+        <button class="tab" data-tab="report" data-i18n="tabReport">📰 Laporan</button>
+      </nav>
+      <div class="tabpage on" id="page-district"></div>
+      <div class="tabpage" id="page-budget"></div>
+      <div class="tabpage" id="page-projects"></div>
+      <div class="tabpage" id="page-goals"></div>
+      <div class="tabpage" id="page-report"></div>
+    </section>
+  </div>
+
+  <footer class="site">
+    <div><strong>KOTA NUSANTARA</strong> — <span data-i18n="footerBy">dirancang &amp; dikembangkan oleh</span>
+      <strong>Khalid Talal Muhammad Zain Al-Ghunaim</strong></div>
+    <div>Corinth Interactive · <a href="https://corinthinteractive.my.id/">corinthinteractive.my.id</a> ·
+      <a href="mailto:corinthinteractive@gmail.com">corinthinteractive@gmail.com</a></div>
+    <div data-i18n="footerNote">Game simulasi fiksi. Kemajuan tersimpan otomatis di perangkatmu dan bisa dimainkan offline.</div>
+  </footer>
+</div>
+
+<div class="actionbar">
+  <div class="actionbar-in">
+    <button class="btn ghost" id="btn-auto" aria-label="Putar otomatis">▶️ <span data-i18n="auto">Otomatis</span></button>
+    <button class="btn" id="btn-next">📅 <span data-i18n="nextMonth">Bulan Berikutnya</span></button>
+    <span class="save-note" id="save-note"></span>
+  </div>
+</div>
+
+<div class="overlay" id="overlay"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+<div id="toast" role="status"></div>
+
+<script id="kota-core">
+'use strict';
+/* KOTA NUSANTARA — inti simulasi murni (tanpa DOM). Diekstrak apa adanya ke index.html
+   di dalam <script id="kota-core"> dan diuji headless oleh test/sim-bots.js. */
+const KOTA = (() => {
+  const SERVICES = ['health','education','transport','security','environment'];
+  // biaya standar layanan per kapita per bulan (ribu Rp)
+  const SERVICE_COST = { health:96, education:112, transport:74, security:55, environment:48 };
+  const ADMIN_COST = 74; // administrasi & gaji pegawai per kapita/bulan (ribu Rp)
+  const DISTRICT_DEFS = [
+    // id, nama, spesialisasi, populasi(ribu), kapasitas(ribu), pekerjaan(ribu), kekayaan, polusi
+    ['kota-tua','Kota Tua','heritage',38,44,18,1.05,38],
+    ['pelabuhan','Pelabuhan Arus','port',34,42,22,0.95,62],
+    ['pasar','Pasar Besar','commercial',46,52,26,1.10,48],
+    ['taman-sari','Taman Sari','residential',52,64,14,1.15,22],
+    ['kampus','Kampus Cendekia','education',36,46,13,0.92,20],
+    ['industri','Industri Timur','industrial',42,50,29,0.88,78],
+    ['pesisir','Pesisir Nelayan','fishing',30,38,14,0.72,30],
+    ['bukit','Bukit Asri','elite',26,32,8,1.65,14],
+    ['sawah','Sawah Lestari','agriculture',28,40,12,0.68,16],
+    ['terminal','Terminal Sentra','transport',44,50,23,0.98,55],
+    ['rusun','Rusun Rakyat','dense',58,62,16,0.62,44],
+    ['danau','Danau Biru','tourism',24,34,11,1.02,18],
+  ];
+  // Proyek: id, ikon, biaya(Rp M), upkeep/bulan(Rp M), bulan bangun, efek
+  // jobs/cap dalam ribu; svc: bonus cakupan layanan; pol: delta polusi distrik; tax: pengali basis pajak kota; happy: poin kota
+  const PROJECTS = [
+    {id:'rsud',icon:'🏥',cost:420,upkeep:3.2,months:14,svc:{health:9},jobs:3.2,unique:'district'},
+    {id:'sekolah',icon:'🏫',cost:180,upkeep:1.4,months:9,svc:{education:7},jobs:1.6,unique:'district'},
+    {id:'universitas',icon:'🎓',cost:650,upkeep:4.5,months:20,svc:{education:11},jobs:5.5,tax:0.012,unique:'city',spec:['education','residential']},
+    {id:'brt',icon:'🚌',cost:520,upkeep:3.8,months:16,svc:{transport:12},jobs:2.4,pol:-6,unique:'city'},
+    {id:'terminal-bus',icon:'🚏',cost:220,upkeep:1.6,months:10,svc:{transport:6},jobs:2.2,unique:'district'},
+    {id:'polsek',icon:'🛡️',cost:120,upkeep:1.1,months:6,svc:{security:7},jobs:0.9,unique:'district'},
+    {id:'taman',icon:'🌳',cost:90,upkeep:0.5,months:5,svc:{environment:5},pol:-10,happy:0.7,unique:'district'},
+    {id:'ipal',icon:'💧',cost:300,upkeep:2.0,months:12,svc:{environment:8,health:3},pol:-14,unique:'district'},
+    {id:'plts',icon:'☀️',cost:380,upkeep:1.2,months:12,svc:{environment:6},pol:-8,tax:0.008,unique:'district'},
+    {id:'rusun-baru',icon:'🏢',cost:340,upkeep:1.0,months:15,cap:16,jobs:0.8,happy:0.4,unique:'district'},
+    {id:'apartemen',icon:'🏙️',cost:460,upkeep:1.3,months:16,cap:12,jobs:1.2,tax:0.010,unique:'district'},
+    {id:'pasar-modern',icon:'🛒',cost:260,upkeep:1.1,months:10,jobs:4.5,tax:0.014,pol:3,unique:'district'},
+    {id:'kawasan-industri',icon:'🏭',cost:560,upkeep:2.2,months:18,jobs:9,tax:0.02,pol:12,unique:'district',spec:['industrial','port','transport']},
+    {id:'pabrik-hijau',icon:'🌱',cost:620,upkeep:2.6,months:18,jobs:7,tax:0.018,pol:-4,svc:{environment:3},unique:'district'},
+    {id:'pelabuhan-baru',icon:'⚓',cost:780,upkeep:3.4,months:22,jobs:8,tax:0.026,pol:6,unique:'city',spec:['port','fishing']},
+    {id:'museum',icon:'🏛️',cost:200,upkeep:0.9,months:10,jobs:1.4,tax:0.008,happy:0.8,unique:'district'},
+    {id:'stadion',icon:'🏟️',cost:480,upkeep:2.4,months:16,jobs:2.0,happy:1.4,tax:0.006,unique:'city'},
+    {id:'perpustakaan',icon:'📚',cost:110,upkeep:0.7,months:7,svc:{education:4},happy:0.5,jobs:0.6,unique:'district'},
+    {id:'tanggul',icon:'🌊',cost:350,upkeep:1.0,months:14,svc:{environment:4,security:2},happy:0.5,unique:'district',floodGuard:true},
+    {id:'sentra-umkm',icon:'🧺',cost:150,upkeep:0.8,months:8,jobs:3.6,tax:0.010,happy:0.4,unique:'district'},
+  ];
+  const PROJECT_BY_ID = Object.fromEntries(PROJECTS.map(p=>[p.id,p]));
+  // Peristiwa: pilihan[0]=tangani serius (mahal), [1]=hemat/abaikan. fx diterapkan sekali.
+  const EVENTS = [
+    {id:'banjir',icon:'🌊',w:10,opts:[{cost:90,fx:{happy:1.5,approval:1}},{cost:0,fx:{happy:-4,approval:-2.5,popLoss:0.001}}]},
+    {id:'kebakaran',icon:'🔥',w:7,opts:[{cost:60,fx:{happy:0.8}},{cost:0,fx:{happy:-3,capLoss:1.5}}]},
+    {id:'investor',icon:'💼',w:9,opts:[{cost:40,fx:{jobs:4,taxBoost:0.01}},{cost:0,fx:{jobs:1}}]},
+    {id:'wabah',icon:'🦠',w:6,opts:[{cost:110,fx:{happy:-1}},{cost:0,fx:{happy:-5,popLoss:0.002,approval:-2}}]},
+    {id:'festival',icon:'🎉',w:9,opts:[{cost:45,fx:{happy:2.5,approval:1.5,taxBoost:0.006}},{cost:0,fx:{happy:0.5}}]},
+    {id:'mogok',icon:'✊',w:7,opts:[{cost:55,fx:{happy:1}},{cost:0,fx:{happy:-3.5,jobs:-2,approval:-2}}]},
+    {id:'viral',icon:'📱',w:8,opts:[{cost:25,fx:{taxBoost:0.012,happy:1}},{cost:0,fx:{taxBoost:0.004}}]},
+    {id:'korupsi',icon:'🕵️',w:6,opts:[{cost:30,fx:{approval:1.5,happy:0.5}},{cost:0,fx:{approval:-4,happy:-2}}]},
+    {id:'kekeringan',icon:'☀️',w:6,opts:[{cost:70,fx:{happy:0.5}},{cost:0,fx:{happy:-3,taxBoost:-0.008}}]},
+    {id:'gempa',icon:'🌍',w:3,opts:[{cost:160,fx:{happy:-1,approval:1}},{cost:0,fx:{happy:-6,capLoss:3,popLoss:0.0015}}]},
+    {id:'panen',icon:'🌾',w:8,opts:[{cost:20,fx:{taxBoost:0.01,happy:1.2}},{cost:0,fx:{happy:0.8}}]},
+    {id:'harga-naik',icon:'📈',w:8,opts:[{cost:80,fx:{happy:1,approval:1}},{cost:0,fx:{happy:-3.5,approval:-2}}]},
+    {id:'kapal-asing',icon:'🚢',w:6,opts:[{cost:35,fx:{jobs:3,taxBoost:0.01}},{cost:0,fx:{jobs:0.8}}]},
+    {id:'siswa-juara',icon:'🏆',w:6,opts:[{cost:15,fx:{happy:1.8,approval:1}},{cost:0,fx:{happy:0.7}}]},
+    {id:'sampah',icon:'🗑️',w:8,opts:[{cost:50,fx:{happy:1.2,pol:-4}},{cost:0,fx:{happy:-3,pol:5}}]},
+    {id:'listrik-padam',icon:'🔌',w:7,opts:[{cost:65,fx:{happy:0.5}},{cost:0,fx:{happy:-3.2,jobs:-1.2}}]},
+  ];
+  const GOALS = [
+    {id:'pop600',check:s=>s.pop>=600,reward:150},
+    {id:'happy65',check:s=>s.happiness>=65,reward:120},
+    {id:'unemp5',check:s=>s.unemployment<=5,reward:120},
+    {id:'debtfree',check:s=>s.debt<=1&&s.month>12,reward:100},
+    {id:'green',check:s=>avgPol(s)<=25,reward:150},
+    {id:'treasury1500',check:s=>s.treasury>=1500,reward:0},
+    {id:'projects15',check:s=>s.builtCount>=15,reward:180},
+    {id:'pop800',check:s=>s.pop>=800,reward:250},
+    {id:'happy75',check:s=>s.happiness>=75,reward:200},
+    {id:'terms3',check:s=>s.termsWon>=3,reward:300},
+  ];
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  function rngNext(s){ s.seed=(s.seed*1664525+1013904223)>>>0; return s.seed/4294967296; }
+  function avgPol(s){ return s.districts.reduce((a,d)=>a+d.pol,0)/s.districts.length; }
+  function totalPop(s){ return s.districts.reduce((a,d)=>a+d.pop,0); }
+  function totalJobs(s){ return s.districts.reduce((a,d)=>a+d.jobs,0); }
+  function totalCap(s){ return s.districts.reduce((a,d)=>a+d.cap,0); }
+
+  function newGame(seed){
+    const s={
+      v:1, seed:(seed||20261221)>>>0, month:0, year:2027, monthOfYear:1,
+      treasury:850, debt:420, taxRate:12,
+      funding:{health:1,education:1,transport:1,security:1,environment:1},
+      districts:DISTRICT_DEFS.map(d=>({id:d[0],name:d[1],spec:d[2],pop:d[3],cap:d[4],jobs:d[5],wealth:d[6],pol:d[7],happy:52,built:[],jobCap:Math.round(d[5]*1.15)})),
+      queue:[], builtCount:0, taxMultiplier:1, svcBonus:{health:0,education:0,transport:0,security:0,environment:0},
+      happiness:52, approval:54, unemployment:8, campaignBoost:0, campaignSpentTerm:0,
+      termsWon:0, term:1, eventMod:0, approvalMod:0, needIndex:1, priceIndex:1,
+      goalsDone:{}, history:[], log:[], pendingEvent:null, gameOver:null, lastElection:null,
+      stats:{revenue:0,spending:0,interest:0,borrowed:0,projectsBuilt:0,elections:[]},
+      lastMonth:{revenue:0,services:0,upkeep:0,interest:0,net:0},
+    };
+    s.pop=totalPop(s); s.jobs=totalJobs(s);
+    recomputeDerived(s,true);
+    return s;
+  }
+  function workforce(s){ return totalPop(s)*0.48; }
+  function annualRevenueEst(s){
+    const pop=totalPop(s);
+    const avgWealth=s.districts.reduce((a,d)=>a+d.wealth*d.pop,0)/Math.max(1,pop);
+    const incomePerCap=4.55*avgWealth*s.priceIndex; // juta Rp / bulan
+    const compliance=complianceOf(s);
+    return pop*1000*incomePerCap*1e6*(s.taxRate/100)*compliance*s.taxMultiplier/1e9*12; // Rp M / tahun
+  }
+  function complianceOf(s){
+    return clamp(1-Math.max(0,s.taxRate-14)*0.042-Math.max(0,s.unemployment-8)*0.006-(s.approval<35?0.08:0),0.32,1);
+  }
+  function debtLimit(s){ return Math.max(300, annualRevenueEst(s)*0.92); }
+  function interestRateAnnual(s){ // persen per tahun
+    const ratio=s.debt/Math.max(1,annualRevenueEst(s));
+    return clamp(6+ratio*15,6,30);
+  }
+  function creditRating(s){
+    const r=s.debt/Math.max(1,annualRevenueEst(s));
+    return r<0.25?'AAA':r<0.5?'AA':r<0.8?'A':r<1.05?'BBB':r<1.3?'BB':'CCC';
+  }
+  function serviceQuality(s){
+    const q={};
+    for(const k of SERVICES){
+      const eff=s.funding[k]/s.needIndex;
+      q[k]=clamp(100*(1-Math.exp(-1.55*eff))+Math.min(18,s.svcBonus[k]*0.9),2,98);
+    }
+    return q;
+  }
+  function recomputeDerived(s,init){
+    s.pop=totalPop(s); s.jobs=totalJobs(s);
+    const wf=workforce(s);
+    s.unemployment=clamp((wf-s.jobs)/Math.max(1,wf)*100,0,60);
+    s.quality=serviceQuality(s);
+    const avgQ=SERVICES.reduce((a,k)=>a+s.quality[k],0)/SERVICES.length;
+    const over=Math.max(0,s.pop-totalCap(s))/Math.max(1,totalCap(s)); // 0.. 
+    const vacancy=clamp((s.jobs-wf)/Math.max(1,wf),-0.3,0.3);
+    let target=24+avgQ*0.52
+      -s.unemployment*0.95
+      -Math.max(0,s.taxRate-8)*1.38+Math.max(0,8-s.taxRate)*0.35
+      -avgPol(s)*0.11
+      -over*160
+      +vacancy*12
+      +s.eventMod;
+    target=clamp(target,4,96);
+    s.happinessTarget=target;
+    if(init) s.happiness=target; else s.happiness+=(target-s.happiness)*0.30;
+    const debtRatio=s.debt/Math.max(1,annualRevenueEst(s));
+    let appr=s.happiness+2.5-Math.max(0,debtRatio-0.7)*7+s.approvalMod;
+    s.approval=clamp(appr,2,97);
+    // kebahagiaan per distrik (untuk peta)
+    for(const d of s.districts){
+      const localOver=Math.max(0,d.pop-d.cap)/Math.max(1,d.cap);
+      d.happy=clamp(s.happiness+(d.wealth-1)*7-(d.pol-40)*0.14-localOver*130,3,97);
+    }
+    return s;
+  }
+  function canBuild(s,projectId,districtId){
+    const p=PROJECT_BY_ID[projectId]; if(!p) return {ok:false,why:'unknown'};
+    const d=s.districts.find(x=>x.id===districtId); if(!d) return {ok:false,why:'district'};
+    if(p.spec&&!p.spec.includes(d.spec)) return {ok:false,why:'spec'};
+    if(p.unique==='city'&&(s.districts.some(x=>x.built.includes(projectId))||s.queue.some(q=>q.projectId===projectId))) return {ok:false,why:'built'};
+    if(p.unique==='district'&&(d.built.includes(projectId)||s.queue.some(q=>q.projectId===projectId&&q.districtId===districtId))) return {ok:false,why:'built'};
+    if(s.queue.filter(q=>q.districtId===districtId).length>=2) return {ok:false,why:'queue'};
+    const cost=Math.round(p.cost*s.priceIndex);
+    if(s.treasury<cost) return {ok:false,why:'funds',cost};
+    return {ok:true,cost};
+  }
+  function build(s,projectId,districtId){
+    const chk=canBuild(s,projectId,districtId); if(!chk.ok) return chk;
+    const p=PROJECT_BY_ID[projectId];
+    s.treasury-=chk.cost;
+    s.queue.push({projectId,districtId,monthsLeft:p.months,totalMonths:p.months,cost:chk.cost});
+    return {ok:true,cost:chk.cost};
+  }
+  function applyProject(s,q){
+    const p=PROJECT_BY_ID[q.projectId]; const d=s.districts.find(x=>x.id===q.districtId);
+    d.built.push(q.projectId); s.builtCount++; s.stats.projectsBuilt++;
+    if(p.jobs){ d.jobs+=p.jobs; d.jobCap+=p.jobs*1.15; }
+    if(p.cap) d.cap+=p.cap;
+    if(p.pol) d.pol=clamp(d.pol+p.pol,2,98);
+    if(p.tax) s.taxMultiplier+=p.tax;
+    if(p.svc) for(const k in p.svc) s.svcBonus[k]+=p.svc[k];
+    if(p.happy) s.eventMod=clamp(s.eventMod+p.happy*0.35,-8,8);
+    if(p.floodGuard) d.floodGuard=true;
+  }
+  function borrow(s,amount){
+    amount=Math.max(0,Math.round(amount));
+    const room=Math.max(0,debtLimit(s)-s.debt);
+    const got=Math.min(amount,room);
+    s.debt+=got; s.treasury+=got; s.stats.borrowed+=got;
+    return got;
+  }
+  function repay(s,amount){
+    amount=Math.max(0,Math.round(amount));
+    const paid=Math.min(amount,s.debt,Math.max(0,s.treasury));
+    s.debt-=paid; s.treasury-=paid;
+    return paid;
+  }
+  function campaign(s,amount){
+    if(s.month%48<36) return {ok:false,why:'too-early'};
+    amount=Math.max(0,Math.round(amount));
+    if(s.treasury<amount) return {ok:false,why:'funds'};
+    s.treasury-=amount; s.campaignSpentTerm+=amount;
+    // diminishing keras: total boost maks ~5.5 poin berapa pun belanjanya
+    s.campaignBoost=5.5*(1-Math.exp(-s.campaignSpentTerm/160));
+    return {ok:true,boost:s.campaignBoost};
+  }
+  function applyEventFx(s,fx){
+    if(!fx) return;
+    if(fx.happy) s.eventMod=clamp(s.eventMod+fx.happy*0.55,-9,9);
+    if(fx.approval) s.approvalMod=clamp(s.approvalMod+fx.approval*0.6,-9,9);
+    if(fx.jobs){ const d=s.districts[Math.floor(rngNext(s)*12)]; d.jobs=Math.max(2,d.jobs+fx.jobs); }
+    if(fx.taxBoost) s.taxMultiplier=clamp(s.taxMultiplier+fx.taxBoost,0.8,1.45);
+    if(fx.popLoss){ for(const d of s.districts) d.pop*= (1-fx.popLoss); }
+    if(fx.capLoss){ const d=s.districts[Math.floor(rngNext(s)*12)]; d.cap=Math.max(d.pop*0.8,d.cap-fx.capLoss); }
+    if(fx.pol){ for(const d of s.districts) d.pol=clamp(d.pol+fx.pol,2,98); }
+  }
+  function resolveEvent(s,optIndex){
+    const ev=s.pendingEvent; if(!ev) return {ok:false};
+    const opt=ev.opts[optIndex]||ev.opts[1];
+    const cost=Math.round((opt.cost||0)*s.priceIndex*Math.pow(Math.max(0.6,totalPop(s)/458),0.7));
+    s.treasury-=cost;
+    applyEventFx(s,opt.fx);
+    s.pendingEvent=null;
+    return {ok:true,cost};
+  }
+  function pickEvent(s){
+    if(rngNext(s)>0.42) return null; // ~42% bulan ada peristiwa
+    const total=EVENTS.reduce((a,e)=>a+e.w,0);
+    let r=rngNext(s)*total;
+    for(const e of EVENTS){ r-=e.w; if(r<=0) return JSON.parse(JSON.stringify(e)); }
+    return JSON.parse(JSON.stringify(EVENTS[0]));
+  }
+  function score(s){
+    return Math.round(s.pop*2+s.happiness*22+s.termsWon*900+Math.min(2000,Math.max(0,s.treasury))*0.06
+      -s.debt*0.45+s.builtCount*55+(s.goalsDone?Object.keys(s.goalsDone).length*160:0)
+      -s.unemployment*28);
+  }
+  function tick(s){
+    if(s.gameOver) return {type:'over'};
+    s.month++; s.monthOfYear++; if(s.monthOfYear>12){s.monthOfYear=1;s.year++;}
+    s.priceIndex*=1.0022;              // inflasi ~2.7%/tahun
+    s.needIndex*=(s.month<=96?1.0034:1.0017);               // ekspektasi/kebutuhan layanan naik ~3.4%/tahun
+    s.eventMod*=0.82; s.approvalMod*=0.86;
+    // --- proyek selesai ---
+    const finished=[];
+    for(const q of s.queue){ q.monthsLeft--; if(q.monthsLeft<=0) finished.push(q); }
+    s.queue=s.queue.filter(q=>q.monthsLeft>0);
+    for(const q of finished) applyProject(s,q);
+    // --- keuangan ---
+    const pop=totalPop(s);
+    const revenue=annualRevenueEst(s)/12;
+    let services=pop*1000*(ADMIN_COST*1000)*s.priceIndex/1e9;
+    for(const k of SERVICES) services+=pop*1000*(SERVICE_COST[k]*1000)*s.funding[k]*s.priceIndex*Math.pow(s.needIndex,0.35)/1e9;
+    let upkeep=0;
+    for(const d of s.districts) for(const pid of d.built) upkeep+=PROJECT_BY_ID[pid].upkeep*2.6*s.priceIndex;
+    const interest=s.debt*(interestRateAnnual(s)/100)/12;
+    s.treasury+=revenue-services-upkeep-interest;
+    s.stats.revenue+=revenue; s.stats.spending+=services+upkeep; s.stats.interest+=interest;
+    s.lastMonth={revenue,services,upkeep,interest,net:revenue-services-upkeep-interest};
+    // kas negatif -> pinjaman darurat berbunga hukuman; utang lewat batas + kas negatif = bailout/gagal
+    let emergency=0;
+    if(s.treasury<0){
+      emergency=-s.treasury+20;
+      if(s.debt+emergency>debtLimit(s)*1.25){
+        s.gameOver={reason:'bankrupt',month:s.month};
+        recomputeDerived(s);
+        return {type:'gameover',reason:'bankrupt',finished};
+      }
+      s.debt+=emergency; s.treasury+=emergency; s.approvalMod=clamp(s.approvalMod-2.2,-9,9);
+    }
+    // --- lapangan kerja: tumbuh menuju kapasitas ekonomi; pajak & layanan menggerakkan ---
+    recomputeDerived(s);
+    const q=s.quality;
+    const jobGrowth=0.0003
+      +(q.transport-70)*0.000018+(q.education-70)*0.000015+(q.security-70)*0.000009
+      -Math.max(0,s.taxRate-12)*0.00115+Math.max(0,12-s.taxRate)*0.00028
+      -(avgPol(s)>55?(avgPol(s)-55)*0.00003:0);
+    for(const d of s.districts){
+      const specBonus=(d.spec==='commercial'||d.spec==='port'||d.spec==='industrial')?1.25:0.8;
+      if(d.jobs<d.jobCap) d.jobs=Math.min(d.jobCap,d.jobs*(1+Math.max(0,jobGrowth)*specBonus));
+      if(jobGrowth<0) d.jobs*= (1+jobGrowth*specBonus);
+      if(avgQuality(s)>=62&&s.taxRate>=6&&s.taxRate<=17) d.jobCap*=1.00022;
+      // kekayaan distrik merespons pekerjaan & layanan perlahan
+      d.wealth=clamp(d.wealth+(s.happiness-52)*0.0006-Math.max(0,s.taxRate-16)*0.0012,0.45,2.1);
+      // polusi merayap naik di distrik industri/pelabuhan bila lingkungan lemah
+      const polDrift=(d.spec==='industrial'||d.spec==='port'?0.16:d.spec==='transport'?0.08:0.015)
+        -(s.funding.environment-0.8)*0.22;
+      d.pol=clamp(d.pol+polDrift,2,98);
+    }
+    // --- populasi: kelahiran + migrasi ---
+    const cap=totalCap(s), wf=workforce(s);
+    const vacancyRate=(totalJobs(s)-wf)/Math.max(1,wf);
+    let mig=(s.happiness-50)*0.00016+vacancyRate*0.004-Math.max(0,s.taxRate-15)*0.0007;
+    mig=clamp(mig,-0.005,0.0035);
+    const overRatio=Math.max(0,pop-cap)/Math.max(1,cap);
+    let growth=0.0006+mig-overRatio*0.02;
+    for(const d of s.districts){
+      const localOver=Math.max(0,d.pop-d.cap)/Math.max(1,d.cap);
+      const attract=1+(d.wealth-1)*0.25-(d.pol-40)*0.002-localOver*1.6;
+      d.pop*= (1+growth*clamp(attract,0.2,1.6));
+      d.pop=Math.max(4,d.pop);
+    }
+    // pembangunan swasta lambat: hanya bila layanan layak & pajak waras; tak menggantikan proyek publik
+    if(avgQuality(s)>=62&&s.taxRate>=6&&s.taxRate<=17){
+      for(const d of s.districts){ d.cap+=d.cap*0.00028; }
+    }
+    recomputeDerived(s);
+    // --- tujuan ---
+    const goalsHit=[];
+    for(const g of GOALS){
+      if(!s.goalsDone[g.id]&&g.check(s)){ s.goalsDone[g.id]=s.month; s.treasury+=g.reward; goalsHit.push(g.id); }
+    }
+    // --- peristiwa ---
+    s.pendingEvent=pickEvent(s);
+    // banjir lebih ringan bila banyak tanggul
+    if(s.pendingEvent&&s.pendingEvent.id==='banjir'){
+      const guards=s.districts.filter(d=>d.floodGuard).length;
+      if(guards>=3){ s.pendingEvent.opts[0].cost=Math.round(s.pendingEvent.opts[0].cost*0.4); s.pendingEvent.opts[1].fx.happy=-1.2; }
+    }
+    // --- pemilu tiap 48 bulan ---
+    let election=null;
+    if(s.month%48===0){
+      const fatigue=(s.term-1)*1.6;
+      const noise=(rngNext(s)-0.5)*3.2;
+      const vote=clamp(s.approval+s.campaignBoost-fatigue+noise,1,99);
+      const won=vote>=50;
+      election={month:s.month,year:s.year,vote:Math.round(vote*10)/10,won,approval:Math.round(s.approval*10)/10,campaignBoost:Math.round(s.campaignBoost*10)/10};
+      s.stats.elections.push(election); s.lastElection=election;
+      if(won){ s.termsWon++; s.term++; s.campaignBoost=0; s.campaignSpentTerm=0; s.treasury+=200; /* dana pusat periode baru */ }
+      else s.gameOver={reason:'election',month:s.month,vote:election.vote};
+    }
+    s.history.push({m:s.month,pop:Math.round(s.pop*10)/10,happy:Math.round(s.happiness*10)/10,
+      treasury:Math.round(s.treasury),debt:Math.round(s.debt),approval:Math.round(s.approval*10)/10,unemp:Math.round(s.unemployment*10)/10});
+    if(s.history.length>240) s.history.shift();
+    return {type:s.gameOver?'gameover':'tick',finished,goalsHit,election,event:s.pendingEvent,emergency};
+  }
+  function avgQuality(s){ return SERVICES.reduce((a,k)=>a+s.quality[k],0)/SERVICES.length; }
+  function serialize(s){ return JSON.stringify(s); }
+  function deserialize(json){
+    const s=JSON.parse(json);
+    if(!s||s.v!==1||!Array.isArray(s.districts)||s.districts.length!==12) throw new Error('save-invalid');
+    recomputeDerived(s);
+    return s;
+  }
+  return {SERVICES,SERVICE_COST,DISTRICT_DEFS,PROJECTS,PROJECT_BY_ID,EVENTS,GOALS,
+    newGame,tick,build,canBuild,borrow,repay,campaign,resolveEvent,score,
+    debtLimit,interestRateAnnual,creditRating,annualRevenueEst,serviceQuality,
+    recomputeDerived,serialize,deserialize,clamp,totalPop,totalJobs,totalCap,avgPol};
+})();
+if(typeof module!=='undefined'&&module.exports) module.exports=KOTA;
+
+</script>
+<script>
+'use strict';
+/* ================= i18n ================= */
+const STR = {
+id:{
+ tagline:'Simulasi wali kota — 12 distrik, satu kursi, empat tahun untuk membuktikan diri.',
+ credit:'Karya Khalid Talal Muhammad Zain Al-Ghunaim · Corinth Interactive',
+ newGame:'🆕 Kota Baru', mapTitle:'🗺️ Peta 12 Distrik',
+ mapHint:'Ketuk distrik untuk melihat detail dan membangun proyek di sana. Warna menunjukkan kebahagiaan warga.',
+ happyHigh:'Bahagia',happyMid:'Biasa saja',happyLow:'Tidak puas',underConstruction:'sedang dibangun',
+ queueTitle:'🏗️ Antrean Pembangunan', queueEmpty:'Belum ada proyek berjalan. Buka tab Proyek untuk membangun.',
+ tabDistrict:'🏘️ Distrik',tabBudget:'💰 Anggaran',tabProjects:'🏗️ Proyek',tabGoals:'🎯 Tujuan',tabReport:'📰 Laporan',
+ auto:'Otomatis',pause:'Jeda',nextMonth:'Bulan Berikutnya',
+ date:'Tanggal',term:'Periode',electionIn:'Pemilu {n} bln lagi',treasury:'Kas Kota',perMonth:'/bln',
+ debt:'Utang',rating:'Peringkat',population:'Penduduk',thousand:'ribu',happiness:'Kebahagiaan',
+ approval:'Dukungan',unemployment:'Pengangguran',score:'Skor Warisan',jobs:'pekerjaan',
+ monthNames:['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'],
+ spec:{heritage:'Warisan Budaya',port:'Pelabuhan',commercial:'Perdagangan',residential:'Permukiman',education:'Pendidikan',industrial:'Industri',fishing:'Nelayan',elite:'Elite',agriculture:'Pertanian',transport:'Transportasi',dense:'Padat Penduduk',tourism:'Wisata'},
+ dPop:'Penduduk',dCap:'Kapasitas hunian',dJobs:'Lapangan kerja',dWealth:'Kekayaan warga',dPol:'Polusi',dHappy:'Kebahagiaan distrik',
+ dBuilt:'Bangunan kota di distrik ini',dBuiltNone:'Belum ada proyek kota di distrik ini.',
+ buildHere:'Bangun di {name}',overcrowded:'⚠️ Kelebihan penduduk! Bangun hunian atau warga pergi.',
+ budgetTitle:'Anggaran & Pajak',
+ taxRate:'Tarif Pajak Kota',taxHint:'Pajak tinggi mengisi kas, tapi warga marah, usaha kabur, dan penggelapan naik.',
+ estRevenue:'Perkiraan penerimaan pajak',compliance:'Kepatuhan wajib pajak',
+ servicesTitle:'Layanan Publik (anggaran bulanan)',
+ servicesHint:'100% = standar layanan. Kebutuhan warga naik tiap tahun — kualitas turun bila anggaran diam saja.',
+ quality:'Kualitas',costMonth:'Rp {n} M/bln',
+ svc:{health:'🏥 Kesehatan',education:'🎓 Pendidikan',transport:'🚌 Transportasi',security:'🛡️ Keamanan',environment:'🌳 Lingkungan'},
+ financeTitle:'Arus Kas Bulan Terakhir',finRevenue:'Penerimaan pajak',finServices:'Layanan + administrasi',
+ finUpkeep:'Pemeliharaan proyek',finInterest:'Bunga utang',finNet:'Surplus / defisit',
+ debtTitle:'Utang Kota',debtNow:'Utang saat ini',debtLimit:'Batas pinjaman',interestRate:'Bunga per tahun',
+ borrow:'Pinjam',repay:'Lunasi',debtWarn:'Utang besar = bunga mencekik dan dukungan warga turun. Pinjam untuk proyek yang menghasilkan, bukan untuk foya-foya.',
+ campaignTitle:'🗳️ Kampanye Pemilu',campaignHint:'Pemilu tahun ini! Belanja kampanye menaikkan suara, tapi hasilnya makin kecil — dan kas yang terkuras tidak bisa membangun kota.',
+ campaignSpent:'Sudah belanja kampanye',campaignBoost:'Bonus suara saat ini',campaignBtn:'Kampanye Rp {n} M',
+ campaignLocked:'Kampanye dibuka pada tahun pemilu (12 bulan terakhir periode).',
+ projectsTitle:'Proyek Infrastruktur',projectsHint:'Membangun di distrik terpilih: {name}. Ketuk distrik lain di peta untuk memindahkan lokasi.',
+ filterAll:'Semua',filterJobs:'💼 Kerja',filterSvc:'🏥 Layanan',filterHome:'🏠 Hunian',filterGreen:'🌳 Hijau',filterEco:'💰 Ekonomi',
+ build:'Bangun',months:'{n} bln',upkeep:'rawat Rp {n} M/bln',
+ whyFunds:'Kas tidak cukup',whyBuilt:'Sudah ada',whySpec:'Tidak cocok di distrik ini',whyQueue:'Antrean distrik penuh (maks 2)',whyUnknown:'',
+ fxJobs:'+{n} rb kerja',fxCap:'+{n} rb hunian',fxSvc:'+{n} {svc}',fxPol:'polusi {n}',fxTax:'+{n}% basis pajak',fxHappy:'+{n} kebahagiaan',
+ goalsTitle:'Tujuan Jangka Panjang',goalsHint:'Capai tujuan untuk hadiah dana pusat dan skor warisan. Menangkan 3 pemilu = legenda kota.',
+ goalReward:'Hadiah Rp {n} M',goalDone:'Tercapai bulan ke-{n}',legacyTitle:'Skor Warisan',electionHistory:'Riwayat Pemilu',
+ noElection:'Belum ada pemilu. Pemilu pertama 4 tahun sejak menjabat.',
+ voteShare:'suara {n}%',won:'MENANG',lost:'KALAH',
+ reportTitle:'Laporan Kota',chartPop:'Penduduk (rb)',chartHappy:'Kebahagiaan',chartTreasury:'Kas (Rp M)',
+ newsTitle:'Kabar Kota',newsEmpty:'Belum ada kabar. Majukan bulan untuk memulai.',
+ welcomeTitle:'Selamat datang, Wali Kota!',
+ welcomeBody:'Kota Nusantara berpenduduk 458 ribu jiwa di 12 distrik. Kas Rp 850 M, utang Rp 420 M, dan warga menaruh harapan besar padamu.',
+ welcomeHow:'<b>Cara bermain:</b> atur pajak & anggaran 5 layanan, bangun proyek di distrik, tanggapi peristiwa, dan menangkan <b>pemilu tiap 4 tahun</b>. Kalah pemilu atau bangkrut = selesai. Pajak terlalu tinggi membuat warga pergi; terlalu rendah membuat kas kosong; tidak membangun membuat kota stagnan.',
+ welcomeGoal:'🎯 Tujuan besar: menangkan <b>3 periode</b>, tumbuhkan kota, dan tinggalkan warisan terbaik.',
+ startBtn:'Mulai Menjabat 🏛️',continueBtn:'Lanjutkan Kota Tersimpan ▶️',freshBtn:'Mulai Kota Baru',
+ helpTitle:'Panduan Wali Kota',
+ helpBody:'<p><b>Alur:</b> tiap bulan kota berjalan — pajak masuk, layanan dibayar, warga pindah, proyek selesai. Tekan <b>Bulan Berikutnya</b> (atau <span class="kbd">Spasi</span>) untuk maju.</p><p><b>Pajak:</b> kisaran waras ±10–14%. Di atas itu penggelapan, pengangguran, dan kemarahan naik cepat.</p><p><b>Layanan:</b> kualitas mengikuti anggaran, tetapi kebutuhan warga naik ±3–4% per tahun. Proyek layanan menaikkan kualitas permanen.</p><p><b>Utang:</b> bunga naik seiring rasio utang terhadap penerimaan. Pinjam untuk proyek penghasil pajak/kerja, lunasi saat kas gemuk.</p><p><b>Pemilu:</b> tiap 48 bulan. Suara ≈ dukungan warga + kampanye − kelelahan petahana. Di bawah 50% kamu pulang.</p><p><b>Simpan:</b> otomatis tiap bulan di perangkat ini; bisa dimainkan offline setelah dimuat sekali.</p>',
+ closeBtn:'Tutup',
+ eventTitle:'Peristiwa Kota',eventCost:'Biaya Rp {n} M',eventFree:'Tanpa biaya langsung',
+ electionWinTitle:'🎉 Kamu Terpilih Lagi!',electionLoseTitle:'🗳️ Kamu Kalah Pemilu',
+ electionWinBody:'Warga Kota Nusantara memilihmu lagi dengan <b>{vote}% suara</b>. Dana pusat Rp 200 M cair untuk periode baru. Periode ke-{term} dimulai!',
+ electionLoseBody:'Hanya <b>{vote}% suara</b>. Warga memilih pemimpin baru. Masa jabatanmu berakhir di bulan ke-{month}.',
+ bankruptTitle:'💸 Kota Bangkrut!',bankruptBody:'Kas kosong dan utang melewati batas. Pemerintah pusat mengambil alih keuangan kota. Masa jabatan berakhir di bulan ke-{month}.',
+ gameOverStats:'Penduduk {pop} rb · Kebahagiaan {happy} · Proyek {built} · Periode dimenangkan {terms}',
+ finalScore:'Skor Warisan Akhir: {n}',playAgain:'Main Lagi 🏛️',
+ confirmNew:'Mulai kota baru? Kota tersimpan akan diganti.',
+ toastSaved:'💾 Tersimpan otomatis',toastBuilt:'🏗️ {name} mulai dibangun di {district}',
+ toastBorrow:'🏦 Pinjaman Rp {n} M cair',toastRepay:'✅ Utang dilunasi Rp {n} M',toastCampaign:'📣 Kampanye berjalan! Bonus suara +{n}%',
+ toastGoal:'🎯 Tujuan tercapai: {name}',toastFinished:'✅ {name} selesai di {district}!',
+ advisorLowApproval:'Dukunganmu rendah ({n}%). Perbaiki layanan, turunkan beban warga, atau kampanye sebelum pemilu!',
+ advisorElectionSoon:'Pemilu {n} bulan lagi. Jaga dukungan di atas 55% — dan ingat kampanye hanya membantu sedikit.',
+ advisorDebt:'Bunga utang memakan Rp {n} M/bln. Pertimbangkan melunasi sebagian utang.',
+ advisorUnemp:'Pengangguran {n}% — bangun proyek pencipta kerja (UMKM, pasar, industri).',
+ advisorOvercrowd:'Kota kelebihan penduduk. Bangun rusun/apartemen sebelum warga pergi.',
+ advisorDeficit:'Defisit Rp {n} M/bln. Naikkan pajak sedikit, pangkas layanan, atau bangun basis pajak.',
+ advisorMid:'Warga belum puas sepenuhnya. Naikkan kualitas layanan terlemah dan bangun proyek pencipta kerja.',
+ advisorHappy:'Kota berjalan baik, Wali Kota. Pertahankan keseimbangan dan bangun untuk masa depan.',
+ advisorPollution:'Polusi rata-rata {n}. Taman, IPAL, dan PLTS membantu; industri kotor memperburuk.',
+ newsEmergency:'🚨 Pinjaman darurat Rp {n} M diambil agar kas tidak kosong. Warga tidak senang.',
+ newsGoal:'🎯 Tujuan tercapai: {name} (+Rp {reward} M dari pusat).',
+ newsFinished:'✅ {name} selesai dibangun di {district}.',
+ newsElectionWin:'🗳️ Pemilu dimenangkan dengan {vote}% suara!',
+ newsStart:'🏛️ Wali kota baru dilantik. 12 distrik menanti kepemimpinanmu.',
+ goals:{pop600:['Kota 600 Ribu','Penduduk mencapai 600 ribu jiwa'],happy65:['Warga Bahagia','Kebahagiaan kota mencapai 65'],unemp5:['Nyaris Tanpa Pengangguran','Pengangguran turun ke 5% atau kurang'],debtfree:['Bebas Utang','Lunasi seluruh utang kota'],green:['Kota Hijau','Polusi rata-rata 25 atau kurang'],treasury1500:['Kas Gemuk','Kas kota mencapai Rp 1.500 M'],projects15:['Pembangunan Merata','Selesaikan 15 proyek'],pop800:['Kota Besar','Penduduk mencapai 800 ribu jiwa'],happy75:['Kota Paling Bahagia','Kebahagiaan kota mencapai 75'],terms3:['Legenda Tiga Periode','Menangkan 3 pemilu berturut-turut']},
+ projects:{
+  rsud:['RSUD Nusantara','Rumah sakit umum daerah: layanan kesehatan naik, ratusan tenaga medis terserap.'],
+  sekolah:['Sekolah Negeri Terpadu','Sekolah baru dengan guru tetap dan laboratorium.'],
+  universitas:['Universitas Nusantara','Kampus besar: pendidikan melonjak, ekonomi pengetahuan tumbuh.'],
+  brt:['BRT Trans Nusantara','Bus rapid transit lintas kota: macet turun, udara membaik.'],
+  'terminal-bus':['Terminal Bus Distrik','Terminal modern yang menggerakkan ekonomi sekitar.'],
+  polsek:['Kantor Polisi & Damkar','Keamanan distrik naik, respons darurat cepat.'],
+  taman:['Taman Kota','Ruang hijau untuk keluarga: udara bersih, warga senang.'],
+  ipal:['Instalasi Pengolahan Air Limbah','Sungai bersih kembali, penyakit turun.'],
+  plts:['Pembangkit Listrik Tenaga Surya','Energi bersih yang juga menjual listrik ke jaringan.'],
+  'rusun-baru':['Rusunawa Baru','Hunian vertikal terjangkau untuk keluarga pekerja.'],
+  apartemen:['Apartemen & Kondotel','Hunian kelas menengah yang memperluas basis pajak.'],
+  'pasar-modern':['Pasar Modern','Pasar bersih tertata: pedagang naik kelas, retribusi naik.'],
+  'kawasan-industri':['Kawasan Industri','Pabrik-pabrik besar: kerja melimpah, tapi polusi naik.'],
+  'pabrik-hijau':['Pabrik Hijau','Industri bersih berteknologi tinggi, polusi justru turun.'],
+  'pelabuhan-baru':['Pelabuhan Peti Kemas','Gerbang dagang baru: pajak dan kerja melonjak.'],
+  museum:['Museum & Galeri Budaya','Wisata budaya yang membuat warga bangga.'],
+  stadion:['Stadion Nusantara','Kebanggaan kota dan magnet acara besar.'],
+  perpustakaan:['Perpustakaan Umum','Ruang baca dan belajar gratis untuk semua.'],
+  tanggul:['Tanggul & Drainase Banjir','Melindungi distrik dari banjir tahunan.'],
+  'sentra-umkm':['Sentra UMKM','Kios dan pelatihan untuk usaha kecil warga.']},
+ events:{
+  banjir:['Banjir Melanda Distrik Rendah','Hujan semalaman membuat sungai meluap. Ribuan warga mengungsi.','Kerahkan bantuan & pompa darurat','Biarkan warga mandiri'],
+  kebakaran:['Kebakaran Pasar','Api melalap deretan kios pasar pada dini hari.','Bantu pedagang bangkit lagi','Tidak ada dana bantuan'],
+  investor:['Investor Asing Melirik Kota','Perusahaan teknologi ingin membuka kantor — minta insentif dan lahan siap.','Beri insentif & sambut mereka','Tolak, tanpa insentif'],
+  wabah:['Wabah Demam Berdarah','Kasus DBD melonjak di musim hujan.','Fogging & posko kesehatan massal','Tangani seadanya'],
+  festival:['Festival Budaya Nusantara','Panitia mengusulkan festival besar tiga hari.','Danai festival kota','Festival kecil saja'],
+  mogok:['Buruh Mogok Kerja','Serikat buruh menuntut upah layak dan menolak PHK.','Mediasi & subsidi transisi','Biarkan perusahaan urus'],
+  viral:['Kota Viral di Media Sosial','Video kuliner Kota Nusantara ditonton jutaan orang!','Promosikan wisata kuliner','Nikmati saja viralnya'],
+  korupsi:['Dugaan Korupsi Terungkap','Media membongkar mark-up proyek lama. Warga menuntut bersih-bersih.','Audit terbuka & pecat yang terlibat','Diamkan, berharap lupa'],
+  kekeringan:['Kekeringan Panjang','Waduk menyusut, sawah retak-retak.','Bantuan air & irigasi darurat','Hemat air saja'],
+  gempa:['Gempa Bumi Mengguncang','Gempa merusak rumah dan fasilitas umum.','Rekonstruksi cepat & bantuan korban','Perbaikan seadanya'],
+  panen:['Panen Raya Melimpah','Petani Sawah Lestari panen besar tahun ini.','Beli gabah petani harga baik','Pasar yang menentukan'],
+  'harga-naik':['Harga Sembako Naik','Harga beras dan minyak goreng melonjak.','Operasi pasar & subsidi','Biarkan harga pasar'],
+  'kapal-asing':['Kapal Dagang Baru Berlabuh','Rute pelayaran baru memilih pelabuhan kita.','Perbaiki dermaga & layanan','Sambut seadanya'],
+  'siswa-juara':['Siswa Kota Juara Dunia','Tim robotik pelajar menang olimpiade internasional!','Beri beasiswa & perayaan','Ucapan selamat saja'],
+  sampah:['Tumpukan Sampah Menggunung','TPA penuh, sampah menumpuk di jalanan.','Armada & bank sampah baru','Tunggu jadwal normal'],
+  'listrik-padam':['Listrik Padam Bergilir','Gardu induk bermasalah, pemadaman bergilir seminggu.','Sewa genset & perbaiki gardu','Warga diminta bersabar']},
+},
+en:{
+ tagline:'A mayor simulation — 12 districts, one seat, four years to prove yourself.',
+ credit:'By Khalid Talal Muhammad Zain Al-Ghunaim · Corinth Interactive',
+ newGame:'🆕 New City', mapTitle:'🗺️ Map of 12 Districts',
+ mapHint:'Tap a district to see details and build there. Colour shows citizen happiness.',
+ happyHigh:'Happy',happyMid:'So-so',happyLow:'Unhappy',underConstruction:'under construction',
+ queueTitle:'🏗️ Construction Queue', queueEmpty:'No projects underway. Open the Projects tab to build.',
+ tabDistrict:'🏘️ District',tabBudget:'💰 Budget',tabProjects:'🏗️ Projects',tabGoals:'🎯 Goals',tabReport:'📰 Report',
+ auto:'Auto',pause:'Pause',nextMonth:'Next Month',
+ date:'Date',term:'Term',electionIn:'Election in {n} mo',treasury:'City Treasury',perMonth:'/mo',
+ debt:'Debt',rating:'Rating',population:'Population',thousand:'k',happiness:'Happiness',
+ approval:'Approval',unemployment:'Unemployment',score:'Legacy Score',jobs:'jobs',
+ monthNames:['January','February','March','April','May','June','July','August','September','October','November','December'],
+ spec:{heritage:'Heritage',port:'Port',commercial:'Commercial',residential:'Residential',education:'Education',industrial:'Industrial',fishing:'Fishing',elite:'Elite',agriculture:'Agriculture',transport:'Transport',dense:'Dense Housing',tourism:'Tourism'},
+ dPop:'Population',dCap:'Housing capacity',dJobs:'Jobs',dWealth:'Citizen wealth',dPol:'Pollution',dHappy:'District happiness',
+ dBuilt:'City buildings in this district',dBuiltNone:'No city projects in this district yet.',
+ buildHere:'Build in {name}',overcrowded:'⚠️ Overcrowded! Build housing or people will leave.',
+ budgetTitle:'Budget & Taxes',
+ taxRate:'City Tax Rate',taxHint:'High taxes fill the treasury, but citizens rage, businesses flee, and evasion rises.',
+ estRevenue:'Estimated tax revenue',compliance:'Taxpayer compliance',
+ servicesTitle:'Public Services (monthly budget)',
+ servicesHint:'100% = standard service. Citizen needs rise every year — quality falls if budgets stand still.',
+ quality:'Quality',costMonth:'Rp {n} B/mo',
+ svc:{health:'🏥 Health',education:'🎓 Education',transport:'🚌 Transport',security:'🛡️ Security',environment:'🌳 Environment'},
+ financeTitle:'Last Month Cash Flow',finRevenue:'Tax revenue',finServices:'Services + administration',
+ finUpkeep:'Project maintenance',finInterest:'Debt interest',finNet:'Surplus / deficit',
+ debtTitle:'City Debt',debtNow:'Current debt',debtLimit:'Borrowing limit',interestRate:'Interest per year',
+ borrow:'Borrow',repay:'Repay',debtWarn:'Big debt means choking interest and falling approval. Borrow for projects that pay back, not for splurges.',
+ campaignTitle:'🗳️ Election Campaign',campaignHint:'Election year! Campaign spending buys votes with sharply diminishing returns — and drained cash cannot build the city.',
+ campaignSpent:'Campaign spent so far',campaignBoost:'Current vote bonus',campaignBtn:'Campaign Rp {n} B',
+ campaignLocked:'Campaigning opens in the election year (last 12 months of the term).',
+ projectsTitle:'Infrastructure Projects',projectsHint:'Building in the selected district: {name}. Tap another district on the map to move the site.',
+ filterAll:'All',filterJobs:'💼 Jobs',filterSvc:'🏥 Services',filterHome:'🏠 Housing',filterGreen:'🌳 Green',filterEco:'💰 Economy',
+ build:'Build',months:'{n} mo',upkeep:'upkeep Rp {n} B/mo',
+ whyFunds:'Not enough cash',whyBuilt:'Already built',whySpec:'Not suitable here',whyQueue:'District queue full (max 2)',whyUnknown:'',
+ fxJobs:'+{n}k jobs',fxCap:'+{n}k housing',fxSvc:'+{n} {svc}',fxPol:'pollution {n}',fxTax:'+{n}% tax base',fxHappy:'+{n} happiness',
+ goalsTitle:'Long-Term Goals',goalsHint:'Reach goals for central-government grants and legacy score. Win 3 elections to become a city legend.',
+ goalReward:'Reward Rp {n} B',goalDone:'Achieved in month {n}',legacyTitle:'Legacy Score',electionHistory:'Election History',
+ noElection:'No election yet. The first is 4 years after taking office.',
+ voteShare:'{n}% of votes',won:'WON',lost:'LOST',
+ reportTitle:'City Report',chartPop:'Population (k)',chartHappy:'Happiness',chartTreasury:'Treasury (Rp B)',
+ newsTitle:'City News',newsEmpty:'No news yet. Advance a month to begin.',
+ welcomeTitle:'Welcome, Mayor!',
+ welcomeBody:'Kota Nusantara has 458 thousand citizens across 12 districts. Treasury Rp 850 B, debt Rp 420 B, and very high hopes.',
+ welcomeHow:'<b>How to play:</b> set taxes & budgets for 5 services, build projects in districts, respond to events, and win the <b>election every 4 years</b>. Lose the election or go bankrupt and it is over. Taxes too high drive people away; too low empties the treasury; never building stagnates the city.',
+ welcomeGoal:'🎯 Grand goal: win <b>3 terms</b>, grow the city, and leave the finest legacy.',
+ startBtn:'Take Office 🏛️',continueBtn:'Continue Saved City ▶️',freshBtn:'Start a New City',
+ helpTitle:'Mayor Handbook',
+ helpBody:'<p><b>Flow:</b> each month the city ticks — taxes come in, services are paid, people move, projects finish. Press <b>Next Month</b> (or <span class="kbd">Space</span>) to advance.</p><p><b>Taxes:</b> the sane range is ±10–14%. Above that, evasion, unemployment and anger climb fast.</p><p><b>Services:</b> quality follows funding, but citizen needs rise ±3–4% a year. Service projects raise quality permanently.</p><p><b>Debt:</b> interest rises with the debt-to-revenue ratio. Borrow for tax/job-producing projects; repay when cash is fat.</p><p><b>Elections:</b> every 48 months. Vote ≈ approval + campaign − incumbent fatigue. Below 50% you go home.</p><p><b>Saving:</b> automatic every month on this device; playable offline after the first load.</p>',
+ closeBtn:'Close',
+ eventTitle:'City Event',eventCost:'Cost Rp {n} B',eventFree:'No direct cost',
+ electionWinTitle:'🎉 Re-elected!',electionLoseTitle:'🗳️ You Lost the Election',
+ electionWinBody:'Kota Nusantara chose you again with <b>{vote}% of the vote</b>. A Rp 200 B central grant lands for the new term. Term {term} begins!',
+ electionLoseBody:'Only <b>{vote}% of the vote</b>. Citizens picked a new leader. Your tenure ends in month {month}.',
+ bankruptTitle:'💸 The City Is Bankrupt!',bankruptBody:'The treasury is empty and debt breached its limit. The central government takes over city finances. Your tenure ends in month {month}.',
+ gameOverStats:'Population {pop}k · Happiness {happy} · Projects {built} · Terms won {terms}',
+ finalScore:'Final Legacy Score: {n}',playAgain:'Play Again 🏛️',
+ confirmNew:'Start a new city? The saved city will be replaced.',
+ toastSaved:'💾 Auto-saved',toastBuilt:'🏗️ {name} construction started in {district}',
+ toastBorrow:'🏦 Loan of Rp {n} B received',toastRepay:'✅ Debt repaid Rp {n} B',toastCampaign:'📣 Campaign running! Vote bonus +{n}%',
+ toastGoal:'🎯 Goal achieved: {name}',toastFinished:'✅ {name} finished in {district}!',
+ advisorLowApproval:'Your approval is low ({n}%). Fix services, ease burdens, or campaign before the election!',
+ advisorElectionSoon:'Election in {n} months. Keep approval above 55% — campaigning only helps a little.',
+ advisorDebt:'Debt interest eats Rp {n} B/mo. Consider repaying part of the debt.',
+ advisorUnemp:'Unemployment is {n}% — build job-creating projects (SMEs, markets, industry).',
+ advisorOvercrowd:'The city is overcrowded. Build flats/apartments before people leave.',
+ advisorDeficit:'Deficit of Rp {n} B/mo. Raise taxes a little, trim services, or grow the tax base.',
+ advisorMid:'Citizens are not fully satisfied. Raise your weakest service and build job-creating projects.',
+ advisorHappy:'The city runs well, Mayor. Keep the balance and build for the future.',
+ advisorPollution:'Average pollution is {n}. Parks, wastewater plants and solar help; dirty industry hurts.',
+ newsEmergency:'🚨 Emergency loan of Rp {n} B taken to keep the treasury afloat. Citizens are unhappy.',
+ newsGoal:'🎯 Goal achieved: {name} (+Rp {reward} B from central government).',
+ newsFinished:'✅ {name} finished construction in {district}.',
+ newsElectionWin:'🗳️ Election won with {vote}% of the vote!',
+ newsStart:'🏛️ The new mayor is sworn in. 12 districts await your leadership.',
+ goals:{pop600:['City of 600 Thousand','Population reaches 600 thousand'],happy65:['Happy Citizens','City happiness reaches 65'],unemp5:['Near-Zero Unemployment','Unemployment falls to 5% or less'],debtfree:['Debt-Free','Repay all city debt'],green:['Green City','Average pollution 25 or less'],treasury1500:['Fat Treasury','Treasury reaches Rp 1,500 B'],projects15:['Even Development','Complete 15 projects'],pop800:['Big City','Population reaches 800 thousand'],happy75:['Happiest City','City happiness reaches 75'],terms3:['Three-Term Legend','Win 3 elections in a row']},
+ projects:{
+  rsud:['Nusantara General Hospital','A regional public hospital: health services rise, hundreds of medical jobs.'],
+  sekolah:['Integrated Public School','A new school with permanent teachers and laboratories.'],
+  universitas:['Nusantara University','A large campus: education soars, the knowledge economy grows.'],
+  brt:['Trans Nusantara BRT','Bus rapid transit across the city: less traffic, cleaner air.'],
+  'terminal-bus':['District Bus Terminal','A modern terminal that energises the surrounding economy.'],
+  polsek:['Police & Fire Station','District security rises, emergency response quickens.'],
+  taman:['City Park','Green space for families: clean air, happy citizens.'],
+  ipal:['Wastewater Treatment Plant','The river runs clean again, disease falls.'],
+  plts:['Solar Power Plant','Clean energy that also sells electricity to the grid.'],
+  'rusun-baru':['New Public Flats','Affordable vertical housing for working families.'],
+  apartemen:['Apartments & Condotel','Middle-class housing that widens the tax base.'],
+  'pasar-modern':['Modern Market','A clean, orderly market: traders level up, levies rise.'],
+  'kawasan-industri':['Industrial Estate','Big factories: plentiful jobs, but pollution rises.'],
+  'pabrik-hijau':['Green Factory','Clean high-tech industry; pollution actually falls.'],
+  'pelabuhan-baru':['Container Port','A new trade gateway: taxes and jobs surge.'],
+  museum:['Culture Museum & Gallery','Cultural tourism that makes citizens proud.'],
+  stadion:['Nusantara Stadium','City pride and a magnet for big events.'],
+  perpustakaan:['Public Library','Free reading and study space for everyone.'],
+  tanggul:['Flood Levee & Drainage','Protects the district from yearly floods.'],
+  'sentra-umkm':['SME Centre','Kiosks and training for small local businesses.']},
+ events:{
+  banjir:['Flood Hits Low Districts','Overnight rain burst the river banks. Thousands evacuate.','Deploy aid & emergency pumps','Let citizens cope alone'],
+  kebakaran:['Market Fire','Flames devoured a row of market kiosks before dawn.','Help traders rebuild','No aid funds'],
+  investor:['Foreign Investor Eyes the City','A tech firm wants an office — asking for incentives and ready land.','Offer incentives & welcome them','Refuse, no incentives'],
+  wabah:['Dengue Outbreak','Dengue cases surge in the rainy season.','Mass fogging & health posts','Handle it minimally'],
+  festival:['Nusantara Culture Festival','Organisers propose a grand three-day festival.','Fund the city festival','Small festival only'],
+  mogok:['Workers on Strike','The union demands fair wages and no layoffs.','Mediate & subsidise transition','Let companies handle it'],
+  viral:['City Goes Viral','A Kota Nusantara food video hits millions of views!','Promote culinary tourism','Just enjoy the fame'],
+  korupsi:['Corruption Scandal Exposed','Media uncovered mark-ups in an old project. Citizens demand a clean-up.','Open audit & fire those involved','Stay silent, hope it fades'],
+  kekeringan:['Long Drought','The reservoir shrinks, rice fields crack.','Water aid & emergency irrigation','Just save water'],
+  gempa:['Earthquake Strikes','A quake damaged homes and public facilities.','Fast reconstruction & victim aid','Minimal repairs'],
+  panen:['Bumper Harvest','Sawah Lestari farmers reap a huge harvest.','Buy farmers’ grain at a fair price','Let the market decide'],
+  'harga-naik':['Staple Prices Spike','Rice and cooking oil prices jump.','Market operations & subsidies','Let market prices rule'],
+  'kapal-asing':['New Trade Ship Docks','A new shipping route chose our port.','Upgrade docks & services','A modest welcome'],
+  'siswa-juara':['City Students Win World Title','The student robotics team won an international olympiad!','Scholarships & a celebration','Just congratulations'],
+  sampah:['Garbage Piles Up','The landfill is full; trash stacks on the streets.','New trucks & waste banks','Wait for normal schedule'],
+  'listrik-padam':['Rolling Blackouts','A substation fault means a week of rolling blackouts.','Rent generators & fix the substation','Ask citizens for patience']},
+}};
+/* ================= state & helpers ================= */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const SAVE_KEY='kota-nusantara-save-v1', LANG_KEY='kota-nusantara-lang', MUTE_KEY='kota-nusantara-muted';
+let lang=localStorage.getItem(LANG_KEY)||'id';
+let muted=localStorage.getItem(MUTE_KEY)==='1';
+let S=null, selDistrict='pasar', projFilter='all', autoTimer=null, news=[];
+const t=(k,vars)=>{ let v=STR[lang][k]; if(typeof v!=='string') return k;
+  if(vars) for(const key in vars) v=v.replace('{'+key+'}',vars[key]); return v; };
+const fmt=n=>Math.round(n).toLocaleString(lang==='id'?'id-ID':'en-US');
+const fmt1=n=>(Math.round(n*10)/10).toLocaleString(lang==='id'?'id-ID':'en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
+const SPEC_ICON={heritage:'🏯',port:'⚓',commercial:'🛍️',residential:'🏡',education:'🎓',industrial:'🏭',fishing:'🎣',elite:'🌴',agriculture:'🌾',transport:'🚉',dense:'🏢',tourism:'🏖️'};
+const districtById=id=>S.districts.find(d=>d.id===id);
+const projName=id=>STR[lang].projects[id][0];
+const projDesc=id=>STR[lang].projects[id][1];
+function eventCost(opt){ return Math.round((opt.cost||0)*S.priceIndex*Math.pow(Math.max(0.6,KOTA.totalPop(S)/458),0.7)); }
+function toast(msg){ const el=$('#toast'); el.textContent=msg; el.classList.add('on');
+  clearTimeout(toast._h); toast._h=setTimeout(()=>el.classList.remove('on'),2600); }
+function saveGame(silent){
+  try{ localStorage.setItem(SAVE_KEY,JSON.stringify({state:JSON.parse(KOTA.serialize(S)),news:news.slice(0,60)}));
+    $('#save-note').textContent=t('toastSaved'); if(!silent) toast(t('toastSaved'));
+  }catch(e){/* storage penuh: abaikan */}
+}
+function loadGame(){
+  try{ const raw=localStorage.getItem(SAVE_KEY); if(!raw) return null;
+    const data=JSON.parse(raw); const st=KOTA.deserialize(JSON.stringify(data.state));
+    return {state:st,news:Array.isArray(data.news)?data.news:[]};
+  }catch(e){ return null; }
+}
+function pushNews(text){ news.unshift({m:S.month,year:S.year,mo:S.monthOfYear,text}); news=news.slice(0,80); }
+
+/* ================= audio prosedural ================= */
+let AC=null, masterGain=null, ambientTimer=null;
+function audioInit(){
+  if(AC||muted) return;
+  try{ AC=new (window.AudioContext||window.webkitAudioContext)();
+    masterGain=AC.createGain(); masterGain.gain.value=0.5;
+    const comp=AC.createDynamicsCompressor(); masterGain.connect(comp); comp.connect(AC.destination);
+    startAmbient();
+  }catch(e){ AC=null; }
+}
+function pluck(freq,dur=0.5,vol=0.16,type='triangle'){
+  if(!AC||muted) return;
+  const o=AC.createOscillator(), g=AC.createGain();
+  o.type=type; o.frequency.value=freq;
+  g.gain.setValueAtTime(vol,AC.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.0001,AC.currentTime+dur);
+  o.connect(g); g.connect(masterGain); o.start(); o.stop(AC.currentTime+dur+0.05);
+}
+const PENTA=[261.63,293.66,329.63,392,440,523.25,587.33,659.25];
+function startAmbient(){
+  if(ambientTimer) return;
+  const step=()=>{ if(!muted&&AC&&!document.hidden){
+      pluck(PENTA[Math.floor(Math.random()*PENTA.length)]/2,1.6,0.045,'sine');
+      if(Math.random()<0.5) setTimeout(()=>pluck(PENTA[Math.floor(Math.random()*PENTA.length)],1.1,0.035),420);
+    } ambientTimer=setTimeout(step,2600+Math.random()*2200); };
+  step();
+}
+const sfx={
+  click:()=>pluck(660,0.12,0.08),
+  coin:()=>{pluck(988,0.15,0.1);setTimeout(()=>pluck(1319,0.25,0.1),80);},
+  build:()=>{pluck(196,0.3,0.14,'square');setTimeout(()=>pluck(262,0.35,0.12,'square'),110);},
+  good:()=>[523,659,784].forEach((f,i)=>setTimeout(()=>pluck(f,0.5,0.12),i*110)),
+  bad:()=>[392,330,262].forEach((f,i)=>setTimeout(()=>pluck(f,0.5,0.12),i*130)),
+  fanfare:()=>[392,523,659,784,1047].forEach((f,i)=>setTimeout(()=>pluck(f,0.7,0.13),i*140)),
+  event:()=>{pluck(880,0.2,0.1);setTimeout(()=>pluck(880,0.2,0.1),220);},
+};
+
+/* ================= skyline ================= */
+function drawSkyline(){
+  const c=$('#skyline'), ctx=c.getContext('2d'), W=c.width,H=c.height;
+  const grad=ctx.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0,'#0d4552'); grad.addColorStop(0.62,'#0a3540'); grad.addColorStop(1,'#082831');
+  ctx.fillStyle=grad; ctx.fillRect(0,0,W,H);
+  // matahari
+  const sun=ctx.createRadialGradient(W*0.82,H*0.34,8,W*0.82,H*0.34,120);
+  sun.addColorStop(0,'rgba(246,212,136,.95)'); sun.addColorStop(0.25,'rgba(232,182,76,.55)'); sun.addColorStop(1,'rgba(232,182,76,0)');
+  ctx.fillStyle=sun; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#f6d488'; ctx.beginPath(); ctx.arc(W*0.82,H*0.34,26,0,7); ctx.fill();
+  // gunung jauh
+  ctx.fillStyle='rgba(20,90,95,.55)';
+  ctx.beginPath(); ctx.moveTo(0,H*0.78);
+  [[0.12,0.42],[0.24,0.7],[0.38,0.38],[0.52,0.72],[0.66,0.46],[0.8,0.74],[1,0.55]].forEach(p=>ctx.lineTo(W*p[0],H*p[1]));
+  ctx.lineTo(W,H); ctx.lineTo(0,H); ctx.fill();
+  // gedung (deterministik)
+  let seed=42; const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+  for(let layer=0;layer<2;layer++){
+    ctx.fillStyle=layer?'#06222a':'rgba(9,52,61,.9)';
+    let x=-10;
+    while(x<W){
+      const bw=34+rnd()*70, bh=(layer?70:44)+rnd()*(layer?120:80);
+      ctx.fillRect(x,H-bh,bw,bh);
+      if(rnd()<0.3){ // atap joglo
+        ctx.beginPath(); ctx.moveTo(x-4,H-bh); ctx.lineTo(x+bw/2,H-bh-22-rnd()*14); ctx.lineTo(x+bw+4,H-bh); ctx.fill();
+      }
+      if(layer){ ctx.fillStyle='rgba(246,212,136,.85)';
+        for(let wy=H-bh+12;wy<H-14;wy+=16) for(let wx=x+7;wx<x+bw-8;wx+=15)
+          if(rnd()<0.42) ctx.fillRect(wx,wy,6,8);
+        ctx.fillStyle='#06222a';
+      }
+      x+=bw+4+rnd()*16;
+    }
+  }
+  // air / refleksi
+  ctx.fillStyle='rgba(46,196,182,.16)'; ctx.fillRect(0,H-12,W,12);
+}
+
+/* ================= render ================= */
+function happyColor(h){ return h>=58?'linear-gradient(160deg,#1e7a52,#14532d)':h>=46?'linear-gradient(160deg,#9a741f,#6b4e12)':'linear-gradient(160deg,#9c3a2c,#64241b)'; }
+function barClass(v){ return v<40?'low':v<58?'mid':''; }
+function renderHUD(){
+  const monthsToElection=48-(S.month%48);
+  const net=S.lastMonth.net;
+  const cards=[
+    {k:t('date'),v:`${STR[lang].monthNames[S.monthOfYear-1]} ${S.year}`,d:`${t('term')} ${S.term} · ${t('electionIn',{n:monthsToElection})}`},
+    {k:t('treasury'),v:'Rp '+fmt(S.treasury)+' M',d:`<span class="${net>=0?'pos':'neg'}">${net>=0?'+':'−'}Rp ${fmt(Math.abs(net))} M${t('perMonth')}</span>`},
+    {k:t('debt'),v:'Rp '+fmt(S.debt)+' M',d:`${t('rating')} ${KOTA.creditRating(S)} · ${fmt1(KOTA.interestRateAnnual(S))}%/${lang==='id'?'thn':'yr'}`},
+    {k:t('population'),v:fmt(S.pop)+' '+t('thousand'),d:`${fmt(S.jobs)} ${t('thousand')} ${t('jobs')}`},
+    {k:t('happiness'),v:fmt1(S.happiness),bar:S.happiness,d:S.happiness>=58?'😊':S.happiness>=46?'😐':'😠'},
+    {k:t('approval'),v:fmt1(S.approval)+'%',bar:S.approval,d:'🗳️ '+t('electionIn',{n:monthsToElection})},
+    {k:t('unemployment'),v:fmt1(S.unemployment)+'%',bar:100-S.unemployment*4,d:S.unemployment>9?'⚠️':S.unemployment>6?'':'✅'},
+    {k:t('score'),v:fmt(KOTA.score(S)),d:`🏆 ${S.termsWon}× ${t('won').toLowerCase()} · 🏗️ ${S.builtCount}`},
+  ];
+  $('#hud').innerHTML=cards.map(c=>`<div class="hud-card"><div class="k">${c.k}</div><div class="v">${c.v}</div>
+    ${c.bar!==undefined?`<div class="bar"><i class="${barClass(c.bar)}" style="width:${Math.max(2,Math.min(100,c.bar))}%"></i></div>`:''}
+    <div class="d">${c.d||''}</div></div>`).join('');
+}
+function advisorText(){
+  const monthsToElection=48-(S.month%48);
+  if(S.approval<46) return t('advisorLowApproval',{n:fmt1(S.approval)});
+  if(S.lastMonth.net<-15) return t('advisorDeficit',{n:fmt(Math.abs(S.lastMonth.net))});
+  if(S.unemployment>8.5) return t('advisorUnemp',{n:fmt1(S.unemployment)});
+  if(S.pop>KOTA.totalCap(S)) return t('advisorOvercrowd');
+  if(KOTA.avgPol(S)>52) return t('advisorPollution',{n:fmt(KOTA.avgPol(S))});
+  if(S.lastMonth.interest>16) return t('advisorDebt',{n:fmt(S.lastMonth.interest)});
+  if(monthsToElection<=12) return t('advisorElectionSoon',{n:monthsToElection});
+  if(S.happiness<53||S.approval<55) return t('advisorMid');
+  return t('advisorHappy');
+}
+function renderMap(){
+  $('#map').innerHTML=S.districts.map(d=>{
+    const q=S.queue.filter(x=>x.districtId===d.id).length;
+    const builtIcs=d.built.slice(-6).map(pid=>KOTA.PROJECT_BY_ID[pid].icon).join('');
+    return `<button class="tile ${d.id===selDistrict?'sel':''}" data-district="${d.id}" style="background:${happyColor(d.happy)}"
+      aria-label="${d.name}">
+      ${q?`<span class="queue-badge">🏗️ ${q}</span>`:''}
+      <div class="spec-ic">${SPEC_ICON[d.spec]}</div>
+      <div class="nm">${d.name}</div>
+      <div class="meta">${STR[lang].spec[d.spec]}<br>👥 ${fmt(d.pop)} ${t('thousand')} · 😊 ${fmt(d.happy)}</div>
+      <div class="built-ics">${builtIcs}</div>
+    </button>`;
+  }).join('');
+  $$('#map .tile').forEach(el=>el.addEventListener('click',()=>{
+    selDistrict=el.dataset.district; sfx.click(); renderAll();
+  }));
+  $('#queue').innerHTML=S.queue.length?S.queue.map(q=>{
+    const p=KOTA.PROJECT_BY_ID[q.projectId];
+    const pct=Math.round((1-q.monthsLeft/q.totalMonths)*100);
+    return `<div class="row"><div class="lab">${p.icon} ${projName(q.projectId)}<small>${districtById(q.districtId).name} · ${t('months',{n:q.monthsLeft})}</small></div>
+      <div style="flex:1;max-width:180px"><div class="bar"><i style="width:${pct}%"></i></div></div></div>`;
+  }).join(''):`<p class="hint">${t('queueEmpty')}</p>`;
+}
+function fxText(p){
+  const parts=[];
+  if(p.jobs) parts.push(t('fxJobs',{n:fmt1(p.jobs)}));
+  if(p.cap) parts.push(t('fxCap',{n:p.cap}));
+  if(p.svc) for(const k in p.svc) parts.push(t('fxSvc',{n:p.svc[k],svc:STR[lang].svc[k].split(' ')[1]}));
+  if(p.tax) parts.push(t('fxTax',{n:fmt1(p.tax*100)}));
+  if(p.pol) parts.push(t('fxPol',{n:(p.pol>0?'+':'')+p.pol}));
+  if(p.happy) parts.push(t('fxHappy',{n:fmt1(p.happy)}));
+  return parts.join(' · ');
+}
+function projCard(p,districtId){
+  const chk=KOTA.canBuild(S,p.id,districtId);
+  const cost=chk.cost||Math.round(p.cost*S.priceIndex);
+  return `<div class="proj"><div class="ic">${p.icon}</div><div class="body">
+    <div class="nm">${projName(p.id)}</div><div class="ds">${projDesc(p.id)}</div>
+    <div class="fx">${fxText(p)}</div></div>
+    <div class="side"><div class="cost">Rp ${fmt(cost)} M<small>${t('months',{n:p.months})} · ${t('upkeep',{n:fmt1(p.upkeep*2.6*S.priceIndex)})}</small></div>
+    <button class="btn" data-build="${p.id}" ${chk.ok?'':'disabled'}>${t('build')}</button>
+    ${chk.ok?'':`<div class="why">${t('why'+chk.why.charAt(0).toUpperCase()+chk.why.slice(1))||''}</div>`}
+    </div></div>`;
+}
+function bindBuildButtons(root){
+  root.querySelectorAll('[data-build]').forEach(b=>b.addEventListener('click',()=>{
+    audioInit();
+    const r=KOTA.build(S,b.dataset.build,selDistrict);
+    if(r.ok){ sfx.build(); toast(t('toastBuilt',{name:projName(b.dataset.build),district:districtById(selDistrict).name}));
+      KOTA.recomputeDerived(S); saveGame(true); renderAll(); }
+  }));
+}
+function renderDistrict(){
+  const d=districtById(selDistrict);
+  const rows=[
+    [t('dPop'),fmt(d.pop)+' '+t('thousand')],[t('dCap'),fmt(d.cap)+' '+t('thousand')],
+    [t('dJobs'),fmt(d.jobs)+' '+t('thousand')],[t('dWealth'),fmt1(d.wealth*100)+'%'],
+    [t('dPol'),fmt(d.pol)+' / 100'],[t('dHappy'),fmt(d.happy)+' / 100'],
+  ];
+  const buildable=KOTA.PROJECTS.filter(p=>!p.spec||p.spec.includes(d.spec));
+  $('#page-district').innerHTML=`
+    <h2>${SPEC_ICON[d.spec]} ${d.name}</h2>
+    <p class="hint">${STR[lang].spec[d.spec]}${d.pop>d.cap?' · '+t('overcrowded'):''}</p>
+    ${rows.map(r=>`<div class="row"><span class="lab">${r[0]}</span><span class="val">${r[1]}</span></div>`).join('')}
+    <div class="row"><span class="lab">${t('dBuilt')}</span><span class="val">${d.built.length?d.built.map(pid=>KOTA.PROJECT_BY_ID[pid].icon+' '+projName(pid)).join('<br>'):t('dBuiltNone')}</span></div>
+    <h2 style="margin-top:16px">${t('buildHere',{name:d.name})}</h2>
+    ${buildable.map(p=>projCard(p,d.id)).join('')}`;
+  bindBuildButtons($('#page-district'));
+}
+function serviceCostMonth(k){
+  return KOTA.totalPop(S)*1000*(KOTA.SERVICE_COST[k]*1000)*S.funding[k]*S.priceIndex*Math.pow(S.needIndex,0.35)/1e9;
+}
+function renderBudget(){
+  const rev=KOTA.annualRevenueEst(S)/12;
+  const compliance=Math.round((1-Math.max(0,S.taxRate-14)*0.042)*100);
+  const lm=S.lastMonth;
+  const inCampaign=S.month%48>=36;
+  $('#page-budget').innerHTML=`
+    <h2>${t('budgetTitle')}</h2>
+    <div class="slider-row">
+      <div class="slider-head"><span>🧾 ${t('taxRate')}</span><span class="amt" id="tax-val">${fmt1(S.taxRate)}%</span></div>
+      <input type="range" id="tax-slider" min="0" max="30" step="0.5" value="${S.taxRate}" aria-label="${t('taxRate')}">
+      <div class="slider-sub"><span>${t('taxHint')}</span></div>
+      <div class="slider-sub"><span>${t('estRevenue')}: <b>Rp ${fmt(rev)} M${t('perMonth')}</b></span><span>${t('compliance')}: ${Math.max(32,compliance)}%</span></div>
+    </div>
+    <h2 style="margin-top:14px">${t('servicesTitle')}</h2>
+    <p class="hint">${t('servicesHint')}</p>
+    ${KOTA.SERVICES.map(k=>`<div class="slider-row">
+      <div class="slider-head"><span>${STR[lang].svc[k]}</span><span class="amt" id="fund-val-${k}">${Math.round(S.funding[k]*100)}%</span></div>
+      <input type="range" data-fund="${k}" min="0" max="200" step="5" value="${Math.round(S.funding[k]*100)}" aria-label="${STR[lang].svc[k]}">
+      <div class="slider-sub"><span>${t('quality')}: <b>${fmt(S.quality[k])}/100</b></span><span>${t('costMonth',{n:fmt(serviceCostMonth(k))})}</span></div>
+      <div class="bar"><i class="${barClass(S.quality[k])}" style="width:${S.quality[k]}%"></i></div>
+    </div>`).join('')}
+    <h2 style="margin-top:14px">${t('financeTitle')}</h2>
+    ${[[t('finRevenue'),lm.revenue,1],[t('finServices'),-lm.services,0],[t('finUpkeep'),-lm.upkeep,0],[t('finInterest'),-lm.interest,0],[t('finNet'),lm.net,lm.net>=0?1:0]]
+      .map(r=>`<div class="row"><span class="lab">${r[0]}</span><span class="val ${r[1]>=0?'pos':'neg'}">${r[1]>=0?'+':'−'}Rp ${fmt(Math.abs(r[1]))} M</span></div>`).join('')}
+    <h2 style="margin-top:14px">🏦 ${t('debtTitle')}</h2>
+    <div class="row"><span class="lab">${t('debtNow')}</span><span class="val">Rp ${fmt(S.debt)} M</span></div>
+    <div class="row"><span class="lab">${t('debtLimit')}</span><span class="val">Rp ${fmt(KOTA.debtLimit(S))} M</span></div>
+    <div class="row"><span class="lab">${t('interestRate')}</span><span class="val">${fmt1(KOTA.interestRateAnnual(S))}% · ${t('rating')} ${KOTA.creditRating(S)}</span></div>
+    <p class="hint">${t('debtWarn')}</p>
+    <div class="btnrow">${[100,250,500].map(n=>`<button class="btn ghost" data-borrow="${n}">${t('borrow')} Rp ${n} M</button>`).join('')}</div>
+    <div class="btnrow">${[100,250,500].map(n=>`<button class="btn ghost" data-repay="${n}">${t('repay')} Rp ${n} M</button>`).join('')}</div>
+    <h2 style="margin-top:14px">${t('campaignTitle')}</h2>
+    ${inCampaign?`<div class="row"><span class="lab">${t('campaignSpent')}</span><span class="val">Rp ${fmt(S.campaignSpentTerm)} M</span></div>
+      <div class="row"><span class="lab">${t('campaignBoost')}</span><span class="val">+${fmt1(S.campaignBoost)}%</span></div>
+      <p class="hint">${t('campaignHint')}</p>
+      <div class="btnrow">${[50,100,200].map(n=>`<button class="btn" data-campaign="${n}" ${S.treasury<n?'disabled':''}>${t('campaignBtn',{n})}</button>`).join('')}</div>`
+    :`<p class="hint">${t('campaignLocked')}</p>`}`;
+  const tax=$('#tax-slider');
+  tax.addEventListener('input',()=>{ S.taxRate=+tax.value; $('#tax-val').textContent=fmt1(S.taxRate)+'%'; });
+  tax.addEventListener('change',()=>{ KOTA.recomputeDerived(S); saveGame(true); renderAll(); });
+  $$('#page-budget [data-fund]').forEach(el=>{
+    el.addEventListener('input',()=>{ S.funding[el.dataset.fund]=+el.value/100;
+      $('#fund-val-'+el.dataset.fund).textContent=el.value+'%'; });
+    el.addEventListener('change',()=>{ KOTA.recomputeDerived(S); saveGame(true); renderAll(); });
+  });
+  $$('#page-budget [data-borrow]').forEach(b=>b.addEventListener('click',()=>{ audioInit();
+    const got=KOTA.borrow(S,+b.dataset.borrow); if(got>0){sfx.coin();toast(t('toastBorrow',{n:fmt(got)}));}
+    KOTA.recomputeDerived(S); saveGame(true); renderAll(); }));
+  $$('#page-budget [data-repay]').forEach(b=>b.addEventListener('click',()=>{ audioInit();
+    const paid=KOTA.repay(S,+b.dataset.repay); if(paid>0){sfx.coin();toast(t('toastRepay',{n:fmt(paid)}));}
+    KOTA.recomputeDerived(S); saveGame(true); renderAll(); }));
+  $$('#page-budget [data-campaign]').forEach(b=>b.addEventListener('click',()=>{ audioInit();
+    const r=KOTA.campaign(S,+b.dataset.campaign);
+    if(r.ok){sfx.good();toast(t('toastCampaign',{n:fmt1(r.boost)}));}
+    saveGame(true); renderAll(); }));
+}
+function renderProjects(){
+  const d=districtById(selDistrict);
+  const filters=[['all',t('filterAll')],['jobs',t('filterJobs')],['svc',t('filterSvc')],['home',t('filterHome')],['green',t('filterGreen')],['eco',t('filterEco')]];
+  const match=p=>projFilter==='all'?true:projFilter==='jobs'?!!p.jobs&&p.jobs>=2:
+    projFilter==='svc'?!!p.svc:projFilter==='home'?!!p.cap:
+    projFilter==='green'?!!(p.pol&&p.pol<0):!!p.tax;
+  $('#page-projects').innerHTML=`
+    <h2>${t('projectsTitle')}</h2>
+    <p class="hint">${t('projectsHint',{name:d.name})}</p>
+    <div class="chips">${filters.map(f=>`<button class="chip ${projFilter===f[0]?'on':''}" data-filter="${f[0]}">${f[1]}</button>`).join('')}</div>
+    ${KOTA.PROJECTS.filter(match).map(p=>projCard(p,selDistrict)).join('')}`;
+  $$('#page-projects [data-filter]').forEach(b=>b.addEventListener('click',()=>{projFilter=b.dataset.filter;sfx.click();renderProjects();}));
+  bindBuildButtons($('#page-projects'));
+}
+function renderGoals(){
+  const goalProgress=g=>{
+    switch(g.id){
+      case 'pop600': return fmt(S.pop)+' / 600'; case 'pop800': return fmt(S.pop)+' / 800';
+      case 'happy65': return fmt1(S.happiness)+' / 65'; case 'happy75': return fmt1(S.happiness)+' / 75';
+      case 'unemp5': return fmt1(S.unemployment)+'% / 5%'; case 'debtfree': return 'Rp '+fmt(S.debt)+' M';
+      case 'green': return fmt(KOTA.avgPol(S))+' / 25'; case 'treasury1500': return 'Rp '+fmt(S.treasury)+' M / 1.500';
+      case 'projects15': return S.builtCount+' / 15'; case 'terms3': return S.termsWon+' / 3';
+      default: return '';
+    }
+  };
+  $('#page-goals').innerHTML=`
+    <h2>${t('goalsTitle')}</h2><p class="hint">${t('goalsHint')}</p>
+    ${KOTA.GOALS.map(g=>{const done=S.goalsDone[g.id];
+      return `<div class="goal ${done?'done':''}"><div class="st">${done?'✅':'⬜'}</div><div>
+        <div class="nm">${STR[lang].goals[g.id][0]}</div>
+        <div class="ds">${STR[lang].goals[g.id][1]} · ${goalProgress(g)}${g.reward?' · '+t('goalReward',{n:g.reward}):''}${done?' · '+t('goalDone',{n:done}):''}</div>
+      </div></div>`;}).join('')}
+    <h2 style="margin-top:16px">🏆 ${t('legacyTitle')}: ${fmt(KOTA.score(S))}</h2>
+    <h2 style="margin-top:14px">🗳️ ${t('electionHistory')}</h2>
+    ${S.stats.elections.length?S.stats.elections.map(e=>`<div class="row">
+      <span class="lab">${e.year}</span><span class="val ${e.won?'pos':'neg'}">${t('voteShare',{n:fmt1(e.vote)})} · ${e.won?t('won'):t('lost')}</span></div>`).join('')
+      :`<p class="hint">${t('noElection')}</p>`}`;
+}
+function drawChart(){
+  const c=$('#chart'); if(!c) return;
+  const dpr=window.devicePixelRatio||1;
+  c.width=c.clientWidth*dpr; c.height=190*dpr;
+  const ctx=c.getContext('2d'); ctx.scale(dpr,dpr);
+  const W=c.clientWidth,H=190,pad=10;
+  const hist=S.history;
+  ctx.strokeStyle='rgba(185,201,194,.25)'; ctx.lineWidth=1;
+  for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(pad,H*i/4);ctx.lineTo(W-pad,H*i/4);ctx.stroke();}
+  if(hist.length<2){ ctx.fillStyle='#b9c9c2'; ctx.font='13px sans-serif';
+    ctx.fillText(lang==='id'?'Data muncul setelah beberapa bulan…':'Data appears after a few months…',pad+6,H/2); return; }
+  const series=[
+    {key:'pop',color:'#2ec4b6'},{key:'happy',color:'#e8b64c'},{key:'treasury',color:'#7bd88a'}];
+  for(const sr of series){
+    const vals=hist.map(h=>h[sr.key]);
+    let mn=Math.min(...vals),mx=Math.max(...vals); if(mx-mn<1){mx+=1;mn-=1;}
+    ctx.strokeStyle=sr.color; ctx.lineWidth=2.4; ctx.beginPath();
+    vals.forEach((v,i)=>{ const x=pad+(W-2*pad)*i/(vals.length-1);
+      const y=H-pad-(H-2*pad)*(v-mn)/(mx-mn);
+      i?ctx.lineTo(x,y):ctx.moveTo(x,y); });
+    ctx.stroke();
+  }
+}
+function renderReport(){
+  $('#page-report').innerHTML=`
+    <h2>${t('reportTitle')}</h2>
+    <canvas id="chart" height="190"></canvas>
+    <div class="chart-legend">
+      <span><i style="background:#2ec4b6"></i>${t('chartPop')}</span>
+      <span><i style="background:#e8b64c"></i>${t('chartHappy')}</span>
+      <span><i style="background:#7bd88a"></i>${t('chartTreasury')}</span>
+    </div>
+    <h2 style="margin-top:16px">${t('newsTitle')}</h2>
+    <div class="log">${news.length?news.map(n=>`<div class="log-item"><span class="when">${STR[lang].monthNames[n.mo-1]} ${n.year}</span>${n.text}</div>`).join('')
+      :`<p class="hint">${t('newsEmpty')}</p>`}</div>`;
+  drawChart();
+}
+function renderAll(){
+  renderHUD(); renderMap(); renderDistrict(); renderBudget(); renderProjects(); renderGoals(); renderReport();
+  $('#advisor-text').textContent=advisorText();
+  $('#btn-next').disabled=!!S.gameOver||!!S.pendingEvent;
+}
+function applyLang(){
+  document.documentElement.lang=lang;
+  $$('[data-i18n]').forEach(el=>{ el.innerHTML=t(el.dataset.i18n); });
+  $('#btn-lang').textContent=lang==='id'?'🌐 EN':'🌐 ID';
+  $('#btn-mute').textContent=muted?'🔇':'🔊';
+  document.title=lang==='id'?'KOTA NUSANTARA — Simulasi Wali Kota | Corinth Interactive'
+    :'KOTA NUSANTARA — Mayor Simulation | Corinth Interactive';
+}
+/* ================= modal & alur permainan ================= */
+function showModal(html){ $('#modal').innerHTML=html; $('#overlay').classList.add('on'); }
+function hideModal(){ $('#overlay').classList.remove('on'); }
+function showWelcome(hasSave){
+  showModal(`<div class="big-ic">🏛️</div><h2 style="text-align:center">${t('welcomeTitle')}</h2>
+    <p>${t('welcomeBody')}</p><p>${t('welcomeHow')}</p><p>${t('welcomeGoal')}</p>
+    ${hasSave?`<button class="choice" id="m-continue">${t('continueBtn')}</button>
+               <button class="choice" id="m-fresh">${t('freshBtn')}</button>`
+             :`<button class="choice" id="m-start" style="text-align:center;font-size:17px">${t('startBtn')}</button>`}
+    <p style="text-align:center;color:var(--muted);font-size:12.5px">${t('credit')}</p>`);
+  const start=()=>{ audioInit(); sfx.fanfare(); hideModal(); };
+  const c=$('#m-continue'), f=$('#m-fresh'), st=$('#m-start');
+  if(c) c.addEventListener('click',start);
+  if(f) f.addEventListener('click',()=>{ newCity(); start(); });
+  if(st) st.addEventListener('click',start);
+}
+function showHelp(){
+  showModal(`<h2>❓ ${t('helpTitle')}</h2>${t('helpBody')}
+    <button class="choice" id="m-close" style="text-align:center">${t('closeBtn')}</button>`);
+  $('#m-close').addEventListener('click',()=>{sfx.click();hideModal();});
+}
+function showEvent(ev){
+  stopAuto(); sfx.event();
+  const [title,desc,optA,optB]=STR[lang].events[ev.id];
+  showModal(`<div class="big-ic">${ev.icon}</div>
+    <p style="text-align:center;color:var(--gold2);font-weight:800;margin:0">${t('eventTitle')}</p>
+    <h2 style="text-align:center">${title}</h2><p>${desc}</p>
+    ${ev.opts.map((o,i)=>`<button class="choice" data-opt="${i}">${i===0?optA:optB}
+      <small>${o.cost?t('eventCost',{n:fmt(eventCost(o))}):t('eventFree')}</small></button>`).join('')}`);
+  $$('#modal [data-opt]').forEach(b=>b.addEventListener('click',()=>{
+    audioInit();
+    const idx=+b.dataset.opt;
+    const r=KOTA.resolveEvent(S,idx);
+    if(idx===0){sfx.good();}else{sfx.bad();}
+    if(r.cost) toast('💸 Rp '+fmt(r.cost)+' M');
+    KOTA.recomputeDerived(S); hideModal(); saveGame(true); renderAll();
+    if(S.gameOver) showGameOver();
+  }));
+}
+function showElection(e){
+  stopAuto();
+  if(e.won){ sfx.fanfare(); pushNews(t('newsElectionWin',{vote:fmt1(e.vote)}));
+    showModal(`<div class="big-ic">🎉</div><h2 style="text-align:center">${t('electionWinTitle')}</h2>
+      <p>${t('electionWinBody',{vote:fmt1(e.vote),term:S.term})}</p>
+      <button class="choice" id="m-ok" style="text-align:center">${t('closeBtn')}</button>`);
+  } else { sfx.bad();
+    showModal(`<div class="big-ic">🗳️</div><h2 style="text-align:center">${t('electionLoseTitle')}</h2>
+      <p>${t('electionLoseBody',{vote:fmt1(e.vote),month:S.month})}</p>
+      ${gameOverStatsHtml()}`);
+  }
+  const ok=$('#m-ok'); if(ok) ok.addEventListener('click',()=>{hideModal();renderAll();});
+  bindPlayAgain();
+}
+function gameOverStatsHtml(){
+  return `<p>${t('gameOverStats',{pop:fmt(S.pop),happy:fmt1(S.happiness),built:S.builtCount,terms:S.termsWon})}</p>
+    <p style="font-size:19px;color:var(--gold2)"><b>${t('finalScore',{n:fmt(KOTA.score(S))})}</b></p>
+    <button class="choice" id="m-again" style="text-align:center;font-size:17px">${t('playAgain')}</button>`;
+}
+function bindPlayAgain(){
+  const b=$('#m-again'); if(b) b.addEventListener('click',()=>{ newCity(); hideModal(); sfx.fanfare(); });
+}
+function showGameOver(){
+  stopAuto(); sfx.bad();
+  if(S.gameOver.reason==='bankrupt'){
+    showModal(`<div class="big-ic">💸</div><h2 style="text-align:center">${t('bankruptTitle')}</h2>
+      <p>${t('bankruptBody',{month:S.month})}</p>${gameOverStatsHtml()}`);
+    bindPlayAgain();
+  }
+  // kalah pemilu ditangani showElection
+}
+function newCity(){
+  S=KOTA.newGame((Date.now()%1000000000)>>>0);
+  news=[]; selDistrict='pasar';
+  pushNews(t('newsStart'));
+  saveGame(true); renderAll();
+}
+function advanceMonth(){
+  if(!S||S.gameOver||S.pendingEvent) return;
+  audioInit();
+  const r=KOTA.tick(S);
+  for(const q of (r.finished||[])){
+    pushNews(t('newsFinished',{name:projName(q.projectId),district:districtById(q.districtId).name}));
+    toast(t('toastFinished',{name:projName(q.projectId),district:districtById(q.districtId).name}));
+    sfx.good();
+  }
+  for(const gid of (r.goalsHit||[])){
+    const g=KOTA.GOALS.find(x=>x.id===gid);
+    pushNews(t('newsGoal',{name:STR[lang].goals[gid][0],reward:g.reward}));
+    toast(t('toastGoal',{name:STR[lang].goals[gid][0]})); sfx.coin();
+  }
+  if(r.emergency) pushNews(t('newsEmergency',{n:fmt(r.emergency)}));
+  saveGame(true); renderAll();
+  if(r.election){ showElection(r.election); if(!r.election.won) return; }
+  if(S.gameOver){ showGameOver(); return; }
+  if(S.pendingEvent) showEvent(S.pendingEvent);
+}
+function stopAuto(){
+  if(autoTimer){ clearInterval(autoTimer); autoTimer=null;
+    $('#btn-auto').innerHTML='▶️ <span>'+t('auto')+'</span>'; }
+}
+function toggleAuto(){
+  audioInit();
+  if(autoTimer){ stopAuto(); return; }
+  $('#btn-auto').innerHTML='⏸️ <span>'+t('pause')+'</span>';
+  autoTimer=setInterval(()=>{ if(S.pendingEvent||S.gameOver){stopAuto();return;} advanceMonth(); },1600);
+}
+
+/* ================= init ================= */
+function init(){
+  drawSkyline();
+  const saved=loadGame();
+  if(saved&&!saved.state.gameOver){ S=saved.state; news=saved.news; }
+  else { S=KOTA.newGame(20261221); news=[]; pushNews(t('newsStart')); }
+  applyLang(); renderAll();
+  showWelcome(!!saved&&!saved.state.gameOver);
+  $('#btn-next').addEventListener('click',()=>{ sfx.click(); advanceMonth(); });
+  $('#btn-auto').addEventListener('click',toggleAuto);
+  $('#btn-lang').addEventListener('click',()=>{
+    lang=lang==='id'?'en':'id'; localStorage.setItem(LANG_KEY,lang);
+    applyLang(); stopAuto(); renderAll(); sfx.click();
+  });
+  $('#btn-mute').addEventListener('click',()=>{
+    muted=!muted; localStorage.setItem(MUTE_KEY,muted?'1':'0');
+    $('#btn-mute').textContent=muted?'🔇':'🔊';
+    if(!muted){ audioInit(); sfx.good(); }
+  });
+  $('#btn-help').addEventListener('click',()=>{ audioInit(); showHelp(); });
+  $('#btn-new').addEventListener('click',()=>{
+    if(confirm(t('confirmNew'))){ stopAuto(); newCity(); sfx.fanfare(); }
+  });
+  $$('#tabs .tab').forEach(tab=>tab.addEventListener('click',()=>{
+    $$('#tabs .tab').forEach(x=>x.classList.toggle('on',x===tab));
+    $$('.tabpage').forEach(p=>p.classList.toggle('on',p.id==='page-'+tab.dataset.tab));
+    sfx.click(); if(tab.dataset.tab==='report') drawChart();
+  }));
+  document.addEventListener('keydown',e=>{
+    if(e.code==='Space'&&!$('#overlay').classList.contains('on')
+       &&!/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement.tagName)){
+      e.preventDefault(); advanceMonth();
+    }
+    if(e.code==='Escape'&&$('#overlay').classList.contains('on')&&!S.pendingEvent&&!S.gameOver) hideModal();
+  });
+  window.addEventListener('resize',()=>{ drawSkyline(); drawChart(); });
+  if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  }
+}
+document.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>

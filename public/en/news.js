@@ -3,6 +3,13 @@ window.CORINTH_NEWS = [
   {
     tanggal: "2026-12-21",
     kategori: "Game Release",
+    judul: "KOTA NUSANTARA: Mayor officially released",
+    ringkas: "A weighty mayor simulation from Corinth Interactive is now live — 12 districts, taxes and budgets, 5 public services, 20 infrastructure projects, population and unemployment, debt and credit ratings, choice events, and elections every 4 years. Creator: Khalid Talal Muhammad Zain Al-Ghunaim. Indonesian & English, offline-first.",
+    tautan: "kota-nusantara.html"
+  },
+  {
+    tanggal: "2026-12-21",
+    kategori: "Game Release",
     judul: "RUMAH SAKIT NUSANTARA: Hospital Director officially released",
     ringkas: "A weighty hospital management simulation from Corinth Interactive is now live — 12 campaign cities, 8 departments from ER to ICU, doctors and nurses, patient queues and triage, outbreaks, medical research, pricing, overtime, and finances. Creator: Khalid Talal Muhammad Zain Al-Ghunaim. Indonesian & English, offline-first.",
     tautan: "rumah-sakit.html"

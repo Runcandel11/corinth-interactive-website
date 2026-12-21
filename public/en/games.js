@@ -182,4 +182,18 @@ window.CORINTH_GAMES = [
     link: "https://corinthinteractive.my.id/rumah-sakit/",
     linkKedua: null
   },
+  {
+    id: "kota-nusantara",
+    nama: "KOTA NUSANTARA: Mayor",
+    genre: "Mayor & City Budget Simulation",
+    status: "live",
+    halaman: "kota-nusantara.html",
+    gambar: "assets/keyart-kota-nusantara.jpg", lebar: 1200, tinggi: 630,
+    alt: "Key art KOTA NUSANTARA — Indonesian city skyline at dusk",
+    ringkas: "A weighty mayor sim: 12 districts, taxes and budgets, 5 public services, 20 infrastructure projects, population and unemployment, debt and credit ratings, choice events, and elections every 4 years.",
+    fitur: ["12 districts · monthly ticks", "Taxes · services · 20 projects", "Debt · events · elections", "ID/EN · offline-first"],
+    platform: "Browser · Android & PC · Indonesian & English",
+    link: "https://corinthinteractive.my.id/kota-nusantara/",
+    linkKedua: null
+  },
 ];

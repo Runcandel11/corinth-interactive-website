@@ -195,4 +195,18 @@ window.CORINTH_GAMES = [
     link: "https://corinthinteractive.my.id/rumah-sakit/",
     linkKedua: null
   },
+  {
+    id: "kota-nusantara",
+    nama: "KOTA NUSANTARA: Wali Kota",
+    genre: "Simulasi Wali Kota & Anggaran Kota",
+    status: "live",
+    halaman: "kota-nusantara.html",
+    gambar: "assets/keyart-kota-nusantara.jpg", lebar: 1200, tinggi: 630,
+    alt: "Key art KOTA NUSANTARA — skyline kota Indonesia saat senja",
+    ringkas: "Simulasi wali kota berbobot: 12 distrik, pajak dan anggaran, 5 layanan publik, 20 proyek infrastruktur, populasi dan pengangguran, utang dan peringkat kredit, peristiwa berpilihan, dan pemilu tiap 4 tahun.",
+    fitur: ["12 distrik · tick bulanan", "Pajak · layanan · 20 proyek", "Utang · peristiwa · pemilu", "ID/EN · offline-first"],
+    platform: "Browser · Android & PC · Bahasa Indonesia & English",
+    link: "https://corinthinteractive.my.id/kota-nusantara/",
+    linkKedua: null
+  },
 ];
