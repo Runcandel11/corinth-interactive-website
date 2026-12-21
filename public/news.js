@@ -11,6 +11,13 @@ window.CORINTH_NEWS = [
   {
     tanggal: "2026-12-21",
     kategori: "Rilis Game",
+    judul: "RUMAH SAKIT NUSANTARA: Direktur resmi dirilis",
+    ringkas: "Simulasi manajemen rumah sakit berbobot dari Corinth Interactive kini live — 12 kota kampanye, 8 departemen dari IGD sampai ICU, dokter dan perawat, antrean pasien dan triase, wabah, riset medis, tarif, lembur, dan keuangan. Kreator: Khalid Talal Muhammad Zain Al-Ghunaim. Bahasa Indonesia & English, offline-first.",
+    tautan: "rumah-sakit.html"
+  },
+  {
+    tanggal: "2026-12-21",
+    kategori: "Rilis Game",
     judul: "LIGA NUSANTARA: Manajer Sepak Bola resmi dirilis",
     ringkas: "Simulasi manajer sepak bola berbobot dari Corinth Interactive kini live — 16 klub fiktif Nusantara, 288 pemain yang menua dan cedera, transfer dan tawaran AI, taktik dan latihan, akademi, keuangan dan board, Piala Nusantara, musim demi musim. Kreator: Khalid Talal Muhammad Zain Al-Ghunaim. Bahasa Indonesia & English, offline-first.",
     tautan: "liga-nusantara.html"

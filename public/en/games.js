@@ -168,4 +168,18 @@ window.CORINTH_GAMES = [
     link: "https://corinthinteractive.my.id/liga-nusantara/",
     linkKedua: null
   },
+  {
+    id: "rumah-sakit",
+    nama: "RUMAH SAKIT NUSANTARA: Hospital Director",
+    genre: "Hospital Management Simulation",
+    status: "live",
+    halaman: "rumah-sakit.html",
+    gambar: "assets/keyart-rumah-sakit.jpg", lebar: 1200, tinggi: 630,
+    alt: "Key art RUMAH SAKIT NUSANTARA — hospital building with red cross",
+    ringkas: "A weighty hospital management sim: 12 campaign cities, 8 departments from ER to ICU, doctors and nurses who tire and grow, patient queues and triage, outbreaks, medical research, pricing, and finances.",
+    fitur: ["12 cities · 90-day goals", "8 departments · ICU", "Outbreaks · research · triage", "ID/EN · offline-first"],
+    platform: "Browser · Android & PC · Indonesian & English",
+    link: "https://corinthinteractive.my.id/rumah-sakit/",
+    linkKedua: null
+  },
 ];

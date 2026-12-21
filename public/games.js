@@ -181,4 +181,18 @@ window.CORINTH_GAMES = [
     link: "https://corinthinteractive.my.id/liga-nusantara/",
     linkKedua: null
   },
+  {
+    id: "rumah-sakit",
+    nama: "RUMAH SAKIT NUSANTARA: Direktur",
+    genre: "Simulasi Manajemen Rumah Sakit",
+    status: "live",
+    halaman: "rumah-sakit.html",
+    gambar: "assets/keyart-rumah-sakit.jpg", lebar: 1200, tinggi: 630,
+    alt: "Key art RUMAH SAKIT NUSANTARA — gedung rumah sakit dengan palang merah",
+    ringkas: "Simulasi manajemen rumah sakit berbobot: 12 kota kampanye, 8 departemen dari IGD sampai ICU, dokter dan perawat yang lelah dan berkembang, antrean pasien dan triase, wabah, riset medis, tarif, dan keuangan.",
+    fitur: ["12 kota · target 90 hari", "8 departemen · ICU", "Wabah · riset · triase", "ID/EN · offline-first"],
+    platform: "Browser · Android & PC · Bahasa Indonesia & English",
+    link: "https://corinthinteractive.my.id/rumah-sakit/",
+    linkKedua: null
+  },
 ];

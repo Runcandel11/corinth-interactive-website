@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RUMAH SAKIT NUSANTARA: Direktur — Corinth Interactive</title>
+<meta name="description" content="RUMAH SAKIT NUSANTARA: Direktur — simulasi manajemen rumah sakit Indonesia yang berbobot oleh Khalid Talal Muhammad Zain Al-Ghunaim, Corinth Interactive. 12 kota, 8 departemen, dokter & perawat, antrean pasien, wabah, riset medis, dan keuangan rumah sakit.">
+<meta name="author" content="Khalid Talal Muhammad Zain Al-Ghunaim">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://corinthinteractive.my.id/rumah-sakit/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="RUMAH SAKIT NUSANTARA: Direktur">
+<meta property="og:description" content="Pimpin rumah sakit Nusantara: departemen, dokter, pasien, wabah, riset, dan keuangan. Karya Khalid Talal Muhammad Zain Al-Ghunaim — Corinth Interactive.">
+<meta property="og:image" content="https://corinthinteractive.my.id/rumah-sakit/og-image.png">
+<meta property="og:url" content="https://corinthinteractive.my.id/rumah-sakit/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b3b4d">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"VideoGame","name":"RUMAH SAKIT NUSANTARA: Direktur","url":"https://corinthinteractive.my.id/rumah-sakit/","genre":"Hospital Management Simulation","inLanguage":["id","en"],"author":{"@type":"Person","name":"Khalid Talal Muhammad Zain Al-Ghunaim"},"publisher":{"@type":"Organization","name":"Corinth Interactive","url":"https://corinthinteractive.my.id/"},"creator":{"@type":"Person","name":"Khalid Talal Muhammad Zain Al-Ghunaim"}}
+</script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#06222e;color:#eaf6f8}
+header{background:linear-gradient(135deg,#0b3b4d,#0e7490 55%,#be123c);padding:18px 16px 12px;position:sticky;top:0;z-index:5;box-shadow:0 4px 18px #0008}
+h1{margin:0;font-size:clamp(21px,5vw,38px);letter-spacing:.5px}h2{margin:6px 0 10px;font-size:19px}h3{margin:12px 0 6px}
+.sub{opacity:.93;font-size:14px}.wrap{max-width:1180px;margin:auto;padding:14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+button{background:#f43f5e;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;min-height:44px}
+button.sec{background:#0c4257;color:#eaf6f8;border:1px solid #2b7d99}button.good{background:#059669}button.danger{background:#991b1b;color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #fda4af;outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.card{background:#0a3142;border:1px solid #1d6076;border-radius:16px;padding:14px;box-shadow:0 6px 20px #0005}
+.big{font-size:26px;font-weight:800}.muted{color:#b9d9e2;font-size:13px}.pos{color:#6ee7b7}.neg{color:#fda4af}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:6px 5px;border-bottom:1px solid #1d6076;text-align:left;vertical-align:top}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.tabs button{background:#0a3142;color:#eaf6f8;border:1px solid #2b7d99}.tabs button.on{background:#f43f5e;color:#fff}
+select,input{background:#06222e;color:#fff;border:1px solid #2b7d99;border-radius:9px;padding:10px;min-height:44px;width:100%}
+label{font-size:13px;color:#b9d9e2;display:block;margin:8px 0 4px}
+.pick{cursor:pointer;text-align:left;width:100%;background:#0a3142;color:#fff;border:1px solid #2b7d99}
+.log{max-height:320px;overflow:auto;background:#04161f;border-radius:12px;padding:10px;font-size:13px;line-height:1.55}
+.pill{display:inline-block;background:#0c4257;border-radius:999px;padding:2px 9px;margin:2px;font-size:12px}
+.meter{height:10px;background:#04161f;border-radius:99px;overflow:hidden}.meter i{display:block;height:100%;background:linear-gradient(90deg,#06b6d4,#34d399)}
+.sev1{color:#6ee7b7}.sev2{color:#fde68a}.sev3{color:#fda4af;font-weight:800}
+footer{padding:22px 16px;color:#b9d9e2;font-size:13px;text-align:center}
+.modal{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.modal .card{max-width:560px;width:100%}
+canvas{width:100%;height:140px;background:#04161f;border-radius:12px}
+@media(max-width:560px){table{font-size:12px}th,td{padding:5px 3px}.wrap{padding:10px}}
+</style>
+</head>
+<body>
+<header>
+<h1>🏥 RUMAH SAKIT NUSANTARA</h1>
+<div class="sub" id="tagline">Direktur — bangun departemen, pimpin dokter, selamatkan pasien, jaga keuangan tetap sehat.</div>
+<div class="bar">
+<button class="sec" id="langBtn" aria-label="Language">EN</button>
+<button class="sec" id="muteBtn" aria-label="Mute">🔊</button>
+<button class="sec" id="saveBtn">💾 Simpan</button>
+<button class="sec" id="exportBtn">⬇ Ekspor</button>
+<label style="margin:0"><span class="pill" id="importLbl">⬆ Impor</span><input id="importFile" type="file" accept="application/json" hidden></label>
+<button class="danger" id="resetBtn">↺ Baru</button>
+</div>
+</header>
+<main class="wrap" id="app" aria-live="polite"></main>
+<footer>
+RUMAH SAKIT NUSANTARA: Direktur — dirancang oleh <strong>Khalid Talal Muhammad Zain Al-Ghunaim</strong>, Pendiri &amp; CEO
+<a href="https://corinthinteractive.my.id/" style="color:#7dd3fc">Corinth Interactive</a>.
+Rumah sakit, kota tantangan, dokter, dan pasien dalam game ini fiktif; bukan nasihat medis.
+© Corinth Interactive · Khalid Talal Muhammad Zain Al-Ghunaim
+</footer>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const ri=(a,b)=>Math.floor(rnd(a,b+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const fmt=n=>{const s=n<0?"-":"";n=Math.abs(Math.round(n));if(n>=1000)return s+"Rp"+(n/1000).toFixed(2).replace(".",",")+" M";return s+"Rp"+n+" jt"};
+const DEPTS=[
+ {id:"igd",icon:"🚑",idn:"IGD",en:"Emergency",cost:180,base:6},
+ {id:"umum",icon:"🩺",idn:"Poli Umum",en:"General Clinic",cost:90,base:8},
+ {id:"anak",icon:"🧒",idn:"Anak",en:"Pediatrics",cost:120,base:6},
+ {id:"bedah",icon:"🔪",idn:"Bedah",en:"Surgery",cost:320,base:4},
+ {id:"kandungan",icon:"🤰",idn:"Kandungan",en:"Obstetrics",cost:200,base:5},
+ {id:"icu",icon:"🫀",idn:"ICU",en:"ICU",cost:420,base:3},
+ {id:"radiologi",icon:"🩻",idn:"Radiologi",en:"Radiology",cost:260,base:5},
+ {id:"farmasi",icon:"💊",idn:"Farmasi & Lab",en:"Pharmacy & Lab",cost:150,base:7}];
+const CONDS=[
+ {idn:"Demam berdarah",en:"Dengue fever",dept:"umum",sev:2,pay:6},
+ {idn:"Flu berat",en:"Severe flu",dept:"umum",sev:1,pay:1},
+ {idn:"Asma kambuh",en:"Asthma attack",dept:"igd",sev:2,pay:4},
+ {idn:"Patah tulang",en:"Fracture",dept:"bedah",sev:2,pay:14},
+ {idn:"Usus buntu",en:"Appendicitis",dept:"bedah",sev:3,pay:22},
+ {idn:"Persalinan",en:"Childbirth",dept:"kandungan",sev:2,pay:12},
+ {idn:"Kehamilan berisiko",en:"High-risk pregnancy",dept:"kandungan",sev:3,pay:26},
+ {idn:"Diare anak dehidrasi",en:"Child dehydration",dept:"anak",sev:2,pay:4},
+ {idn:"Pneumonia anak",en:"Child pneumonia",dept:"anak",sev:3,pay:16},
+ {idn:"Serangan jantung",en:"Heart attack",dept:"icu",sev:3,pay:45},
+ {idn:"Stroke",en:"Stroke",dept:"icu",sev:3,pay:42},
+ {idn:"Kecelakaan lalu lintas",en:"Traffic accident",dept:"igd",sev:3,pay:30},
+ {idn:"Luka ringan",en:"Minor wound",dept:"igd",sev:1,pay:2},
+ {idn:"Rontgen & cek lab",en:"X-ray & lab check",dept:"radiologi",sev:1,pay:2},
+ {idn:"CT scan kepala",en:"Head CT scan",dept:"radiologi",sev:2,pay:7},
+ {idn:"Tebus obat kronis",en:"Chronic medication",dept:"farmasi",sev:1,pay:2}];
+const CITIES=[
+ {city:"Yogyakarta",rs:"RS Cakra Medika",pop:14,money:900,target:1500,rep:55,treated:260,ch:{id:"Kota pelajar: pasien muda, anggaran ketat.",en:"Student city: young patients, tight budgets."}},
+ {city:"Semarang",rs:"RS Tirta Husada",pop:18,money:1000,target:1900,rep:58,treated:330,ch:{id:"Banjir rob musiman mengganggu akses pasien.",en:"Seasonal tidal floods disrupt patient access."}},
+ {city:"Surabaya",rs:"RS Bina Sehat",pop:26,money:1200,target:2600,rep:60,treated:460,ch:{id:"Kota industri: kecelakaan kerja sering datang.",en:"Industrial city: frequent workplace injuries."}},
+ {city:"Bandung",rs:"RS Parahyangan Medika",pop:28,money:1300,target:3000,rep:62,treated:520,ch:{id:"Wisata akhir pekan membuat IGD ramai.",en:"Weekend tourism crowds the ER."}},
+ {city:"Medan",rs:"RS Deli Sehat",pop:30,money:1400,target:3400,rep:63,treated:580,ch:{id:"Rujukan dari banyak kabupaten sekitar.",en:"Referrals from many surrounding regencies."}},
+ {city:"Palembang",rs:"RS Musi Medika",pop:27,money:1400,target:3400,rep:64,treated:580,ch:{id:"Kabut asap memperparah penyakit pernapasan.",en:"Haze worsens respiratory illness."}},
+ {city:"Denpasar",rs:"RS Dewata Care",pop:30,money:1600,target:4200,rep:66,treated:650,ch:{id:"Wisatawan asing menuntut layanan premium.",en:"Foreign tourists expect premium care."}},
+ {city:"Makassar",rs:"RS Celebes Medika",pop:34,money:1700,target:4700,rep:67,treated:720,ch:{id:"Hub rujukan antar-pulau Indonesia timur.",en:"Inter-island referral hub for eastern Indonesia."}},
+ {city:"Balikpapan",rs:"RS Borneo Sehat",pop:32,money:1800,target:5100,rep:68,treated:760,ch:{id:"Pekerja migran dan industri energi.",en:"Migrant workers and the energy industry."}},
+ {city:"Manado",rs:"RS Minahasa Medika",pop:36,money:1900,target:5700,rep:70,treated:830,ch:{id:"Wabah musiman dari wilayah kepulauan.",en:"Seasonal outbreaks from island regions."}},
+ {city:"Jakarta",rs:"RS Metropolitan Care",pop:52,money:2400,target:8200,rep:74,treated:1150,ch:{id:"Ibu kota: volume raksasa, pesaing kelas dunia.",en:"The capital: huge volume, world-class rivals."}},
+ {city:"Jayapura",rs:"RS Cenderawasih Medika",pop:40,money:2200,target:7600,rep:76,treated:900,ch:{id:"Jarak rujukan terjauh, logistik termahal.",en:"Farthest referrals, costliest logistics."}}];
+const RESEARCH=[
+ {id:"triage",icon:"🎯",cost:40,idn:"Triase Cerdas",en:"Smart Triage",d:{id:"Antrean kritis ditangani lebih cepat, reputasi +.",en:"Critical queues handled faster, reputation +."}},
+ {id:"telemed",icon:"📱",cost:70,idn:"Telemedicine",en:"Telemedicine",d:{id:"+15% pasien Poli Umum & Farmasi.",en:"+15% General & Pharmacy patients."}},
+ {id:"robot",icon:"🤖",cost:160,idn:"Bedah Robotik",en:"Robotic Surgery",d:{id:"Kapasitas & bayaran Bedah +35%.",en:"Surgery capacity & pay +35%."}},
+ {id:"ai",icon:"🧠",cost:130,idn:"AI Radiologi",en:"Radiology AI",d:{id:"Kapasitas Radiologi +50%.",en:"Radiology capacity +50%."}},
+ {id:"icu2",icon:"🫀",cost:180,idn:"ICU Generasi Baru",en:"Next-gen ICU",d:{id:"Pasien kritis lebih jarang dirujuk keluar.",en:"Critical patients rarely referred out."}},
+ {id:"vaksin",icon:"💉",cost:90,idn:"Program Vaksinasi",en:"Vaccination Program",d:{id:"Wabah lebih ringan, reputasi naik perlahan.",en:"Milder outbreaks, slow reputation gain."}},
+ {id:"logistik",icon:"🚚",cost:80,idn:"Logistik Obat Digital",en:"Digital Drug Logistics",d:{id:"Biaya operasional -20%.",en:"Operating costs -20%."}},
+ {id:"akreditasi",icon:"🏅",cost:200,idn:"Akreditasi Paripurna",en:"Full Accreditation",d:{id:"Reputasi +10, pasien premium berdatangan.",en:"Reputation +10, premium patients arrive."}}];
+const NAMES=["dr. Ayu Lestari","dr. Bimo Prasetyo","dr. Citra Dewi","dr. Dimas Arya","dr. Eka Putri","dr. Fajar Nugroho","dr. Gita Savitri","dr. Hadi Wijaya","dr. Intan Permata","dr. Joko Santoso","dr. Kartika Sari","dr. Lukman Hakim","dr. Maya Anggraini","dr. Nanda Rizky","dr. Olivia Tan","dr. Putra Mahesa","dr. Ratna Wulandari","dr. Surya Aditya","dr. Tania Halim","dr. Umar Farouk","dr. Vina Melati","dr. Wahyu Hidayat","dr. Yuni Astuti","dr. Zaki Ramadhan"];
+const NURSES=["Ns. Sari","Ns. Budi","Ns. Rina","Ns. Andi","Ns. Dewi","Ns. Rizal","Ns. Fitri","Ns. Bagus","Ns. Lilis","Ns. Dedi","Ns. Nia","Ns. Yoga"];
+const TRAITS=[{id:"telaten",idn:"Telaten",en:"Patient"},{id:"cepat",idn:"Gesit",en:"Swift"},{id:"bintang",idn:"Bintang",en:"Star"},{id:"hemat",idn:"Hemat",en:"Frugal"},{id:"mentor",idn:"Mentor",en:"Mentor"}];
+const FACTS=[
+ {id:"Indonesia negara kepulauan: rujukan antar-pulau membuat rumah sakit hub sangat penting.",en:"Indonesia is an archipelago: inter-island referrals make hub hospitals vital."},
+ {id:"Puskesmas adalah garda pertama layanan kesehatan masyarakat.",en:"Puskesmas are the front line of community health care."},
+ {id:"JKN/BPJS Kesehatan adalah program jaminan kesehatan nasional Indonesia.",en:"JKN/BPJS Kesehatan is Indonesia's national health insurance program."},
+ {id:"Demam berdarah cenderung naik di musim hujan; genangan air adalah sarang nyamuk.",en:"Dengue tends to rise in the rainy season; standing water breeds mosquitoes."},
+ {id:"Pengobatan TBC harus tuntas sampai selesai agar tidak kebal obat.",en:"TB treatment must be completed fully to avoid drug resistance."},
+ {id:"Imunisasi melindungi anak dari penyakit yang dapat dicegah.",en:"Immunization protects children from preventable diseases."},
+ {id:"Pemeriksaan kehamilan rutin membantu mendeteksi risiko sejak dini.",en:"Regular pregnancy check-ups help detect risks early."},
+ {id:"Merokok adalah faktor risiko besar penyakit jantung dan paru.",en:"Smoking is a major risk factor for heart and lung disease."}];
+const T={
+ id:{dash:"Dasbor",dept:"Departemen",staff:"Staf",patients:"Pasien",research:"Riset",finance:"Keuangan",cities:"Kota",help:"Bantuan",day:"Hari",money:"Kas",rep:"Reputasi",queue:"Antrean",treated:"Terlayani",referred:"Dirujuk keluar",satisfaction:"Kepuasan",nextDay:"▶ Hari Berikutnya",auto:"Otomatis",pause:"Jeda",goal:"Target 90 hari",build:"Bangun",upgrade:"Naik level",beds:"kapasitas/hari",hire:"Rekrut",fire:"Berhenti",train:"Latih",salary:"gaji/bln",skill:"Keahlian",fatigue:"Lelah",candidates:"Kandidat",doctors:"Dokter",nurses:"Perawat",price:"Tarif layanan",overtime:"Lembur",triage:"Mode triase",loan:"Pinjaman",takeLoan:"Ambil pinjaman Rp500 jt",payLoan:"Bayar pinjaman",log:"Catatan kejadian",chooseCity:"Pilih rumah sakit",locked:"Terkunci — selesaikan kota sebelumnya",start:"Mulai bertugas",continue:"Lanjut",stars:"Bintang",best:"Terbaik",event:"Kejadian",accept:"Terima",decline:"Tolak",researchPts:"Poin riset",unlock:"Buka",owned:"Dimiliki",facts:"Fakta kesehatan",share:"Bagikan skor",copied:"Tersalin!",saved:"Tersimpan",win:"Target tercapai!",lose:"90 hari berlalu",keepGoing:"Lanjut tanpa batas",newCity:"Kota berikutnya terbuka!",helpText:"Cara main: bangun departemen, rekrut dokter & perawat, lalu jalankan hari. Pasien datang sesuai reputasi dan tarif. Antrean terlalu lama membuat pasien pergi dan reputasi turun. Capai target kas, reputasi, dan pasien terlayani dalam 90 hari untuk membuka kota berikutnya. Wabah dan kejadian acak akan menguji dirimu. Jaga kas jangan minus terlalu lama!"},
+ en:{dash:"Dashboard",dept:"Departments",staff:"Staff",patients:"Patients",research:"Research",finance:"Finance",cities:"Cities",help:"Help",day:"Day",money:"Cash",rep:"Reputation",queue:"Queue",treated:"Treated",referred:"Referred out",satisfaction:"Satisfaction",nextDay:"▶ Next Day",auto:"Auto",pause:"Pause",goal:"90-day goal",build:"Build",upgrade:"Upgrade",beds:"capacity/day",hire:"Hire",fire:"Dismiss",train:"Train",salary:"salary/mo",skill:"Skill",fatigue:"Fatigue",candidates:"Candidates",doctors:"Doctors",nurses:"Nurses",price:"Service price",overtime:"Overtime",triage:"Triage mode",loan:"Loan",takeLoan:"Take Rp500m loan",payLoan:"Repay loan",log:"Event log",chooseCity:"Choose a hospital",locked:"Locked — finish the previous city",start:"Start duty",continue:"Continue",stars:"Stars",best:"Best",event:"Event",accept:"Accept",decline:"Decline",researchPts:"Research points",unlock:"Unlock",owned:"Owned",facts:"Health facts",share:"Share score",copied:"Copied!",saved:"Saved",win:"Goal achieved!",lose:"90 days have passed",keepGoing:"Continue endless",newCity:"Next city unlocked!",helpText:"How to play: build departments, hire doctors & nurses, then run days. Patients arrive based on reputation and price. Long queues make patients leave and reputation fall. Hit the cash, reputation and treated targets within 90 days to unlock the next city. Outbreaks and random events will test you. Don't let cash stay negative!"}};
+let S=null, tab="dash", autoTimer=null;
+function defaultSave(){return{lang:"id",mute:false,unlocked:0,stars:{},run:null}}
+function load(){try{S=JSON.parse(localStorage.getItem("rs-nusantara-v1"))||defaultSave()}catch(e){S=defaultSave()} if(!S.stars)S=defaultSave()}
+function save(){try{localStorage.setItem("rs-nusantara-v1",JSON.stringify(S))}catch(e){}}
+const L=()=>T[S.lang]||T.id;
+const nm=o=>S.lang==="en"?(o.en||o.idn):(o.idn||o.en);
+let AC=null;
+function beep(f,d,type){if(S.mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.value=f;g.gain.setValueAtTime(.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.18));o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.18))}catch(e){}}
+const PENTA=[523,587,659,784,880,1047];
+function jingle(good){(good?[0,2,4,5]:[4,2,0]).forEach((n,i)=>setTimeout(()=>beep(PENTA[n],.25,"triangle"),i*110))}
+function makeCandidate(){const doc=Math.random()<.55;const skill=ri(35,95);return{name:doc?pick(NAMES):pick(NURSES),role:doc?"doctor":"nurse",dept:pick(DEPTS).id,skill,salary:Math.round((doc?18:7)+skill*(doc?.55:.18)),trait:pick(TRAITS).id,fatigue:0}}
+function newRun(idx){const c=CITIES[idx];const depts={};DEPTS.forEach(d=>depts[d.id]={level:(d.id==="igd"||d.id==="umum")?1:0});
+ const staff=[];["igd","umum"].forEach(dp=>{staff.push({name:pick(NAMES),role:"doctor",dept:dp,skill:ri(55,75),salary:45,trait:pick(TRAITS).id,fatigue:0});staff.push({name:pick(NURSES),role:"nurse",dept:dp,skill:ri(50,70),salary:16,trait:pick(TRAITS).id,fatigue:0})});
+ return{idx,day:1,money:c.money,rep:50,price:1,overtime:false,triage:"sev",depts,staff,candidates:Array.from({length:6},makeCandidate),queue:[],treated:0,referred:0,left:0,satSum:0,satN:0,researchPts:20,research:[],loan:0,wabah:0,log:[],history:[],done:false,endless:false,event:null,incomeTotal:0,costTotal:0}}
+function deptCap(r,deptId){const d=DEPTS.find(x=>x.id===deptId);const lv=r.depts[deptId].level;if(!lv)return 0;
+ let cap=d.base*(0.7+0.55*lv);
+ r.staff.filter(s=>s.dept===deptId).forEach(s=>{cap+=(s.role==="doctor"?s.skill/14:s.skill/22)*(1-s.fatigue/220)*(s.trait==="cepat"?1.15:1)});
+ if(r.overtime)cap*=1.3;
+ if(deptId==="bedah"&&r.research.includes("robot"))cap*=1.35;
+ if(deptId==="radiologi"&&r.research.includes("ai"))cap*=1.5;
+ if((deptId==="umum"||deptId==="farmasi")&&r.research.includes("telemed"))cap*=1.15;
+ return Math.floor(cap)}
+function log(r,msg){r.log.unshift((S.lang==="en"?"Day ":"Hari ")+r.day+": "+msg);r.log=r.log.slice(0,80)}
+function arrivals(r){const c=CITIES[r.idx];let n=c.pop*(0.42+r.rep/105)*(1.55-r.price*0.55);if(r.wabah>0)n*=1.7;if(r.research.includes("akreditasi"))n*=1.12;
+ n=Math.max(2,Math.round(n*rnd(.8,1.25)));
+ for(let i=0;i<n;i++){let cond=pick(CONDS);if(r.wabah>0&&Math.random()<.45)cond=CONDS[0];
+  if(r.depts[cond.dept].level===0&&Math.random()<.7)cond=pick(CONDS.filter(x=>r.depts[x.dept].level>0))||cond;
+  r.queue.push({name:pick(["Budi","Sari","Agus","Rina","Dedi","Fitri","Yusuf","Lilis","Hendra","Maya","Rudi","Nina","Eko","Tuti","Fajar","Wulan"]),cond:CONDS.indexOf(cond),wait:0,patience:ri(2,5)+(cond.sev===3?1:0)})}
+ return n}
+function tickDay(){const r=S.run;if(!r||r.done&&!r.endless)return;if(r.event)return;
+ const c=CITIES[r.idx];const arrived=arrivals(r);
+ // sort queue by triage
+ if(r.triage==="sev")r.queue.sort((a,b)=>CONDS[b.cond].sev-CONDS[a.cond].sev||b.wait-a.wait);
+ else if(r.triage==="pay")r.queue.sort((a,b)=>CONDS[b.cond].pay-CONDS[a.cond].pay);
+ else r.queue.sort((a,b)=>b.wait-a.wait);
+ let income=0,treatedToday=0;
+ DEPTS.forEach(d=>{let cap=deptCap(r,d.id);const idxs=[];
+  r.queue.forEach((p,i)=>{if(cap>0&&CONDS[p.cond].dept===d.id){cap--;idxs.push(i)}});
+  idxs.reverse().forEach(i=>{const p=r.queue.splice(i,1)[0];const cond=CONDS[p.cond];
+   let pay=cond.pay*1.55*r.price*rnd(.85,1.2);if(d.id==="bedah"&&r.research.includes("robot"))pay*=1.35;
+   income+=pay;treatedToday++;r.treated++;
+   const sat=clamp(96-p.wait*16-(r.price-1)*28+rnd(-8,8),5,100);r.satSum+=sat;r.satN++;
+   if(Math.random()<.25)r.researchPts+=1})});
+ // waiting / leaving / referral
+ let leftToday=0,refToday=0;
+ r.queue.forEach(p=>{p.wait++});
+ r.queue=r.queue.filter(p=>{const cond=CONDS[p.cond];
+  if(cond.sev===3&&p.wait>=3&&Math.random()<(r.research.includes("icu2")?.12:.4)){refToday++;r.referred++;return false}
+  if(p.wait>p.patience){leftToday++;r.left++;return false}return true});
+ // costs
+ let salaries=r.staff.reduce((a,s)=>a+s.salary*(s.trait==="hemat"?.85:1),0)/30;
+ let ops=DEPTS.reduce((a,d)=>a+r.depts[d.id].level*4.5,0);if(r.research.includes("logistik"))ops*=.8;
+ let interest=r.loan*0.0012;let cost=salaries+ops+interest+(r.overtime?salaries*.35:0);
+ r.money+=income-cost;r.incomeTotal+=income;r.costTotal+=cost;
+ // staff fatigue & morale
+ r.staff.forEach(s=>{s.fatigue=clamp(s.fatigue+(r.overtime?7:3.5)-2,0,100);if(s.trait==="mentor")s.fatigue=clamp(s.fatigue-2,0,100)});
+ if(r.day%7===0)r.staff.forEach(s=>s.fatigue=clamp(s.fatigue-35,0,100));
+ // reputation
+ const satAvg=r.satN?r.satSum/r.satN:70;
+ let dRep=(satAvg-72)/38-leftToday*.12-refToday*.8+(r.research.includes("vaksin")?.06:0)+(r.research.includes("triage")?.05:0);
+ r.rep=clamp(r.rep+dRep,5,100);
+ if(r.wabah>0)r.wabah--;
+ r.history.push({day:r.day,money:Math.round(r.money),rep:Math.round(r.rep),treated:treatedToday});if(r.history.length>120)r.history.shift();
+ log(r,(S.lang==="en"?`Arrived ${arrived}, treated ${treatedToday}, left ${leftToday}, referred ${refToday}. Income ${fmt(income)}, cost ${fmt(cost)}.`:`Datang ${arrived}, terlayani ${treatedToday}, pergi ${leftToday}, dirujuk ${refToday}. Pemasukan ${fmt(income)}, biaya ${fmt(cost)}.`));
+ if(r.money<-300){r.done=true;jingle(false);log(r,S.lang==="en"?"Cash collapsed — the board takes over.":"Kas kolaps — dewan mengambil alih.")}
+ // random events
+ if(!r.done&&r.day>4&&Math.random()<.14)makeEvent(r);
+ r.day++;
+ if(r.day>90&&!r.endless&&!r.done)finishRun(r);
+ save();render()}
+function finishRun(r){const c=CITIES[r.idx];const okMoney=r.money>=c.target,okRep=r.rep>=c.rep,okT=r.treated>=c.treated;
+ const stars=(okMoney?1:0)+(okRep?1:0)+(okT?1:0);r.done=true;r.finalStars=stars;
+ if(stars>0){S.stars[r.idx]=Math.max(S.stars[r.idx]||0,stars);if(r.idx===S.unlocked&&S.unlocked<11)S.unlocked++}
+ jingle(stars>0);log(r,(stars>0?L().win:L().lose)+" ★".repeat(stars))}
+function makeEvent(r){const evs=[
+ {icon:"🦟",id:"Wabah demam berdarah melanda kota! Pasien melonjak 5 hari.",en:"Dengue outbreak hits the city! Patients surge for 5 days.",a:{id:"Siagakan tim wabah (Rp120 jt)",en:"Deploy outbreak team (Rp120m)"},b:{id:"Tangani seadanya",en:"Handle as-is"},fa:rr=>{rr.money-=120;rr.wabah=5;rr.rep=clamp(rr.rep+3,0,100)},fb:rr=>{rr.wabah=r.research.includes("vaksin")?3:6;rr.rep=clamp(rr.rep-3,0,100)}},
+ {icon:"🏅",id:"Inspeksi akreditasi mendadak minggu ini.",en:"Surprise accreditation inspection this week.",a:{id:"Bersih-bersih & audit (Rp90 jt)",en:"Cleanup & audit (Rp90m)"},b:{id:"Percaya diri saja",en:"Just be confident"},fa:rr=>{rr.money-=90;rr.rep=clamp(rr.rep+4,0,100)},fb:rr=>{rr.rep=clamp(rr.rep+(rr.rep>65?2:-5),0,100)}},
+ {icon:"🎁",id:"Donatur menawarkan alat medis bekas layak pakai.",en:"A donor offers usable pre-owned medical equipment.",a:{id:"Terima & servis (Rp60 jt)",en:"Accept & service it (Rp60m)"},b:{id:"Tolak halus",en:"Politely decline"},fa:rr=>{rr.money-=60;rr.researchPts+=25;rr.rep=clamp(rr.rep+2,0,100)},fb:()=>{}},
+ {icon:"💊",id:"Stok obat menipis, harga distributor naik.",en:"Drug stock is low, distributor prices rise.",a:{id:"Borong stok (Rp150 jt)",en:"Stock up (Rp150m)"},b:{id:"Hemat-hemat dulu",en:"Ration for now"},fa:rr=>{rr.money-=150},fb:rr=>{rr.rep=clamp(rr.rep-4,0,100)}},
+ {icon:"🩸",id:"Palang Merah mengajak donor darah massal di RS-mu.",en:"Red Cross invites a mass blood drive at your hospital.",a:{id:"Adakan donor darah",en:"Host the blood drive"},b:{id:"Lain kali",en:"Another time"},fa:rr=>{rr.rep=clamp(rr.rep+5,0,100);rr.researchPts+=10},fb:()=>{}},
+ {icon:"🌧️",id:"Banjir besar: warga terdampak butuh layanan gratis.",en:"Major flood: affected residents need free care.",a:{id:"Buka posko gratis (Rp100 jt)",en:"Open free post (Rp100m)"},b:{id:"Fokus pasien reguler",en:"Focus on regular patients"},fa:rr=>{rr.money-=100;rr.rep=clamp(rr.rep+7,0,100);rr.treated+=40},fb:rr=>{rr.rep=clamp(rr.rep-4,0,100)}},
+ {icon:"⭐",id:"Dokter spesialis langka melamar, minta gaji premium.",en:"A rare specialist applies, asking premium salary.",a:{id:"Rekrut sekarang",en:"Hire now"},b:{id:"Lewatkan",en:"Pass"},fa:rr=>{rr.staff.push({name:pick(NAMES),role:"doctor",dept:pick(DEPTS).id,skill:ri(88,98),salary:95,trait:"bintang",fatigue:0})},fb:()=>{}},
+ {icon:"📺",id:"Media meliput antrean panjang di RS-mu.",en:"Media covers the long queues at your hospital.",a:{id:"Konferensi pers jujur",en:"Honest press conference"},b:{id:"Hindari media",en:"Avoid media"},fa:rr=>{rr.rep=clamp(rr.rep+(rr.queue.length>40?-2:3),0,100)},fb:rr=>{rr.rep=clamp(rr.rep-5,0,100)}}];
+ r.event=pick(evs)}
+function headerStats(r){const c=CITIES[r.idx];const sat=r.satN?Math.round(r.satSum/r.satN):0;
+ return `<div class="grid">
+ <div class="card"><div class="muted">${c.rs} · ${c.city}</div><div class="big">${L().day} ${r.day}${r.endless?" ∞":" / 90"}</div><div class="muted">${S.lang==="en"?c.ch.en:c.ch.id}</div></div>
+ <div class="card"><div class="muted">${L().money}</div><div class="big ${r.money<0?"neg":""}">${fmt(r.money)}</div><div class="muted">${L().goal}: ${fmt(c.target)}</div><div class="meter"><i style="width:${clamp(r.money/c.target*100,0,100)}%"></i></div></div>
+ <div class="card"><div class="muted">${L().rep} / ${L().satisfaction}</div><div class="big">${Math.round(r.rep)} · ${sat}%</div><div class="muted">${L().goal}: ${c.rep}</div><div class="meter"><i style="width:${r.rep}%"></i></div></div>
+ <div class="card"><div class="muted">${L().queue} / ${L().treated}</div><div class="big">${r.queue.length} / ${r.treated}</div><div class="muted">${L().goal}: ${c.treated} · ${L().referred}: ${r.referred}</div><div class="meter"><i style="width:${clamp(r.treated/c.treated*100,0,100)}%"></i></div></div></div>
+ <div class="bar"><button class="good" id="nextDay" ${r.event?"disabled":""}>${L().nextDay}</button>
+ <button class="sec" id="autoBtn">${autoTimer?L().pause:L().auto+" ▶"}</button>
+ <span class="pill">🔬 ${L().researchPts}: ${r.researchPts}</span>${r.wabah>0?`<span class="pill">🦟 ${S.lang==="en"?"Outbreak":"Wabah"} ${r.wabah} ${L().day}</span>`:""}${r.loan?`<span class="pill">🏦 ${L().loan}: ${fmt(r.loan)}</span>`:""}</div>`}
+function render(){const app=$("#app");$("#langBtn").textContent=S.lang==="id"?"EN":"ID";$("#muteBtn").textContent=S.mute?"🔇":"🔊";
+ $("#tagline").textContent=S.lang==="en"?"Director — build departments, lead doctors, save patients, keep finances healthy.":"Direktur — bangun departemen, pimpin dokter, selamatkan pasien, jaga keuangan tetap sehat.";
+ if(!S.run){app.innerHTML=`<h2>${L().chooseCity}</h2><div class="grid">${CITIES.map((c,i)=>`
+  <button class="pick card" data-city="${i}" ${i>S.unlocked?"disabled":""}><div class="big">${i>S.unlocked?"🔒":"🏥"} ${c.city}</div>
+  <div>${c.rs}</div><div class="muted">${S.lang==="en"?c.ch.en:c.ch.id}</div>
+  <div class="muted">${L().goal}: ${fmt(c.target)} · ${L().rep} ${c.rep} · ${c.treated} ${L().treated}</div>
+  <div>${"★".repeat(S.stars[i]||0)}${"☆".repeat(3-(S.stars[i]||0))} ${i>S.unlocked?"· "+L().locked:""}</div></button>`).join("")}</div>
+  <div class="card" style="margin-top:12px"><h3>💡 ${L().facts}</h3><p>${S.lang==="en"?pick(FACTS).en:pick(FACTS).id}</p><p class="muted">${L().helpText}</p></div>`;
+  app.querySelectorAll("[data-city]").forEach(b=>b.onclick=()=>{S.run=newRun(+b.dataset.city);tab="dash";save();jingle(true);render()});return}
+ const r=S.run,c=CITIES[r.idx];
+ const tabs=[["dash","📊 "+L().dash],["dept","🏥 "+L().dept],["staff","👩‍⚕️ "+L().staff],["patients","🧑‍🤝‍🧑 "+L().patients],["research","🔬 "+L().research],["finance","💰 "+L().finance],["cities","🗺️ "+L().cities],["help","❓ "+L().help]];
+ let h=headerStats(r)+`<div class="tabs">${tabs.map(t=>`<button data-tab="${t[0]}" class="${tab===t[0]?"on":""}">${t[1]}</button>`).join("")}</div>`;
+ if(r.done&&!r.endless){h+=`<div class="card"><h2>${(r.finalStars||0)>0?"🎉 "+L().win:"📋 "+L().lose} ${"★".repeat(r.finalStars||0)}</h2>
+  <p>${L().money} ${fmt(r.money)} / ${fmt(c.target)} · ${L().rep} ${Math.round(r.rep)} / ${c.rep} · ${L().treated} ${r.treated} / ${c.treated}</p>
+  ${(r.finalStars||0)>0&&r.idx<11?`<p>${L().newCity}</p>`:""}
+  <div class="bar"><button class="good" id="endlessBtn">${L().keepGoing}</button><button class="sec" id="shareBtn">📤 ${L().share}</button><button class="sec" id="backBtn">🗺️ ${L().cities}</button></div></div>`}
+ if(tab==="dash"){h+=`<div class="grid"><div class="card"><h3>📈 ${L().money} & ${L().rep}</h3><canvas id="chart" width="600" height="140"></canvas><p class="muted">${S.lang==="en"?"Cyan = cash, green = reputation":"Sian = kas, hijau = reputasi"}</p></div>
+  <div class="card"><h3>⚙️ ${S.lang==="en"?"Policies":"Kebijakan"}</h3>
+  <label>${L().price}: <b id="priceVal">${Math.round(r.price*100)}%</b></label><input type="range" id="price" min="70" max="160" value="${Math.round(r.price*100)}">
+  <label>${L().triage}</label><select id="triage"><option value="sev" ${r.triage==="sev"?"selected":""}>${S.lang==="en"?"Sickest first":"Paling kritis dulu"}</option><option value="fifo" ${r.triage==="fifo"?"selected":""}>${S.lang==="en"?"Longest waiting":"Menunggu terlama"}</option><option value="pay" ${r.triage==="pay"?"selected":""}>${S.lang==="en"?"Highest paying":"Bayaran tertinggi"}</option></select>
+  <div class="bar"><button class="sec" id="overtimeBtn">${L().overtime}: ${r.overtime?"ON":"OFF"}</button></div>
+  <p class="muted">${S.lang==="en"?"Higher prices = more income, fewer & unhappier patients. Overtime = +30% capacity, staff tire faster.":"Tarif tinggi = pemasukan naik, pasien berkurang & kurang puas. Lembur = kapasitas +30%, staf cepat lelah."}</p></div></div>
+  <div class="card" style="margin-top:12px"><h3>📰 ${L().log}</h3><div class="log">${r.log.map(x=>`<div>${x}</div>`).join("")||"—"}</div></div>`}
+ if(tab==="dept"){h+=`<div class="grid">${DEPTS.map(d=>{const lv=r.depts[d.id].level;const cost=lv===0?d.cost:Math.round(d.cost*(0.8+lv*.7));
+  const q=r.queue.filter(p=>CONDS[p.cond].dept===d.id).length;const staffN=r.staff.filter(s=>s.dept===d.id).length;
+  return `<div class="card"><h3>${d.icon} ${nm(d)} ${lv?"Lv."+lv:""}</h3>
+  <p class="muted">${lv?`${L().beds}: <b>${deptCap(r,d.id)}</b> · ${L().queue}: ${q} · ${L().staff}: ${staffN}`:(S.lang==="en"?"Not built yet. Patients for this department will queue untreated!":"Belum dibangun. Pasien departemen ini akan antre tanpa tertangani!")}</p>
+  <button data-dept="${d.id}" ${lv>=5||r.money<cost?"disabled":""}>${lv===0?L().build:L().upgrade} · ${fmt(cost)}</button></div>`}).join("")}</div>`}
+ if(tab==="staff"){h+=`<div class="card"><h3>${L().staff} (${r.staff.length})</h3><table><tr><th>${S.lang==="en"?"Name":"Nama"}</th><th>${L().dept}</th><th>${L().skill}</th><th>${L().fatigue}</th><th>${L().salary}</th><th></th></tr>
+  ${r.staff.map((s,i)=>`<tr><td>${s.role==="doctor"?"👩‍⚕️":"🧑‍⚕️"} ${s.name}<br><span class="muted">${nm(TRAITS.find(t=>t.id===s.trait))}</span></td>
+  <td><select data-assign="${i}">${DEPTS.map(d=>`<option value="${d.id}" ${s.dept===d.id?"selected":""}>${d.icon} ${nm(d)}</option>`).join("")}</select></td>
+  <td>${s.skill}</td><td>${Math.round(s.fatigue)}%</td><td>${fmt(s.salary)}</td>
+  <td><button class="sec" data-train="${i}" ${r.money<40||s.skill>=99?"disabled":""}>${L().train} ${fmt(40)}</button> <button class="danger" data-fire="${i}">${L().fire}</button></td></tr>`).join("")}</table></div>
+  <div class="card" style="margin-top:12px"><h3>${L().candidates}</h3><div class="grid">${r.candidates.map((s,i)=>`<div class="card"><b>${s.role==="doctor"?"👩‍⚕️":"🧑‍⚕️"} ${s.name}</b><div class="muted">${nm(DEPTS.find(d=>d.id===s.dept))} · ${L().skill} ${s.skill} · ${nm(TRAITS.find(t=>t.id===s.trait))}</div><div>${L().salary}: ${fmt(s.salary)}</div><button data-hire="${i}">${L().hire}</button></div>`).join("")}</div>
+  <div class="bar"><button class="sec" id="refreshCand">${S.lang==="en"?"New candidates":"Kandidat baru"} · ${fmt(10)}</button></div></div>`}
+ if(tab==="patients"){const q=[...r.queue].slice(0,60);h+=`<div class="card"><h3>${L().patients} — ${L().queue} ${r.queue.length}</h3>
+  <table><tr><th>${S.lang==="en"?"Patient":"Pasien"}</th><th>${S.lang==="en"?"Condition":"Kondisi"}</th><th>${L().dept}</th><th>${S.lang==="en"?"Severity":"Keparahan"}</th><th>${S.lang==="en"?"Waiting":"Menunggu"}</th></tr>
+  ${q.map(p=>{const cond=CONDS[p.cond];return `<tr><td>${p.name}</td><td>${nm(cond)}</td><td>${nm(DEPTS.find(d=>d.id===cond.dept))}</td><td class="sev${cond.sev}">${"●".repeat(cond.sev)}${"○".repeat(3-cond.sev)}</td><td>${p.wait} ${L().day}</td></tr>`}).join("")||`<tr><td colspan="5">—</td></tr>`}</table></div>`}
+ if(tab==="research"){h+=`<p class="pill">🔬 ${L().researchPts}: ${r.researchPts}</p><div class="grid">${RESEARCH.map(x=>{const owned=r.research.includes(x.id);
+  return `<div class="card"><h3>${x.icon} ${nm(x)}</h3><p class="muted">${S.lang==="en"?x.d.en:x.d.id}</p>
+  <button data-res="${x.id}" ${owned||r.researchPts<x.cost?"disabled":""}>${owned?"✅ "+L().owned:L().unlock+" · "+x.cost+" 🔬"}</button></div>`}).join("")}</div>`}
+ if(tab==="finance"){const sal=r.staff.reduce((a,s)=>a+s.salary,0);h+=`<div class="grid">
+  <div class="card"><h3>💰 ${L().finance}</h3><p>${L().money}: <b class="${r.money<0?"neg":""}">${fmt(r.money)}</b></p>
+  <p class="muted">${S.lang==="en"?"Total income":"Total pemasukan"}: ${fmt(r.incomeTotal)}<br>${S.lang==="en"?"Total cost":"Total biaya"}: ${fmt(r.costTotal)}<br>${L().salary} ${S.lang==="en"?"all staff":"semua staf"}: ${fmt(sal)}/${S.lang==="en"?"mo":"bln"}</p></div>
+  <div class="card"><h3>🏦 ${L().loan}</h3><p>${fmt(r.loan)}</p><div class="bar"><button id="loanBtn">${L().takeLoan}</button><button class="sec" id="payLoanBtn" ${!r.loan||r.money<100?"disabled":""}>${L().payLoan} ${fmt(Math.min(500,r.loan))}</button></div>
+  <p class="muted">${S.lang==="en"?"Interest is charged daily. Cash below -Rp300m ends the run.":"Bunga ditagih harian. Kas di bawah -Rp300 jt mengakhiri permainan."}</p></div></div>`}
+ if(tab==="cities"){h+=`<div class="grid">${CITIES.map((cc,i)=>`<button class="pick card" data-city="${i}" ${i>S.unlocked?"disabled":""}><div class="big">${i>S.unlocked?"🔒":"🏥"} ${cc.city}</div><div>${cc.rs}</div><div>${"★".repeat(S.stars[i]||0)}${"☆".repeat(3-(S.stars[i]||0))}</div></button>`).join("")}</div>`}
+ if(tab==="help"){h+=`<div class="card"><h3>❓ ${L().help}</h3><p>${L().helpText}</p><h3>💡 ${L().facts}</h3>${FACTS.map(f=>`<p>• ${S.lang==="en"?f.en:f.id}</p>`).join("")}</div>`}
+ if(r.event){const e=r.event;h+=`<div class="modal" role="dialog" aria-modal="true"><div class="card"><h2>${e.icon} ${L().event}</h2><p>${S.lang==="en"?e.en:e.id}</p>
+  <div class="bar"><button class="good" id="evA">${S.lang==="en"?e.a.en:e.a.id}</button><button class="sec" id="evB">${S.lang==="en"?e.b.en:e.b.id}</button></div></div></div>`}
+ app.innerHTML=h;bind(r);drawChart(r)}
+function drawChart(r){const cv=$("#chart");if(!cv||!r.history.length)return;const x=cv.getContext&&cv.getContext("2d");if(!x)return;x.clearRect(0,0,600,140);
+ const maxM=Math.max(...r.history.map(h=>h.money),CITIES[r.idx].target,1);
+ const line=(get,max,color)=>{x.strokeStyle=color;x.lineWidth=2.5;x.beginPath();r.history.forEach((hh,i)=>{const px=10+i/(Math.max(1,r.history.length-1))*580,py=130-clamp(get(hh)/max,0,1)*115;i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()};
+ line(h=>h.money,maxM,"#22d3ee");line(h=>h.rep,100,"#34d399")}
+function bind(r){const app=$("#app");
+ app.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;beep(659,.08);render()});
+ const nd=$("#nextDay");if(nd)nd.onclick=()=>{beep(784,.1);tickDay()};
+ const ab=$("#autoBtn");if(ab)ab.onclick=()=>{if(autoTimer){clearInterval(autoTimer);autoTimer=null}else{autoTimer=setInterval(()=>{if(S.run&&S.run.event){clearInterval(autoTimer);autoTimer=null;render();return}tickDay()},900)}render()};
+ const pr=$("#price");if(pr)pr.oninput=()=>{r.price=pr.value/100;$("#priceVal").textContent=pr.value+"%";save()};
+ const tr=$("#triage");if(tr)tr.onchange=()=>{r.triage=tr.value;save();render()};
+ const ot=$("#overtimeBtn");if(ot)ot.onclick=()=>{r.overtime=!r.overtime;save();render()};
+ app.querySelectorAll("[data-dept]").forEach(b=>b.onclick=()=>{const d=DEPTS.find(x=>x.id===b.dataset.dept);const lv=r.depts[d.id].level;const cost=lv===0?d.cost:Math.round(d.cost*(0.8+lv*.7));
+  if(r.money>=cost&&lv<5){r.money-=cost;r.depts[d.id].level++;log(r,`${d.icon} ${nm(d)} Lv.${r.depts[d.id].level}`);jingle(true);save();render()}});
+ app.querySelectorAll("[data-hire]").forEach(b=>b.onclick=()=>{const s=r.candidates.splice(+b.dataset.hire,1)[0];r.staff.push(s);r.candidates.push(makeCandidate());log(r,`${L().hire}: ${s.name}`);beep(880,.12);save();render()});
+ app.querySelectorAll("[data-fire]").forEach(b=>b.onclick=()=>{const s=r.staff.splice(+b.dataset.fire,1)[0];r.rep=clamp(r.rep-1,0,100);log(r,`${L().fire}: ${s.name}`);save();render()});
+ app.querySelectorAll("[data-train]").forEach(b=>b.onclick=()=>{const s=r.staff[+b.dataset.train];if(r.money>=40){r.money-=40;s.skill=clamp(s.skill+ri(3,7),0,99);s.salary+=2;beep(1047,.12);save();render()}});
+ app.querySelectorAll("[data-assign]").forEach(sel=>sel.onchange=()=>{r.staff[+sel.dataset.assign].dept=sel.value;save();render()});
+ const rc=$("#refreshCand");if(rc)rc.onclick=()=>{if(r.money>=10){r.money-=10;r.candidates=Array.from({length:6},makeCandidate);save();render()}};
+ app.querySelectorAll("[data-res]").forEach(b=>b.onclick=()=>{const x=RESEARCH.find(y=>y.id===b.dataset.res);if(r.researchPts>=x.cost&&!r.research.includes(x.id)){r.researchPts-=x.cost;r.research.push(x.id);if(x.id==="akreditasi")r.rep=clamp(r.rep+10,0,100);jingle(true);save();render()}});
+ const lb=$("#loanBtn");if(lb)lb.onclick=()=>{r.loan+=500;r.money+=500;save();render()};
+ const pl=$("#payLoanBtn");if(pl)pl.onclick=()=>{const amt=Math.min(500,r.loan,r.money);r.loan-=amt;r.money-=amt;save();render()};
+ app.querySelectorAll("[data-city]").forEach(b=>b.onclick=()=>{if(confirm(S.lang==="en"?"Start this hospital? Current run will be replaced.":"Mulai RS ini? Permainan sekarang diganti.")){S.run=newRun(+b.dataset.city);tab="dash";save();render()}});
+ const eb=$("#endlessBtn");if(eb)eb.onclick=()=>{r.endless=true;r.done=false;save();render()};
+ const bb=$("#backBtn");if(bb)bb.onclick=()=>{S.run=null;save();render()};
+ const sb=$("#shareBtn");if(sb)sb.onclick=async()=>{const txt=`🏥 RUMAH SAKIT NUSANTARA — ${CITIES[r.idx].city}: ${"★".repeat(r.finalStars||0)} ${L().treated} ${r.treated}, ${L().rep} ${Math.round(r.rep)}, ${fmt(r.money)} https://corinthinteractive.my.id/rumah-sakit/`;
+  try{if(navigator.share)await navigator.share({text:txt});else{await navigator.clipboard.writeText(txt);sb.textContent="✅ "+L().copied}}catch(e){}};
+ const ea=$("#evA"),eb2=$("#evB");
+ if(ea)ea.onclick=()=>{r.event.fa(r);log(r,(S.lang==="en"?r.event.en:r.event.id)+" → "+(S.lang==="en"?r.event.a.en:r.event.a.id));r.event=null;jingle(true);save();render()};
+ if(eb2)eb2.onclick=()=>{r.event.fb(r);log(r,(S.lang==="en"?r.event.en:r.event.id)+" → "+(S.lang==="en"?r.event.b.en:r.event.b.id));r.event=null;save();render()}}
+$("#langBtn").onclick=()=>{S.lang=S.lang==="id"?"en":"id";save();render()};
+$("#muteBtn").onclick=()=>{S.mute=!S.mute;save();render();if(!S.mute)beep(880,.12)};
+$("#saveBtn").onclick=()=>{save();$("#saveBtn").textContent="✅ "+L().saved;setTimeout(render,900)};
+$("#resetBtn").onclick=()=>{if(confirm(S.lang==="en"?"Reset all progress?":"Reset semua progres?")){const lang=S.lang,mute=S.mute;S=defaultSave();S.lang=lang;S.mute=mute;save();render()}};
+$("#exportBtn").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="rumah-sakit-nusantara-save.json";a.click()};
+$("#importFile").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const v=JSON.parse(t);if(v&&typeof v==="object"&&"unlocked"in v){S=v;save();render()}}catch(err){alert("File tidak valid / Invalid file")}})};
+load();render();
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>

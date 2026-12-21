@@ -3,6 +3,13 @@ window.CORINTH_NEWS = [
   {
     tanggal: "2026-12-21",
     kategori: "Game Release",
+    judul: "RUMAH SAKIT NUSANTARA: Hospital Director officially released",
+    ringkas: "A weighty hospital management simulation from Corinth Interactive is now live — 12 campaign cities, 8 departments from ER to ICU, doctors and nurses, patient queues and triage, outbreaks, medical research, pricing, overtime, and finances. Creator: Khalid Talal Muhammad Zain Al-Ghunaim. Indonesian & English, offline-first.",
+    tautan: "rumah-sakit.html"
+  },
+  {
+    tanggal: "2026-12-21",
+    kategori: "Game Release",
     judul: "LIGA NUSANTARA: Football Manager officially released",
     ringkas: "A weighty football manager simulation from Corinth Interactive is now live — 16 fictional Nusantara clubs, 288 aging players, transfers and AI bids, tactics and training, academy, finances and board confidence, the Nusantara Cup, season after season. Creator: Khalid Talal Muhammad Zain Al-Ghunaim. Indonesian & English, offline-first.",
     tautan: "liga-nusantara.html"
