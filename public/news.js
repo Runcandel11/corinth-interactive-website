@@ -11,6 +11,13 @@ window.CORINTH_NEWS = [
   {
     tanggal: "2026-12-21",
     kategori: "Rilis Game",
+    judul: "Permata Rempah: Tukar Tiga resmi dirilis — game ke-17 Corinth Interactive",
+    ringkas: "Game match-3 rempah Nusantara: tukar tiga pala, cengkih, lada, dan kopi dalam 18 level dari Banda sampai Gayo. Game web gratis Corinth Interactive oleh Khalid Talal Muhammad Zain Al-Ghunaim.",
+    tautan: "permata-rempah.html"
+  },
+  {
+    tanggal: "2026-12-21",
+    kategori: "Rilis Game",
     judul: "Aliran Sawah: Irigasi Nusantara resmi dirilis — game ke-16 Corinth Interactive",
     ringkas: "Game puzzle rotasi saluran air dari Corinth Interactive kini dapat dimainkan gratis di browser. Putar pipa bambu agar air mata air mengalir ke petak sawah terasering dalam 18 level Nusantara, kumpulkan 54 bintang, baca galeri fakta subak, dan selesaikan Tantangan Harian. Karya Khalid Talal Muhammad Zain Al-Ghunaim, nyaman di HP maupun desktop, Bahasa Indonesia dan English, bisa offline.",
     tautan: "aliran-sawah.html"

@@ -3,6 +3,13 @@ window.CORINTH_NEWS = [
   {
     tanggal: "2026-12-21",
     kategori: "Game Release",
+    judul: "Permata Rempah: Swap Three is out now — Corinth Interactive's 17th game",
+    ringkas: "A Nusantara spice match-3 game: swap three nutmeg, clove, pepper, and coffee tiles across 18 levels from Banda to Gayo. Free web game by Corinth Interactive, founded by Khalid Talal Muhammad Zain Al-Ghunaim.",
+    tautan: "permata-rempah.html"
+  },
+  {
+    tanggal: "2026-12-21",
+    kategori: "Game Release",
     judul: "Aliran Sawah: Terrace Irrigation is out now — Corinth Interactive's 16th game",
     ringkas: "A channel-rotation puzzle game from Corinth Interactive is now free to play in your browser. Rotate bamboo pipes to guide spring water to rice terraces across 18 Nusantara levels, collect 54 stars, read the subak fact gallery, and beat the Daily Challenge. By Khalid Talal Muhammad Zain Al-Ghunaim, great on mobile and desktop, in Indonesian and English, playable offline.",
     tautan: "aliran-sawah.html"

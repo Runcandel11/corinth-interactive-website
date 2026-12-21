@@ -234,5 +234,18 @@ window.CORINTH_GAMES = [
     platform: "Browser · HP & PC · Gratis",
     link: "https://corinthinteractive.my.id/aliran-sawah/",
     linkKedua: null
+  }  ,{
+    id: "permata-rempah",
+    nama: "Permata Rempah: Tukar Tiga",
+    genre: "Match-3 Rempah",
+    status: "live",
+    halaman: "permata-rempah.html",
+    gambar: "assets/keyart-permata-rempah.jpg", lebar: 1200, tinggi: 630,
+    alt: "Key art Permata Rempah: Tukar Tiga — papan match-3 rempah Nusantara",
+    ringkas: "Game match-3 rempah Nusantara: tukar tiga pala, cengkih, lada, dan kopi dalam 18 level dari Banda sampai Gayo. Game web gratis Corinth Interactive oleh Khalid Talal Muhammad Zain Al-Ghunaim.",
+    fitur: ["18 level rempah", "Match-3 + ledakan sebaris", "Tantangan Harian + 54 bintang", "HP & desktop, ID/EN, offline"],
+    platform: "Browser · HP & PC · Gratis",
+    link: "https://corinthinteractive.my.id/permata-rempah/",
+    linkKedua: null
   }
 ];

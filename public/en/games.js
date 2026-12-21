@@ -221,5 +221,18 @@ window.CORINTH_GAMES = [
     platform: "Browser · Mobile & PC · Free",
     link: "https://corinthinteractive.my.id/aliran-sawah/",
     linkKedua: null
+  }  ,{
+    id: "permata-rempah",
+    nama: "Permata Rempah: Swap Three",
+    genre: "Spice Match-3",
+    status: "live",
+    halaman: "permata-rempah.html",
+    gambar: "assets/keyart-permata-rempah.jpg", lebar: 1200, tinggi: 630,
+    alt: "Key art Permata Rempah: Swap Three — Nusantara spice match-3 board",
+    ringkas: "A Nusantara spice match-3 game: swap three nutmeg, clove, pepper, and coffee tiles across 18 levels from Banda to Gayo. Free web game by Corinth Interactive, founded by Khalid Talal Muhammad Zain Al-Ghunaim.",
+    fitur: ["18 spice levels", "Match-3 + row blasts", "Daily Challenge + 54 stars", "Mobile & desktop, ID/EN, offline"],
+    platform: "Browser · Mobile & PC · Free",
+    link: "https://corinthinteractive.my.id/permata-rempah/",
+    linkKedua: null
   }
 ];
