@@ -11,104 +11,7 @@
 <meta property="og:image" content="https://corinthinteractive.my.id/pelabuhan/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#06222e">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"VideoGame","name":"PELABUHAN: Syahbandar Nusantara","url":"https://corinthinteractive.my.id/pelabuhan/","genre":"Port tycoon simulation","author":{"@type":"Person","name":"Khalid Talal Muhammad Zain Al-Ghunaim"},"publisher":{"@type":"Organization","name":"Corinth Interactive","url":"https://corinthinteractive.my.id/"}},{"@type":"Person","name":"Khalid Talal Muhammad Zain Al-Ghunaim","url":"https://corinthinteractive.my.id/khalid-talal-muhammad-zain-al-ghunaim.html"}]}function render(){
- $("#stats").innerHTML=`<span>${t("day")} <b>${S.day}</b></span><span>${t("money")} <b>Rp${fmt(S.money)}</b></span><span>${t("rep")} <b>${Math.round(S.rep)}</b></span><span>${t("loan")} <b>Rp${fmt(S.loan)}</b></span><span>🏅 ${rank()}</span>`;
- $("#tabs").innerHTML=["peta","armada","pasar","kontrak","awak","upgrade","jurnal"].map(k=>`<button class="${S.tab===k?"on":""}" onclick="S.tab='${k}';render()">${t(k)}</button>`).join("");
- $("#nextDay").textContent=t("next"); $("#langBtn").textContent=S.lang==="id"?"EN":"ID"; $("#muteBtn").textContent=S.mute?"🔇":"🔊";
- const v=$("#view");
- if(S.tab==="peta")v.innerHTML=viewMap(); else if(S.tab==="armada")v.innerHTML=viewFleet();
- else if(S.tab==="pasar")v.innerHTML=viewMarket(); else if(S.tab==="kontrak")v.innerHTML=viewContracts();
- else if(S.tab==="awak")v.innerHTML=viewCrew(); else if(S.tab==="upgrade")v.innerHTML=viewUp(); else v.innerHTML=`<div class="card log">${S.log.map(x=>"<div>"+x+"</div>").join("")}</div>`;
- if(S.tab==="peta")drawMap();
-}
-function viewMap(){return `<div class="card"><canvas id="map" width="1000" height="640"></canvas><p>${S.news||""}</p></div><div class="grid">${PORTS.map(p=>`<div class="card"><b>${p.n}</b> · ${S.weather[p.id]}<br>Produksi: ${p.prod.join(", ")}<br>Butuh: ${p.dem.join(", ")}<br>Kapal di sini: ${S.ships.filter(s=>s.port===p.id&&!s.dest).length}</div>`).join("")}</div>`}
-function drawMap(){const c=$("#map");if(!c)return;const x=c.getContext("2d");x.fillStyle="#0a3d52";x.fillRect(0,0,1000,640);
- x.strokeStyle="#2a7f8f55";S.ships.filter(s=>s.dest).forEach(s=>{const a=port(s.port),b=port(s.dest);x.beginPath();x.moveTo(a.x*10,a.y*6.4);x.lineTo(b.x*10,b.y*6.4);x.stroke()});
- PORTS.forEach(p=>{x.fillStyle="#ffd166";x.beginPath();x.arc(p.x*10,p.y*6.4,7,0,7);x.fill();x.fillStyle="#fff";x.font="bold 24px sans-serif";x.fillText(p.n.split(" (")[0],p.x*10+10,p.y*6.4+4)});
- S.ships.forEach(s=>{let px,py;if(s.dest){const a=port(s.port),b=port(s.dest),f=1-s.daysLeft/Math.max(1,s.totalDays);px=(a.x+(b.x-a.x)*f)*10;py=(a.y+(b.y-a.y)*f)*6.4}else{const a=port(s.port);px=a.x*10;py=a.y*6.4-14}x.font="20px sans-serif";x.fillText("🚢",px-10,py)});}
-function viewFleet(){let h=`<div class="card"><h3>Beli Kapal</h3>${SHIPTYPES.map(tp=>`<div>${tp.n} — muatan ${tp.cap}, awak ${tp.crew}, Rp${fmt(tp.price)} <button ${S.money<tp.price?"disabled":""} onclick="buyShip('${tp.id}')">Beli di Jakarta</button></div>`).join("")}</div>`;
- h+=S.ships.map(s=>{const tp=shipType(s),crew=S.crew.filter(c=>c.ship===s.id).length;
- return `<div class="card"><b>${s.name}</b> (${tp.n}) — ${s.dest?`berlayar ke ${port(s.dest).n}, ${s.daysLeft} hari lagi`:"di "+port(s.port).n}<br>
- Kondisi ${Math.round(s.cond)}% <span class="bar"><i style="width:${s.cond}%"></i></span> Awak ${crew}/${tp.crew} · Muatan ${cargoQty(s)}/${tp.cap} ${Object.entries(s.cargo).map(([c,q])=>c+"×"+q).join(" ")}
- ${!s.dest?`<div style="margin-top:8px">Muat: <select id="com-${s.id}">${Object.keys(COMMOD).map(c=>`<option value="${c}">${c} @Rp${fmt(S.prices[s.port][c])}</option>`).join("")}</select>
- <input id="qty-${s.id}" type="number" value="10" min="1" style="width:70px"> <button onclick="loadCargo('${s.id}')">Beli & Muat</button>
- <button onclick="sellCargo('${s.id}')">Jual Semua Muatan</button></div>
- <div style="margin-top:6px">Berlayar ke: <select id="dst-${s.id}">${PORTS.filter(p=>p.id!==s.port).map(p=>`<option value="${p.id}">${p.n} (${sailDays(s,s.port,p.id)} hari)</option>`).join("")}</select>
- <button onclick="sail('${s.id}')">⛵ Berangkat</button> <button onclick="repair('${s.id}')">🔧 Perbaiki (Rp${fmt((100-s.cond)*40000)})</button>
- <button onclick="sellShip('${s.id}')">Jual Kapal</button></div>`:""}</div>`}).join("");return h}
-function sailDays(s,a,b){const A=port(a),B=port(b),d=Math.hypot(A.x-B.x,A.y-B.y);return Math.max(1,Math.round(d/14/shipType(s).speed))}
-function viewMarket(){return `<div class="card"><table><tr><th>Pelabuhan</th>${Object.keys(COMMOD).map(c=>"<th>"+c+"</th>").join("")}</tr>${PORTS.map(p=>`<tr><td>${p.n}</td>${Object.keys(COMMOD).map(c=>{const pr=S.prices[p.id][c];return `<td class="${pr<COMMOD[c]*.85?"up":pr>COMMOD[c]*1.3?"down":""}">${fmt(pr)}</td>`}).join("")}</tr>`).join("")}</table><p>Hijau = murah (produksi lokal), merah = mahal (permintaan tinggi). Beli hijau, jual merah.</p></div>`}
-function viewContracts(){return S.contracts.map(k=>`<div class="card"><b>${k.qty} ${k.com}</b>: ${port(k.from).n} → ${port(k.to).n}<br>Hadiah Rp${fmt(k.reward)} · tenggat hari ${k.deadline} ${k.done?"✅ selesai":S.day>k.deadline?"❌ lewat":""}<br><small>Antar muatan persis ke pelabuhan tujuan sebelum tenggat; hadiah cair otomatis saat kapal tiba membawa muatan itu.</small></div>`).join("")}
-function viewCrew(){return `<div class="grid">${S.crew.map(c=>`<div class="card"><b>${c.name}</b>, ${c.age} th · ${c.trait}<br>Morale ${Math.round(c.morale)} · Gaji Rp${fmt(c.wage)}/hari<br>${c.ship?"Di "+(S.ships.find(s=>s.id===c.ship)||{}).name:"Menganggur di dermaga"}<br><small>${c.mem.slice(-2).join("<br>")}</small><div>${c.ship?`<button onclick="unassign('${c.id}')">Turunkan</button>`:`<select id="cs-${c.id}">${S.ships.map(s=>`<option value="${s.id}">${s.name}</option>`).join("")}</select> <button onclick="assign('${c.id}')">Naikkan</button>`} <button onclick="fire('${c.id}')">Pecat</button></div></div>`).join("")}</div><div class="card"><button onclick="hire()">Rekrut awak baru (Rp500rb)</button></div>`}
-function viewUp(){const U=[["dermaga","Dermaga",40000000,"+reputasi & kontrak lebih besar"],["crane","Crane Pelabuhan",60000000,"muat lebih cepat, harga jual +5%/level"],["gudang","Gudang Dingin",35000000,"ikan & rempah tidak rusak di badai"],["radar","Radar Cuaca",45000000,"badai lebih jarang merusak"]];
- return U.map(([k,n,p,d])=>`<div class="card"><b>${n}</b> level ${S.up[k]} — ${d}<br><button ${S.money<p*(S.up[k]+1)?"disabled":""} onclick="upgrade('${k}',${p})">Upgrade Rp${fmt(p*(S.up[k]+1))}</button></div>`).join("")+
- `<div class="card"><h3>Bank Nusantara</h3>Pinjaman Rp${fmt(S.loan)} (bunga 0,4%/hari)<br><button onclick="borrow()">Pinjam Rp50jt</button> <button onclick="repay()">Bayar Rp50jt</button></div>`}
-
-function buyShip(type){const tp=SHIPTYPES.find(x=>x.id===type);if(S.money<tp.price)return;S.money-=tp.price;S.ships.push(makeShip(type,"jkt"));log("Kapal baru "+tp.n+" dibeli di Tanjung Priok.");beep(880);save();render()}
-function loadCargo(id){const s=S.ships.find(x=>x.id===id),c=$("#com-"+id).value;let q=Math.min(+$("#qty-"+id).value||0,shipType(s).cap-cargoQty(s));const cost=q*S.prices[s.port][c];if(q<=0||S.money<cost){alert("Muatan/kas tidak cukup");return}S.money-=cost;s.cargo[c]=(s.cargo[c]||0)+q;log(s.name+" memuat "+q+" "+c+" di "+port(s.port).n+" (Rp"+fmt(cost)+").");beep(520);save();render()}
-function sellCargo(id){const s=S.ships.find(x=>x.id===id);let total=0;for(const c in s.cargo)total+=s.cargo[c]*S.prices[s.port][c]*(1+S.up.crane*.05);if(!total)return;S.money+=total;S.stats.earned+=total;log(s.name+" menjual muatan di "+port(s.port).n+" senilai Rp"+fmt(total)+".");s.cargo={};beep(990);save();render()}
-function sail(id){const s=S.ships.find(x=>x.id===id),dst=$("#dst-"+id).value;const crew=S.crew.filter(c=>c.ship===id).length;
- if(crew<Math.ceil(shipType(s).crew/2)){alert("Awak kurang! Butuh minimal "+Math.ceil(shipType(s).crew/2)+" awak.");return}
- s.dest=dst;s.totalDays=s.daysLeft=sailDays(s,s.port,dst);log(s.name+" berangkat "+port(s.port).n+" → "+port(dst).n+" ("+s.daysLeft+" hari).");beep(440);save();render()}
-function repair(id){const s=S.ships.find(x=>x.id===id),cost=(100-s.cond)*40000;if(S.money<cost)return;S.money-=cost;s.cond=100;log(s.name+" diperbaiki penuh.");save();render()}
-function sellShip(id){const s=S.ships.find(x=>x.id===id);if(S.ships.length<2){alert("Kapal terakhir tidak boleh dijual.");return}const v=shipType(s).price*.55*s.cond/100;S.money+=v;S.crew.forEach(c=>{if(c.ship===id)c.ship=null});S.ships=S.ships.filter(x=>x.id!==id);log(s.name+" dijual Rp"+fmt(v)+".");save();render()}
-function assign(cid){const c=S.crew.find(x=>x.id===cid);c.ship=$("#cs-"+cid).value;c.mem.push("Naik kapal hari "+S.day);save();render()}
-function unassign(cid){S.crew.find(x=>x.id===cid).ship=null;save();render()}
-function fire(cid){S.crew=S.crew.filter(x=>x.id!==cid);S.rep=Math.max(0,S.rep-1);save();render()}
-function hire(){if(S.money<500000)return;S.money-=500000;S.crew.push(makeCrew());save();render()}
-function upgrade(k,p){const cost=p*(S.up[k]+1);if(S.money<cost)return;S.money-=cost;S.up[k]++;log("Upgrade "+k+" ke level "+S.up[k]+".");beep(770);save();render()}
-function borrow(){S.loan+=50000000;S.money+=50000000;log("Pinjaman Rp50jt cair.");save();render()}
-function repay(){const v=Math.min(50000000,S.loan,S.money);S.loan-=v;S.money-=v;save();render()}
-const EVENTS=[
-()=>{const c=pick(Object.keys(COMMOD));PORTS.forEach(p=>S.prices[p.id][c]*=rnd(1.15,1.4));return "Harga "+c+" melonjak di semua pelabuhan!"},
-()=>{const c=pick(Object.keys(COMMOD));PORTS.forEach(p=>S.prices[p.id][c]*=rnd(.6,.85));return "Panen raya: harga "+c+" anjlok."},
-()=>{S.rep=Math.min(100,S.rep+3);return "Program Tol Laut memuji armadamu. Reputasi naik."},
-()=>{const p=pick(PORTS);S.weather[p.id]="badai";return "Badai menghantam "+p.n+"!"},
-()=>{genContracts(2);return "Kontrak pengiriman baru masuk dari BUMN logistik."},
-()=>{S.money+=2000000;return "Subsidi pelayaran perintis cair Rp2jt."}];
-function nextDay(){S.day++;
- // prices drift toward base
- PORTS.forEach(p=>{for(const c in COMMOD){let m=1;if(p.prod.includes(c))m=.62;if(p.dem.includes(c))m=1.55;const target=COMMOD[c]*m;S.prices[p.id][c]=Math.max(50,Math.round(S.prices[p.id][c]+(target-S.prices[p.id][c])*.08+rnd(-.06,.06)*S.prices[p.id][c]))}
-  S.weather[p.id]=Math.random()<.12?"badai":pick(["cerah","cerah","berawan","hujan"])});
- // ships sail
- S.ships.forEach(s=>{const crew=S.crew.filter(c=>c.ship===s.id);
-  let cost=shipType(s).upkeep*(s.dest?1:.35)+crew.reduce((a,c)=>a+c.wage,0);S.money-=cost;
-  crew.forEach(c=>{c.morale=Math.max(5,Math.min(100,c.morale+rnd(-3,2)+(c.trait==="setia"?1:0)))});
-  if(s.dest){s.daysLeft--;s.cond=Math.max(5,s.cond-rnd(.4,1.4));
-   const storm=S.weather[s.dest]==="badai"&&Math.random()<Math.max(.15,.6-S.up.radar*.12);
-   if(storm){S.stats.storms++;const dmg=rnd(4,14);s.cond=Math.max(5,s.cond-dmg);if(!S.up.gudang&&s.cargo.ikan){const lost=Math.ceil(s.cargo.ikan*.3);s.cargo.ikan-=lost;log("🌊 Badai! "+s.name+" rusak "+Math.round(dmg)+"%, "+lost+" ikan busuk.")}
-    else log("🌊 Badai menghantam "+s.name+"! Kondisi -"+Math.round(dmg)+"%.");
-    crew.forEach(c=>{c.mem.push("Selamat dari badai hari "+S.day);if(c.trait!=="berani badai")c.morale-=8})}
-   if(s.daysLeft<=0){s.port=s.dest;s.dest=null;S.stats.delivered++;log("⚓ "+s.name+" tiba di "+port(s.port).n+".");beep(880);
-    S.contracts.forEach(k=>{if(!k.done&&k.to===s.port&&S.day<=k.deadline&&(s.cargo[k.com]||0)>=k.qty){s.cargo[k.com]-=k.qty;k.done=true;S.money+=k.reward;S.rep=Math.min(100,S.rep+4);log("📜 Kontrak selesai! Hadiah Rp"+fmt(k.reward)+".")}});
-    crew.forEach(c=>c.mem.push("Tiba di "+port(s.port).n+" hari "+S.day))}}});
- // aging yearly-ish + retirement
- if(S.day%90===0)S.crew.forEach(c=>{c.age++;if(c.age>62){log(c.name+" pensiun di usia "+c.age+". Terima kasih, pelaut.");c.ship=null}});
- S.crew=S.crew.filter(c=>c.age<=63);
- if(S.loan>0){const interest=S.loan*.004;S.loan+=interest}
- if(Math.random()<.3){S.news=pick(EVENTS)();log("📰 "+S.news)}else S.news="";
- S.contracts=S.contracts.filter(k=>!k.done&&S.day<=k.deadline+5);
- if(S.contracts.length<3)genContracts(2);
- if(S.money<0){if(S.loan<300000000){S.loan+=50000000;S.money+=50000000;S.rep=Math.max(0,S.rep-5);log("⚠ Kas minus! Bank memberi pinjaman darurat Rp50jt, reputasi turun.")}
-  else log("⚠ Kas minus dan utang menumpuk. Jual kapal atau selesaikan kontrak!")}
- save();render()}
-$("#nextDay").onclick=()=>{beep(660);nextDay()};
-$("#langBtn").onclick=()=>{S.lang=S.lang==="id"?"en":"id";save();render()};
-$("#muteBtn").onclick=()=>{S.mute=!S.mute;save();render()};
-$("#saveBtn").onclick=()=>{save();alert("Tersimpan hari "+S.day)};
-$("#resetBtn").onclick=()=>{if(confirm("Mulai perusahaan baru?")){localStorage.removeItem("pelabuhan-save");newGame();render()}};
-// --- polish: tujuan perusahaan & petunjuk dagang ---
-function goals(){const v=S.money+S.ships.reduce((a,s)=>a+shipType(s).price,0);
- const G=[["Punya 2 kapal",S.ships.length>=2],["Kekayaan perusahaan Rp200jt",v>=200e6],["Selesaikan 10 pengiriman",S.stats.delivered>=10],["Reputasi 70",S.rep>=70],["Punya kapal kontainer",S.ships.some(s=>s.type==="kontainer"||s.type==="raksasa")],["Kekayaan Rp500jt",v>=500e6],["Selamat dari 5 badai",S.stats.storms>=5],["Kekayaan Rp1 miliar — Syahbandar Agung",v>=1e9]];
- return `<div class="card"><h3>🎯 Tujuan Perusahaan</h3>${G.map(([n,d])=>`<div>${d?"✅":"⬜"} ${n}</div>`).join("")}<p>Total pendapatan penjualan Rp${fmt(S.stats.earned)} · pengiriman selesai ${S.stats.delivered} · badai dilewati ${S.stats.storms}</p></div>`}
-function tradeHints(){let best=[];for(const c in COMMOD){let lo=PORTS[0],hi=PORTS[0];PORTS.forEach(p=>{if(S.prices[p.id][c]<S.prices[lo.id][c])lo=p;if(S.prices[p.id][c]>S.prices[hi.id][c])hi=p});best.push({c,lo,hi,margin:S.prices[hi.id][c]-S.prices[lo.id][c]})}
- best.sort((a,b)=>b.margin-a.margin);return `<div class="card"><h3>💡 Peluang Dagang Hari Ini</h3>${best.slice(0,5).map(b=>`<div><b>${b.c}</b>: beli ${b.lo.n} Rp${fmt(S.prices[b.lo.id][b.c])} → jual ${b.hi.n} Rp${fmt(S.prices[b.hi.id][b.c])} (selisih Rp${fmt(b.margin)}/unit)</div>`).join("")}</div>`}
-const _viewMap=viewMap;viewMap=function(){return goals()+tradeHints()+_viewMap()};
-
-if(!load())newGame(); render();
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
-
-</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"VideoGame","name":"PELABUHAN: Syahbandar Nusantara","url":"https://corinthinteractive.my.id/pelabuhan/","genre":"Port tycoon simulation","author":{"@type":"Person","name":"Khalid Talal Muhammad Zain Al-Ghunaim"},"publisher":{"@type":"Organization","name":"Corinth Interactive","url":"https://corinthinteractive.my.id/"}},{"@type":"Person","name":"Khalid Talal Muhammad Zain Al-Ghunaim","url":"https://corinthinteractive.my.id/khalid-talal-muhammad-zain-al-ghunaim.html"}]}</script>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#06222e;color:#e8f4f2}
 header{padding:12px 16px;background:linear-gradient(90deg,#083344,#0e4d5c);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
@@ -152,34 +55,58 @@ const PORTS=[
 {id:"pbr",n:"Pekanbaru",x:18,y:36,prod:["karet","batubara"],dem:["beras","tekstil"]}];
 const COMMOD={beras:900,gula:1100,kopi:4200,rempah:6800,kayu:1500,karet:2600,batubara:700,ikan:3200,tekstil:3800,elektronik:9500};
 const SHIPTYPES=[
-{id:"pinisi",n:"Pinisi Kayu",cap:40,speed:1,price:18000000,upkeep:30000,crew:4},
-{id:"kargo",n:"Kapal Kargo Kecil",cap:120,speed:1.4,price:65000000,upkeep:90000,crew:8},
-{id:"kontainer",n:"Kapal Kontainer",cap:320,speed:1.9,price:210000000,upkeep:260000,crew:14},
-{id:"raksasa",n:"Kapal Induk Kargo",cap:800,speed:2.4,price:720000000,upkeep:700000,crew:24}];
+{id:"pinisi",n:"Pinisi Kayu",cap:40,speed:1,price:18000000,upkeep:6000,crew:4},
+{id:"kargo",n:"Kapal Kargo Kecil",cap:120,speed:1.4,price:65000000,upkeep:18000,crew:8},
+{id:"kontainer",n:"Kapal Kontainer",cap:320,speed:1.9,price:210000000,upkeep:70000,crew:14},
+{id:"raksasa",n:"Kapal Induk Kargo",cap:800,speed:2.4,price:720000000,upkeep:200000,crew:24}];
 const NAMES=["La Ode","Baharuddin","Sitti","Yusuf","Marthen","Dewi","Agus","Rina","Bambang","Fitri","Hendra","Yuliana","Slamet","Nur","Dominggus","Eka","Rudi","Sari","Fajar","Intan"];
 const TRAITS=["rajin","berani badai","hemat BBM","pandai tawar","setia","cepat lelah","ahli mesin","penunjuk arah ulung"];
 let S;
 function rnd(a,b){return a+Math.random()*(b-a)} function ri(a,b){return Math.floor(rnd(a,b+1))} function pick(a){return a[Math.floor(Math.random()*a.length)]}
-function newGame(){S={day:1,money:120000000,rep:50,loan:0,lang:"id",mute:false,tab:"peta",prices:{},ships:[],crew:[],contracts:[],log:[],up:{dermaga:1,crane:0,gudang:0,radar:0},stats:{earned:0,delivered:0,storms:0},weather:{},news:""};
-PORTS.forEach(p=>{S.prices[p.id]={};for(const c in COMMOD){let m=1;if(p.prod.includes(c))m=.62;if(p.dem.includes(c))m=1.55;S.prices[p.id][c]=Math.round(COMMOD[c]*m*rnd(.9,1.1))}S.weather[p.id]=pick(["cerah","cerah","berawan","hujan"])});
-for(let i=0;i<10;i++)S.crew.push(makeCrew());
-S.ships.push(makeShip("pinisi","jkt","KM Khalid Nusantara"));
+function newGame(){S={day:1,money:120000000,rep:50,loan:0,lang:"id",mute:false,tab:"peta",prices:{},ships:[],crew:[],contracts:[],log:[],up:{dermaga:1,crane:0,gudang:0,radar:0},upSpent:0,sat:{},routeSat:{},stats:{earned:0,delivered:0,storms:0,breakdowns:0,repairSpent:0},weather:{},news:""};
+PORTS.forEach(p=>{S.prices[p.id]={};for(const c in COMMOD){let m=1;if(p.prod.includes(c))m=.46;if(p.dem.includes(c))m=2;S.prices[p.id][c]=Math.round(COMMOD[c]*m*rnd(.9,1.1))}S.weather[p.id]=pick(["cerah","cerah","berawan","hujan"])});
+S.crew.push(makeCrew("nakhoda"));for(let i=0;i<5;i++)S.crew.push(makeCrew("awak"));S.crew[0].ship=null;
+S.ships.push(makeShip("pinisi","jkt","KM Khalid Nusantara"));S.crew[0].ship=S.ships[0].id;S.crew[1].ship=S.ships[0].id;S.crew[2].ship=S.ships[0].id;
 genContracts(4);log("Selamat datang, Syahbandar. Satu pinisi menunggumu di Tanjung Priok.");save()}
-function makeCrew(){return{id:Math.random().toString(36).slice(2,8),name:pick(NAMES),age:ri(19,52),trait:pick(TRAITS),morale:ri(55,90),wage:ri(60,150)*1000,ship:null,mem:[]}}
+function makeCrew(role){role=role||"awak";return{id:Math.random().toString(36).slice(2,8),name:pick(NAMES),age:ri(19,52),trait:pick(TRAITS),role,morale:ri(55,90),wage:role==="nakhoda"?ri(55,90)*1000:ri(14,30)*1000,ship:null,mem:[]}}
+
 function makeShip(type,port,name){const t=SHIPTYPES.find(x=>x.id===type);return{id:Math.random().toString(36).slice(2,8),type,name:name||("KM "+pick(["Samudra","Nusantara","Fajar","Bintang","Arus","Layar","Cakrawala"])+" "+ri(1,99)),port,cond:ri(78,100),cargo:{},dest:null,daysLeft:0,totalDays:0}}
 function port(id){return PORTS.find(p=>p.id===id)} function shipType(s){return SHIPTYPES.find(t=>t.id===s.type)}
 function cargoQty(s){return Object.values(s.cargo).reduce((a,b)=>a+b,0)}
+const UPMAX={dermaga:7,crane:5,gudang:3,radar:4};
+function slots(){return S.up.dermaga+1} // slot dermaga: level 1 = 2 kapal, +1 tiap level
+function captains(){return S.crew.filter(c=>c.role==="nakhoda")}
+function shipCaptain(s){return S.crew.find(c=>c.ship===s.id&&c.role==="nakhoda")}
+function shipValue(s){return shipType(s).price*.8*Math.pow(Math.max(0,s.cond)/100,1.3)} // nilai jual kembali, anjlok bila tak terawat
+function cargoValue(s){let v=0;for(const c in s.cargo)v+=s.cargo[c]*(S.prices[s.port][c]||COMMOD[c])*.8;return v}
+function netWorth(){return S.money+S.ships.reduce((a,s)=>a+shipValue(s)+cargoValue(s),0)+.5*(S.upSpent||0)-S.loan} // kekayaan BERSIH: utang mengurangi
+function loanLimit(){const aset=S.ships.reduce((a,s)=>a+shipValue(s),0)+.6*(S.upSpent||0);return Math.floor(.7*aset+S.rep*100000)} // batas berbasis aset
+function loanHeadroom(){return Math.max(0,loanLimit()-S.loan)}
+function craneBonus(){return Math.min(.25,S.up.crane*.05)} // cap +25% (level maks 5)
+function repairCost(s){return Math.round((100-s.cond)*shipType(s).price*.0005)} // proporsional nilai kapal: 0,05% harga per poin
+function marketDepth(portId,c){const p=port(portId);let d=900000/COMMOD[c];if(p.prod.includes(c))d*=1.5;if(p.dem.includes(c))d*=.8;d*=.7+.3*S.up.dermaga;return Math.max(30,Math.min(260,d))}
+// Saturasi volume: harga marjinal bergerak selama transaksi; rata-rata = integralnya.
+function quoteBuyAvg(portId,c,q){const k=.25/marketDepth(portId,c);return S.prices[portId][c]*(Math.exp(k*q)-1)/(k*q)}
+function quoteSellAvg(portId,c,q,fromId){const k=.25/marketDepth(portId,c);let avg=S.prices[portId][c]*(1-Math.exp(-k*q))/(k*q);if(fromId){const rs=(S.routeSat||{})[fromId+">"+portId+":"+c]||0;avg/=1+rs*.08}return avg}
+function applySaturation(portId,c,q,dir,fromId){const d=marketDepth(portId,c);S.prices[portId][c]=Math.max(50,Math.round(S.prices[portId][c]*Math.exp(dir*.09*q/d)));if(dir<0&&fromId){S.routeSat=S.routeSat||{};const key=fromId+">"+portId+":"+c;S.routeSat[key]=(S.routeSat[key]||0)+q/d}}
 function log(m){S.log.unshift("Hari "+S.day+" — "+m);S.log=S.log.slice(0,120)}
 function save(){localStorage.setItem("pelabuhan-save",JSON.stringify(S))}
-function load(){try{const d=JSON.parse(localStorage.getItem("pelabuhan-save"));if(d&&d.ships){S=d;return true}}catch(e){}return false}
-function genContracts(n){for(let i=0;i<n;i++){const a=pick(PORTS);let b=pick(PORTS);if(b.id===a.id)b=PORTS[(PORTS.indexOf(a)+3)%12];const c=pick(Object.keys(COMMOD));const qty=ri(15,90);S.contracts.push({id:Math.random().toString(36).slice(2,8),from:a.id,to:b.id,com:c,qty,reward:Math.round(COMMOD[c]*qty*rnd(1.5,2.3)),deadline:S.day+ri(10,24),done:false})}}
+function load(){try{const d=JSON.parse(localStorage.getItem("pelabuhan-save"));if(d&&d.ships){S=d;
+ S.sat=S.sat||{};S.routeSat=S.routeSat||{};S.upSpent=S.upSpent||0;S.stats.breakdowns=S.stats.breakdowns||0;S.stats.repairSpent=S.stats.repairSpent||0;
+ for(const k in UPMAX)S.up[k]=Math.min(UPMAX[k],S.up[k]||0);S.up.dermaga=Math.max(1,S.up.dermaga);
+ S.crew.forEach(c=>{if(!c.role)c.role="awak"});if(!captains().length&&S.crew.length){S.crew[0].role="nakhoda";S.crew[0].wage=Math.max(S.crew[0].wage,120000)}
+ return true}}catch(e){}return false}
+
+function genContracts(n){for(let i=0;i<n;i++){const a=pick(PORTS);let b=pick(PORTS);if(b.id===a.id)b=PORTS[(PORTS.indexOf(a)+3)%12];const c=pick(Object.keys(COMMOD));const qty=ri(15,90);S.contracts.push({id:Math.random().toString(36).slice(2,8),from:a.id,to:b.id,com:c,qty,reward:Math.round(COMMOD[c]*qty*rnd(1.8,2.6)*(1+(S.up.dermaga-1)*.12)),deadline:S.day+ri(10,24),done:false})}}
+
 let AC;function beep(f){if(S.mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f||660;g.gain.value=.06;o.connect(g).connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+.25);o.stop(AC.currentTime+.26)}catch(e){}}
 const T={id:{peta:"🗺 Peta & Pelabuhan",armada:"🚢 Armada",pasar:"📈 Pasar",kontrak:"📜 Kontrak",awak:"🧑‍✈️ Awak",upgrade:"🏗 Upgrade",jurnal:"📖 Jurnal",day:"Hari",money:"Kas",rep:"Reputasi",loan:"Pinjaman",next:"▶ Hari Berikutnya"},
 en:{peta:"🗺 Map & Ports",armada:"🚢 Fleet",pasar:"📈 Market",kontrak:"📜 Contracts",awak:"🧑‍✈️ Crew",upgrade:"🏗 Upgrades",jurnal:"📖 Journal",day:"Day",money:"Cash",rep:"Reputation",loan:"Loan",next:"▶ Next Day"}};
 function t(k){return T[S.lang][k]||k}
-function rank(){const v=S.money+S.ships.reduce((a,s)=>a+shipType(s).price,0);return v>900e6?"Syahbandar Agung":v>350e6?"Juragan Samudra":v>150e6?"Nakhoda Besar":v>70e6?"Nakhoda":"Syahbandar Muda"}
+function rank(){const v=netWorth();return v>900e6?"Syahbandar Agung":v>350e6?"Juragan Samudra":v>150e6?"Nakhoda Besar":v>70e6?"Nakhoda":"Syahbandar Muda"}
+
 function render(){
- $("#stats").innerHTML=`<span>${t("day")} <b>${S.day}</b></span><span>${t("money")} <b>Rp${fmt(S.money)}</b></span><span>${t("rep")} <b>${Math.round(S.rep)}</b></span><span>${t("loan")} <b>Rp${fmt(S.loan)}</b></span><span>🏅 ${rank()}</span>`;
+ $("#stats").innerHTML=`<span>${t("day")} <b>${S.day}</b></span><span>${t("money")} <b>Rp${fmt(S.money)}</b></span><span>${t("rep")} <b>${Math.round(S.rep)}</b></span><span>${t("loan")} <b>Rp${fmt(S.loan)}</b></span><span>Kekayaan bersih <b>Rp${fmt(netWorth())}</b></span><span>⚓ Slot ${S.ships.length}/${slots()}</span><span>🏅 ${rank()}</span>`;
  $("#tabs").innerHTML=["peta","armada","pasar","kontrak","awak","upgrade","jurnal"].map(k=>`<button class="${S.tab===k?"on":""}" onclick="S.tab='${k}';render()">${t(k)}</button>`).join("");
  $("#nextDay").textContent=t("next"); $("#langBtn").textContent=S.lang==="id"?"EN":"ID"; $("#muteBtn").textContent=S.mute?"🔇":"🔊";
  const v=$("#view");
@@ -193,39 +120,77 @@ function drawMap(){const c=$("#map");if(!c)return;const x=c.getContext("2d");x.f
  x.strokeStyle="#2a7f8f55";S.ships.filter(s=>s.dest).forEach(s=>{const a=port(s.port),b=port(s.dest);x.beginPath();x.moveTo(a.x*10,a.y*6.4);x.lineTo(b.x*10,b.y*6.4);x.stroke()});
  PORTS.forEach(p=>{x.fillStyle="#ffd166";x.beginPath();x.arc(p.x*10,p.y*6.4,7,0,7);x.fill();x.fillStyle="#fff";x.font="bold 24px sans-serif";x.fillText(p.n.split(" (")[0],p.x*10+10,p.y*6.4+4)});
  S.ships.forEach(s=>{let px,py;if(s.dest){const a=port(s.port),b=port(s.dest),f=1-s.daysLeft/Math.max(1,s.totalDays);px=(a.x+(b.x-a.x)*f)*10;py=(a.y+(b.y-a.y)*f)*6.4}else{const a=port(s.port);px=a.x*10;py=a.y*6.4-14}x.font="20px sans-serif";x.fillText("🚢",px-10,py)});}
-function viewFleet(){let h=`<div class="card"><h3>Beli Kapal</h3>${SHIPTYPES.map(tp=>`<div>${tp.n} — muatan ${tp.cap}, awak ${tp.crew}, Rp${fmt(tp.price)} <button ${S.money<tp.price?"disabled":""} onclick="buyShip('${tp.id}')">Beli di Jakarta</button></div>`).join("")}</div>`;
- h+=S.ships.map(s=>{const tp=shipType(s),crew=S.crew.filter(c=>c.ship===s.id).length;
- return `<div class="card"><b>${s.name}</b> (${tp.n}) — ${s.dest?`berlayar ke ${port(s.dest).n}, ${s.daysLeft} hari lagi`:"di "+port(s.port).n}<br>
- Kondisi ${Math.round(s.cond)}% <span class="bar"><i style="width:${s.cond}%"></i></span> Awak ${crew}/${tp.crew} · Muatan ${cargoQty(s)}/${tp.cap} ${Object.entries(s.cargo).map(([c,q])=>c+"×"+q).join(" ")}
+function viewFleet(){let h=`<div class="card"><h3>Beli Kapal (slot dermaga ${S.ships.length}/${slots()})</h3>${S.ships.length>=slots()?`<p>⚠ Slot dermaga penuh — upgrade Dermaga untuk +1 slot kapal & nakhoda.</p>`:""}${SHIPTYPES.map(tp=>`<div>${tp.n} — muatan ${tp.cap}, awak ${tp.crew}, Rp${fmt(tp.price)} <button ${S.money<tp.price||S.ships.length>=slots()?"disabled":""} onclick="buyShip('${tp.id}')">Beli di Jakarta</button></div>`).join("")}<p><small>Harga pasar tersaturasi volume: membeli/menjual banyak sekaligus menggerakkan harga melawanmu; rute yang sama berulang menurunkan harga jual. Kapal butuh 1 nakhoda + minimal separuh awak untuk berlayar; kondisi &lt;30% ditahan syahbandar (tidak boleh berangkat).</small></p></div>`;
+ h+=S.ships.map(s=>{const tp=shipType(s),crew=S.crew.filter(c=>c.ship===s.id).length,cap=shipCaptain(s);
+ return `<div class="card"><b>${s.name}</b> (${tp.n}) — ${s.dest?`berlayar ke ${port(s.dest).n}, ${Math.ceil(s.daysLeft)} hari lagi`:"di "+port(s.port).n}<br>
+ Kondisi ${Math.round(s.cond)}% <span class="bar"><i style="width:${s.cond}%"></i></span> ${s.cond<30?"⛔ DITAHAN: perbaiki dulu sebelum berlayar":s.cond<60?"⚠ rawan mogok & muatan rusak":""}<br>Nakhoda: ${cap?cap.name:"<b>belum ada</b>"} · Awak ${crew}/${tp.crew} · Muatan ${cargoQty(s)}/${tp.cap} ${Object.entries(s.cargo).map(([c,q])=>c+"×"+q).join(" ")}
  ${!s.dest?`<div style="margin-top:8px">Muat: <select id="com-${s.id}">${Object.keys(COMMOD).map(c=>`<option value="${c}">${c} @Rp${fmt(S.prices[s.port][c])}</option>`).join("")}</select>
  <input id="qty-${s.id}" type="number" value="10" min="1" style="width:70px"> <button onclick="loadCargo('${s.id}')">Beli & Muat</button>
  <button onclick="sellCargo('${s.id}')">Jual Semua Muatan</button></div>
  <div style="margin-top:6px">Berlayar ke: <select id="dst-${s.id}">${PORTS.filter(p=>p.id!==s.port).map(p=>`<option value="${p.id}">${p.n} (${sailDays(s,s.port,p.id)} hari)</option>`).join("")}</select>
- <button onclick="sail('${s.id}')">⛵ Berangkat</button> <button onclick="repair('${s.id}')">🔧 Perbaiki (Rp${fmt((100-s.cond)*40000)})</button>
- <button onclick="sellShip('${s.id}')">Jual Kapal</button></div>`:""}</div>`}).join("");return h}
-function sailDays(s,a,b){const A=port(a),B=port(b),d=Math.hypot(A.x-B.x,A.y-B.y);return Math.max(1,Math.round(d/14/shipType(s).speed))}
-function viewMarket(){return `<div class="card"><table><tr><th>Pelabuhan</th>${Object.keys(COMMOD).map(c=>"<th>"+c+"</th>").join("")}</tr>${PORTS.map(p=>`<tr><td>${p.n}</td>${Object.keys(COMMOD).map(c=>{const pr=S.prices[p.id][c];return `<td class="${pr<COMMOD[c]*.85?"up":pr>COMMOD[c]*1.3?"down":""}">${fmt(pr)}</td>`}).join("")}</tr>`).join("")}</table><p>Hijau = murah (produksi lokal), merah = mahal (permintaan tinggi). Beli hijau, jual merah.</p></div>`}
-function viewContracts(){return S.contracts.map(k=>`<div class="card"><b>${k.qty} ${k.com}</b>: ${port(k.from).n} → ${port(k.to).n}<br>Hadiah Rp${fmt(k.reward)} · tenggat hari ${k.deadline} ${k.done?"✅ selesai":S.day>k.deadline?"❌ lewat":""}<br><small>Antar muatan persis ke pelabuhan tujuan sebelum tenggat; hadiah cair otomatis saat kapal tiba membawa muatan itu.</small></div>`).join("")}
-function viewCrew(){return `<div class="grid">${S.crew.map(c=>`<div class="card"><b>${c.name}</b>, ${c.age} th · ${c.trait}<br>Morale ${Math.round(c.morale)} · Gaji Rp${fmt(c.wage)}/hari<br>${c.ship?"Di "+(S.ships.find(s=>s.id===c.ship)||{}).name:"Menganggur di dermaga"}<br><small>${c.mem.slice(-2).join("<br>")}</small><div>${c.ship?`<button onclick="unassign('${c.id}')">Turunkan</button>`:`<select id="cs-${c.id}">${S.ships.map(s=>`<option value="${s.id}">${s.name}</option>`).join("")}</select> <button onclick="assign('${c.id}')">Naikkan</button>`} <button onclick="fire('${c.id}')">Pecat</button></div></div>`).join("")}</div><div class="card"><button onclick="hire()">Rekrut awak baru (Rp500rb)</button></div>`}
-function viewUp(){const U=[["dermaga","Dermaga",40000000,"+reputasi & kontrak lebih besar"],["crane","Crane Pelabuhan",60000000,"muat lebih cepat, harga jual +5%/level"],["gudang","Gudang Dingin",35000000,"ikan & rempah tidak rusak di badai"],["radar","Radar Cuaca",45000000,"badai lebih jarang merusak"]];
- return U.map(([k,n,p,d])=>`<div class="card"><b>${n}</b> level ${S.up[k]} — ${d}<br><button ${S.money<p*(S.up[k]+1)?"disabled":""} onclick="upgrade('${k}',${p})">Upgrade Rp${fmt(p*(S.up[k]+1))}</button></div>`).join("")+
- `<div class="card"><h3>Bank Nusantara</h3>Pinjaman Rp${fmt(S.loan)} (bunga 0,4%/hari)<br><button onclick="borrow()">Pinjam Rp50jt</button> <button onclick="repay()">Bayar Rp50jt</button></div>`}
+ <button onclick="sail('${s.id}')">⛵ Berangkat</button> <button onclick="repair('${s.id}')">🔧 Perbaiki (Rp${fmt(repairCost(s))})</button>
+ <button onclick="sellShip('${s.id}')">Jual Kapal (Rp${fmt(shipValue(s))})</button></div>`:""}</div>`}).join("");return h}
 
-function buyShip(type){const tp=SHIPTYPES.find(x=>x.id===type);if(S.money<tp.price)return;S.money-=tp.price;S.ships.push(makeShip(type,"jkt"));log("Kapal baru "+tp.n+" dibeli di Tanjung Priok.");beep(880);save();render()}
-function loadCargo(id){const s=S.ships.find(x=>x.id===id),c=$("#com-"+id).value;let q=Math.min(+$("#qty-"+id).value||0,shipType(s).cap-cargoQty(s));const cost=q*S.prices[s.port][c];if(q<=0||S.money<cost){alert("Muatan/kas tidak cukup");return}S.money-=cost;s.cargo[c]=(s.cargo[c]||0)+q;log(s.name+" memuat "+q+" "+c+" di "+port(s.port).n+" (Rp"+fmt(cost)+").");beep(520);save();render()}
-function sellCargo(id){const s=S.ships.find(x=>x.id===id);let total=0;for(const c in s.cargo)total+=s.cargo[c]*S.prices[s.port][c]*(1+S.up.crane*.05);if(!total)return;S.money+=total;S.stats.earned+=total;log(s.name+" menjual muatan di "+port(s.port).n+" senilai Rp"+fmt(total)+".");s.cargo={};beep(990);save();render()}
-function sail(id){const s=S.ships.find(x=>x.id===id),dst=$("#dst-"+id).value;const crew=S.crew.filter(c=>c.ship===id).length;
- if(crew<Math.ceil(shipType(s).crew/2)){alert("Awak kurang! Butuh minimal "+Math.ceil(shipType(s).crew/2)+" awak.");return}
- s.dest=dst;s.totalDays=s.daysLeft=sailDays(s,s.port,dst);log(s.name+" berangkat "+port(s.port).n+" → "+port(dst).n+" ("+s.daysLeft+" hari).");beep(440);save();render()}
-function repair(id){const s=S.ships.find(x=>x.id===id),cost=(100-s.cond)*40000;if(S.money<cost)return;S.money-=cost;s.cond=100;log(s.name+" diperbaiki penuh.");save();render()}
-function sellShip(id){const s=S.ships.find(x=>x.id===id);if(S.ships.length<2){alert("Kapal terakhir tidak boleh dijual.");return}const v=shipType(s).price*.55*s.cond/100;S.money+=v;S.crew.forEach(c=>{if(c.ship===id)c.ship=null});S.ships=S.ships.filter(x=>x.id!==id);log(s.name+" dijual Rp"+fmt(v)+".");save();render()}
-function assign(cid){const c=S.crew.find(x=>x.id===cid);c.ship=$("#cs-"+cid).value;c.mem.push("Naik kapal hari "+S.day);save();render()}
+function sailDays(s,a,b){const A=port(a),B=port(b),d=Math.hypot(A.x-B.x,A.y-B.y);return Math.max(1,Math.ceil(d/16/shipType(s).speed/Math.max(.55,.5+.5*s.cond/100)))}
+function sailDist(s,a,b){const A=port(a),B=port(b);return Math.hypot(A.x-B.x,A.y-B.y)/16/shipType(s).speed}
+
+function viewMarket(){return `<div class="card"><table><tr><th>Pelabuhan</th>${Object.keys(COMMOD).map(c=>"<th>"+c+"</th>").join("")}</tr>${PORTS.map(p=>`<tr><td>${p.n}</td>${Object.keys(COMMOD).map(c=>{const pr=S.prices[p.id][c];return `<td class="${pr<COMMOD[c]*.85?"up":pr>COMMOD[c]*1.3?"down":""}">${fmt(pr)}</td>`}).join("")}</tr>`).join("")}</table><p>Hijau = murah (produksi lokal), merah = mahal (permintaan tinggi). Beli hijau, jual merah — tapi volume besar menggerakkan harga (saturasi): memborong menaikkan harga beli, membanjiri pasar menurunkan harga jual, dan rute yang sama berulang makin sepi peminat. Putar rute & komoditas.</p></div>`}
+function viewContracts(){return S.contracts.map(k=>`<div class="card"><b>${k.qty} ${k.com}</b>: ${port(k.from).n} → ${port(k.to).n}<br>Hadiah Rp${fmt(k.reward)} · tenggat hari ${k.deadline} ${k.done?"✅ selesai":S.day>k.deadline?"❌ lewat":""}<br><small>Antar muatan persis ke pelabuhan tujuan sebelum tenggat; hadiah cair otomatis saat kapal tiba membawa muatan itu.</small></div>`).join("")}
+function viewCrew(){return `<div class="grid">${S.crew.map(c=>`<div class="card"><b>${c.name}</b> (${c.role==="nakhoda"?"🧭 Nakhoda":"Awak"}), ${c.age} th · ${c.trait}<br>Morale ${Math.round(c.morale)} · Gaji Rp${fmt(c.wage)}/hari<br>${c.ship?"Di "+(S.ships.find(s=>s.id===c.ship)||{}).name:"Menganggur di dermaga (retainer 30%)"}<br><small>${c.mem.slice(-2).join("<br>")}</small><div>${c.ship?`<button onclick="unassign('${c.id}')">Turunkan</button>`:`<select id="cs-${c.id}">${S.ships.map(s=>`<option value="${s.id}">${s.name}</option>`).join("")}</select> <button onclick="assign('${c.id}')">Naikkan</button>`} <button onclick="fire('${c.id}')">Pecat</button></div></div>`).join("")}</div><div class="card"><button onclick="hire('awak')">Rekrut awak baru (Rp500rb)</button> <button ${captains().length>=slots()?"disabled":""} onclick="hire('nakhoda')">Rekrut nakhoda (Rp3jt) — ${captains().length}/${slots()} slot nakhoda</button><p><small>Tiap kapal wajib 1 nakhoda untuk berlayar. Slot nakhoda = slot dermaga; upgrade Dermaga menambah keduanya.</small></p></div>`}
+
+function viewUp(){const U=[["dermaga","Dermaga",25000000,"+1 slot kapal & nakhoda per level, kontrak +12% hadiah/level, pasar lebih dalam, biaya sandar lebih murah"],["crane","Crane Pelabuhan",20000000,"harga jual +5%/level (maks level 5 = +25%)"],["gudang","Gudang Dingin",15000000,"muatan ikan/rempah lebih awet di badai (maks level 3)"],["radar","Radar Cuaca",18000000,"badai lebih jarang merusak (maks level 4)"]];
+ return U.map(([k,n,p,d])=>{const max=S.up[k]>=UPMAX[k];return `<div class="card"><b>${n}</b> level ${S.up[k]}/${UPMAX[k]} — ${d}<br><button ${max||S.money<p*(S.up[k]+1)?"disabled":""} onclick="upgrade('${k}',${p})">${max?"Level maksimum":"Upgrade Rp"+fmt(p*(S.up[k]+1))}</button></div>`}).join("")+
+ `<div class="card"><h3>Bank Nusantara</h3>Utang Rp${fmt(S.loan)} dari batas Rp${fmt(loanLimit())} (70% nilai aset + reputasi; bunga 0,3%/hari)<br>Sisa plafon Rp${fmt(loanHeadroom())} · Kekayaan bersih Rp${fmt(netWorth())} (utang mengurangi kekayaan & tujuan)<br><button ${loanHeadroom()<500000?"disabled":""} onclick="borrow()">Pinjam Rp${fmt(Math.min(50000000,loanHeadroom()))}</button> <button onclick="repay()">Bayar Rp50jt</button></div>`}
+
+function buyShip(type){const tp=SHIPTYPES.find(x=>x.id===type);if(S.money<tp.price)return false;
+ if(S.ships.length>=slots()){alert("Slot dermaga penuh ("+slots()+"). Upgrade Dermaga dulu.");return false}
+ S.money-=tp.price;S.ships.push(makeShip(type,"jkt"));log("Kapal baru "+tp.n+" dibeli di Tanjung Priok.");beep(880);save();render();return true}
+
+function loadCargoCore(s,c,q){q=Math.min(Math.floor(q)||0,shipType(s).cap-cargoQty(s));if(q<=0)return false;
+ const avg=quoteBuyAvg(s.port,c,q),cost=Math.round(avg*q);if(S.money<cost)return false;
+ S.money-=cost;s.cargo[c]=(s.cargo[c]||0)+q;applySaturation(s.port,c,q,1);s.lastFrom=s.port;
+ log(s.name+" memuat "+q+" "+c+" di "+port(s.port).n+" @rata-rata Rp"+fmt(avg)+" (Rp"+fmt(cost)+").");return true}
+function loadCargo(id){const s=S.ships.find(x=>x.id===id),c=$("#com-"+id).value;
+ if(!loadCargoCore(s,c,+$("#qty-"+id).value)){alert("Muatan/kas tidak cukup (harga naik karena saturasi volume)");return}beep(520);save();render()}
+
+function sellCargoCore(s){let total=0;const items=Object.entries(s.cargo).filter(([,q])=>q>0);if(!items.length)return 0;
+ for(const [c,q] of items){total+=q*quoteSellAvg(s.port,c,q,s.lastFrom)*(1+craneBonus());applySaturation(s.port,c,q,-1,s.lastFrom)}
+ total=Math.round(total);S.money+=total;S.stats.earned+=total;s.cargo={};
+ log(s.name+" menjual muatan di "+port(s.port).n+" senilai Rp"+fmt(total)+" (harga tersaturasi volume).");return total}
+function sellCargo(id){const s=S.ships.find(x=>x.id===id);if(!sellCargoCore(s))return;beep(990);save();render()}
+
+function sailCore(s,dst){const crew=S.crew.filter(c=>c.ship===s.id);
+ if(s.cond<30){log("⛔ "+s.name+" ditahan syahbandar: kondisi "+Math.round(s.cond)+"% (<30%). Perbaiki dulu.");return false}
+ if(!shipCaptain(s)){log("🧭 "+s.name+" tidak bisa berlayar tanpa nakhoda.");return false}
+ if(crew.length<Math.ceil(shipType(s).crew/2)){log("Awak "+s.name+" kurang! Butuh minimal "+Math.ceil(shipType(s).crew/2)+".");return false}
+ s.dest=dst;s.totalDays=sailDist(s,s.port,dst);s.daysLeft=s.totalDays;
+ log(s.name+" berangkat "+port(s.port).n+" → "+port(dst).n+" ("+sailDays(s,s.port,dst)+" hari).");return true}
+function sail(id){const s=S.ships.find(x=>x.id===id);if(!sailCore(s,$("#dst-"+id).value)){alert(S.log[0]||"Tidak bisa berangkat");save();render();return}beep(440);save();render()}
+
+function repairCore(s){const cost=repairCost(s);if(cost<=0||S.money<cost)return false;
+ S.money-=cost;S.stats.repairSpent+=cost;s.cond=100;log(s.name+" diperbaiki penuh (Rp"+fmt(cost)+").");return true}
+function repair(id){const s=S.ships.find(x=>x.id===id);if(!repairCore(s)){alert("Kas tidak cukup untuk perbaikan Rp"+fmt(repairCost(s)));return}save();render()}
+
+function sellShip(id){const s=S.ships.find(x=>x.id===id);if(S.ships.length<2){alert("Kapal terakhir tidak boleh dijual.");return}const v=Math.round(shipValue(s));S.money+=v;S.crew.forEach(c=>{if(c.ship===id)c.ship=null});S.ships=S.ships.filter(x=>x.id!==id);log(s.name+" dijual Rp"+fmt(v)+".");save();render()}
+function assign(cid){const c=S.crew.find(x=>x.id===cid),sid=$("#cs-"+cid).value,s=S.ships.find(x=>x.id===sid);
+ if(c.role==="nakhoda"&&shipCaptain(s)&&shipCaptain(s).id!==cid){alert(s.name+" sudah punya nakhoda.");return}
+ if(S.crew.filter(x=>x.ship===sid).length>=shipType(s).crew){alert("Awak "+s.name+" sudah penuh.");return}
+ c.ship=sid;c.mem.push("Naik kapal hari "+S.day);save();render()}
+
 function unassign(cid){S.crew.find(x=>x.id===cid).ship=null;save();render()}
 function fire(cid){S.crew=S.crew.filter(x=>x.id!==cid);S.rep=Math.max(0,S.rep-1);save();render()}
-function hire(){if(S.money<500000)return;S.money-=500000;S.crew.push(makeCrew());save();render()}
-function upgrade(k,p){const cost=p*(S.up[k]+1);if(S.money<cost)return;S.money-=cost;S.up[k]++;log("Upgrade "+k+" ke level "+S.up[k]+".");beep(770);save();render()}
-function borrow(){S.loan+=50000000;S.money+=50000000;log("Pinjaman Rp50jt cair.");save();render()}
-function repay(){const v=Math.min(50000000,S.loan,S.money);S.loan-=v;S.money-=v;save();render()}
+function hire(role){role=role||"awak";const cost=role==="nakhoda"?3000000:500000;
+ if(role==="nakhoda"&&captains().length>=slots()){alert("Slot nakhoda penuh ("+slots()+"). Upgrade Dermaga dulu.");return false}
+ if(S.money<cost)return false;S.money-=cost;S.crew.push(makeCrew(role));save();render();return true}
+
+function upgrade(k,p){if(S.up[k]>=UPMAX[k])return false;const cost=p*(S.up[k]+1);if(S.money<cost)return false;
+ S.money-=cost;S.upSpent=(S.upSpent||0)+cost;S.up[k]++;if(k==="dermaga")S.rep=Math.min(100,S.rep+2);
+ log("Upgrade "+k+" ke level "+S.up[k]+(k==="dermaga"?" — slot kapal & nakhoda kini "+slots()+".":"."));beep(770);save();render();return true}
+
+function borrow(){const v=Math.min(50000000,loanHeadroom());if(v<500000){alert("Plafon pinjaman habis: batas berbasis aset Rp"+fmt(loanLimit())+".");return false}
+ S.loan+=v;S.money+=v;log("Pinjaman Rp"+fmt(v)+" cair (plafon aset Rp"+fmt(loanLimit())+").");save();render();return true}
+
+function repay(){const v=Math.max(0,Math.min(50000000,S.loan,S.money));S.loan-=v;S.money-=v;save();render()}
 const EVENTS=[
 ()=>{const c=pick(Object.keys(COMMOD));PORTS.forEach(p=>S.prices[p.id][c]*=rnd(1.15,1.4));return "Harga "+c+" melonjak di semua pelabuhan!"},
 ()=>{const c=pick(Object.keys(COMMOD));PORTS.forEach(p=>S.prices[p.id][c]*=rnd(.6,.85));return "Panen raya: harga "+c+" anjlok."},
@@ -233,41 +198,57 @@ const EVENTS=[
 ()=>{const p=pick(PORTS);S.weather[p.id]="badai";return "Badai menghantam "+p.n+"!"},
 ()=>{genContracts(2);return "Kontrak pengiriman baru masuk dari BUMN logistik."},
 ()=>{S.money+=2000000;return "Subsidi pelayaran perintis cair Rp2jt."}];
-function nextDay(){S.day++;
- // prices drift toward base
- PORTS.forEach(p=>{for(const c in COMMOD){let m=1;if(p.prod.includes(c))m=.62;if(p.dem.includes(c))m=1.55;const target=COMMOD[c]*m;S.prices[p.id][c]=Math.max(50,Math.round(S.prices[p.id][c]+(target-S.prices[p.id][c])*.08+rnd(-.06,.06)*S.prices[p.id][c]))}
+function nextDayCore(){S.day++;
+ PORTS.forEach(p=>{for(const c in COMMOD){let m=1;if(p.prod.includes(c))m=.46;if(p.dem.includes(c))m=2;const target=COMMOD[c]*m;S.prices[p.id][c]=Math.max(50,Math.round(S.prices[p.id][c]+(target-S.prices[p.id][c])*.1+rnd(-.05,.05)*S.prices[p.id][c]))}
   S.weather[p.id]=Math.random()<.12?"badai":pick(["cerah","cerah","berawan","hujan"])});
- // ships sail
+ for(const k in S.routeSat){S.routeSat[k]*=.85;if(S.routeSat[k]<.01)delete S.routeSat[k]} // saturasi rute pulih
+ S.crew.filter(c=>!c.ship).forEach(c=>{S.money-=Math.round(c.wage*.3)}); // retainer awak menganggur
  S.ships.forEach(s=>{const crew=S.crew.filter(c=>c.ship===s.id);
-  let cost=shipType(s).upkeep*(s.dest?1:.35)+crew.reduce((a,c)=>a+c.wage,0);S.money-=cost;
-  crew.forEach(c=>{c.morale=Math.max(5,Math.min(100,c.morale+rnd(-3,2)+(c.trait==="setia"?1:0)))});
-  if(s.dest){s.daysLeft--;s.cond=Math.max(5,s.cond-rnd(.4,1.4));
-   const storm=S.weather[s.dest]==="badai"&&Math.random()<Math.max(.15,.6-S.up.radar*.12);
-   if(storm){S.stats.storms++;const dmg=rnd(4,14);s.cond=Math.max(5,s.cond-dmg);if(!S.up.gudang&&s.cargo.ikan){const lost=Math.ceil(s.cargo.ikan*.3);s.cargo.ikan-=lost;log("🌊 Badai! "+s.name+" rusak "+Math.round(dmg)+"%, "+lost+" ikan busuk.")}
+  const upkeepMult=1+(100-s.cond)/60; // kapal tak terawat: operasional makin mahal
+  let cost=shipType(s).upkeep*(s.dest?1:.35)*upkeepMult+crew.reduce((a,c)=>a+c.wage,0);S.money-=Math.round(cost);
+  crew.forEach(c=>{c.morale=Math.max(5,Math.min(100,c.morale+rnd(-3,2)+(c.trait==="setia"?1:0)-(s.cond<45?2:0)))});
+  if(!s.dest)s.cond=Math.max(5,s.cond-.08); // karat di dermaga
+  if(s.dest){const wear=rnd(.5,.95)*(.8+shipType(s).cap/800);s.cond=Math.max(5,s.cond-wear);
+   s.daysLeft-=Math.max(.55,.5+.5*s.cond/100); // kondisi buruk = lebih lambat
+   if(s.cond<60){for(const c in s.cargo){const lost=Math.floor(s.cargo[c]*(60-s.cond)*.0015);if(lost>0){s.cargo[c]-=lost;log("📦 Muatan "+c+" "+s.name+" rusak "+lost+" unit (kondisi kapal "+Math.round(s.cond)+"%).")}}}
+   if(s.cond<75&&Math.random()<(75-s.cond)*.005){S.stats.breakdowns++;const bill=Math.round(shipType(s).price*rnd(.01,.025));const delay=ri(1,2);
+    S.money-=bill;s.daysLeft+=delay;s.cond=Math.max(5,s.cond-rnd(3,8));
+    log("🔩 "+s.name+" MOGOK di laut (kondisi "+Math.round(s.cond)+"%)! Perbaikan darurat Rp"+fmt(bill)+", terlambat "+delay+" hari.");
+    crew.forEach(c=>{c.mem.push("Kapal mogok hari "+S.day);c.morale=Math.max(5,c.morale-6)})}
+   const storm=S.weather[s.dest]==="badai"&&Math.random()<Math.max(.1,.6-S.up.radar*.12);
+   if(storm){S.stats.storms++;const dmg=rnd(3,10);s.cond=Math.max(5,s.cond-dmg);
+    const spoil=Math.max(0,.3-S.up.gudang*.1);
+    if(spoil>0&&s.cargo.ikan){const lost=Math.ceil(s.cargo.ikan*spoil);s.cargo.ikan-=lost;log("🌊 Badai! "+s.name+" rusak "+Math.round(dmg)+"%, "+lost+" ikan busuk.")}
     else log("🌊 Badai menghantam "+s.name+"! Kondisi -"+Math.round(dmg)+"%.");
     crew.forEach(c=>{c.mem.push("Selamat dari badai hari "+S.day);if(c.trait!=="berani badai")c.morale-=8})}
-   if(s.daysLeft<=0){s.port=s.dest;s.dest=null;S.stats.delivered++;log("⚓ "+s.name+" tiba di "+port(s.port).n+".");beep(880);
+   if(s.daysLeft<=0){s.port=s.dest;s.dest=null;S.stats.delivered++;
+    const fee=Math.round(shipType(s).price*.0005*Math.max(.4,1-(S.up.dermaga-1)*.1));S.money-=fee;
+    log("⚓ "+s.name+" tiba di "+port(s.port).n+" (biaya sandar Rp"+fmt(fee)+").");beep(880);
     S.contracts.forEach(k=>{if(!k.done&&k.to===s.port&&S.day<=k.deadline&&(s.cargo[k.com]||0)>=k.qty){s.cargo[k.com]-=k.qty;k.done=true;S.money+=k.reward;S.rep=Math.min(100,S.rep+4);log("📜 Kontrak selesai! Hadiah Rp"+fmt(k.reward)+".")}});
     crew.forEach(c=>c.mem.push("Tiba di "+port(s.port).n+" hari "+S.day))}}});
- // aging yearly-ish + retirement
  if(S.day%90===0)S.crew.forEach(c=>{c.age++;if(c.age>62){log(c.name+" pensiun di usia "+c.age+". Terima kasih, pelaut.");c.ship=null}});
  S.crew=S.crew.filter(c=>c.age<=63);
- if(S.loan>0){const interest=S.loan*.004;S.loan+=interest}
+ if(S.loan>0)S.loan+=S.loan*.003; // bunga 0,3%/hari
  if(Math.random()<.3){S.news=pick(EVENTS)();log("📰 "+S.news)}else S.news="";
  S.contracts=S.contracts.filter(k=>!k.done&&S.day<=k.deadline+5);
  if(S.contracts.length<3)genContracts(2);
- if(S.money<0){if(S.loan<300000000){S.loan+=50000000;S.money+=50000000;S.rep=Math.max(0,S.rep-5);log("⚠ Kas minus! Bank memberi pinjaman darurat Rp50jt, reputasi turun.")}
-  else log("⚠ Kas minus dan utang menumpuk. Jual kapal atau selesaikan kontrak!")}
- save();render()}
+ if(S.money<0){const v=Math.min(-S.money+10000000,loanHeadroom());
+  if(v>0){S.loan+=v;S.money+=v;S.rep=Math.max(0,S.rep-5);log("⚠ Kas minus! Bank memberi pinjaman darurat Rp"+fmt(v)+" dalam plafon aset, reputasi turun.")}
+  else if(S.money<-20000000&&S.day-(S.lastRestructure||-999)>=180){S.lastRestructure=S.day;S.loan=Math.min(S.loan,loanLimit());S.money=-5000000;S.rep=Math.max(0,S.rep-15);
+   log("🏦 Bank merestrukturisasi utangmu (plafon aset), kas diatur ke -Rp5jt, reputasi anjlok. Jangan ulangi!")}
+  else{S.rep=Math.max(0,S.rep-1);log("⚠ Kas minus dan plafon pinjaman habis. Jual kapal/muatan atau selesaikan kontrak!")}}
+}
+function nextDay(){nextDayCore();save();render()}
+
 $("#nextDay").onclick=()=>{beep(660);nextDay()};
 $("#langBtn").onclick=()=>{S.lang=S.lang==="id"?"en":"id";save();render()};
 $("#muteBtn").onclick=()=>{S.mute=!S.mute;save();render()};
 $("#saveBtn").onclick=()=>{save();alert("Tersimpan hari "+S.day)};
 $("#resetBtn").onclick=()=>{if(confirm("Mulai perusahaan baru?")){localStorage.removeItem("pelabuhan-save");newGame();render()}};
 // --- polish: tujuan perusahaan & petunjuk dagang ---
-function goals(){const v=S.money+S.ships.reduce((a,s)=>a+shipType(s).price,0);
- const G=[["Punya 2 kapal",S.ships.length>=2],["Kekayaan perusahaan Rp200jt",v>=200e6],["Selesaikan 10 pengiriman",S.stats.delivered>=10],["Reputasi 70",S.rep>=70],["Punya kapal kontainer",S.ships.some(s=>s.type==="kontainer"||s.type==="raksasa")],["Kekayaan Rp500jt",v>=500e6],["Selamat dari 5 badai",S.stats.storms>=5],["Kekayaan Rp1 miliar — Syahbandar Agung",v>=1e9]];
- return `<div class="card"><h3>🎯 Tujuan Perusahaan</h3>${G.map(([n,d])=>`<div>${d?"✅":"⬜"} ${n}</div>`).join("")}<p>Total pendapatan penjualan Rp${fmt(S.stats.earned)} · pengiriman selesai ${S.stats.delivered} · badai dilewati ${S.stats.storms}</p></div>`}
+function goals(){const v=netWorth();
+ const G=[["Punya 2 kapal",S.ships.length>=2],["Kekayaan bersih Rp200jt",v>=200e6],["Selesaikan 10 pengiriman",S.stats.delivered>=10],["Reputasi 70",S.rep>=70],["Punya kapal kontainer",S.ships.some(s=>s.type==="kontainer"||s.type==="raksasa")],["Kekayaan bersih Rp500jt",v>=500e6],["Selamat dari 5 badai",S.stats.storms>=5],["Kekayaan bersih Rp1 miliar — Syahbandar Agung",v>=1e9]];
+ return `<div class="card"><h3>🎯 Tujuan Perusahaan</h3>${G.map(([n,d])=>`<div>${d?"✅":"⬜"} ${n}</div>`).join("")}<p>Kekayaan bersih Rp${fmt(netWorth())} (kas + nilai kapal/muatan − utang Rp${fmt(S.loan)}) · Total pendapatan penjualan Rp${fmt(S.stats.earned)} · pengiriman selesai ${S.stats.delivered} · badai dilewati ${S.stats.storms}</p></div>`}
 function tradeHints(){let best=[];for(const c in COMMOD){let lo=PORTS[0],hi=PORTS[0];PORTS.forEach(p=>{if(S.prices[p.id][c]<S.prices[lo.id][c])lo=p;if(S.prices[p.id][c]>S.prices[hi.id][c])hi=p});best.push({c,lo,hi,margin:S.prices[hi.id][c]-S.prices[lo.id][c]})}
  best.sort((a,b)=>b.margin-a.margin);return `<div class="card"><h3>💡 Peluang Dagang Hari Ini</h3>${best.slice(0,5).map(b=>`<div><b>${b.c}</b>: beli ${b.lo.n} Rp${fmt(S.prices[b.lo.id][b.c])} → jual ${b.hi.n} Rp${fmt(S.prices[b.hi.id][b.c])} (selisih Rp${fmt(b.margin)}/unit)</div>`).join("")}</div>`}
 const _viewMap=viewMap;viewMap=function(){return goals()+tradeHints()+_viewMap()};
