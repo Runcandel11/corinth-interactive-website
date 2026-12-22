@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /di-balik-lengkungan-selendang-privat/
+Disallow: /untuk-mikayla/
 
 Sitemap: https://corinthinteractive.my.id/sitemap.xml
