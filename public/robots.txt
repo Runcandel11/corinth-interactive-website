@@ -3,4 +3,6 @@ Allow: /
 Disallow: /di-balik-lengkungan-selendang-privat/
 Disallow: /untuk-mikayla/
 
+Disallow: /untuk-fairuzza-0414f6e4a8/
+
 Sitemap: https://corinthinteractive.my.id/sitemap.xml
