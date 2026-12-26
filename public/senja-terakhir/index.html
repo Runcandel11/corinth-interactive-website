@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<!-- SENJA-V10-KOTA-BERNAPAS: jendela gedung menyala acak saat malam (8 varian tekstur, bahan bersama), 14 kolom asap gedung terbakar + bara berkedip, 26 kabut tanah melayang fajar/malam/kabut, kawanan 18 gagak menyeberang saat senja, 300 abu beterbangan tertiup angin, kilat petir menyambar saat Badai/Hujan Darah (flash + guntur menyusul). V9 kamp + V8 sembunyi tetap. -->
 <!-- SENJA-V9-KAMP-HIDUP: stok makanan/air/obat/bahan kamp, moral warga, barikade visual level 1-5 yang memperlambat zombie, NPC bekerja sesuai peran (medis/penjaga/pencari/perajin), perintah regu Ikuti/Jaga Kamp/Cari Makan, panel Kamp, save/load kamp+perintah. -->
 <!-- SENJA-V7-CERITA-HIDUP: 12 chapter berlokasi kota nyata + adegan narator saat tiba di lokasi, jurnal cerita + putar ulang narasi, dubbing sapaan NPC + variasi suara per NPC, penanda emas minimap + jarak/arah di objective, fix chapter level/hari/poin macet, poin chapter pakai puncak. V6 animasi + V5 zombie + V4 grafik tetap. -->
 <!-- SENJA-V6-ANIMASI-HIDUP: facing zombie/NPC sesuai arah gerak (tidak jalan mundur), zombie tertatih + animasi cakaran, mati jatuh memudar + genangan darah, ayunan serangan & recoil pemain, ghost trail dodge, percik darah, flash merah kena pukul + denyut HP rendah, napas idle. V5 jenis zombie + V4 grafik tetap. -->
@@ -24,6 +25,7 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#0a0f0d;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#f3ead8}
 #game{position:fixed;inset:0}
 #vignette{position:fixed;inset:0;z-index:5;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 52%,rgba(0,0,0,.38) 100%)}
+#kilat{position:fixed;inset:0;z-index:6;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 0%,rgba(235,242,255,.95),rgba(190,205,255,.55) 55%,rgba(160,180,240,.25))}
 #senjaGlow{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;background:linear-gradient(180deg,rgba(255,122,47,.34),rgba(255,64,32,.10) 45%,transparent 72%);mix-blend-mode:screen}
 canvas{display:block}
 .hud{position:fixed;z-index:10;pointer-events:none}
@@ -104,11 +106,11 @@ max-width:92vw;display:none;box-shadow:0 14px 40px rgba(0,0,0,.5)}
 </style>
 </head>
 <body>
-<div id="game"></div><div id="senjaGlow"></div><div id="vignette"></div>
+<div id="game"></div><div id="senjaGlow"></div><div id="kilat"></div><div id="vignette"></div>
 
 <div class="hud" id="topbar">
   <div class="panel" id="status">
-    <h1>SENJA TERAKHIR <small>v9.0</small></h1>
+    <h1>SENJA TERAKHIR <small>v10.0</small></h1>
     <div id="clock">Hari 1 · 07:00 · Cerah</div>
     <div id="eyeHud">👁 Tidak terlihat</div>
     <div class="bar" id="hp"><i style="width:100%"></i></div>
@@ -174,7 +176,7 @@ max-width:92vw;display:none;box-shadow:0 14px 40px rgba(0,0,0,.5)}
   <p>Jakarta runtuh dalam tujuh hari, lalu Surabaya, Bandung, Medan, dan kota-kota Indonesia lain menyusul. Kamu terbangun di gudang beras Jakarta Pusat bersama para survivor yang masih hidup, mengingat, dan punya maunya sendiri. Jelajahi kota yang luas, geledah bangunan, bicara bebas dengan NPC, hadapi event yang tidak pernah sama, dan bangun kamp sebelum gerombolan datang.</p>
   <button class="btn gold big" id="btnPlay">▶ Main</button>
   <button class="btn big" id="btnContinue">Lanjutkan</button>
-  <div class="credit">Game zombie open world 2D Three.js oleh <b>Khalid Talal Muhammad Zain Al-Ghunaim</b><br>Corinth Interactive · corinthinteractive@gmail.com<br><b>v9.0 Kamp Hidup &amp; Perintah Regu</b> — stok &amp; moral kamp, barikade, NPC bekerja, regu bisa disuruh jaga/cari makan</div>
+  <div class="credit">Game zombie open world 2D Three.js oleh <b>Khalid Talal Muhammad Zain Al-Ghunaim</b><br>Corinth Interactive · corinthinteractive@gmail.com<br><b>v10.0 Kota Bernapas</b> — jendela menyala malam, asap gedung terbakar, kabut tanah, gagak senja, abu beterbangan, kilat petir badai</div>
 </div></div>
 
 <script type="importmap">{"imports":{"three":"./assets/three.module.js"}}</script>
@@ -696,7 +698,7 @@ function initThree(){
    blood.position.set(rand(-WORLD/2,WORLD/2),rand(-WORLD/2,WORLD/2),-16);blood.scale.y=.55;scene.add(blood);
  }
  window.__bShadows=window.__bShadows||[];window.__facades=window.__facades||[];
- buildCity();buildNature();buildCars();makeNPCs();spawnZombies(90);
+ buildCity();buildNature();buildCars();buildAtmosphere();makeNPCs();spawnZombies(90);
  // pemain
  window.__playerFrames=[0,1,2,3,4,5,6,7].map(f=>personTexture('#8a5a2b',false,'protagonis',f));playerSprite=new THREE.Sprite(new THREE.SpriteMaterial({map:window.__playerFrames[0],transparent:true}));
  playerSprite.scale.set(58,88,1);playerSprite.position.z=30;scene.add(playerSprite);
@@ -798,6 +800,133 @@ function buildCity(){
  campSign.scale.set(210,38,1);campSign.position.set(0,226,82);scene.add(campSign);
  updateCampVisuals();
 }
+
+/* ============ V10 KOTA BERNAPAS (grafik) ============ */
+const atmo={windows:[],winMats:[],smoke:[],embers:[],fogPatches:[],crows:[],ash:null,lightning:0,flash:0,nextBolt:6,crowT:0};
+function buildAtmosphere(){
+ // 1) Jendela menyala malam: 8 varian tekstur, bahan bersama -> murah di HP
+ for(let v=0;v<8;v++){
+  const tex=canvasTex(256,128,(fx,fw,fh)=>{const fr=seeded('jendela'+v);fx.clearRect(0,0,fw,fh);
+   for(let r2=0;r2<3;r2++)for(let c2=0;c2<6;c2++){
+    if(fr()>.34)continue; // hanya sebagian jendela menyala, tiap gedung beda pola
+    const wx=14+c2*40,wy=12+r2*34,warm=fr()>.22;
+    const g=fx.createRadialGradient(wx+14,wy+12,2,wx+14,wy+12,26);
+    g.addColorStop(0,warm?'rgba(255,214,140,.95)':'rgba(190,225,255,.9)');
+    g.addColorStop(.55,warm?'rgba(255,170,80,.45)':'rgba(140,190,240,.35)');
+    g.addColorStop(1,'rgba(255,170,80,0)');
+    fx.fillStyle=g;fx.fillRect(wx-12,wy-12,52,48);
+    fx.fillStyle=warm?'#ffd98f':'#cfe8ff';fx.fillRect(wx,wy,28,24);
+    fx.fillStyle='rgba(90,55,25,.85)';fx.fillRect(wx+13,wy,2,24);fx.fillRect(wx,wy+11,28,2);
+   }});
+  atmo.winMats.push(new THREE.SpriteMaterial({map:tex,transparent:true,opacity:0,depthWrite:false}));
+ }
+ for(const b of buildings){
+  if(b.id===9999)continue;
+  const win=new THREE.Sprite(atmo.winMats[b.id%8]);
+  win.scale.set(b.w,Math.min(64,b.h*.62),1);win.position.set(b.x,b.y-b.h/2+8,36);
+  scene.add(win);atmo.windows.push(win);
+ }
+ // 2) Asap gedung terbakar: 14 kolom, kepulan naik membesar memudar + bara berkedip
+ const smokeTex=canvasTex(128,128,(fx)=>{fx.clearRect(0,0,128,128);
+  for(let i=0;i<26;i++){const a=Math.random()*6.28,r=Math.random()*34;
+   const gx=64+Math.cos(a)*r,gy=64+Math.sin(a)*r*.8,gr=14+Math.random()*24;
+   const g=fx.createRadialGradient(gx,gy,1,gx,gy,gr);
+   g.addColorStop(0,'rgba(52,50,52,.34)');g.addColorStop(1,'rgba(52,50,52,0)');
+   fx.fillStyle=g;fx.beginPath();fx.arc(gx,gy,gr,0,7);fx.fill()}});
+ const emberTex=canvasTex(96,96,(fx)=>{fx.clearRect(0,0,96,96);
+  const g=fx.createRadialGradient(48,52,2,48,52,46);
+  g.addColorStop(0,'rgba(255,226,150,.95)');g.addColorStop(.4,'rgba(249,115,22,.65)');g.addColorStop(1,'rgba(249,115,22,0)');
+  fx.fillStyle=g;fx.beginPath();fx.arc(48,52,46,0,7);fx.fill()});
+ const burnable=buildings.filter(b=>b.id!==9999&&Math.hypot(b.x,b.y)>320);
+ for(let i=0;i<14&&burnable.length;i++){
+  const b=burnable[Math.floor(Math.random()*burnable.length)];
+  const ember=new THREE.Sprite(new THREE.SpriteMaterial({map:emberTex,transparent:true,opacity:.5,depthWrite:false}));
+  ember.scale.set(b.w*.9,54,1);ember.position.set(b.x,b.y-b.h/2+16,38);scene.add(ember);
+  atmo.embers.push({s:ember,ph:Math.random()*9});
+  for(let k=0;k<5;k++){
+   const puff=new THREE.Sprite(new THREE.SpriteMaterial({map:smokeTex,transparent:true,opacity:.4,depthWrite:false}));
+   puff.position.set(b.x,b.y,60);scene.add(puff);
+   atmo.smoke.push({s:puff,x:b.x,y:b.y,t:k/5+Math.random()*.1,drift:rand(-14,26)});
+  }
+ }
+ // 3) Kabut tanah melayang
+ const fogTex=canvasTex(256,128,(fx)=>{fx.clearRect(0,0,256,128);
+  for(let i=0;i<30;i++){const gx=20+Math.random()*216,gy=34+Math.random()*60,gr=26+Math.random()*46;
+   const g=fx.createRadialGradient(gx,gy,1,gx,gy,gr);
+   g.addColorStop(0,'rgba(205,216,228,.20)');g.addColorStop(1,'rgba(205,216,228,0)');
+   fx.fillStyle=g;fx.beginPath();fx.arc(gx,gy,gr,0,7);fx.fill()}});
+ for(let i=0;i<26;i++){
+  const f=new THREE.Sprite(new THREE.SpriteMaterial({map:fogTex,transparent:true,opacity:0,depthWrite:false}));
+  const sc=rand(320,560);f.scale.set(sc,sc*.34,1);
+  f.position.set(rand(-WORLD/2,WORLD/2),rand(-WORLD/2,WORLD/2),44);scene.add(f);
+  atmo.fogPatches.push({s:f,vx:rand(4,11),ph:Math.random()*9});
+ }
+ // 4) Gagak senja: siluet sayap mengepak menyeberang langit
+ const crowTex=canvasTex(96,64,(fx)=>{fx.clearRect(0,0,96,64);fx.fillStyle='#101014';
+  fx.beginPath();fx.ellipse(48,36,17,6.5,-.08,0,7);fx.fill(); // badan
+  fx.beginPath();fx.arc(64,31,5.5,0,7);fx.fill(); // kepala
+  fx.beginPath();fx.moveTo(68,30);fx.lineTo(79,33);fx.lineTo(68,35);fx.closePath();fx.fill(); // paruh
+  fx.beginPath();fx.moveTo(32,36);fx.lineTo(12,29);fx.lineTo(15,40);fx.lineTo(32,40);fx.closePath();fx.fill(); // ekor
+  fx.beginPath();fx.moveTo(46,33);fx.quadraticCurveTo(30,8,6,6);fx.quadraticCurveTo(28,22,44,38);fx.closePath();fx.fill(); // sayap jauh
+  fx.beginPath();fx.moveTo(50,37);fx.quadraticCurveTo(38,58,16,62);fx.quadraticCurveTo(38,46,52,41);fx.closePath();fx.fill()}); // sayap dekat
+ for(let i=0;i<18;i++){
+  const c=new THREE.Sprite(new THREE.SpriteMaterial({map:crowTex,transparent:true,opacity:.92,depthWrite:false}));
+  c.scale.set(34,23,1);c.visible=false;scene.add(c);
+  atmo.crows.push({s:c,ox:rand(-190,190),oy:rand(-70,90),ph:Math.random()*9,sp:rand(.85,1.2)});
+ }
+ // 5) Abu beterbangan tertiup angin
+ const ashGeo=new THREE.BufferGeometry();const ap=new Float32Array(300*3);
+ for(let i=0;i<300;i++){ap[i*3]=rand(-620,620);ap[i*3+1]=rand(-620,620);ap[i*3+2]=rand(24,190)}
+ ashGeo.setAttribute('position',new THREE.BufferAttribute(ap,3));
+ atmo.ash=new THREE.Points(ashGeo,new THREE.PointsMaterial({color:0xd8cfc0,size:2.6,transparent:true,opacity:.5,depthWrite:false}));
+ scene.add(atmo.ash);
+}
+function strikeLightning(){ // V10 kilat: flash layar + cahaya langit, guntur menyusul
+ atmo.lightning++;atmo.flash=1;
+ const el=$('kilat');if(el)el.style.opacity='.9';
+ setTimeout(()=>AudioSys.play('thunder'),rand(250,900));
+}
+function updateAtmosphere(dt,hour){
+ const now=performance.now();
+ // jendela menyala mengikuti malam, berkedip sangat pelan per varian
+ for(let i=0;i<atmo.winMats.length;i++)
+  atmo.winMats[i].opacity=clamp(nightLevel*1.15-.08,0,1)*(.88+.12*Math.sin(now*.0006+i*2.4));
+ // asap naik + bara berkedip
+ for(const p of atmo.smoke){p.t+=dt*.14;if(p.t>1)p.t-=1;
+  const t=p.t;p.s.position.set(p.x+p.drift*t+Math.sin(now*.0005+p.x)*6,p.y+t*190,60+t*40);
+  const sc=54+t*150;p.s.scale.set(sc,sc*.82,1);
+  p.s.material.opacity=.42*(1-t)*(.55+.45*(1-nightLevel*.5));p.s.material.rotation=t*1.4}
+ for(const e of atmo.embers)e.s.material.opacity=(.34+.3*Math.abs(Math.sin(now*.004+e.ph)))*(.45+nightLevel*.75);
+ // kabut tanah: tebal saat fajar, malam, dan cuaca Kabut; melayang pelan
+ const dawn=Math.exp(-Math.pow(hour-6.2,2)/1.4);
+ const fogAmt=clamp(dawn*.85+nightLevel*.5+(S.weather==='Kabut'?.75:0),0,1);
+ for(const f of atmo.fogPatches){f.s.position.x+=f.vx*dt;
+  if(f.s.position.x>WORLD/2+300)f.s.position.x=-WORLD/2-300;
+  f.s.material.opacity=fogAmt*(.5+.3*Math.sin(now*.0003+f.ph))}
+ // gagak: kawanan menyeberang saat senja/fajar, sayap mengepak
+ const crowTime=senjaLevel>.34||(hour>5.6&&hour<7.4);
+ atmo.crowT+=dt*(crowTime?1:0);
+ for(const c of atmo.crows){c.s.visible=crowTime;if(!crowTime)continue;
+  const span=1700,prog=((atmo.crowT*46*c.sp+c.ox+span)%span)-span/2;
+  c.s.position.set(camera.position.x+prog,camera.position.y+300+c.oy+Math.sin(now*.0011+c.ph)*16,210);
+  const flap=.62+.55*Math.abs(Math.sin(now*.014*c.sp+c.ph));
+  c.s.scale.set(34,23*flap,1)}
+ // abu tertiup angin, lebih terlihat saat senja
+ if(atmo.ash){const pos=atmo.ash.geometry.attributes.position;
+  for(let i=0;i<pos.count;i++){let ax=pos.getX(i)+dt*(26+((i*37)%23)),ay=pos.getY(i)+dt*Math.sin(now*.001+i)*9-dt*7;
+   if(ax>640)ax=-640;if(ay<-640)ay=640;if(ay>640)ay=-640;pos.setX(i,ax);pos.setY(i,ay)}
+  pos.needsUpdate=true;atmo.ash.position.x=camera.position.x;atmo.ash.position.y=camera.position.y;
+  atmo.ash.material.opacity=.34+senjaLevel*.4}
+ // kilat saat Badai / Hujan Darah
+ if(S.weather==='Badai'||S.weather==='Hujan Darah'){
+  atmo.nextBolt-=dt;
+  if(atmo.nextBolt<=0){atmo.nextBolt=rand(3.5,10);strikeLightning()}
+ }
+ if(atmo.flash>0){atmo.flash=Math.max(0,atmo.flash-dt*5.5);
+  const el=$('kilat');if(el)el.style.opacity=(atmo.flash*.9).toFixed(3);
+  if(window.__dirLight)window.__dirLight.intensity+=atmo.flash*2.6}
+}
+
 function buildNature(){
  const treeTex=[treeTexture('pohon1'),treeTexture('pohon2'),treeTexture('pohon3')];
  for(let i=0;i<520;i++){
@@ -2303,6 +2432,7 @@ function openHelp(){
    🎬 <b>Animasi Hidup V6</b>: zombie tertatih & mencakar, semua karakter menghadap arah geraknya, yang mati jatuh (tidak hilang seketika), ayunan seranganmu terlihat, dodge meninggalkan bayangan, layar memerah saat kamu kena pukul / HP kritis.<br>
    🧟 <b>4 zombie spesial V5</b>: ⚡Pelari (cepat+menerjang) · 💣Bomber (meledak radius besar, kristal pasti — sulut dia di tengah gerombolan!) · ☣Peludah Asam (jaga jarak, proyektil infeksi) · 🦍Brute (raksasa, hantaman area, kristal pasti). Warna titik minimap membedakannya.<br>
    ☣ <b>Infeksi bertahap</b>: cakaran/ludah/ledakan menaikkan bar hijau yang terus naik — demam (stamina lambat) → menggigil (gerakan lambat) → kritis (HP terkuras). Obat biasa menekan −55, serum menyembuhkan total, dan survivor medis yang ikut + percaya padamu akan mengobatimu sendiri.<br>
+   🌆 <b>Kota Bernapas V10</b>: malam hari jendela gedung menyala acak seperti masih ada yang hidup di dalam, 14 gedung terbakar mengepulkan asap dengan bara berkedip, kabut tanah melayang saat fajar/malam, kawanan gagak menyeberang langit senja, abu beterbangan tertiup angin, dan kilat petir menyambar saat Badai/Hujan Darah (guntur menyusul).<br>
    🎨 Grafik V4 Senja Sinematik: tekstur foto CC0 ambientCG, matahari bergerak timur–barat, langit oranye saat senja, bayangan gedung memanjang, 121 lampu jalan menyala malam, zebra cross, trotoar, genangan memantulkan senja, kunang-kunang, vignette film, hujan miring tertiup angin.<br><br>
    <small>Oleh Khalid Talal Muhammad Zain Al-Ghunaim · Corinth Interactive · corinthinteractive@gmail.com</small>`);
 }
@@ -2613,7 +2743,7 @@ function updateWorld(dt,force){
    if(ff.visible){ff.position.x=camera.position.x+Math.sin(performance.now()*.0004)*26;
      ff.position.y=camera.position.y+Math.cos(performance.now()*.00031)*20;
      ff.material.opacity=.45+.4*Math.abs(Math.sin(performance.now()*.0016))}}
- if(frame%10===0)updateEye();checkHordeSchedule();campTick(dt); // V8 horde + V9 kamp hidup
+ if(frame%10===0)updateEye();checkHordeSchedule();campTick(dt);updateAtmosphere(dt,hour); // V8 horde + V9 kamp + V10 atmosfer
  weatherTimer-=dt;
  if(weatherTimer<0){weatherTimer=rand(70,160);
   S.weather=pick(['Cerah','Berawan','Hujan','Hujan','Badai','Hujan Darah','Kabut']);
@@ -2692,10 +2822,10 @@ function startGame(continueSave){
 }
 window.__game={testAI,closeInfo,openCamp,depositCamp,takeCampRation,buildBarricade,setCampOrder,replayChapter,replayChapterIdx,toggleVoice,absorbAll,lottery,forge,upgradeStorage,openShop,buy,useItem,equip,equipArmor,learn,sell,saveKey,setupServerKey,
  state:()=>({day:S.day,minute:S.minute,player:{x:S.player.x,y:S.player.y,hp:S.player.hp,level:S.player.level,points:S.player.points,kills:S.player.kills},
-  npcs:npcs.filter(n=>n.alive).length,zombies:zombies.filter(z=>z.alive).length,buildings:buildings.length,catalog:CATALOG.length,combo:combo.n,carSpeed:S.player.inCar?Math.round(S.player.inCar.vel||0):0,build:'SENJA-V9-KAMP-HIDUP',version:'v9.0',kamp:(()=>{const c=ensureCamp(),st=campStats();return{food:c.food,water:c.water,med:c.med,material:c.material,morale:c.morale,defense:c.defense,order:c.order,residents:st.residents,squad:st.squad,guards:st.guards,scavengers:st.scavengers,days:st.days,barricades:(window.__campBarricades||[]).filter(b=>b.visible).length,carry:npcs.reduce((a,n)=>a+(n.carry||0),0)}})(),anim:{corpses:corpses.length},
+  npcs:npcs.filter(n=>n.alive).length,zombies:zombies.filter(z=>z.alive).length,buildings:buildings.length,catalog:CATALOG.length,combo:combo.n,carSpeed:S.player.inCar?Math.round(S.player.inCar.vel||0):0,build:'SENJA-V10-KOTA-BERNAPAS',version:'v10.0',kamp:(()=>{const c=ensureCamp(),st=campStats();return{food:c.food,water:c.water,med:c.med,material:c.material,morale:c.morale,defense:c.defense,order:c.order,residents:st.residents,squad:st.squad,guards:st.guards,scavengers:st.scavengers,days:st.days,barricades:(window.__campBarricades||[]).filter(b=>b.visible).length,carry:npcs.reduce((a,n)=>a+(n.carry||0),0)}})(),anim:{corpses:corpses.length},
   cerita:{chapter:S.chapter,adegan:Object.keys(S.storySeen||{}).length,pointsPeak:S.pointsPeak||0,lokasi:CHAPTERS[S.chapter]?CHAPTERS[S.chapter].place:null,jarak:(()=>{const c=CHAPTERS[S.chapter],t=c?chapterTarget(c):null;return t?Math.round(Math.hypot(t.x-S.player.x,t.y-S.player.y)):null})()},
   kinds:Object.fromEntries(['biasa','pelari','bomber','peludah','brute'].map(k=>[k,zombies.filter(z=>z.alive&&z.kind===k).length])),
-  infected:Math.round(S.player.infected),projectiles:projectiles.length,sembunyi:sneaking,deteksi:detectLevel,horde:{active:horde.active,total:horde.total,left:horde.left},grafik:{senja:Math.round(senjaLevel*100)/100,lamps:(window.__lamps||[]).length,puddles:window.__puddleCount||0,shadows:(window.__bShadows||[]).length}}),
+  infected:Math.round(S.player.infected),projectiles:projectiles.length,sembunyi:sneaking,deteksi:detectLevel,horde:{active:horde.active,total:horde.total,left:horde.left},grafik:{senja:Math.round(senjaLevel*100)/100,malam:Math.round(nightLevel*100)/100,lamps:(window.__lamps||[]).length,puddles:window.__puddleCount||0,shadows:(window.__bShadows||[]).length,jendela:atmo.windows.length,jendelaNyala:Math.round((atmo.winMats[0]?.opacity||0)*100)/100,asap:atmo.smoke.length,bara:atmo.embers.length,kabutTanah:atmo.fogPatches.length,gagak:atmo.crows.filter(c=>c.s.visible).length,kilat:atmo.lightning}}),
  debug:{spawn:(kind,dx=130,dy=0)=>{spawnZombies(1,kind);const z=zombies[zombies.length-1];
    z.x=S.player.x+dx;z.y=S.player.y+dy;z.tx=z.x;z.ty=z.y;return{kind:z.kind,hp:Math.round(z.hp),speed:Math.round(z.speed)}},
   infect:v=>{S.player.infected=v;updateHUD();return infectStage()},
@@ -2709,6 +2839,10 @@ window.__game={testAI,closeInfo,openCamp,depositCamp,takeCampRation,buildBarrica
   arrive:()=>{const c=CHAPTERS[S.chapter],t=c?chapterTarget(c):null;if(t){S.player.x=t.x;S.player.y=t.y}updateStory();return{adegan:!!S.storySeen[S.chapter],points:S.player.points}},
   purge:()=>{let n=0;for(const z of zombies)if(z.alive&&!z.horde){z.alive=false;scene.remove(z.sprite);if(z.hpBg)scene.remove(z.hpBg);if(z.hpFg)scene.remove(z.hpFg);n++}updateEye();return n},
   sneak:v=>toggleSneak(v),horde:n=>startHorde(n),slayHorde:()=>{for(const z of[...zombies])if(z.alive&&z.horde)damageZombie(z,99999,true);checkHorde();return{...horde,points:S.player.points}},hordeInfo:()=>({...horde,alive:zombies.filter(z=>z.alive&&z.horde).length}),
+  atmo:(hour,weather)=>{if(weather){S.weather=weather;S.rain=/Hujan|Badai/.test(weather)?1:0;rainPoints.visible=!!S.rain}
+   if(hour!==undefined)S.minute=((hour*60)%1440+1440)%1440;updateWorld(0,true);updateAtmosphere(.016,S.minute/60);
+   return window.__game.state().grafik},
+  bolt:()=>{strikeLightning();return atmo.lightning},
   camp:(patch={})=>{Object.assign(ensureCamp(),patch);S.camp._v9=0;ensureCamp();updateCampVisuals();return window.__game.state().kamp},
   recruit:(n=2)=>{let made=0;for(const npc of npcs){if(made>=n)break;
     if(npc.alive&&npc.present&&!npc.squad){npc.trust=Math.max(npc.trust,40);npc.squad=true;npc.following=true;npc.order='kamp';made++}}
