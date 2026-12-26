@@ -58,6 +58,8 @@ canvas{display:block}
 .act{pointer-events:auto;width:64px;height:64px;border-radius:50%;border:2px solid rgba(242,193,78,.6);background:rgba(16,24,20,.78);color:#ffe9b0;font-size:11px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;user-select:none;touch-action:none}
 .act span{font-size:20px;line-height:1}
 .act:active{background:rgba(242,193,78,.85);color:#241a08}
+.act.on{background:rgba(56,189,248,.85);color:#082f49;border-color:#7dd3fc}
+#eyeHud{font-size:11.5px;font-weight:800;margin:2px 0 3px;white-space:nowrap;color:#a7f3d0}
 #joy{left:16px;bottom:calc(env(safe-area-inset-bottom) + 18px);width:124px;height:124px;border-radius:50%;border:2px solid rgba(255,255,255,.25);background:rgba(10,16,13,.45);pointer-events:auto;touch-action:none}
 #stick{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9b0,#b97f16);transform:translate(-50%,-50%);box-shadow:0 6px 16px rgba(0,0,0,.5)}
 .modal{position:fixed;inset:0;z-index:30;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45)}
@@ -105,8 +107,9 @@ max-width:92vw;display:none;box-shadow:0 14px 40px rgba(0,0,0,.5)}
 
 <div class="hud" id="topbar">
   <div class="panel" id="status">
-    <h1>SENJA TERAKHIR <small>v7.0</small></h1>
+    <h1>SENJA TERAKHIR <small>v8.0</small></h1>
     <div id="clock">Hari 1 · 07:00 · Cerah</div>
+    <div id="eyeHud">👁 Tidak terlihat</div>
     <div class="bar" id="hp"><i style="width:100%"></i></div>
     <div class="bar" id="food"><i style="width:82%"></i></div>
     <div class="bar" id="water"><i style="width:78%"></i></div>
@@ -132,6 +135,7 @@ max-width:92vw;display:none;box-shadow:0 14px 40px rgba(0,0,0,.5)}
   <div class="act" id="actAtk"><span>🔪</span>SERANG</div>
   <div class="act" id="actRun"><span>🏃</span>LARI</div>
   <div class="act" id="actDodge"><span>🌀</span>HINDAR</div>
+  <div class="act" id="actSneak"><span>🤫</span>SEMBUNYI</div>
 </div>
 
 <div class="modal" id="talkModal"><div class="sheet">
@@ -169,7 +173,7 @@ max-width:92vw;display:none;box-shadow:0 14px 40px rgba(0,0,0,.5)}
   <p>Jakarta runtuh dalam tujuh hari, lalu Surabaya, Bandung, Medan, dan kota-kota Indonesia lain menyusul. Kamu terbangun di gudang beras Jakarta Pusat bersama para survivor yang masih hidup, mengingat, dan punya maunya sendiri. Jelajahi kota yang luas, geledah bangunan, bicara bebas dengan NPC, hadapi event yang tidak pernah sama, dan bangun kamp sebelum gerombolan datang.</p>
   <button class="btn gold big" id="btnPlay">▶ Main</button>
   <button class="btn big" id="btnContinue">Lanjutkan</button>
-  <div class="credit">Game zombie open world 2D Three.js oleh <b>Khalid Talal Muhammad Zain Al-Ghunaim</b><br>Corinth Interactive · corinthinteractive@gmail.com<br><b>v7.0 Cerita Hidup</b> — 12 chapter berlokasi, adegan narator, dubbing NPC</div>
+  <div class="credit">Game zombie open world 2D Three.js oleh <b>Khalid Talal Muhammad Zain Al-Ghunaim</b><br>Corinth Interactive · corinthinteractive@gmail.com<br><b>v8.0 Sembunyi &amp; Horde Malam</b> — jongkok senyap, serangan belakang ×3, horde tiap malam</div>
 </div></div>
 
 <script type="importmap">{"imports":{"three":"./assets/three.module.js"}}</script>
@@ -272,6 +276,8 @@ const AudioSys={ctx:null,master:null,engine:null,rain:null,
   spit:()=>{this.burst({dur:.18,freq:900,q:2,gain:.18,sweepTo:2400});this.tone({freq:620,dur:.14,gain:.08,sweepTo:180})},
   slam:()=>{this.burst({dur:.45,freq:140,q:.6,gain:.85,type:'lowpass',sweepTo:42});this.tone({freq:66,dur:.4,gain:.5,sweepTo:34})},
   lunge:()=>this.burst({dur:.2,freq:2200,q:1.6,gain:.16,sweepTo:600}),
+  siren:()=>{[0,1,2].forEach(i=>{this.tone({freq:620,dur:.55,gain:.14,type:'triangle',sweepTo:940,delay:i*.62});this.tone({freq:940,dur:.5,gain:.12,type:'triangle',sweepTo:620,delay:i*.62+.3})})},
+  stealth:()=>{this.burst({dur:.16,freq:2400,q:2.4,gain:.20,sweepTo:500});this.tone({freq:1568,dur:.22,gain:.10,type:'triangle',delay:.05})},
  };(P[name]||P.click)()},
  setEngine(on,speed=0){this.resume();if(!this.ctx)return;
   if(on&&!this.engine){const o=this.ctx.createOscillator(),g=this.ctx.createGain(),f=this.ctx.createBiquadFilter();o.type='sawtooth';o.frequency.value=55;f.type='lowpass';f.frequency.value=320;g.gain.value=.05;o.connect(f).connect(g).connect(this.master);o.start();this.engine={o,g}}
@@ -849,6 +855,37 @@ const keys={};let joyVec={x:0,y:0},running=false,lastTime=performance.now(),fram
 let camShake=0,atkCd=0,facing=1,dustTimer=0,skidTimer=0,crashToastAt=0;
 const dodge={t:0,cd:0,dx:1,dy:0};const combo={n:0,t:0};
 const corpses=[];let atkAnim={t:0,dir:1,gun:false},hurtFlash=0,ghostTimer=0; // V6 animasi
+let sneaking=false,detectLevel=0;const horde={active:false,total:0,left:0,warnedDay:0,doneDay:0}; // V8 sembunyi & horde
+function toggleSneak(force){const p=S.player;if(p.inCar){toast('Tidak bisa sembunyi di dalam mobil.');return sneaking}
+ sneaking=force!==undefined?!!force:!sneaking;if(sneaking)running=false;
+ const b=$('actSneak');if(b)b.classList.toggle('on',sneaking);
+ toast(sneaking?'🤫 Kamu jongkok. Langkah senyap — zombie sulit menyadari. Serang dari belakang = ×3!':'Kamu berdiri lagi.');
+ AudioSys.play(sneaking?'stealth':'click');return sneaking}
+function startHorde(n){const p=S.player;const total=n||Math.min(30,13+S.day*2);
+ const ang=rand(0,Math.PI*2),cx=clamp(p.x+Math.cos(ang)*760,-WORLD/2+60,WORLD/2-60),cy=clamp(p.y+Math.sin(ang)*760,-WORLD/2+60,WORLD/2-60);
+ spawnZombies(total);const fresh=zombies.slice(-total);
+ fresh.forEach((z,i)=>{z.x=clamp(cx+rand(-170,170),-WORLD/2,WORLD/2);z.y=clamp(cy+rand(-170,170),-WORLD/2,WORLD/2);
+  z.horde=true;z.state='chase';z.tx=p.x;z.ty=p.y;z.sprite.position.set(z.x,z.y,26)});
+ horde.active=true;horde.total=total;horde.left=total;horde.doneDay=S.day;
+ AudioSys.play('siren');shake(5);
+ toast('🚨 HORDE MALAM! '+total+' zombie datang dari '+arahMataAngin(cx-p.x,cy-p.y)+' mengejarmu. Bertahan = hadiah kristal!',7000);
+ Narrator.speak('Horde malam datang. '+total+' zombie bergerak ke arahmu. Bertahanlah sampai fajar, atau bersembunyilah.');
+ updateEye();return total}
+function updateEye(){let chase=0,sus=0;for(const z of zombies){if(!z.alive)continue;const dd=dist(S.player,z);
+   if(z.state==='chase'&&dd<560)chase++;else if(dd<(sneaking?120:300))sus++}
+  detectLevel=chase?2:sus?1:0;const eye=$('eyeHud');
+  if(eye){eye.textContent=horde.active?('🚨 HORDE: '+horde.left+' zombie tersisa'):detectLevel===2?('👁 DIBURU '+chase+' zombie!'):detectLevel===1?'👁 Dicurigai… jongkok (C) untuk hilang':'👁 Tidak terlihat'+(sneaking?' · 🤫 sembunyi':'');
+   eye.style.color=horde.active||detectLevel===2?'#fca5a5':detectLevel===1?'#fde68a':'#a7f3d0'}}
+function checkHordeSchedule(){ // V8 sirene 21:00, horde 21:30, sekali per hari
+ if(S.started&&S.minute>=21*60&&S.minute<21*60+30&&horde.warnedDay!==S.day&&horde.doneDay!==S.day){horde.warnedDay=S.day;
+  AudioSys.play('siren');toast('🚨 Sirene jauh… HORDE MALAM datang pukul 21:30. Siapkan senjata, atau cari tempat sembunyi!',7000);
+  Narrator.speak('Sirene berbunyi di kejauhan. Horde malam akan datang. Bersiaplah.')}
+ if(S.started&&S.minute>=21*60+30&&S.minute<23*60&&horde.doneDay!==S.day&&!horde.active)startHorde()}
+function checkHorde(){if(!horde.active)return;horde.left=zombies.filter(z=>z.alive&&z.horde).length;
+ if(horde.left<=0){horde.active=false;const pts=180+S.day*60;S.player.points+=pts;S.pointsPeak=Math.max(S.pointsPeak||0,S.player.points);
+  const el=pick(CRYSTAL_ELEMENTS),tier=clamp(2+Math.floor(S.day/2),2,9),id='crystal_'+el[0]+'_'+tier;addBag(id,1);
+  sysMsg('HORDE MALAM TUMBANG! +'+pts+' poin + Kristal '+el[0]+' T'+tier+'. Kota kembali sunyi… untuk malam ini.');
+  AudioSys.play('levelup');updateHUD();updateEye()}}
 function shake(n){camShake=Math.min(14,camShake+n)}
 function angleDiff(a,b){let d=a-b;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;return d}
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;
@@ -861,6 +898,7 @@ addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;
  if(e.key.toLowerCase()==='f')talkNearest();
  if(e.key.toLowerCase()==='q')dodgeRoll();
  if(e.key.toLowerCase()==='h')horn();
+ if(e.key.toLowerCase()==='c')toggleSneak();
  if(e.key.toLowerCase()==='shift')running=true;
 });
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.key.toLowerCase()==='shift')running=false});
@@ -952,7 +990,8 @@ function updatePlayer(dt){
  if(keys['w']||keys['arrowup'])dy+=1;if(keys['s']||keys['arrowdown'])dy-=1;
  const len=Math.hypot(dx,dy);
  const inCar=p.inCar;
- const wantRun=running&&p.stam>2;
+ if(running&&sneaking)toggleSneak(false); // V8 lari = berdiri
+ const wantRun=running&&p.stam>2&&!sneaking;
  atkCd=Math.max(0,atkCd-dt);dodge.cd=Math.max(0,dodge.cd-dt);
  p.iframes=Math.max(0,(p.iframes||0)-dt);
  if(combo.t>0){combo.t-=dt;if(combo.t<=0)combo.n=0}
@@ -1007,7 +1046,7 @@ function updatePlayer(dt){
   lookX=Math.cos(car.angle)*car.vel*.42;lookY=Math.sin(car.angle)*car.vel*.42;
  }else{
   $('speedo').style.display='none';
-  const speed=(wantRun?222:130)*(1+p.agi*.006)*(p.infected>=140?.88:1); // menggigil: langkah berat
+  const speed=(sneaking?64:wantRun?222:130)*(1+p.agi*.006)*(p.infected>=140?.88:1); // V8 jongkok lambat senyap; menggigil: langkah berat
   let tx=0,ty=0;
   if(len>.12){const n=Math.max(1,len);tx=dx/n*speed;ty=dy/n*speed;moving=true}
   if(dodge.t>0){
@@ -1030,12 +1069,13 @@ function updatePlayer(dt){
   if(moving&&dodge.t<=0){
    S.stepTimer-=dt*(wantRun?1.7:1);
    if(S.stepTimer<=0){AudioSys.play(wantRun?'stepRun':'step');S.stepTimer=.42}
+   if(sneaking)S.noise=Math.max(0,S.noise-dt*26); // V8 langkah senyap meredam bunyi
    if(wantRun){p.stam=Math.max(0,p.stam-dt*13);S.noise=Math.min(100,S.noise+dt*22);
     dustTimer-=dt;if(dustTimer<=0){spawnDust(p.x-facing*12,p.y-30,30);dustTimer=.13}}
   }
   lookX=p.vx*.34;lookY=p.vy*.34;
  }
- if(!wantRun&&!inCar)p.stam=Math.min(100,p.stam+dt*(p.infected>=60?3.2:7)); // demam: napas pendek
+ if(!wantRun&&!inCar)p.stam=Math.min(100,p.stam+dt*(sneaking?11:p.infected>=60?3.2:7)); // V8 jongkok = napas pulih cepat; demam: napas pendek
  if(p.stam<24&&!inCar){S.breathTimer-=dt;if(S.breathTimer<=0){AudioSys.play('breath');S.breathTimer=2.6}}
  p.food=Math.max(0,p.food-dt*.16);p.water=Math.max(0,p.water-dt*.22);
  if(p.food<=0||p.water<=0)p.hp-=dt*1.1;
@@ -1055,12 +1095,12 @@ function updatePlayer(dt){
  const atkOff=swing>0&&!inCar?atkAnim.dir*swing*(atkAnim.gun?-8:14):0;
  playerSprite.position.set(p.x+atkOff,p.y+bob,30);
  playerSprite.scale.x=58*facing*(1+swing*.06);
- playerSprite.scale.y=88*(1-swing*.07+(!moving&&!inCar?Math.sin(nowMs*.0022)*.015:0));
+ playerSprite.scale.y=88*(sneaking&&!inCar?.70:1)*(1-swing*.07+(!moving&&!inCar?Math.sin(nowMs*.0022)*.015:0)); // V8 merunduk saat jongkok
  hurtFlash=Math.max(0,hurtFlash-dt*2.1);applyVignette();
  if(moving&&window.__playerFrames)playerSprite.material.map=window.__playerFrames[Math.floor(performance.now()/(wantRun||dodge.t>0?76:128))%8];
  playerSprite.visible=!inCar;
  playerRing.position.set(p.x,p.y,2);
- playerRing.material.color.setHex(p.iframes>0?0x7dd3fc:0xf2c14e);
+ playerRing.material.color.setHex(p.iframes>0?0x7dd3fc:sneaking&&!inCar?0x38bdf8:0xf2c14e); // V8 cincin biru = sembunyi
  const ck=1-Math.exp(-dt*4.2);
  camera.position.x+=(p.x+lookX-camera.position.x)*ck;
  camera.position.y+=(p.y+lookY-camera.position.y)*ck;
@@ -1117,7 +1157,7 @@ function attack(){
  if(isGun){
   atkCd=.24;
   if(p.ammo<=0){AudioSys.play('error');toast('Amunisi habis! Beli di Toko Sistem atau geledah bangunan.');return}
-  p.ammo--;AudioSys.play('gun');S.noise=100;shake(1.6);atkAnim={t:.22,dir:facing,gun:true};
+  p.ammo--;if(sneaking)toggleSneak(false);AudioSys.play('gun');S.noise=100; // V8 tembakan membongkar persembunyianshake(1.6);atkAnim={t:.22,dir:facing,gun:true};
   const z=nearest(zombies,430,z=>z.alive);
   if(z){spawnTracer(p.x,p.y+24,z.x,z.y+18);
    const l=dist(p,z)||1;damageZombie(z,p.weaponDmg+p.str*1.4,true,(z.x-p.x)/l*190,(z.y-p.y)/l*190)}
@@ -1133,7 +1173,9 @@ function attack(){
   atkAnim={t:.26,dir:z?(Math.sign(z.x-p.x)||facing):facing,gun:false};if(z)facing=atkAnim.dir;
   spawnSlash(p.x+Math.cos(ang)*46,p.y+24+Math.sin(ang)*30,ang-Math.PI/2,combo.n===3||p.level>=5);
   if(z){const l=dist(p,z)||1,kb=combo.n===3?330:150;
-   damageZombie(z,(p.weaponDmg+p.str*1.2)*mult,true,(z.x-p.x)/l*kb,(z.y-p.y)/l*kb);
+   const senyap=sneaking&&z.state!=='chase'&&(p.x-z.x)*(z.face||1)<0; // V8 dari belakang, zombie belum sadar
+   if(senyap){AudioSys.play('stealth');spawnDamageNumber(z.x,z.y+30,'🤫 SERANGAN SENYAP ×3!','#7dd3fc');S.player.points+=15}
+   damageZombie(z,(p.weaponDmg+p.str*1.2)*mult*(senyap?3.2:1),true,(z.x-p.x)/l*kb,(z.y-p.y)/l*kb);
    if(combo.n===3){shake(4.5);spawnDamageNumber(p.x,p.y+26,'COMBO ×3!','#fb7185')}}
   else if(combo.n===3)shake(1.2);
  }
@@ -1264,9 +1306,12 @@ function updateZombies(dt){
    if(Math.hypot(z.kx,z.ky)<6){z.kx=0;z.ky=0}}
   z.stun=Math.max(0,(z.stun||0)-dt);
   const d=dist(p,z);
-  const sense=(night?300:210)+S.noise*3.2+(z.kind==='peludah'?130:z.kind==='pelari'?40:0);
+  let sense=(night?300:210)+S.noise*3.2+(z.kind==='peludah'?130:z.kind==='pelari'?40:0);
+  if(sneaking&&!p.inCar)sense=Math.max(52,sense*.34); // V8 jongkok: zombie hanya sadar dari sangat dekat / bunyi keras
+  if(z.horde&&horde.active)sense=Math.max(sense,620); // V8 horde mencium darah dari jauh
   let tx=null,ty=null,sp=z.speed*(night?1.25:1);
   if(d<sense){tx=p.x;ty=p.y;z.state='chase'}
+  else if(z.state==='chase'&&sneaking&&!p.inCar&&d>150&&!z.horde){z.state='wander';z.tx=z.x+rand(-200,200);z.ty=z.y+rand(-200,200);tx=z.tx;ty=z.ty;sp*=.38} // V8 kehilangan jejak
   else{
    // zombie juga menyerang NPC manusia normal
    let victim=null,vd=190;
@@ -1344,6 +1389,7 @@ function updateZombies(dt){
  // respawn jauh agar dunia tetap hidup
  if(frame%240===0&&zombies.filter(z=>z.alive).length<70)spawnZombies(52);
  if(frame%900===0)for(let i=zombies.length-1;i>=0;i--)if(!zombies[i].alive)zombies.splice(i,1);
+ if(frame%30===0)checkHorde(); // V8 hadiah horde tumbang
 }
 function hurtNPC(npc,dmg,cause){
  if(!npc.alive)return;npc.hp-=dmg;npc.fear=Math.min(100,npc.fear+dmg);
@@ -1532,7 +1578,7 @@ function drawMinimap(){
  for(const n of npcs)if(n.alive&&n.present){x.beginPath();x.arc(ox+n.x*scale,oy-n.y*scale,3,0,7);x.fill()}
  for(const z of zombies)if(z.alive&&dist(S.player,z)<700){
   x.fillStyle=z.boss?'#fb7185':z.kind==='pelari'?'#fb923c':z.kind==='bomber'?(frame%30<15?'#facc15':'#fff7d6'):z.kind==='peludah'?'#84cc16':z.kind==='brute'?'#c084fc':'#ef4444';
-  x.beginPath();x.arc(ox+z.x*scale,oy-z.y*scale,z.boss?7:z.kind==='brute'?5.4:z.tier>=2?4:2.6,0,7);x.fill()}
+  x.beginPath();x.arc(ox+z.x*scale,oy-z.y*scale,z.boss?7:z.horde?4.6+Math.sin(frame*.2)*1.2:z.kind==='brute'?5.4:z.tier>=2?4:2.6,0,7);x.fill()}
  const _ch=CHAPTERS[S.chapter],_ct=_ch?chapterTarget(_ch):null; // V7 penanda emas lokasi chapter
  if(_ct){const mx=clamp(ox+_ct.x*scale,15,W-15),my=clamp(oy-_ct.y*scale,15,H-15),pr=7+Math.sin(frame*.12)*2.4;
   x.strokeStyle='#f2c14e';x.lineWidth=2.6;x.beginPath();x.arc(mx,my,pr+4,0,7);x.stroke();
@@ -1937,7 +1983,7 @@ function resolveEvent(label,risk,result){
 }
 /* ============ SAVE / SETTINGS / BANTUAN ============ */
 function saveGame(silent=false){
- const data={chapter:S.chapter,lootTotal:S.lootTotal,talkTotal:S.talkTotal,bossKilled:S.bossKilled,storySeen:S.storySeen,pointsPeak:S.pointsPeak,tutorialStep:S.tutorialStep,muteVoice:!!S.flags.muteVoice,day:S.day,minute:S.minute,weather:S.weather,player:{...S.player,inCar:null},quests:S.quests,
+ const data={hordeDoneDay:horde.doneDay,hordeWarnedDay:horde.warnedDay,chapter:S.chapter,lootTotal:S.lootTotal,talkTotal:S.talkTotal,bossKilled:S.bossKilled,storySeen:S.storySeen,pointsPeak:S.pointsPeak,tutorialStep:S.tutorialStep,muteVoice:!!S.flags.muteVoice,day:S.day,minute:S.minute,weather:S.weather,player:{...S.player,inCar:null},quests:S.quests,
   npcs:npcs.map(n=>({id:n.id,name:n.name,x:n.x,y:n.y,hp:n.hp,trust:n.trust,alive:n.alive,present:n.present,inv:n.inv,memory:n.memory,following:n.following})),
   buildings:buildings.map(b=>b.loot)};
  localStorage.setItem('senja_terakhir_save',JSON.stringify(data));
@@ -1946,7 +1992,7 @@ function saveGame(silent=false){
 function loadGame(){
  try{
   const d=JSON.parse(localStorage.getItem('senja_terakhir_save'));if(!d)return false;
-  S.chapter=d.chapter||0;S.lootTotal=d.lootTotal||0;S.talkTotal=d.talkTotal||0;S.bossKilled=d.bossKilled||0;S.storySeen=d.storySeen||{};S.pointsPeak=d.pointsPeak||0;S.tutorialStep=(d.tutorialStep===undefined?-1:d.tutorialStep);S.flags.muteVoice=!!d.muteVoice;S.day=d.day;S.minute=d.minute;S.weather=d.weather;Object.assign(S.player,d.player);S.player.inCar=null;
+  horde.doneDay=d.hordeDoneDay||0;horde.warnedDay=d.hordeWarnedDay||0;S.chapter=d.chapter||0;S.lootTotal=d.lootTotal||0;S.talkTotal=d.talkTotal||0;S.bossKilled=d.bossKilled||0;S.storySeen=d.storySeen||{};S.pointsPeak=d.pointsPeak||0;S.tutorialStep=(d.tutorialStep===undefined?-1:d.tutorialStep);S.flags.muteVoice=!!d.muteVoice;S.day=d.day;S.minute=d.minute;S.weather=d.weather;Object.assign(S.player,d.player);S.player.inCar=null;
   S.quests=d.quests&&d.quests.length?d.quests:S.quests;
   for(const sn of d.npcs||[]){const n=npcs.find(x=>x.id===sn.id);if(n)Object.assign(n,sn)}
   (d.buildings||[]).forEach((loot,i)=>{if(buildings[i])buildings[i].loot=loot});
@@ -1995,6 +2041,7 @@ function openHelp(){
    ◆ Hanya kamu yang punya <b>Sistem</b>: zombie drop kristal inti + item, toko perbekalan ribuan item, ruang penyimpanan waktu-berhenti, undian, tempa, misi, evolusi.<br>
    👥 NPC manusia normal: punya barang sendiri, makan/minum/obat sendiri, menggeledah, bertarung, kabur, muncul, menghilang, mati, dan bisa <b>mengkhianatimu</b>.<br>
    🔊 Suara tembakan, mobil, pintu, langkah jalan/lari, napas kecapean, zombie, hujan, petir, kristal — semua interaksi bersuara.<br>
+   🤫 <b>Sembunyi &amp; Horde Malam V8</b>: tombol SEMBUNYI (C) = jongkok lambat tapi senyap — zombie hanya sadar dari sangat dekat, yang mengejar bisa kehilangan jejakmu, dan serangan melee dari belakang zombie yang belum sadar = <b>×3 + bonus poin</b>. Indikator 👁 di atas layar menunjukkan Tidak terlihat / Dicurigai / DIBURU. Tiap malam sirene 21:00 lalu <b>HORDE 21:30</b> (13+2/hari, maks 30) datang dari satu arah — tumbangkan semua untuk poin + kristal tier tinggi. Tembakan &amp; lari membongkar persembunyian.<br>
    📖 <b>Cerita Hidup V7</b>: tiap chapter punya lokasi kota nyata — ikuti penanda emas di minimap dan jarak/arah di panel misi; tiba di lokasi memutar adegan narator + bonus poin. Tombol Misi membuka Jurnal Cerita 12 chapter (putar ulang narasi, bisukan suara). Survivor menyapa dengan suara saat diajak bicara, tiap NPC beda nada.<br>
    🎬 <b>Animasi Hidup V6</b>: zombie tertatih & mencakar, semua karakter menghadap arah geraknya, yang mati jatuh (tidak hilang seketika), ayunan seranganmu terlihat, dodge meninggalkan bayangan, layar memerah saat kamu kena pukul / HP kritis.<br>
    🧟 <b>4 zombie spesial V5</b>: ⚡Pelari (cepat+menerjang) · 💣Bomber (meledak radius besar, kristal pasti — sulut dia di tengah gerombolan!) · ☣Peludah Asam (jaga jarak, proyektil infeksi) · 🦍Brute (raksasa, hantaman area, kristal pasti). Warna titik minimap membedakannya.<br>
@@ -2309,6 +2356,7 @@ function updateWorld(dt,force){
    if(ff.visible){ff.position.x=camera.position.x+Math.sin(performance.now()*.0004)*26;
      ff.position.y=camera.position.y+Math.cos(performance.now()*.00031)*20;
      ff.material.opacity=.45+.4*Math.abs(Math.sin(performance.now()*.0016))}}
+ if(frame%10===0)updateEye();checkHordeSchedule(); // V8 mata deteksi + horde malam
  weatherTimer-=dt;
  if(weatherTimer<0){weatherTimer=rand(70,160);
   S.weather=pick(['Cerah','Berawan','Hujan','Hujan','Badai','Hujan Darah','Kabut']);
@@ -2351,6 +2399,7 @@ function bindTouch(){
  hold('actAtk',attack);hold('actLoot',interact);hold('actTalk',talkNearest);
  hold('actRun',()=>running=true,()=>running=false);
  hold('actDodge',dodgeRoll);
+ hold('actSneak',()=>toggleSneak());
  $('btnSystem').onclick=openSystem;$('btnShop').onclick=()=>openShop();$('btnBag').onclick=openBag;
  $('btnQuest').onclick=openQuests;$('btnEvent').onclick=()=>triggerEvent(true);
  $('btnSave').onclick=()=>saveGame();$('btnSet').onclick=openSettings;$('btnHelp').onclick=openHelp;
@@ -2386,10 +2435,10 @@ function startGame(continueSave){
 }
 window.__game={testAI,closeInfo,replayChapter,replayChapterIdx,toggleVoice,absorbAll,lottery,forge,upgradeStorage,openShop,buy,useItem,equip,equipArmor,learn,sell,saveKey,setupServerKey,
  state:()=>({day:S.day,minute:S.minute,player:{x:S.player.x,y:S.player.y,hp:S.player.hp,level:S.player.level,points:S.player.points,kills:S.player.kills},
-  npcs:npcs.filter(n=>n.alive).length,zombies:zombies.filter(z=>z.alive).length,buildings:buildings.length,catalog:CATALOG.length,combo:combo.n,carSpeed:S.player.inCar?Math.round(S.player.inCar.vel||0):0,build:'SENJA-V7-CERITA-HIDUP',version:'v7.0',anim:{corpses:corpses.length},
+  npcs:npcs.filter(n=>n.alive).length,zombies:zombies.filter(z=>z.alive).length,buildings:buildings.length,catalog:CATALOG.length,combo:combo.n,carSpeed:S.player.inCar?Math.round(S.player.inCar.vel||0):0,build:'SENJA-V8-SEMBUNYI-HORDE',version:'v8.0',anim:{corpses:corpses.length},
   cerita:{chapter:S.chapter,adegan:Object.keys(S.storySeen||{}).length,pointsPeak:S.pointsPeak||0,lokasi:CHAPTERS[S.chapter]?CHAPTERS[S.chapter].place:null,jarak:(()=>{const c=CHAPTERS[S.chapter],t=c?chapterTarget(c):null;return t?Math.round(Math.hypot(t.x-S.player.x,t.y-S.player.y)):null})()},
   kinds:Object.fromEntries(['biasa','pelari','bomber','peludah','brute'].map(k=>[k,zombies.filter(z=>z.alive&&z.kind===k).length])),
-  infected:Math.round(S.player.infected),projectiles:projectiles.length,grafik:{senja:Math.round(senjaLevel*100)/100,lamps:(window.__lamps||[]).length,puddles:window.__puddleCount||0,shadows:(window.__bShadows||[]).length}}),
+  infected:Math.round(S.player.infected),projectiles:projectiles.length,sembunyi:sneaking,deteksi:detectLevel,horde:{active:horde.active,total:horde.total,left:horde.left},grafik:{senja:Math.round(senjaLevel*100)/100,lamps:(window.__lamps||[]).length,puddles:window.__puddleCount||0,shadows:(window.__bShadows||[]).length}}),
  debug:{spawn:(kind,dx=130,dy=0)=>{spawnZombies(1,kind);const z=zombies[zombies.length-1];
    z.x=S.player.x+dx;z.y=S.player.y+dy;z.tx=z.x;z.ty=z.y;return{kind:z.kind,hp:Math.round(z.hp),speed:Math.round(z.speed)}},
   infect:v=>{S.player.infected=v;updateHUD();return infectStage()},
@@ -2401,13 +2450,15 @@ window.__game={testAI,closeInfo,replayChapter,replayChapterIdx,toggleVoice,absor
   story:()=>({chapter:S.chapter,tutorialStep:S.tutorialStep,adegan:{...S.storySeen},pointsPeak:S.pointsPeak,progress:CHAPTERS[S.chapter]?chapterProgress(CHAPTERS[S.chapter]):null}),
   gotoChapter:i=>{startChapter(i,false);return S.chapter},
   arrive:()=>{const c=CHAPTERS[S.chapter],t=c?chapterTarget(c):null;if(t){S.player.x=t.x;S.player.y=t.y}updateStory();return{adegan:!!S.storySeen[S.chapter],points:S.player.points}},
+  purge:()=>{let n=0;for(const z of zombies)if(z.alive&&!z.horde){z.alive=false;scene.remove(z.sprite);if(z.hpBg)scene.remove(z.hpBg);if(z.hpFg)scene.remove(z.hpFg);n++}updateEye();return n},
+  sneak:v=>toggleSneak(v),horde:n=>startHorde(n),slayHorde:()=>{for(const z of[...zombies])if(z.alive&&z.horde)damageZombie(z,99999,true);checkHorde();return{...horde,points:S.player.points}},hordeInfo:()=>({...horde,alive:zombies.filter(z=>z.alive&&z.horde).length}),
   setStat:(k,v)=>{if(k==='points'){S.player.points=v;S.pointsPeak=Math.max(S.pointsPeak||0,v)}else if(k==='level')S.player.level=v;else if(k==='day')S.day=v;else if(k==='kills')S.player.kills=v;checkChapter();return S.chapter},
   step:(sec=1)=>{let maxProj=0;for(let t=0;t<sec;t+=.05){frame++;updateZombies(.05);updateProjectiles(.05);updateFX(.05);updateCorpses(.05);
-    maxProj=Math.max(maxProj,projectiles.length)}
+    maxProj=Math.max(maxProj,projectiles.length)}updateEye();checkHorde();
    return{hp:Math.round(S.player.hp),infected:Math.round(S.player.infected),maxProj,
     zombies:zombies.filter(z=>z.alive).length}}},
  save:()=>saveGame(true),load:()=>loadGame(),talkToNpc:async t=>{const n=nearest(npcs,9999,n=>n.alive&&n.present);if(n){openTalk(n);$('chatInput').value=t;await sendChat()}return n?.name},
- triggerEvent:()=>triggerEvent(true),setMinute:m=>{S.minute=((m%1440)+1440)%1440;updateWorld(0,true);return S.minute}};
+ triggerEvent:()=>triggerEvent(true),setMinute:m=>{S.minute=((m%1440)+1440)%1440;updateWorld(0,true);checkHordeSchedule();updateEye();return S.minute}};
 window.__ZOMBIE_GAME__=window.__game;
 initThree();ensureNPCSprites();newQuests();bindTouch();updateHUD();loop();
 $('btnPlay').onclick=()=>startGame(false);
