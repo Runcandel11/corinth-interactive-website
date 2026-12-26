@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<!-- SENJA-V3-GERAKAN-MOBIL-COMBO: dodge roll, combo 3 pukulan, knockback, fisika mobil, klakson, lampu malam, kamera lookahead -->
 <title>SENJA TERAKHIR: Kota Mati — Game Zombie Open World AI | Corinth Interactive</title>
 <meta name="description" content="SENJA TERAKHIR: Kota Mati, game zombie open world 2D Three.js dari Corinth Interactive oleh Khalid Talal Muhammad Zain Al-Ghunaim. Jelajahi kota luas, bicara bebas dengan NPC survivor AI, hadapi event random, bangun kamp, dan bertahan hidup.">
 <meta name="author" content="Khalid Talal Muhammad Zain Al-Ghunaim">
@@ -39,6 +40,8 @@ canvas{display:block}
 #objective b{color:#f2c14e}
 #toast{left:50%;bottom:118px;transform:translateX(-50%);max-width:88vw;text-align:center;font-size:13.5px;opacity:0;transition:opacity .25s}
 #toast.show{opacity:1}
+#speedo{right:12px;bottom:calc(env(safe-area-inset-bottom) + 236px);display:none;text-align:center;font-weight:900;color:#ffe9b0;min-width:104px}
+#speedo b{font-size:24px;color:#f2c14e}
 #prompt{left:50%;bottom:172px;transform:translateX(-50%);font-size:13px;display:none}
 .btn{pointer-events:auto;cursor:pointer;border:1px solid rgba(242,193,78,.65);background:linear-gradient(180deg,#3a2c12,#241a08);color:#ffe9b0;border-radius:12px;padding:10px 14px;font-weight:700;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
 .btn:active{transform:scale(.96)}
@@ -111,6 +114,7 @@ max-width:92vw;display:none;box-shadow:0 14px 40px rgba(0,0,0,.5)}
 </div>
 <div class="hud panel" id="objective"></div>
 <div class="hud panel" id="prompt"></div>
+<div class="hud panel" id="speedo"></div>
 <div class="hud panel" id="toast"></div>
 <div class="hud joystick" id="joy" data-testid="joystick"><div id="stick"></div></div>
 <div class="hud" id="actions">
@@ -118,6 +122,7 @@ max-width:92vw;display:none;box-shadow:0 14px 40px rgba(0,0,0,.5)}
   <div class="act" id="actLoot"><span>🎒</span>GELEDAH</div>
   <div class="act" id="actAtk"><span>🔪</span>SERANG</div>
   <div class="act" id="actRun"><span>🏃</span>LARI</div>
+  <div class="act" id="actDodge"><span>🌀</span>HINDAR</div>
 </div>
 
 <div class="modal" id="talkModal"><div class="sheet">
@@ -137,6 +142,17 @@ max-width:92vw;display:none;box-shadow:0 14px 40px rgba(0,0,0,.5)}
   <button class="btn gold" id="infoClose">Tutup</button>
 </div></div>
 
+<div id="chapterBanner"></div>
+<div id="intro">
+  <div id="introKicker">SENJA TERAKHIR · KOTA MATI</div>
+  <div id="introTitle"></div>
+  <div id="introText"></div>
+  <div id="introDots"></div>
+  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+    <button class="btn gold" id="introNext" style="font-size:16px;padding:13px 28px;border-radius:99px">▶ Lanjut</button>
+    <button class="btn" id="introSkip" style="font-size:15px;padding:13px 22px;border-radius:99px">Lewati Intro</button>
+  </div>
+</div>
 <div id="start"><div id="startCard">
   <div class="kicker">CORINTH INTERACTIVE</div>
   <h1>SENJA TERAKHIR</h1>
@@ -237,6 +253,10 @@ const AudioSys={ctx:null,master:null,engine:null,rain:null,
   thunder:()=>{this.burst({dur:1.6,freq:120,q:.5,gain:.7,type:'lowpass',sweepTo:45})},
   carStart:()=>{this.tone({freq:60,dur:.8,gain:.3,type:'sawtooth',sweepTo:140});this.burst({dur:.5,freq:300,gain:.2,type:'lowpass'})},
   horn:()=>this.tone({freq:370,dur:.45,gain:.22,type:'square'}),
+  dodge:()=>{this.burst({dur:.22,freq:1800,q:1.4,gain:.20,sweepTo:420});this.burst({dur:.14,freq:500,q:.8,gain:.12,type:'lowpass'})},
+  skid:()=>this.burst({dur:.28,freq:2600,q:6,gain:.10,sweepTo:1900}),
+  crash:()=>{this.burst({dur:.4,freq:260,q:.6,gain:.75,type:'lowpass',sweepTo:55});this.burst({dur:.22,freq:3400,q:.5,gain:.28,type:'highpass'});this.tone({freq:72,dur:.4,gain:.45,sweepTo:38})},
+  combo:()=>{this.tone({freq:784,dur:.14,gain:.14,type:'triangle'});this.tone({freq:1174,dur:.2,gain:.14,type:'triangle',delay:.07})},
   betray:()=>{[392,370,349,311].forEach((f,i)=>this.tone({freq:f,dur:.35,gain:.14,type:'triangle',delay:i*.16}))},
  };(P[name]||P.click)()},
  setEngine(on,speed=0){this.resume();if(!this.ctx)return;
@@ -340,8 +360,9 @@ function makeNPCs(){
  for(let i=0;i<EXTRA_NPC_NAMES.length;i++){
    if(NPC_DEFS.some(d=>d[0]===EXTRA_NPC_NAMES[i]))continue;
    NPC_DEFS.push([EXTRA_NPC_NAMES[i],irand(19,58),EXTRA_ROLES[i%EXTRA_ROLES.length],
+     pick(['#7c3aed','#0f766e','#b45309','#be185d','#1d4ed8','#65a30d','#a16207','#0e7490']),
      pick(['ramah tapi waspada','pendiam dan teliti','berani dan blak-blakan','penakut tapi setia','licik soal harga','baik hati']),
-     'Menyembunyikan stok darurat untuk keluarganya.',pick(['#7c3aed','#0f766e','#b45309','#be185d','#1d4ed8','#65a30d','#a16207','#0e7490'])]);
+     'Menyembunyikan stok darurat untuk keluarganya.']);
  }
  // NPC tinggal di kamp/bangunan aman, bukan bertebaran di tengah jalan
  const campSpots=[[70,20],[-70,10],[120,-40],[-120,-50],[40,170],[-50,180]];
@@ -417,7 +438,7 @@ function personTexture(color,zombie=false,seed='x',frame=0){
   const skinDark=zombie?'#67754f':'#8a5a38';
   const hairColors=['#17120e','#241a12','#33241a','#0e0e10','#4a3421'];
   const hair=zombie?'#2e3328':hairColors[Math.floor(rnd()*hairColors.length)];
-  const cloth=zombie?'#4b5148':color;
+  const cloth=zombie?'#4b5148':(/^#[0-9a-f]{6}$/i.test(color)?color:'#64748b'); // pagar: warna invalid tidak boleh membunuh game
   const pants=zombie?'#333833':['#2c3542','#3a3f4a','#2f3a33','#453a30'][Math.floor(rnd()*4)];
   const female=rnd()>.52;
   const swing=Math.sin(frame%8/8*Math.PI*2); // 8 frame langkah penuh
@@ -703,7 +724,7 @@ function buildCars(){
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:carTexture(pick(colors),'mobil'+i),transparent:true}));
   s.scale.set(96,52,1);s.position.set(x,y,18);s.material.rotation=vertical?Math.PI/2+rand(-.12,.12):rand(-.12,.12);
   scene.add(s);
-  cars.push({id:i,x,y,angle:s.material.rotation,fuel:rand(0,70),hp:rand(35,100),sprite:s,drivable:Math.random()<.55});
+  cars.push({id:i,x,y,angle:s.material.rotation,vel:0,fuel:rand(0,70),hp:rand(35,100),sprite:s,drivable:Math.random()<.55,light:null});
  }
 }
 function spawnZombies(n){
@@ -735,6 +756,10 @@ function ensureNPCSprites(){
 
 /* ============ GAMEPLAY ============ */
 const keys={};let joyVec={x:0,y:0},running=false,lastTime=performance.now(),frame=0;
+let camShake=0,atkCd=0,facing=1,dustTimer=0,skidTimer=0,crashToastAt=0;
+const dodge={t:0,cd:0,dx:1,dy:0};const combo={n:0,t:0};
+function shake(n){camShake=Math.min(14,camShake+n)}
+function angleDiff(a,b){let d=a-b;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;return d}
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;
  if(e.key===' '){e.preventDefault();attack()}
  if(e.key.toLowerCase()==='e'){
@@ -743,6 +768,8 @@ addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;
    if(npc&&(!b||dist(S.player,npc)<dist(S.player,b)))talkNearest();else interact();
  }
  if(e.key.toLowerCase()==='f')talkNearest();
+ if(e.key.toLowerCase()==='q')dodgeRoll();
+ if(e.key.toLowerCase()==='h')horn();
  if(e.key.toLowerCase()==='shift')running=true;
 });
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.key.toLowerCase()==='shift')running=false});
@@ -760,6 +787,48 @@ function nearest(list,maxD,filter=()=>true){
  for(const o of list){if(!filter(o))continue;const d=dist(S.player,o);if(d<bd){bd=d;best=o}}
  return best;
 }
+function spawnDust(x,y,scale=34,color='rgba(214,196,160,'){
+ const tex=canvasTex(96,96,(c)=>{c.clearRect(0,0,96,96);const g=c.createRadialGradient(48,48,4,48,48,46);
+  g.addColorStop(0,color+'0.55)');g.addColorStop(1,color+'0)');c.fillStyle=g;c.beginPath();c.arc(48,48,46,0,7);c.fill()});
+ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false,opacity:.8}));
+ sp.scale.set(scale,scale*.62,1);sp.position.set(x+rand(-8,8),y+rand(-4,8),22);scene.add(sp);
+ fxList.push({sprite:sp,life:.55,max:.55,spin:0,rise:16});
+}
+function horn(){
+ if(!S.started||S.paused)return;
+ AudioSys.play('horn');S.noise=100;
+ // klakson menarik zombie di radius 520 ke arah mobil/pemain
+ for(const z of zombies)if(z.alive&&dist(S.player,z)<520){z.tx=S.player.x;z.ty=S.player.y;z.state='chase'}
+ toast('📯 Klakson berbunyi! Zombie di sekitar mendengarnya…');
+}
+function dodgeRoll(){
+ if(!S.started||S.paused)return;const p=S.player;
+ if(p.inCar){horn();return}
+ if(dodge.cd>0||dodge.t>0)return;
+ if(p.stam<15){AudioSys.play('error');toast('Stamina habis — tidak bisa menghindar!');return}
+ let dx=joyVec.x,dy=joyVec.y;
+ if(keys['a']||keys['arrowleft'])dx-=1;if(keys['d']||keys['arrowright'])dx+=1;
+ if(keys['w']||keys['arrowup'])dy+=1;if(keys['s']||keys['arrowdown'])dy-=1;
+ const l=Math.hypot(dx,dy);
+ if(l<.12){dx=facing;dy=0}else{dx/=l;dy/=l}
+ dodge.dx=dx;dodge.dy=dy;dodge.t=.34;dodge.cd=.72;
+ p.stam=Math.max(0,p.stam-16);p.iframes=.42;
+ AudioSys.play('dodge');
+ for(let i=0;i<5;i++)spawnDust(p.x-dx*i*14,p.y-dy*i*10,30+i*5);
+}
+function carHeadlight(car){
+ if(!car.light){
+  const tex=canvasTex(256,128,(c)=>{c.clearRect(0,0,256,128);
+   const g=c.createLinearGradient(0,0,256,0);g.addColorStop(0,'rgba(255,240,190,.85)');g.addColorStop(1,'rgba(255,240,190,0)');
+   c.fillStyle=g;c.beginPath();c.moveTo(0,54);c.lineTo(256,4);c.lineTo(256,124);c.lineTo(0,74);c.closePath();c.fill()});
+  car.light=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false,opacity:.75}));
+  car.light.scale.set(330,165,1);scene.add(car.light);
+ }
+ const night=S.minute>18*60+30||S.minute<5*60+30;
+ car.light.visible=night;
+ car.light.position.set(car.x+Math.cos(car.angle)*190,car.y+Math.sin(car.angle)*190,44);
+ car.light.material.rotation=car.angle;
+}
 function updatePlayer(dt){
  const p=S.player;let dx=joyVec.x,dy=joyVec.y;
  if(keys['a']||keys['arrowleft'])dx-=1;if(keys['d']||keys['arrowright'])dx+=1;
@@ -767,33 +836,102 @@ function updatePlayer(dt){
  const len=Math.hypot(dx,dy);
  const inCar=p.inCar;
  const wantRun=running&&p.stam>2;
- const speed=inCar?(wantRun?330:210):(wantRun?218:128)*(1+p.agi*.006);
- if(len>.12){
-  dx/=Math.max(1,len);dy/=Math.max(1,len);
-  moveEntity(p,dx*speed*dt,dy*speed*dt,inCar?30:16);S.tutorialMoved=(S.tutorialMoved||0)+speed*dt;
-  if(inCar){inCar.x=p.x;inCar.y=p.y;inCar.angle=Math.atan2(dy,dx);inCar.sprite.material.rotation=inCar.angle;
-   inCar.fuel=Math.max(0,inCar.fuel-dt*(wantRun?1.5:.8));AudioSys.setEngine(inCar.fuel>0,speed/22);
-   if(inCar.fuel<=0){toast('Bensin mobil habis!');exitCar()}
-   // tabrak zombie
-   for(const z of zombies)if(z.alive&&dist(p,z)<48&&speed>150)damageZombie(z,90,true);
+ atkCd=Math.max(0,atkCd-dt);dodge.cd=Math.max(0,dodge.cd-dt);
+ p.iframes=Math.max(0,(p.iframes||0)-dt);
+ if(combo.t>0){combo.t-=dt;if(combo.t<=0)combo.n=0}
+ let lookX=0,lookY=0,moving=false;
+ if(inCar){
+  const car=inCar;car.vel=car.vel||0;
+  if(len>.12){
+   const want=Math.atan2(dy,dx),diff=angleDiff(want,car.angle);
+   if(Math.abs(diff)>2.35){ // input berlawanan: rem, lalu mundur
+    car.vel-= (car.vel>8?340:150)*dt;
+   }else{
+    const turn=2.35*clamp(Math.abs(car.vel)/130,.28,1);
+    car.angle+=clamp(diff,-turn*dt,turn*dt);
+    car.vel+=(wantRun?265:175)*dt*(1-Math.abs(diff)*.45);
+    if(Math.abs(car.vel)>95&&Math.abs(diff)>.85){ // drift
+     skidTimer-=dt;dustTimer-=dt;
+     if(skidTimer<=0){AudioSys.play('skid');skidTimer=.34;S.noise=Math.min(100,S.noise+9)}
+     if(dustTimer<=0){spawnDust(car.x-Math.cos(car.angle)*36,car.y-Math.sin(car.angle)*36,52,'rgba(120,120,120,');dustTimer=.07}
+     car.vel*=Math.pow(.42,dt);
+    }
+   }
+  }else car.vel*=Math.pow(.30,dt); // gesekan: mobil meluncur lalu berhenti
+  car.vel=clamp(car.vel,-115,wantRun?365:235);
+  if(Math.abs(car.vel)<3&&len<=.12)car.vel=0;
+  moving=Math.abs(car.vel)>6;
+  const nx=p.x+Math.cos(car.angle)*car.vel*dt,ny=p.y+Math.sin(car.angle)*car.vel*dt;
+  if(moving&&collide(nx,ny,30)){
+   if(Math.abs(car.vel)>88){
+    const dmg=Math.round(Math.abs(car.vel)/9);car.hp=Math.max(0,car.hp-dmg);
+    p.hp=Math.max(1,p.hp-dmg*.22);AudioSys.play('crash');shake(9);S.noise=100;
+    for(let i=0;i<7;i++)spawnDust(nx,ny,44+i*6,'rgba(150,150,150,');
+    if(performance.now()-crashToastAt>2600){crashToastAt=performance.now();
+     toast(`💥 TABRAKAN! Bodi mobil ${Math.round(car.hp)}%${car.hp<=18?' — mobil hampir hancur!':''}`)}
+    if(car.hp<=0){car.drivable=false;toast('Mobil hancur total. Kamu terpaksa turun.');car.vel=0;exitCar()}
+   }
+   car.vel*=-.22;
+  }else{p.x=nx;p.y=ny}
+  car.x=p.x;car.y=p.y;car.sprite.position.set(car.x,car.y,18);car.sprite.material.rotation=car.angle;
+  carHeadlight(car);
+  if(moving){
+   car.fuel=Math.max(0,car.fuel-dt*(.35+Math.abs(car.vel)/300));
+   S.tutorialMoved=(S.tutorialMoved||0)+Math.abs(car.vel)*dt;
+   if(car.fuel<=0){toast('Bensin mobil habis!');exitCar()}
+   for(const z of zombies)if(z.alive&&dist(p,z)<54&&Math.abs(car.vel)>78){
+    damageZombie(z,34+Math.abs(car.vel)*.30,true,Math.cos(car.angle)*car.vel*1.15,Math.sin(car.angle)*car.vel*1.15);
+    shake(3.2);car.vel*=.90;car.hp=Math.max(0,car.hp-1.4);
+   }
+  }
+  AudioSys.setEngine(moving||len>.12,Math.abs(car.vel)/20);
+  const sp=$('speedo');sp.style.display='block';
+  sp.innerHTML=`<b>${Math.round(Math.abs(car.vel)*.36)}</b> km/jam<br>⛽ ${Math.round(car.fuel)}% · Bodi ${Math.round(car.hp)}%<br><small>HINDAR = klakson</small>`;
+  lookX=Math.cos(car.angle)*car.vel*.42;lookY=Math.sin(car.angle)*car.vel*.42;
+ }else{
+  $('speedo').style.display='none';
+  const speed=(wantRun?222:130)*(1+p.agi*.006);
+  let tx=0,ty=0;
+  if(len>.12){const n=Math.max(1,len);tx=dx/n*speed;ty=dy/n*speed;moving=true}
+  if(dodge.t>0){
+   dodge.t-=dt;tx=dodge.dx*445;ty=dodge.dy*445;moving=true;
+   p.vx=tx;p.vy=ty;
+   playerSprite.material.rotation=-dodge.dx*(0.34-dodge.t)*7.5;
+   dustTimer-=dt;if(dustTimer<=0){spawnDust(p.x,p.y-16,36);dustTimer=.05}
   }else{
+   const k=1-Math.exp(-dt*(moving?9.5:12)); // akselerasi & pengereman halus
+   p.vx+=(tx-p.vx)*k;p.vy+=(ty-p.vy)*k;
+   playerSprite.material.rotation=clamp(-p.vx*.00055,-.16,.16);
+  }
+  if(Math.hypot(p.vx,p.vy)>4)moveEntity(p,p.vx*dt,p.vy*dt,16);
+  if(moving)S.tutorialMoved=(S.tutorialMoved||0)+Math.hypot(p.vx,p.vy)*dt;
+  if(Math.abs(p.vx)>24)facing=p.vx>0?1:-1;
+  if(moving&&dodge.t<=0){
    S.stepTimer-=dt*(wantRun?1.7:1);
    if(S.stepTimer<=0){AudioSys.play(wantRun?'stepRun':'step');S.stepTimer=.42}
-   if(wantRun){p.stam=Math.max(0,p.stam-dt*13);S.noise=Math.min(100,S.noise+dt*22)}
+   if(wantRun){p.stam=Math.max(0,p.stam-dt*13);S.noise=Math.min(100,S.noise+dt*22);
+    dustTimer-=dt;if(dustTimer<=0){spawnDust(p.x-facing*12,p.y-30,30);dustTimer=.13}}
   }
-  playerSprite.material.rotation=clamp(-dx*.12,-.16,.16);
- }else AudioSys.setEngine(false);
- if(!wantRun)p.stam=Math.min(100,p.stam+dt*7);
- if(p.stam<24){S.breathTimer-=dt;if(S.breathTimer<=0){AudioSys.play('breath');S.breathTimer=2.6}}
+  lookX=p.vx*.34;lookY=p.vy*.34;
+ }
+ if(!wantRun&&!inCar)p.stam=Math.min(100,p.stam+dt*7);
+ if(p.stam<24&&!inCar){S.breathTimer-=dt;if(S.breathTimer<=0){AudioSys.play('breath');S.breathTimer=2.6}}
  p.food=Math.max(0,p.food-dt*.16);p.water=Math.max(0,p.water-dt*.22);
  if(p.food<=0||p.water<=0)p.hp-=dt*1.1;
  if(p.infected>0){p.infected+=dt;p.hp-=dt*.35;if(p.infected>240&&!S.flags.infectWarn){S.flags.infectWarn=1;sysMsg('Infeksi menyebar. Cari serum anti infeksi segera!')}}
  if(p.hp<=0)die();
- playerSprite.position.set(p.x,p.y,30);if(len>.12&&window.__playerFrames)playerSprite.material.map=window.__playerFrames[Math.floor(performance.now()/(wantRun?82:128))%8];
+ const bob=moving&&!inCar?Math.abs(Math.sin(performance.now()/(wantRun?72:105)))*4.5:0;
+ playerSprite.position.set(p.x,p.y+bob,30);
+ playerSprite.scale.x=58*facing;
+ if(moving&&window.__playerFrames)playerSprite.material.map=window.__playerFrames[Math.floor(performance.now()/(wantRun||dodge.t>0?76:128))%8];
  playerSprite.visible=!inCar;
  playerRing.position.set(p.x,p.y,2);
- camera.position.x+=(p.x-camera.position.x)*Math.min(1,dt*5);
- camera.position.y+=(p.y-camera.position.y)*Math.min(1,dt*5);
+ playerRing.material.color.setHex(p.iframes>0?0x7dd3fc:0xf2c14e);
+ const ck=1-Math.exp(-dt*4.2);
+ camera.position.x+=(p.x+lookX-camera.position.x)*ck;
+ camera.position.y+=(p.y+lookY-camera.position.y)*ck;
+ if(camShake>.1){camera.position.x+=rand(-camShake,camShake);camera.position.y+=rand(-camShake,camShake);camShake*=Math.pow(.0015,dt)}
+ else camShake=0;
  darkOverlay.position.x=camera.position.x;darkOverlay.position.y=camera.position.y;
  rainPoints.position.x=camera.position.x;rainPoints.position.y=camera.position.y;
  S.noise=Math.max(0,S.noise-dt*7);
@@ -838,25 +976,36 @@ function updateFX(dt){
 }
 
 function attack(){
- if(!S.started||S.paused)return;const p=S.player;
+ if(!S.started||S.paused||atkCd>0)return;const p=S.player;
+ if(p.inCar){horn();return}
  const isGun=p.weapon&&ITEM_BY_ID[p.weapon]?.efek.weapon==='gun';
  if(isGun){
+  atkCd=.24;
   if(p.ammo<=0){AudioSys.play('error');toast('Amunisi habis! Beli di Toko Sistem atau geledah bangunan.');return}
-  p.ammo--;AudioSys.play('gun');S.noise=100;
+  p.ammo--;AudioSys.play('gun');S.noise=100;shake(1.6);
   const z=nearest(zombies,430,z=>z.alive);
-  if(z){spawnTracer(p.x,p.y+24,z.x,z.y+18);damageZombie(z,p.weaponDmg+p.str*1.4,true)}
-  else{spawnTracer(p.x,p.y+24,p.x+260,p.y+80);toast('Tembakanmu menggema… zombie mendengar.')}
+  if(z){spawnTracer(p.x,p.y+24,z.x,z.y+18);
+   const l=dist(p,z)||1;damageZombie(z,p.weaponDmg+p.str*1.4,true,(z.x-p.x)/l*190,(z.y-p.y)/l*190)}
+  else{spawnTracer(p.x,p.y+24,p.x+260*facing,p.y+80);toast('Tembakanmu menggema… zombie mendengar.')}
  }else{
-  AudioSys.play('melee');
-  const z=nearest(zombies,128,z=>z.alive);if(z&&dist(p,z)>62)moveEntity(p,(z.x-p.x)*.28,(z.y-p.y)*.28,16);
-  const ang=z?Math.atan2(z.y-p.y,z.x-p.x):rand(0,6.28);
-  spawnSlash(p.x+Math.cos(ang)*46,p.y+24+Math.sin(ang)*30,ang-Math.PI/2,p.level>=5);
-  if(z)damageZombie(z,p.weaponDmg+p.str*1.2,false);
+  atkCd=.31;
+  combo.n=combo.t>0?combo.n%3+1:1;combo.t=1.15;
+  const mult=[0,1,1.18,1.72][combo.n];
+  AudioSys.play('melee');if(combo.n===3)AudioSys.play('combo');
+  const z=nearest(zombies,138,z=>z.alive);
+  if(z&&dist(p,z)>62)moveEntity(p,(z.x-p.x)*.30,(z.y-p.y)*.30,16);
+  const ang=z?Math.atan2(z.y-p.y,z.x-p.x):(facing>0?0:Math.PI);
+  spawnSlash(p.x+Math.cos(ang)*46,p.y+24+Math.sin(ang)*30,ang-Math.PI/2,combo.n===3||p.level>=5);
+  if(z){const l=dist(p,z)||1,kb=combo.n===3?330:150;
+   damageZombie(z,(p.weaponDmg+p.str*1.2)*mult,true,(z.x-p.x)/l*kb,(z.y-p.y)/l*kb);
+   if(combo.n===3){shake(4.5);spawnDamageNumber(p.x,p.y+26,'COMBO ×3!','#fb7185')}}
+  else if(combo.n===3)shake(1.2);
  }
  updateHUD();
 }
-function damageZombie(z,dmg,byPlayer){
- if(!z.alive)return;z.hp-=dmg;AudioSys.play('hit');spawnDamageNumber(z.x,z.y,'-'+Math.round(dmg),dmg>60?'#fb7185':'#fde68a');
+function damageZombie(z,dmg,byPlayer,kx=0,ky=0){
+ if(!z.alive)return;z.hp-=dmg;
+ if(kx||ky){z.kx=(z.kx||0)+kx;z.ky=(z.ky||0)+ky;z.stun=Math.max(z.stun||0,dmg>70?.5:.26)}AudioSys.play('hit');spawnDamageNumber(z.x,z.y,'-'+Math.round(dmg),dmg>60?'#fb7185':'#fde68a');
  z.sprite.material.color.setHex(0xff6666);setTimeout(()=>z.sprite&&z.sprite.material.color.setHex(0xffffff),110);
  if(z.hp<=0)killZombie(z,byPlayer);
 }
@@ -910,6 +1059,9 @@ function updateZombies(dt){
  const p=S.player;const night=S.minute>19*60||S.minute<5*60;
  for(const z of zombies){
   if(!z.alive)continue;
+  if(z.kx||z.ky){moveEntity(z,z.kx*dt,z.ky*dt,15);const dk=Math.pow(.001,dt);z.kx*=dk;z.ky*=dk;
+   if(Math.hypot(z.kx,z.ky)<6){z.kx=0;z.ky=0}}
+  z.stun=Math.max(0,(z.stun||0)-dt);
   const d=dist(p,z);
   const sense=(night?300:210)+S.noise*3.2;
   let tx=null,ty=null,sp=z.speed*(night?1.25:1);
@@ -921,11 +1073,11 @@ function updateZombies(dt){
    if(victim){tx=victim.x;ty=victim.y;if(vd<42)hurtNPC(victim,z.dmg*dt*.55,'zombie')}
    else{z.state='wander';if(!z.tx||Math.hypot(z.tx-z.x,z.ty-z.y)<24){z.tx=z.x+rand(-260,260);z.ty=z.y+rand(-260,260)}tx=z.tx;ty=z.ty;sp*=.38}
   }
-  if(tx!==null){
+  if(tx!==null&&z.stun<=0){
    const dx=tx-z.x,dy=ty-z.y,l=Math.hypot(dx,dy)||1;
    if(l>34)moveEntity(z,dx/l*sp*dt,dy/l*sp*dt,15);
   }
-  if(d<44&&!p.inCar){p.hp-=z.dmg*dt*(1-p.armor/160);if(Math.random()<dt*.25){p.infected=Math.max(p.infected,1);toast('Kamu tercakar! Risiko infeksi naik.')}if(Math.random()<dt*.8)AudioSys.play('hurt')}
+  if(d<44&&!p.inCar&&!(p.iframes>0)&&z.stun<=0){p.hp-=z.dmg*dt*(1-p.armor/160);if(Math.random()<dt*.25){p.infected=Math.max(p.infected,1);toast('Kamu tercakar! Risiko infeksi naik.')}if(Math.random()<dt*.8)AudioSys.play('hurt')}
   z.groan-=dt;if(z.groan<0&&d<420){AudioSys.play('zombie');z.groan=rand(4,15)}
   z.walkPhase+=dt*6;
   z.sprite.position.set(z.x,z.y,26);if(z.frames)z.sprite.material.map=z.frames[Math.floor(z.walkPhase*1.9)%8];
@@ -934,6 +1086,12 @@ function updateZombies(dt){
    const show=d<520&&z.hp<z.maxhp;z.hpBg.visible=show;z.hpFg.visible=show}
   z.sprite.material.rotation=clamp((tx-z.x)*-.0006,-.14,.14);
  }
+ // zombie saling menjauh agar tidak menumpuk jadi satu sprite
+ if(frame%2===0)for(let i=0;i<zombies.length;i++){const a=zombies[i];if(!a.alive)continue;
+  for(let j=i+1;j<zombies.length;j++){const b=zombies[j];if(!b.alive)continue;
+   const dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy;
+   if(d2>1&&d2<1296){const d=Math.sqrt(d2),push=(36-d)*.5*dt*3;
+    moveEntity(a,-dx/d*push,-dy/d*push,15);moveEntity(b,dx/d*push,dy/d*push,15)}}}
  // respawn jauh agar dunia tetap hidup
  if(frame%240===0&&zombies.filter(z=>z.alive).length<70)spawnZombies(52);
 }
@@ -1034,9 +1192,12 @@ function interact(){
  if(b)lootBuilding(b);
  else toast('Tidak ada yang bisa digeledah di dekat sini. Dekati pintu bangunan atau mobil.');
 }
-function enterCar(car){S.flags.droveCar=1;S.player.inCar=car;AudioSys.play('door');setTimeout(()=>AudioSys.play('carStart'),180);
- toast(`Kamu masuk mobil. Bensin ${Math.round(car.fuel)}%. Tahan LARI untuk ngebut, GELEDAH untuk turun.`);updateHUD()}
-function exitCar(){const p=S.player;if(p.inCar){p.x+=54;p.inCar=null;AudioSys.play('door');AudioSys.setEngine(false);toast('Kamu turun dari mobil.')}updateHUD()}
+function enterCar(car){S.flags.droveCar=1;S.player.inCar=car;car.vel=0;S.player.vx=0;S.player.vy=0;
+ AudioSys.play('door');setTimeout(()=>AudioSys.play('carStart'),180);
+ toast(`Kamu masuk mobil. Bensin ${Math.round(car.fuel)}%, bodi ${Math.round(car.hp)}%. Joystick = setir+gas, arah berlawanan = rem/mundur, LARI = ngebut, HINDAR = klakson, GELEDAH = turun.`,5600);updateHUD()}
+function exitCar(){const p=S.player;if(p.inCar){const car=p.inCar;car.vel=0;if(car.light)car.light.visible=false;
+ p.x=car.x-Math.sin(car.angle)*58;p.y=car.y+Math.cos(car.angle)*58;p.vx=0;p.vy=0;p.inCar=null;
+ $('speedo').style.display='none';AudioSys.play('door');AudioSys.setEngine(false);toast('Kamu turun dari mobil.')}updateHUD()}
 function lootBuilding(b){
  AudioSys.play('door');
  if(b.loot<=0){toast(b.name+' sudah kosong. Tidak ada apa-apa lagi.');return}
@@ -1526,7 +1687,7 @@ function saveKey(){
 function openHelp(){
  showInfo('Cara Main — SENJA TERAKHIR',
   `<b>Map luas 2.400×2.400</b> berisi Jakarta, Surabaya, Bandung, Medan, Semarang, Makassar, Palembang, Yogyakarta, Denpasar, Balikpapan, Bogor, Bekasi, Malang, Solo, Padang, Manado, Pontianak, Tangerang, Depok, Banjarmasin. Semua bisa dijelajahi jalan kaki atau mobil.<br><br>
-   🕹 Joystick kiri untuk jalan · tombol LARI · SERANG · GELEDAH pintu bangunan/mobil · BICARA ke survivor.<br>
+   🕹 Joystick kiri untuk jalan · LARI · SERANG (tekan 3× = combo pukulan ketiga 1,7× + zombie terpental) · <b>HINDAR</b> = guling menghindar kebal sesaat (Q) · GELEDAH pintu/mobil · BICARA ke survivor.<br>🚗 Mobil: joystick = setir + gas bertahap, arah berlawanan = rem lalu mundur, LARI = ngebut, belok tajam saat kencang = drift, HINDAR = klakson (menarik zombie!), lampu menyala malam hari, tabrakan merusak bodi. Speedometer muncul saat menyetir.<br>
    ◆ Hanya kamu yang punya <b>Sistem</b>: zombie drop kristal inti + item, toko perbekalan ribuan item, ruang penyimpanan waktu-berhenti, undian, tempa, misi, evolusi.<br>
    👥 NPC manusia normal: punya barang sendiri, makan/minum/obat sendiri, menggeledah, bertarung, kabur, muncul, menghilang, mati, dan bisa <b>mengkhianatimu</b>.<br>
    🔊 Suara tembakan, mobil, pintu, langkah jalan/lari, napas kecapean, zombie, hujan, petir, kristal — semua interaksi bersuara.<br>
@@ -1675,7 +1836,7 @@ const TUTORIAL=[
  {text:'Zombie yang kamu bunuh menjatuhkan kristal dan poin. Hanya kamu yang bisa melihatnya. Sekarang geledah bangunan. Dekati pintu gudang atau toko, lalu tekan GELEDAH.',check:()=>S.lootTotal>=1},
  {text:'Sekarang bicara dengan survivor. Dekati Rara atau survivor lain, tekan BICARA, lalu ketik apa pun. Mereka manusia normal, punya barang, dan bisa membantumu, kabur, atau mengkhianatimu.',check:()=>S.talkTotal>=1},
  {text:'Buka menu Sistem di atas. Di sana kamu menyerap kristal untuk evolusi. Lalu buka Toko untuk membeli perbekalan, dan Ruang untuk memakai makanan, air, dan obat.',check:()=>!!S.flags.openedSystem},
- {text:'Terakhir, mobil. Dekati mobil yang bensinnya masih ada, tekan GELEDAH untuk naik, lalu kemudikan. Tahan LARI untuk ngebut. Sekarang kamu mengerti. Bertahanlah, dan selesaikan dua belas chapter.',check:()=>!!S.flags.droveCar||S.tutorialTimer>50},
+ {text:'Terakhir, mobil dan menghindar. Tombol HINDAR membuatmu berguling kebal sesaat dari cakaran zombie. Dekati mobil yang bensinnya masih ada, tekan GELEDAH untuk naik, lalu kemudikan: joystick untuk setir dan gas, arah berlawanan untuk rem dan mundur, tahan LARI untuk ngebut, dan HINDAR saat di mobil adalah klakson. Sekarang kamu mengerti. Bertahanlah, dan selesaikan dua belas chapter.',check:()=>!!S.flags.droveCar||S.tutorialTimer>50},
 ];
 S.tutorialMoved=0;S.tutorialTimer=0;
 function startTutorial(){
@@ -1757,6 +1918,7 @@ function bindTouch(){
   if(up){el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('pointerleave',up)}};
  hold('actAtk',attack);hold('actLoot',interact);hold('actTalk',talkNearest);
  hold('actRun',()=>running=true,()=>running=false);
+ hold('actDodge',dodgeRoll);
  $('btnSystem').onclick=openSystem;$('btnShop').onclick=()=>openShop();$('btnBag').onclick=openBag;
  $('btnQuest').onclick=openQuests;$('btnEvent').onclick=()=>triggerEvent(true);
  $('btnSave').onclick=()=>saveGame();$('btnSet').onclick=openSettings;$('btnHelp').onclick=openHelp;
@@ -1790,7 +1952,7 @@ function startGame(continueSave){
 }
 window.__game={testAI,closeInfo,absorbAll,lottery,forge,upgradeStorage,openShop,buy,useItem,equip,equipArmor,learn,sell,saveKey,
  state:()=>({day:S.day,minute:S.minute,player:{x:S.player.x,y:S.player.y,hp:S.player.hp,level:S.player.level,points:S.player.points,kills:S.player.kills},
-  npcs:npcs.filter(n=>n.alive).length,zombies:zombies.filter(z=>z.alive).length,buildings:buildings.length,catalog:CATALOG.length}),
+  npcs:npcs.filter(n=>n.alive).length,zombies:zombies.filter(z=>z.alive).length,buildings:buildings.length,catalog:CATALOG.length,combo:combo.n,carSpeed:S.player.inCar?Math.round(S.player.inCar.vel||0):0,build:'SENJA-V3-GERAKAN-MOBIL-COMBO'}),
  save:()=>saveGame(true),load:()=>loadGame(),talkToNpc:async t=>{const n=nearest(npcs,9999,n=>n.alive&&n.present);if(n){openTalk(n);$('chatInput').value=t;await sendChat()}return n?.name},
  triggerEvent:()=>triggerEvent(true)};
 window.__ZOMBIE_GAME__=window.__game;
