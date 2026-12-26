@@ -729,7 +729,11 @@ function ensureNPCSprites(){
 const keys={};let joyVec={x:0,y:0},running=false,lastTime=performance.now(),frame=0;
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;
  if(e.key===' '){e.preventDefault();attack()}
- if(e.key.toLowerCase()==='e')interact();
+ if(e.key.toLowerCase()==='e'){
+   const npc=nearest(npcs,96,n=>n.alive&&n.present);
+   const b=nearest(buildings,150,b=>b.loot>0);
+   if(npc&&(!b||dist(S.player,npc)<dist(S.player,b)))talkNearest();else interact();
+ }
  if(e.key.toLowerCase()==='f')talkNearest();
  if(e.key.toLowerCase()==='shift')running=true;
 });
@@ -836,7 +840,7 @@ function attack(){
   else{spawnTracer(p.x,p.y+24,p.x+260,p.y+80);toast('Tembakanmu menggema… zombie mendengar.')}
  }else{
   AudioSys.play('melee');
-  const z=nearest(zombies,96,z=>z.alive);
+  const z=nearest(zombies,128,z=>z.alive);if(z&&dist(p,z)>62)moveEntity(p,(z.x-p.x)*.28,(z.y-p.y)*.28,16);
   const ang=z?Math.atan2(z.y-p.y,z.x-p.x):rand(0,6.28);
   spawnSlash(p.x+Math.cos(ang)*46,p.y+24+Math.sin(ang)*30,ang-Math.PI/2,p.level>=5);
   if(z)damageZombie(z,p.weaponDmg+p.str*1.2,false);
