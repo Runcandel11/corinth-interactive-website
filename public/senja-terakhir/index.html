@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<!-- SENJA-V7-CERITA-HIDUP: 12 chapter berlokasi kota nyata + adegan narator saat tiba di lokasi, jurnal cerita + putar ulang narasi, dubbing sapaan NPC + variasi suara per NPC, penanda emas minimap + jarak/arah di objective, fix chapter level/hari/poin macet, poin chapter pakai puncak. V6 animasi + V5 zombie + V4 grafik tetap. -->
 <!-- SENJA-V6-ANIMASI-HIDUP: facing zombie/NPC sesuai arah gerak (tidak jalan mundur), zombie tertatih + animasi cakaran, mati jatuh memudar + genangan darah, ayunan serangan & recoil pemain, ghost trail dodge, percik darah, flash merah kena pukul + denyut HP rendah, napas idle. V5 jenis zombie + V4 grafik tetap. -->
 <title>SENJA TERAKHIR: Kota Mati — Game Zombie Open World AI | Corinth Interactive</title>
 <meta name="description" content="SENJA TERAKHIR: Kota Mati, game zombie open world 2D Three.js dari Corinth Interactive oleh Khalid Talal Muhammad Zain Al-Ghunaim. Jelajahi kota luas, bicara bebas dengan NPC survivor AI, hadapi event random, bangun kamp, dan bertahan hidup.">
@@ -104,7 +105,7 @@ max-width:92vw;display:none;box-shadow:0 14px 40px rgba(0,0,0,.5)}
 
 <div class="hud" id="topbar">
   <div class="panel" id="status">
-    <h1>SENJA TERAKHIR <small>v6.0</small></h1>
+    <h1>SENJA TERAKHIR <small>v7.0</small></h1>
     <div id="clock">Hari 1 · 07:00 · Cerah</div>
     <div class="bar" id="hp"><i style="width:100%"></i></div>
     <div class="bar" id="food"><i style="width:82%"></i></div>
@@ -137,7 +138,7 @@ max-width:92vw;display:none;box-shadow:0 14px 40px rgba(0,0,0,.5)}
   <h2 id="npcName">NPC</h2><div class="sub" id="npcSub"></div>
   <div id="chatlog"></div>
   <div class="row"><input type="text" id="chatInput" placeholder="Ketik bebas ke NPC ini…" autocomplete="off"><button class="btn gold" id="chatSend">Kirim</button></div>
-  <div class="row" style="margin-top:8px"><button class="btn" id="npcTrade">Tukar barang</button><button class="btn" id="npcFollow">Ajak ikut</button><button class="btn" id="talkClose">Tutup</button></div>
+  <div class="row" style="margin-top:8px"><button class="btn" id="npcTrade">Tukar barang</button><button class="btn" id="npcFollow">Ajak ikut</button><button class="btn" id="npcVoice">🔊 Suara</button><button class="btn" id="talkClose">Tutup</button></div>
 </div></div>
 
 <div class="modal" id="eventModal"><div class="sheet">
@@ -168,7 +169,7 @@ max-width:92vw;display:none;box-shadow:0 14px 40px rgba(0,0,0,.5)}
   <p>Jakarta runtuh dalam tujuh hari, lalu Surabaya, Bandung, Medan, dan kota-kota Indonesia lain menyusul. Kamu terbangun di gudang beras Jakarta Pusat bersama para survivor yang masih hidup, mengingat, dan punya maunya sendiri. Jelajahi kota yang luas, geledah bangunan, bicara bebas dengan NPC, hadapi event yang tidak pernah sama, dan bangun kamp sebelum gerombolan datang.</p>
   <button class="btn gold big" id="btnPlay">▶ Main</button>
   <button class="btn big" id="btnContinue">Lanjutkan</button>
-  <div class="credit">Game zombie open world 2D Three.js oleh <b>Khalid Talal Muhammad Zain Al-Ghunaim</b><br>Corinth Interactive · corinthinteractive@gmail.com<br><b>v6.0 Animasi Hidup</b> — gerakan tertatih, cakaran, mati jatuh, ayunan serangan</div>
+  <div class="credit">Game zombie open world 2D Three.js oleh <b>Khalid Talal Muhammad Zain Al-Ghunaim</b><br>Corinth Interactive · corinthinteractive@gmail.com<br><b>v7.0 Cerita Hidup</b> — 12 chapter berlokasi, adegan narator, dubbing NPC</div>
 </div></div>
 
 <script type="importmap">{"imports":{"three":"./assets/three.module.js"}}</script>
@@ -1203,6 +1204,7 @@ function gainExp(n){
   if(p.level===5)sysMsg('Fitur terbuka: Tempa senjata di menu Sistem.');
   if(p.level===10)sysMsg('Jalur elemen terbuka. Serap kristal elemen favoritmu untuk mengunci elemen.');
  }
+ if(typeof checkChapter==='function')checkChapter(); // V7 chapter level tidak macet
 }
 const glowTexCache={};
 function glowSprite(x,y,color,scale){
@@ -1500,7 +1502,10 @@ function updateHUD(){
  $('inv').innerHTML=`◆ <b>${fmt(p.points)}</b> poin · EXP ${p.exp}/${expNeed(p.level)}<br>${weapon.length>22?weapon.slice(0,22)+'…':weapon}${p.ammo?' · 🔫'+p.ammo:''}<br>Tas ${bagCount()} · Ruang ${storageCount()}/${p.storageSlots}`;
  const ch=CHAPTERS[S.chapter];
  const q=S.quests.find(q=>!q.done);
- $('objective').innerHTML=(ch?`<b>${ch.title}</b><br>${ch.goal} <b>(${Math.min(chapterProgress(ch),ch.target)}/${ch.target})</b><br>`:'<b>Mode bebas:</b> bangun kembali Indonesia.<br>')
+ const ct=ch?chapterTarget(ch):null;
+ const cdist=ct?Math.round(Math.hypot(ct.x-p.x,ct.y-p.y)):0;
+ const carah=ct?arahMataAngin(ct.x-p.x,ct.y-p.y):'';
+ $('objective').innerHTML=(ch?`<b>${ch.title}</b><br>${ch.goal} <b>(${Math.min(chapterProgress(ch),ch.target)}/${ch.target})</b><br>`+(ct?`<small>📍 ${ch.place} · ${cdist} m ke ${carah}${S.storySeen&&S.storySeen[S.chapter]?' · adegan ✓':''}</small><br>`:''):'<b>Mode bebas:</b> bangun kembali Indonesia.<br>')
   +(q?`<small>Misi sampingan: ${q.text} (${q.progress}/${q.target}) · ${q.reward} poin</small>`:'');
  // prompt konteks
  const npc=nearest(npcs,96,n=>n.alive&&n.present);
@@ -1528,6 +1533,11 @@ function drawMinimap(){
  for(const z of zombies)if(z.alive&&dist(S.player,z)<700){
   x.fillStyle=z.boss?'#fb7185':z.kind==='pelari'?'#fb923c':z.kind==='bomber'?(frame%30<15?'#facc15':'#fff7d6'):z.kind==='peludah'?'#84cc16':z.kind==='brute'?'#c084fc':'#ef4444';
   x.beginPath();x.arc(ox+z.x*scale,oy-z.y*scale,z.boss?7:z.kind==='brute'?5.4:z.tier>=2?4:2.6,0,7);x.fill()}
+ const _ch=CHAPTERS[S.chapter],_ct=_ch?chapterTarget(_ch):null; // V7 penanda emas lokasi chapter
+ if(_ct){const mx=clamp(ox+_ct.x*scale,15,W-15),my=clamp(oy-_ct.y*scale,15,H-15),pr=7+Math.sin(frame*.12)*2.4;
+  x.strokeStyle='#f2c14e';x.lineWidth=2.6;x.beginPath();x.arc(mx,my,pr+4,0,7);x.stroke();
+  x.fillStyle='#f2c14e';x.beginPath();x.moveTo(mx,my-pr);x.lineTo(mx+pr*.72,my);x.lineTo(mx,my+pr);x.lineTo(mx-pr*.72,my);x.closePath();x.fill();
+  x.fillStyle='#241a08';x.font='bold 10px system-ui';x.textAlign='center';x.fillText('!',mx,my+3.5)}
  x.fillStyle='#fff';x.strokeStyle='#f2c14e';x.lineWidth=3;
  x.beginPath();x.arc(W/2,H/2,6,0,7);x.fill();x.stroke();
  x.fillStyle='#f2c14e';x.font='bold 17px system-ui';x.textAlign='center';x.fillText('U',W/2,20);
@@ -1688,18 +1698,23 @@ function npcInvText(npc){
  return ids.length?ids.map(id=>ITEM_BY_ID[id].nama+' ×'+npc.inv[id]).join(', '):'tidak membawa apa-apa';
 }
 function openTalk(npc){
+ const _chBefore=S.chapter;
  S.talkTotal=(S.talkTotal||0)+1;checkChapter();
  currentNPC=npc;S.paused=true;AudioSys.play('click');
  $('npcName').textContent=npc.name+' · '+npc.age+' tahun';
  $('npcSub').innerHTML=`${npc.role} · ${npc.trait}<br>Kepercayaan ${Math.round(npc.trust)} · HP ${Math.round(npc.hp)} · Lapar ${Math.round(npc.food)} · Haus ${Math.round(npc.water)}<br><small>Barang yang ia bawa: ${npcInvText(npc)}</small>`;
  $('chatlog').innerHTML='';
  addChat('sys',npc.following?npc.name+' sedang mengikutimu.':npc.name+' menatapmu waspada. Ia manusia normal, tidak tahu sistem rahasiamu.');
- if(!npc.chat.length)addChat('npc',pick([
+ if(!npc.chat.length){const sapa=pick([
   'Kamu masih hidup? Bagus. Di kota ini yang hidup biasanya punya utang atau punya senjata.',
   'Jangan dekat-dekat kalau kamu terinfeksi. Aku serius.',
   'Aku '+npc.name+'. Kalau kamu punya makanan atau obat, kita bisa bicara.',
-  'Zombie makin banyak kalau malam. Kamu mau apa?']));
- else npc.chat.slice(-8).forEach(m=>addChat(m.who,m.text));
+  'Zombie makin banyak kalau malam. Kamu mau apa?']);
+  addChat('npc',sapa);
+  if(S.chapter===_chBefore)speakNPC(npc,sapa); // V7 dubbing sapaan instan, kecuali narator chapter baru bicara
+ }else{npc.chat.slice(-8).forEach(m=>addChat(m.who,m.text));
+  if(S.chapter===_chBefore)speakNPC(npc,pick(['Kamu kembali. Ada kabar apa di luar sana?','Oh, kamu lagi. Cepat, zombie tidak menunggu.','Senang melihatmu masih bernapas.']));}
+ $('npcVoice').textContent=S.flags.muteVoice?'🔇 Suara':'🔊 Suara';
  $('talkModal').classList.add('open');
  const q=S.quests.find(q=>q.type==='talk'&&!q.done);
  if(q&&!q.seen[npc.id]){q.seen[npc.id]=1;q.progress++;checkQuests()}
@@ -1712,9 +1727,12 @@ function speakNPC(npc,text){
    if(!Narrator.voice)Narrator.pick();
    speechSynthesis.cancel();
    const u=new SpeechSynthesisUtterance(text);
-   if(Narrator.voice)u.voice=Narrator.voice;
-   u.lang='id-ID';u.rate=1.02;
-   u.pitch=npc.age<18?1.25:/Rara|Sari|Mei|Dewi|Lina|Nina|Sinta|Wulan|Rina|Putri|Ayu|Maya|Novi|Ratna|Intan|Laras|Nadia|Tiara|Mega|Salsa|Citra|Wati|Bu /.test(npc.name)?1.12:.82;
+   let h=0;for(const c of npc.name)h=(h*31+c.charCodeAt(0))>>>0; // V7 suara khas tiap NPC, stabil
+   const idVoices=speechSynthesis.getVoices().filter(v=>/id[-_]/i.test(v.lang));
+   u.voice=idVoices.length?idVoices[h%idVoices.length]:Narrator.voice;
+   u.lang='id-ID';u.rate=.94+(h%17)/100;
+   const dasar=npc.age<18?1.25:/Rara|Sari|Mei|Dewi|Lina|Nina|Sinta|Wulan|Rina|Putri|Ayu|Maya|Novi|Ratna|Intan|Laras|Nadia|Tiara|Mega|Salsa|Citra|Wati|Bu /.test(npc.name)?1.12:.82;
+   u.pitch=Math.max(.6,Math.min(1.5,dasar+((h>>4)%13-6)/50));
    speechSynthesis.speak(u);
  }catch(e){}
 }
@@ -1919,7 +1937,7 @@ function resolveEvent(label,risk,result){
 }
 /* ============ SAVE / SETTINGS / BANTUAN ============ */
 function saveGame(silent=false){
- const data={chapter:S.chapter,lootTotal:S.lootTotal,talkTotal:S.talkTotal,bossKilled:S.bossKilled,day:S.day,minute:S.minute,weather:S.weather,player:{...S.player,inCar:null},quests:S.quests,
+ const data={chapter:S.chapter,lootTotal:S.lootTotal,talkTotal:S.talkTotal,bossKilled:S.bossKilled,storySeen:S.storySeen,pointsPeak:S.pointsPeak,tutorialStep:S.tutorialStep,muteVoice:!!S.flags.muteVoice,day:S.day,minute:S.minute,weather:S.weather,player:{...S.player,inCar:null},quests:S.quests,
   npcs:npcs.map(n=>({id:n.id,name:n.name,x:n.x,y:n.y,hp:n.hp,trust:n.trust,alive:n.alive,present:n.present,inv:n.inv,memory:n.memory,following:n.following})),
   buildings:buildings.map(b=>b.loot)};
  localStorage.setItem('senja_terakhir_save',JSON.stringify(data));
@@ -1928,10 +1946,16 @@ function saveGame(silent=false){
 function loadGame(){
  try{
   const d=JSON.parse(localStorage.getItem('senja_terakhir_save'));if(!d)return false;
-  S.chapter=d.chapter||0;S.lootTotal=d.lootTotal||0;S.talkTotal=d.talkTotal||0;S.bossKilled=d.bossKilled||0;S.day=d.day;S.minute=d.minute;S.weather=d.weather;Object.assign(S.player,d.player);S.player.inCar=null;
+  S.chapter=d.chapter||0;S.lootTotal=d.lootTotal||0;S.talkTotal=d.talkTotal||0;S.bossKilled=d.bossKilled||0;S.storySeen=d.storySeen||{};S.pointsPeak=d.pointsPeak||0;S.tutorialStep=(d.tutorialStep===undefined?-1:d.tutorialStep);S.flags.muteVoice=!!d.muteVoice;S.day=d.day;S.minute=d.minute;S.weather=d.weather;Object.assign(S.player,d.player);S.player.inCar=null;
   S.quests=d.quests&&d.quests.length?d.quests:S.quests;
   for(const sn of d.npcs||[]){const n=npcs.find(x=>x.id===sn.id);if(n)Object.assign(n,sn)}
   (d.buildings||[]).forEach((loot,i)=>{if(buildings[i])buildings[i].loot=loot});
+  if(S.chapter===0&&S.tutorialStep<6){ // save lama chapter 1 jangan softlock
+   if(S.tutorialStep<0)startTutorial();
+   else{showChapterBanner('<b>Tutorial Narator '+(S.tutorialStep+1)+'/6</b><br>'+TUTORIAL[S.tutorialStep].text,9500);
+    Narrator.speak(TUTORIAL[S.tutorialStep].text)}
+  }
+  if(S.chapter===11&&!S.bossKilled&&!zombies.some(z=>z.alive&&z.boss))spawnBoss(); // Raja Zombie jangan hilang saat load
   return true;
  }catch(e){return false}
 }
@@ -1971,6 +1995,7 @@ function openHelp(){
    ◆ Hanya kamu yang punya <b>Sistem</b>: zombie drop kristal inti + item, toko perbekalan ribuan item, ruang penyimpanan waktu-berhenti, undian, tempa, misi, evolusi.<br>
    👥 NPC manusia normal: punya barang sendiri, makan/minum/obat sendiri, menggeledah, bertarung, kabur, muncul, menghilang, mati, dan bisa <b>mengkhianatimu</b>.<br>
    🔊 Suara tembakan, mobil, pintu, langkah jalan/lari, napas kecapean, zombie, hujan, petir, kristal — semua interaksi bersuara.<br>
+   📖 <b>Cerita Hidup V7</b>: tiap chapter punya lokasi kota nyata — ikuti penanda emas di minimap dan jarak/arah di panel misi; tiba di lokasi memutar adegan narator + bonus poin. Tombol Misi membuka Jurnal Cerita 12 chapter (putar ulang narasi, bisukan suara). Survivor menyapa dengan suara saat diajak bicara, tiap NPC beda nada.<br>
    🎬 <b>Animasi Hidup V6</b>: zombie tertatih & mencakar, semua karakter menghadap arah geraknya, yang mati jatuh (tidak hilang seketika), ayunan seranganmu terlihat, dodge meninggalkan bayangan, layar memerah saat kamu kena pukul / HP kritis.<br>
    🧟 <b>4 zombie spesial V5</b>: ⚡Pelari (cepat+menerjang) · 💣Bomber (meledak radius besar, kristal pasti — sulut dia di tengah gerombolan!) · ☣Peludah Asam (jaga jarak, proyektil infeksi) · 🦍Brute (raksasa, hantaman area, kristal pasti). Warna titik minimap membedakannya.<br>
    ☣ <b>Infeksi bertahap</b>: cakaran/ludah/ledakan menaikkan bar hijau yang terus naik — demam (stamina lambat) → menggigil (gerakan lambat) → kritis (HP terkuras). Obat biasa menekan −55, serum menyembuhkan total, dan survivor medis yang ikut + percaya padamu akan mengobatimu sendiri.<br>
@@ -1978,8 +2003,34 @@ function openHelp(){
    <small>Oleh Khalid Talal Muhammad Zain Al-Ghunaim · Corinth Interactive · corinthinteractive@gmail.com</small>`);
 }
 function openQuests(){
- showInfo('📜 Misi Sistem',S.quests.map(q=>`${q.done?'✅':'⬜'} ${q.text} (${Math.min(q.progress,q.target)}/${q.target}) — hadiah ${q.reward} poin`).join('<br>')+
-  `<br><br><small>Misi hanya terlihat olehmu. NPC tidak tahu sistem ini.</small>`);
+ const jurnal=CHAPTERS.map((c,i)=>{
+  const st=i<S.chapter?'✅':i===S.chapter?'▶️':'🔒';
+  const prog=i===S.chapter?` (${Math.min(chapterProgress(c),c.target)}/${c.target})`:'';
+  return `${st} <b>${c.title}</b>${prog}${i<=S.chapter?` <button class="btn" style="padding:2px 9px;font-size:11px" onclick="window.__game.replayChapterIdx(${i})">🔊</button>`:''}<br><small>📍 ${c.place} · ${c.goal} · hadiah ${c.reward} poin${S.storySeen&&S.storySeen[i]?' · adegan narator ✓':''}</small>`;
+ }).join('<br>');
+ showInfo('📖 Jurnal Cerita — 12 Chapter',
+  jurnal+`<br><br><b>Misi sampingan Sistem:</b><br>`+
+  S.quests.map(q=>`${q.done?'✅':'⬜'} ${q.text} (${Math.min(q.progress,q.target)}/${q.target}) — hadiah ${q.reward} poin`).join('<br>')+
+  `<br><br><small>Cerita dan misi hanya terlihat olehmu. NPC tidak tahu sistem ini.</small>`,
+  `<button class="btn gold" onclick="window.__game.replayChapter()">🔊 Putar Narasi Chapter Ini</button>
+   <button class="btn" onclick="window.__game.toggleVoice()">${S.flags.muteVoice?'🔇 Suara: Mati':'🔊 Suara: Hidup'}</button>`);
+}
+function replayChapter(){
+ const ch=CHAPTERS[S.chapter];if(!ch){toast('Semua chapter selesai. Mode bebas.');return}
+ closeInfo();showChapterBanner(`<b>${ch.title}</b><br>📍 ${ch.place}<br>${ch.goal}`,9000);
+ Narrator.speak(ch.intro+' '+ch.scene);
+}
+function replayChapterIdx(i){
+ const ch=CHAPTERS[i];if(!ch||i>S.chapter)return;
+ closeInfo();showChapterBanner(`<b>${ch.title}</b><br>📍 ${ch.place}<br>${ch.goal}`,9000);
+ Narrator.speak(ch.intro+' '+ch.scene);
+}
+function toggleVoice(){
+ S.flags.muteVoice=!S.flags.muteVoice;
+ if(S.flags.muteVoice)Narrator.stop();
+ const _nv=$('npcVoice');if(_nv)_nv.textContent=S.flags.muteVoice?'🔇 Suara':'🔊 Suara';
+ toast(S.flags.muteVoice?'🔇 Suara narator & NPC dimatikan.':'🔊 Suara narator & NPC dihidupkan.');
+ openQuests();
 }
 
 /* ============ NARATOR FULL DUBBING + INTRO CERITA + TUTORIAL + 12 CHAPTER ============ */
@@ -1989,6 +2040,7 @@ const Narrator={
    this.voice=vs.find(v=>/id[-_]/i.test(v.lang)&&/male|pria|ardi|dimas/i.test(v.name))
      ||vs.find(v=>/id[-_]/i.test(v.lang))||vs[0]||null},
  speak(text,onend){
+   if(typeof S!=='undefined'&&S.flags&&S.flags.muteVoice){onend&&onend();return}
    try{
      if(!('speechSynthesis' in window)){onend&&onend();return}
      if(!this.voice)this.pick();
@@ -2035,35 +2087,80 @@ function finishIntro(){
 }
 const CHAPTERS=[
  {title:'Chapter 1 — Bangun di Jakarta',goal:'Ikuti tutorial narator: berjalan, menyerang, menggeledah, bicara',type:'tutorial',target:1,reward:200,
-  intro:'Chapter satu. Bangun di Jakarta. Dengarkan aku baik-baik, dan lakukan persis seperti yang kukatakan.'},
+  place:'Jakarta Pusat — Kamp Gudang Beras',x:0,y:0,
+  intro:'Chapter satu. Bangun di Jakarta. Dengarkan aku baik-baik, dan lakukan persis seperti yang kukatakan.',
+  scene:'Gudang beras ini bau debu dan hujan. Di luar, Jakarta yang dulu tidak pernah tidur kini hanya diisi langkah kaki orang mati. Survivor di kamp ini menatapmu seperti menatap harapan terakhir.',
+  outro:'Kamu sudah mengerti dasarnya. Sekarang kota ini akan mengujimu.'},
  {title:'Chapter 2 — Kristal Pertama',goal:'Bunuh 10 zombie dan serap kristal inti',type:'kills',target:10,reward:300,
-  intro:'Chapter dua. Kristal pertama. Bunuh sepuluh zombie. Ambil kristal intinya, lalu serap di menu Sistem. Rasakan tubuhmu berubah.'},
+  place:'Kebun Raya Bogor',x:380,y:120,
+  intro:'Chapter dua. Kristal pertama. Bunuh sepuluh zombie. Ambil kristal intinya, lalu serap di menu Sistem. Rasakan tubuhmu berubah.',
+  scene:'Pohon-pohon raksasa Kebun Raya menelan suara kota. Di bawah kanopinya, zombie berkeliaran di antara bangku taman dan kolam yang menghitam. Kristal di dada mereka berdenyut seperti jantung kedua.',
+  outro:'Kristal pertama menyatu dengan darahmu. Manusia biasa tidak akan pernah merasakan ini.'},
  {title:'Chapter 3 — Kamp Gudang Beras',goal:'Geledah 8 bangunan untuk stok kamp',type:'lootTotal',target:8,reward:350,
-  intro:'Chapter tiga. Kamp Gudang Beras. Survivor tidak bisa makan harapan. Geledah delapan bangunan dan penuhi ruang penyimpananmu.'},
+  place:'Jakarta Pusat — Kamp Gudang Beras',x:0,y:0,
+  intro:'Chapter tiga. Kamp Gudang Beras. Survivor tidak bisa makan harapan. Geledah delapan bangunan dan penuhi ruang penyimpananmu.',
+  scene:'Anak-anak kamp menghitung beras dengan sendok. Setiap kaleng yang kamu bawa pulang adalah satu hari lagi mereka tetap manusia, bukan nama di dinding peringatan.',
+  outro:'Rak kamp mulai terisi. Untuk pertama kalinya, orang-orang berani tidur bergantian.'},
  {title:'Chapter 4 — Pasar Turi Surabaya',goal:'Capai Level 4',type:'level',target:4,reward:450,
-  intro:'Chapter empat. Pasar Turi, Surabaya. Faksi Anak Pasar menguasai makanan. Kamu harus lebih kuat sebelum bernegosiasi dengan mereka.'},
+  place:'Surabaya — Pasar Turi',x:-520,y:-420,
+  intro:'Chapter empat. Pasar Turi, Surabaya. Faksi Anak Pasar menguasai makanan. Kamu harus lebih kuat sebelum bernegosiasi dengan mereka.',
+  scene:'Pasar Turi tidak mati, ia berganti pemilik. Anak Pasar menimbang beras di satu sisi, dan menimbang nyawa orang asing di sisi lain. Mereka menghormati hanya satu bahasa: kekuatan.',
+  outro:'Anak Pasar mulai menyebut namamu dengan hormat. Itu lebih berharga dari emas di dunia lama.'},
  {title:'Chapter 5 — Rumah Sakit Bandung',goal:'Bicara dan bantu 6 survivor',type:'talkTotal',target:6,reward:500,
-  intro:'Chapter lima. Rumah Sakit Bandung. Obat adalah nyawa. Temui enam survivor, dengarkan mereka, dan putuskan siapa yang layak diselamatkan.'},
+  place:'Bandung — RS Hasan Sadikin',x:560,y:-460,
+  intro:'Chapter lima. Rumah Sakit Bandung. Obat adalah nyawa. Temui enam survivor, dengarkan mereka, dan putuskan siapa yang layak diselamatkan.',
+  scene:'Koridor rumah sakit ini masih bau antiseptik dan ketakutan. Di setiap ranjang ada cerita yang belum selesai. Survivor yang kamu bantu hari ini bisa jadi yang menarikmu dari gerombolan besok.',
+  outro:'Enam wajah, enam utang nyawa. Di kota mati, itu adalah mata uang paling kuat.'},
  {title:'Chapter 6 — Mal Center Point Medan',goal:'Kumpulkan 1.200 poin sistem',type:'points',target:1200,reward:600,
-  intro:'Chapter enam. Mal Center Point, Medan. Di dalam mal itu ada perbekalan sebulan. Kumpulkan seribu dua ratus poin sistem, dan toko akan membukakan segalanya.'},
+  place:'Medan — Mal Center Point',x:620,y:420,
+  intro:'Chapter enam. Mal Center Point, Medan. Di dalam mal itu ada perbekalan sebulan. Kumpulkan seribu dua ratus poin sistem, dan toko akan membukakan segalanya.',
+  scene:'Eskalator mal berhenti di tengah jalan, seperti waktu yang menyerah. Etalase kaca memantulkan senja dan bayangan yang bergerak tanpa pemilik. Di sinilah kekayaan dunia lama terkubur.',
+  outro:'Poin sistemmu cukup untuk membeli masa depan. Belanjakan dengan bijak, jangan dengan serakah.'},
  {title:'Chapter 7 — Hujan Darah',goal:'Bertahan sampai Hari 3',type:'day',target:3,reward:700,
-  intro:'Chapter tujuh. Hujan darah. Zombie berevolusi setiap malam. Bertahanlah sampai hari ketiga, apa pun caranya.'},
+  place:'Semarang — Simpang Lima',x:-80,y:-760,
+  intro:'Chapter tujuh. Hujan darah. Zombie berevolusi setiap malam. Bertahanlah sampai hari ketiga, apa pun caranya.',
+  scene:'Simpang Lima diguyur hujan berwarna karat. Setiap tetesnya membuat zombie lebih cepat, lebih lapar. Langit Indonesia sendiri seolah berpihak pada yang mati.',
+  outro:'Hari ketiga. Kamu masih bernapas. Itu saja sudah merupakan kemenangan yang tidak semua orang dapatkan.'},
  {title:'Chapter 8 — Pengkhianat di Kamp',goal:'Capai Level 7',type:'level',target:7,reward:800,
-  intro:'Chapter delapan. Pengkhianat di kamp. Seseorang mengincar rahasiamu. Naiklah ke level tujuh sebelum ia bergerak.'},
+  place:'Yogyakarta — Malioboro',x:-640,y:520,
+  intro:'Chapter delapan. Pengkhianat di kamp. Seseorang mengincar rahasiamu. Naiklah ke level tujuh sebelum ia bergerak.',
+  scene:'Malioboro yang dulu penuh lampu kini penuh bisik-bisik. Seseorang di kampmu menjual kabar tentang orang yang bisa membuat makanan muncul dari udara. Rahasiamu mulai bocor.',
+  outro:'Level tujuh. Siapa pun pengkhianat itu, ia baru saja kehabisan waktu untuk merasa aman.'},
  {title:'Chapter 9 — Pelabuhan Makassar',goal:'Bunuh 45 zombie',type:'kills',target:45,reward:950,
-  intro:'Chapter sembilan. Pelabuhan Makassar. Kapal terakhir berangkat dari sana. Tapi pelabuhan itu sarang zombie. Bersihkan jalanmu.'},
+  place:'Makassar — Pelabuhan Soekarno',x:920,y:40,
+  intro:'Chapter sembilan. Pelabuhan Makassar. Kapal terakhir berangkat dari sana. Tapi pelabuhan itu sarang zombie. Bersihkan jalanmu.',
+  scene:'Kontainer bertumpuk seperti kota kecil dari besi. Bau laut bercampur bau busuk. Kapal terakhir menunggu, dan gerombolan pelabuhan tidak berniat membiarkan siapa pun pergi.',
+  outro:'Jalan ke kapal terbuka. Empat puluh lima zombie tidak akan menghalangi siapa pun lagi.'},
  {title:'Chapter 10 — Gerombolan Terakhir',goal:'Bertahan sampai Hari 5',type:'day',target:5,reward:1100,
-  intro:'Chapter sepuluh. Gerombolan terakhir. Ribuan zombie bergerak mengikuti bau manusia. Bertahan sampai hari kelima.'},
+  place:'Denpasar — Renon',x:120,y:820,
+  intro:'Chapter sepuluh. Gerombolan terakhir. Ribuan zombie bergerak mengikuti bau manusia. Bertahan sampai hari kelima.',
+  scene:'Dari Renon, debu gerombolan terlihat seperti badai yang berjalan. Ribuan kaki, satu tujuan. Pulau yang dulu disebut surga kini menjadi benteng terakhir manusia.',
+  outro:'Hari kelima terlewati. Gerombolan itu pecah, dan yang tersisa hanya satu nama yang ditakuti semua zombie.'},
  {title:'Chapter 11 — Evolusi Tingkat Enam',goal:'Capai Level 10',type:'level',target:10,reward:1400,
-  intro:'Chapter sebelas. Evolusi tingkat enam. Serap kristal tingkat tinggi. Hanya evolusi penuh yang bisa menghadapi Raja Zombie.'},
+  place:'Pontianak — Sungai Kapuas',x:760,y:-760,
+  intro:'Chapter sebelas. Evolusi tingkat enam. Serap kristal tingkat tinggi. Hanya evolusi penuh yang bisa menghadapi Raja Zombie.',
+  scene:'Sungai Kapuas mengalir hitam di bawah langit senja. Di tepiannya, kristal tingkat tinggi berdenyut menunggu tangan yang berani. Evolusi terakhir selalu menuntut harga.',
+  outro:'Tubuhmu bukan lagi tubuh manusia biasa. Raja Zombie bisa mencium perubahan itu dari kejauhan.'},
  {title:'Chapter 12 — Senja Terakhir',goal:'Bunuh Raja Zombie',type:'boss',target:1,reward:3000,
-  intro:'Chapter dua belas. Senja terakhir. Raja Zombie telah bangkit. Bunuh dia, dan Indonesia punya kesempatan kedua. Gagal, dan malam ini tidak akan pernah berakhir.'},
+  place:'Di dekatmu — Raja Zombie bangkit',x:null,y:null,
+  intro:'Chapter dua belas. Senja terakhir. Raja Zombie telah bangkit. Bunuh dia, dan Indonesia punya kesempatan kedua. Gagal, dan malam ini tidak akan pernah berakhir.',
+  scene:'Tanah bergetar. Semua zombie berhenti bergerak dan menoleh ke satu arah, seperti prajurit mendengar perintah raja mereka. Senja terakhir telah tiba, dan namamu yang akan menutupnya.',
+  outro:'Raja Zombie tumbang. Fajar pertama yang bersih menyapu Indonesia.'},
 ];
-S.chapter=0;S.lootTotal=0;S.talkTotal=0;S.bossKilled=0;S.tutorialStep=-1;
+S.chapter=0;S.lootTotal=0;S.talkTotal=0;S.bossKilled=0;S.tutorialStep=-1;S.storySeen={};S.pointsPeak=0;
+function chapterTarget(ch){ // V7 lokasi chapter; chapter 12 mengikuti Raja Zombie
+ if(!ch)return null;
+ if(ch.x===null||ch.x===undefined){const b=zombies.find(z=>z.alive&&z.boss);return b?{x:b.x,y:b.y}:null}
+ return{x:ch.x,y:ch.y};
+}
+function arahMataAngin(dx,dy){
+ const a=Math.atan2(dy,dx)*180/Math.PI;
+ return a>=-22.5&&a<22.5?'timur':a>=22.5&&a<67.5?'timur laut':a>=67.5&&a<112.5?'utara':a>=112.5&&a<157.5?'barat laut':a>=157.5||a<-157.5?'barat':a>=-157.5&&a<-112.5?'barat daya':a>=-112.5&&a<-67.5?'selatan':'tenggara';
+}
 function chapterProgress(ch){
  const p=S.player;
  return {tutorial:S.tutorialStep>=6?1:0,kills:p.kills,lootTotal:S.lootTotal,level:p.level,
-  talkTotal:S.talkTotal,points:p.points,day:S.day,boss:S.bossKilled}[ch.type]||0;
+  talkTotal:S.talkTotal,points:Math.max(p.points,S.pointsPeak||0),day:S.day,boss:S.bossKilled}[ch.type]||0;
 }
 function showChapterBanner(html,ms=6500){
  const b=$('chapterBanner');b.innerHTML=html;b.style.display='block';
@@ -2071,32 +2168,57 @@ function showChapterBanner(html,ms=6500){
 }
 function startChapter(idx,speakIt=false){
  S.chapter=idx;const ch=CHAPTERS[idx];if(!ch)return;
- showChapterBanner(`<b>${ch.title}</b><br>${ch.goal} · Hadiah ${ch.reward} poin`,8000);
- sysMsg(ch.title+' — '+ch.goal);
- if(speakIt)Narrator.speak(ch.intro);
+ if(idx===0)S.storySeen[0]=1; // adegan chapter 1 = intro + tutorial, jangan dobel
+ showChapterBanner(`<b>${ch.title}</b><br>📍 ${ch.place}<br>${ch.goal} · Hadiah ${ch.reward} poin`,8500);
+ sysMsg(ch.title+' — '+ch.goal+' (📍 '+ch.place+')');
+ if(speakIt&&idx!==0)Narrator.speak(ch.intro+' '+ch.scene); // chapter 1 dibacakan startTutorial
  if(idx===0)startTutorial();
  if(idx===11)spawnBoss();
  updateHUD();
 }
 function checkChapter(){
- const ch=CHAPTERS[S.chapter];if(!ch)return;
- if(chapterProgress(ch)>=ch.target){
-  S.player.points+=ch.reward;AudioSys.play('levelup');
-  const done=ch.title;
-  if(S.chapter>=CHAPTERS.length-1){
-   showInfo('🌅 TAMAT — Senja Terakhir',
-    `Raja Zombie tumbang. Fajar pertama yang bersih menyapu Jakarta, Surabaya, Bandung, Medan, dan seluruh Indonesia.<br><br>
-     Kamu menyelesaikan <b>12 chapter</b> di Level ${S.player.level}, membunuh ${S.player.kills} zombie, pada Hari ${S.day}.<br><br>
-     Sistem berbisik untuk terakhir kali: "Tuan rumah telah melampaui manusia. Indonesia… milikmu untuk dibangun kembali."<br><br>
-     <small>SENJA TERAKHIR: Kota Mati oleh Khalid Talal Muhammad Zain Al-Ghunaim · Corinth Interactive</small>`,
-    `<button class="btn gold" onclick="window.__game.closeInfo()">Terus Bermain — Bangun Kembali Indonesia</button>`);
-   Narrator.speak('Tamat. Raja Zombie tumbang. Fajar pertama yang bersih menyapu Indonesia. Kamu bukan lagi manusia biasa. Kamu adalah awal yang baru.');
-   S.chapter=CHAPTERS.length;return;
+ if(S._checkingChapter)return; // V7 anti re-entrancy saat cascade
+ S.pointsPeak=Math.max(S.pointsPeak||0,S.player.points);
+ let ch=CHAPTERS[S.chapter];if(!ch||chapterProgress(ch)<ch.target)return;
+ S._checkingChapter=true;
+ const selesai=[];
+ try{
+  while((ch=CHAPTERS[S.chapter])&&chapterProgress(ch)>=ch.target){
+   S.player.points+=ch.reward;S.pointsPeak=Math.max(S.pointsPeak,S.player.points);
+   selesai.push(ch);
+   if(S.chapter>=CHAPTERS.length-1){S.chapter=CHAPTERS.length;break}
+   S.chapter++;
   }
-  Narrator.speak(done+' selesai. Hadiah '+ch.reward+' poin sistem. '+CHAPTERS[S.chapter+1].intro);
-  toast('✅ '+done+' selesai! +'+ch.reward+' poin',6000);
-  startChapter(S.chapter+1,false);
+ }finally{S._checkingChapter=false}
+ AudioSys.play('levelup');
+ const terakhir=selesai[selesai.length-1];
+ if(S.chapter>=CHAPTERS.length){
+  showInfo('🌅 TAMAT — Senja Terakhir',
+   `Raja Zombie tumbang. Fajar pertama yang bersih menyapu Jakarta, Surabaya, Bandung, Medan, dan seluruh Indonesia.<br><br>
+    Kamu menyelesaikan <b>12 chapter</b> di Level ${S.player.level}, membunuh ${S.player.kills} zombie, pada Hari ${S.day}.<br><br>
+    Sistem berbisik untuk terakhir kali: "Tuan rumah telah melampaui manusia. Indonesia… milikmu untuk dibangun kembali."<br><br>
+    <small>SENJA TERAKHIR: Kota Mati oleh Khalid Talal Muhammad Zain Al-Ghunaim · Corinth Interactive</small>`,
+   `<button class="btn gold" onclick="window.__game.closeInfo()">Terus Bermain — Bangun Kembali Indonesia</button>`);
+  Narrator.speak(terakhir.outro+' Tamat. Kamu bukan lagi manusia biasa. Kamu adalah awal yang baru.');
+  updateHUD();return;
  }
+ const next=CHAPTERS[S.chapter];S._storyHoldUntil=Date.now()+15000;
+ Narrator.speak(terakhir.outro+' '+terakhir.title+' selesai. Hadiah '+terakhir.reward+' poin sistem. '+next.intro);
+ toast('✅ '+selesai.map(c=>c.title).join(' + ')+' selesai! +'+selesai.reduce((a,c)=>a+c.reward,0)+' poin',6000);
+ startChapter(S.chapter,false);
+}
+/* V7: tiba di lokasi chapter -> adegan narator + bonus; cek chapter berkala anti macet */
+function updateStory(){
+ S.pointsPeak=Math.max(S.pointsPeak||0,S.player.points);
+ const ch=CHAPTERS[S.chapter];if(!ch)return;
+ const t=chapterTarget(ch);
+ if(t&&ch.x!==null&&!S.storySeen[S.chapter]&&Date.now()>=(S._storyHoldUntil||0)&&Math.hypot(t.x-S.player.x,t.y-S.player.y)<200){
+  S.storySeen[S.chapter]=1;S.player.points+=30;AudioSys.play('system');
+  showChapterBanner(`<b>📍 ${ch.place}</b><br>${ch.scene}<br><b>+30 poin sistem — adegan chapter terbuka</b>`,10000);
+  sysMsg('Adegan '+ch.title+' terbuka di '+ch.place+'. +30 poin.');
+  Narrator.speak(ch.scene);
+ }
+ if(frame%120===0)checkChapter(); // level/hari/poin berubah tanpa event bunuh/geledah/bicara
 }
 function spawnBoss(){
  const a=rand(0,Math.PI*2);
@@ -2125,7 +2247,7 @@ S.tutorialMoved=0;S.tutorialTimer=0;
 function startTutorial(){
  S.tutorialStep=0;S.tutorialTimer=0;
  showChapterBanner('<b>Tutorial Narator</b><br>'+TUTORIAL[0].text,9000);
- Narrator.speak(TUTORIAL[0].text);
+ Narrator.speak(CHAPTERS[0].intro+' '+TUTORIAL[0].text);
  // satu zombie tutorial dekat kamp agar pemain langsung praktik
  spawnZombies(1);
  const z=zombies[zombies.length-1];z.x=S.player.x+150;z.y=S.player.y-60;z.hp=34;z.maxhp=34;z.kind='biasa';z.tint=0xffffff;z.speed=30;z.sprite.material.color.setHex(0xffffff);
@@ -2152,7 +2274,7 @@ function updateWorld(dt,force){
  S.minute+=dt*1.15; // 1 hari game ≈ 21 menit nyata
  if(S.minute>=1440){S.minute-=1440;S.day++;sysMsg('Hari '+S.day+' dimulai. Zombie berevolusi, harga barang mewah naik.');
   for(const b of buildings)if(Math.random()<.3)b.loot=Math.min(6,b.loot+1);
-  spawnZombies(12);
+  spawnZombies(12);checkChapter(); // V7 chapter hari tidak macet
  }
  const hour=S.minute/60;
  // V4 siklus matahari sungguhan: terbit 05:30, terbenam 19:00, puncak senja oranye ±17:48
@@ -2204,7 +2326,7 @@ function loop(){
  requestAnimationFrame(loop);
  const now=performance.now();let dt=Math.min(.05,(now-lastTime)/1000);lastTime=now;frame++;
  if(S.started&&!S.paused){
-  updatePlayer(dt);updateZombies(dt);updateProjectiles(dt);updateFX(dt);updateCorpses(dt);updateTutorial(dt);
+  updatePlayer(dt);updateZombies(dt);updateProjectiles(dt);updateFX(dt);updateCorpses(dt);updateTutorial(dt);if(frame%15===0)updateStory();
   for(const npc of npcs)npcAct(npc,dt);
   updateWorld(dt);
   if(frame%12===0)updateHUD();
@@ -2233,6 +2355,7 @@ function bindTouch(){
  $('btnQuest').onclick=openQuests;$('btnEvent').onclick=()=>triggerEvent(true);
  $('btnSave').onclick=()=>saveGame();$('btnSet').onclick=openSettings;$('btnHelp').onclick=openHelp;
  $('infoClose').onclick=closeInfo;$('talkClose').onclick=closeTalk;$('chatSend').onclick=sendChat;
+ $('npcVoice').onclick=()=>{S.flags.muteVoice=!S.flags.muteVoice;if(S.flags.muteVoice)Narrator.stop();$('npcVoice').textContent=S.flags.muteVoice?'🔇 Suara':'🔊 Suara';toast(S.flags.muteVoice?'🔇 Suara dimatikan.':'🔊 Suara dihidupkan.')};
  $('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat()});
  $('npcTrade').onclick=()=>{const npc=currentNPC;if(!npc)return;
   const ids=Object.keys(npc.inv);if(!ids.length){addChat('npc','Aku tidak punya apa-apa untuk ditukar.');return}
@@ -2248,7 +2371,7 @@ function startGame(continueSave){
  $('start').style.display='none';S.started=true;S.paused=false;
  if(continueSave&&loadGame())toast('Save dimuat. Selamat datang kembali ke kota mati.');
  else{
-  S.chapter=0;S.lootTotal=0;S.talkTotal=0;S.bossKilled=0;S.tutorialStep=-1;S.tutorialMoved=0;
+  S.chapter=0;S.lootTotal=0;S.talkTotal=0;S.bossKilled=0;S.tutorialStep=-1;S.tutorialMoved=0;S.storySeen={};S.pointsPeak=0;
   // bekal awal sistem
   const starter=CATALOG.filter(i=>['Makanan','Minuman','Obat'].includes(i.kategori)&&i.rarity==='Umum');
   for(let i=0;i<6;i++)addBag(pick(starter).id,1);
@@ -2261,9 +2384,10 @@ function startGame(continueSave){
  else if(!continueSave)startChapter(0,false);
  setTimeout(()=>{if(S.started&&!$('intro').classList.contains('open'))toast('Ikuti titik hijau di minimap untuk bicara dengan survivor. Geledah bangunan di Jakarta Pusat.',5200)},900);
 }
-window.__game={testAI,closeInfo,absorbAll,lottery,forge,upgradeStorage,openShop,buy,useItem,equip,equipArmor,learn,sell,saveKey,setupServerKey,
+window.__game={testAI,closeInfo,replayChapter,replayChapterIdx,toggleVoice,absorbAll,lottery,forge,upgradeStorage,openShop,buy,useItem,equip,equipArmor,learn,sell,saveKey,setupServerKey,
  state:()=>({day:S.day,minute:S.minute,player:{x:S.player.x,y:S.player.y,hp:S.player.hp,level:S.player.level,points:S.player.points,kills:S.player.kills},
-  npcs:npcs.filter(n=>n.alive).length,zombies:zombies.filter(z=>z.alive).length,buildings:buildings.length,catalog:CATALOG.length,combo:combo.n,carSpeed:S.player.inCar?Math.round(S.player.inCar.vel||0):0,build:'SENJA-V6-ANIMASI-HIDUP',version:'v6.0',anim:{corpses:corpses.length},
+  npcs:npcs.filter(n=>n.alive).length,zombies:zombies.filter(z=>z.alive).length,buildings:buildings.length,catalog:CATALOG.length,combo:combo.n,carSpeed:S.player.inCar?Math.round(S.player.inCar.vel||0):0,build:'SENJA-V7-CERITA-HIDUP',version:'v7.0',anim:{corpses:corpses.length},
+  cerita:{chapter:S.chapter,adegan:Object.keys(S.storySeen||{}).length,pointsPeak:S.pointsPeak||0,lokasi:CHAPTERS[S.chapter]?CHAPTERS[S.chapter].place:null,jarak:(()=>{const c=CHAPTERS[S.chapter],t=c?chapterTarget(c):null;return t?Math.round(Math.hypot(t.x-S.player.x,t.y-S.player.y)):null})()},
   kinds:Object.fromEntries(['biasa','pelari','bomber','peludah','brute'].map(k=>[k,zombies.filter(z=>z.alive&&z.kind===k).length])),
   infected:Math.round(S.player.infected),projectiles:projectiles.length,grafik:{senja:Math.round(senjaLevel*100)/100,lamps:(window.__lamps||[]).length,puddles:window.__puddleCount||0,shadows:(window.__bShadows||[]).length}}),
  debug:{spawn:(kind,dx=130,dy=0)=>{spawnZombies(1,kind);const z=zombies[zombies.length-1];
@@ -2274,6 +2398,10 @@ window.__game={testAI,closeInfo,absorbAll,lottery,forge,upgradeStorage,openShop,
    return{corpses:corpses.length,rot:corpses.length?corpses[0].sprite.material.rotation:null}},
   faceInfo:()=>{const z=zombies.find(z=>z.alive&&z.face);const n=npcs.find(n=>n.alive&&n.face);
    return{zFace:z?z.face:null,zScaleX:z?Math.round(z.sprite.scale.x):null,nFace:n?n.face:null,corpses:corpses.length}},
+  story:()=>({chapter:S.chapter,tutorialStep:S.tutorialStep,adegan:{...S.storySeen},pointsPeak:S.pointsPeak,progress:CHAPTERS[S.chapter]?chapterProgress(CHAPTERS[S.chapter]):null}),
+  gotoChapter:i=>{startChapter(i,false);return S.chapter},
+  arrive:()=>{const c=CHAPTERS[S.chapter],t=c?chapterTarget(c):null;if(t){S.player.x=t.x;S.player.y=t.y}updateStory();return{adegan:!!S.storySeen[S.chapter],points:S.player.points}},
+  setStat:(k,v)=>{if(k==='points'){S.player.points=v;S.pointsPeak=Math.max(S.pointsPeak||0,v)}else if(k==='level')S.player.level=v;else if(k==='day')S.day=v;else if(k==='kills')S.player.kills=v;checkChapter();return S.chapter},
   step:(sec=1)=>{let maxProj=0;for(let t=0;t<sec;t+=.05){frame++;updateZombies(.05);updateProjectiles(.05);updateFX(.05);updateCorpses(.05);
     maxProj=Math.max(maxProj,projectiles.length)}
    return{hp:Math.round(S.player.hp),infected:Math.round(S.player.infected),maxProj,
