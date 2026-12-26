@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<!-- SENJA-V9-KAMP-HIDUP: stok makanan/air/obat/bahan kamp, moral warga, barikade visual level 1-5 yang memperlambat zombie, NPC bekerja sesuai peran (medis/penjaga/pencari/perajin), perintah regu Ikuti/Jaga Kamp/Cari Makan, panel Kamp, save/load kamp+perintah. -->
 <!-- SENJA-V7-CERITA-HIDUP: 12 chapter berlokasi kota nyata + adegan narator saat tiba di lokasi, jurnal cerita + putar ulang narasi, dubbing sapaan NPC + variasi suara per NPC, penanda emas minimap + jarak/arah di objective, fix chapter level/hari/poin macet, poin chapter pakai puncak. V6 animasi + V5 zombie + V4 grafik tetap. -->
 <!-- SENJA-V6-ANIMASI-HIDUP: facing zombie/NPC sesuai arah gerak (tidak jalan mundur), zombie tertatih + animasi cakaran, mati jatuh memudar + genangan darah, ayunan serangan & recoil pemain, ghost trail dodge, percik darah, flash merah kena pukul + denyut HP rendah, napas idle. V5 jenis zombie + V4 grafik tetap. -->
 <title>SENJA TERAKHIR: Kota Mati — Game Zombie Open World AI | Corinth Interactive</title>
@@ -107,7 +108,7 @@ max-width:92vw;display:none;box-shadow:0 14px 40px rgba(0,0,0,.5)}
 
 <div class="hud" id="topbar">
   <div class="panel" id="status">
-    <h1>SENJA TERAKHIR <small>v8.0</small></h1>
+    <h1>SENJA TERAKHIR <small>v9.0</small></h1>
     <div id="clock">Hari 1 · 07:00 · Cerah</div>
     <div id="eyeHud">👁 Tidak terlihat</div>
     <div class="bar" id="hp"><i style="width:100%"></i></div>
@@ -122,7 +123,7 @@ max-width:92vw;display:none;box-shadow:0 14px 40px rgba(0,0,0,.5)}
   </div>
 </div>
 <div class="hud" id="menuBtns">
-  <button id="btnSystem">◆ Sistem</button><button id="btnShop">Toko</button><button id="btnBag">Ruang</button><button id="btnQuest">Misi</button><button id="btnEvent">Event</button><button id="btnSave">Simpan</button><button id="btnSet">AI</button><button id="btnHelp">Bantuan</button>
+  <button id="btnSystem">◆ Sistem</button><button id="btnShop">Toko</button><button id="btnBag">Ruang</button><button id="btnQuest">Misi</button><button id="btnCamp">🏕 Kamp</button><button id="btnEvent">Event</button><button id="btnSave">Simpan</button><button id="btnSet">AI</button><button id="btnHelp">Bantuan</button>
 </div>
 <div class="hud panel" id="objective"></div>
 <div class="hud panel" id="prompt"></div>
@@ -173,7 +174,7 @@ max-width:92vw;display:none;box-shadow:0 14px 40px rgba(0,0,0,.5)}
   <p>Jakarta runtuh dalam tujuh hari, lalu Surabaya, Bandung, Medan, dan kota-kota Indonesia lain menyusul. Kamu terbangun di gudang beras Jakarta Pusat bersama para survivor yang masih hidup, mengingat, dan punya maunya sendiri. Jelajahi kota yang luas, geledah bangunan, bicara bebas dengan NPC, hadapi event yang tidak pernah sama, dan bangun kamp sebelum gerombolan datang.</p>
   <button class="btn gold big" id="btnPlay">▶ Main</button>
   <button class="btn big" id="btnContinue">Lanjutkan</button>
-  <div class="credit">Game zombie open world 2D Three.js oleh <b>Khalid Talal Muhammad Zain Al-Ghunaim</b><br>Corinth Interactive · corinthinteractive@gmail.com<br><b>v8.0 Sembunyi &amp; Horde Malam</b> — jongkok senyap, serangan belakang ×3, horde tiap malam</div>
+  <div class="credit">Game zombie open world 2D Three.js oleh <b>Khalid Talal Muhammad Zain Al-Ghunaim</b><br>Corinth Interactive · corinthinteractive@gmail.com<br><b>v9.0 Kamp Hidup &amp; Perintah Regu</b> — stok &amp; moral kamp, barikade, NPC bekerja, regu bisa disuruh jaga/cari makan</div>
 </div></div>
 
 <script type="importmap">{"imports":{"three":"./assets/three.module.js"}}</script>
@@ -295,6 +296,7 @@ const S={
    str:10,agi:10,vit:10,int:10,armor:0,weapon:null,weaponDmg:12,ammo:0,kills:0,infected:0,
    bag:{},storage:{},storageSlots:40,suspicion:0,skills:[],element:null,inCar:null},
  quests:[],log:[],flags:{},eventTimer:75,stepTimer:0,breathTimer:0,noise:0,
+ camp:{food:18,water:16,med:6,material:8,morale:58,defense:1,order:'follow',consumeT:75,workT:35,report:'Kamp baru berdiri. Stok awal dari gudang beras.'},
 };
 function expNeed(l){return Math.round(100*Math.pow(l,1.55))}
 function addBag(id,n=1){S.player.bag[id]=(S.player.bag[id]||0)+n;if(S.player.bag[id]<=0)delete S.player.bag[id]}
@@ -396,7 +398,7 @@ function makeNPCs(){
    x:homes[i][0]+rand(-30,30),y:homes[i][1]+rand(-30,30),home:{x:homes[i][0],y:homes[i][1]},
    hp:irand(70,120),maxhp:120,food:rand(45,90),water:rand(45,90),trust:rand(-10,35),fear:rand(10,60),
    greed:Math.random(),loyalty:Math.random(),courage:Math.random(),skill:rand(.3,1),
-   state:'idle',target:null,inv:npcInventory(d[2]),memory:[],chat:[],alive:true,present:true,following:false,
+   state:'idle',target:null,inv:npcInventory(d[2]),memory:[],chat:[],alive:true,present:true,following:false,squad:false,order:'kamp',resident:i<12,job:campJobFor(d[2]),workCd:rand(8,40),carry:0,carryKind:'food',
    betrayal:0,lastAct:0,walkPhase:rand(0,9),sprite:null,ring:null});
  });
 }
@@ -766,6 +768,35 @@ function buildCity(){
  const camp=new THREE.Mesh(new THREE.BoxGeometry(190,130,42),new THREE.MeshBasicMaterial({map:roofTexture('gudang','kamp')}));
  camp.position.set(0,120,4);scene.add(camp);
  buildings.push({id:9999,x:0,y:120,w:190,h:130,kind:'gudang',name:'Gudang Beras Kamp',loot:8,searched:false,mesh:camp,door:{x:0,y:42}});
+ // V9 barikade kamp terlihat: 20 segmen kayu/besi mengelilingi gudang, menyala per level pertahanan
+ window.__campBarricades=[];
+ const barTex=canvasTex(128,64,(bx)=>{bx.clearRect(0,0,128,64);
+  for(let i=0;i<7;i++){bx.fillStyle=i%2?'#6b4a2f':'#7d5836';bx.fillRect(4+i*18,8+(i%3)*4,13,52);
+   bx.fillStyle='rgba(0,0,0,.35)';bx.fillRect(4+i*18,8+(i%3)*4,3,52)}
+  bx.fillStyle='#3f2d1d';bx.fillRect(0,24,128,8);bx.fillRect(0,44,128,7);
+  bx.strokeStyle='rgba(210,220,230,.8)';bx.lineWidth=2;bx.beginPath();
+  for(let x=0;x<128;x+=16){bx.moveTo(x,18);bx.lineTo(x+8,30);bx.lineTo(x+16,18)}bx.stroke()});
+ for(let i=0;i<20;i++){
+  const side=Math.floor(i/5),k=i%5;let bx=0,by=0,rot=0;
+  if(side===0){bx=-120+k*60;by=-8}else if(side===1){bx=-120+k*60;by=205}
+  else if(side===2){bx=-145;by=25+k*42;rot=Math.PI/2}else{bx=145;by=25+k*42;rot=Math.PI/2}
+  const seg=new THREE.Sprite(new THREE.SpriteMaterial({map:barTex,transparent:true,depthWrite:false}));
+  seg.scale.set(62,34,1);seg.position.set(bx,by,30);seg.material.rotation=rot;scene.add(seg);
+  window.__campBarricades.push(seg);
+ }
+ const fireTex=canvasTex(96,96,(fx)=>{fx.clearRect(0,0,96,96);
+  const g=fx.createRadialGradient(48,58,4,48,58,44);g.addColorStop(0,'rgba(255,240,180,.95)');
+  g.addColorStop(.35,'rgba(249,115,22,.75)');g.addColorStop(1,'rgba(249,115,22,0)');
+  fx.fillStyle=g;fx.beginPath();fx.arc(48,58,44,0,7);fx.fill();
+  fx.fillStyle='#5b3a22';fx.save();fx.translate(48,74);fx.rotate(.5);fx.fillRect(-26,-5,52,10);
+  fx.rotate(-1);fx.fillRect(-26,-5,52,10);fx.restore();
+  fx.fillStyle='#fbbf24';fx.beginPath();fx.moveTo(48,18);fx.quadraticCurveTo(64,48,54,70);
+  fx.quadraticCurveTo(48,78,42,70);fx.quadraticCurveTo(32,48,48,18);fx.fill()});
+ const fire=new THREE.Sprite(new THREE.SpriteMaterial({map:fireTex,transparent:true,depthWrite:false}));
+ fire.scale.set(72,72,1);fire.position.set(0,-42,34);scene.add(fire);window.__campFire=fire;
+ const campSign=new THREE.Sprite(new THREE.SpriteMaterial({map:signTexture('KAMP GUDANG BERAS','#f2c14e'),transparent:true,depthWrite:false}));
+ campSign.scale.set(210,38,1);campSign.position.set(0,226,82);scene.add(campSign);
+ updateCampVisuals();
 }
 function buildNature(){
  const treeTex=[treeTexture('pohon1'),treeTexture('pohon2'),treeTexture('pohon3')];
@@ -1310,6 +1341,7 @@ function updateZombies(dt){
   if(sneaking&&!p.inCar)sense=Math.max(52,sense*.34); // V8 jongkok: zombie hanya sadar dari sangat dekat / bunyi keras
   if(z.horde&&horde.active)sense=Math.max(sense,620); // V8 horde mencium darah dari jauh
   let tx=null,ty=null,sp=z.speed*(night?1.25:1);
+  if(Math.hypot(z.x-CAMP_POS.x,z.y-CAMP_POS.y)<250)sp*=1-ensureCamp().defense*.07; // V9 barikade kamp
   if(d<sense){tx=p.x;ty=p.y;z.state='chase'}
   else if(z.state==='chase'&&sneaking&&!p.inCar&&d>150&&!z.horde){z.state='wander';z.tx=z.x+rand(-200,200);z.ty=z.y+rand(-200,200);tx=z.tx;ty=z.ty;sp*=.38} // V8 kehilangan jejak
   else{
@@ -1394,11 +1426,189 @@ function updateZombies(dt){
 function hurtNPC(npc,dmg,cause){
  if(!npc.alive)return;npc.hp-=dmg;npc.fear=Math.min(100,npc.fear+dmg);
  if(npc.hp<=0){
-  npc.alive=false;npc.present=false;startCorpse(npc.sprite,npc.face||1);spawnBlood(npc.x,npc.y+20,10,'#991b1b');if(npc.ring)npc.ring.visible=false;
+  npc.alive=false;npc.present=false;npc.following=false;npc.squad=false;npc.order='kamp';startCorpse(npc.sprite,npc.face||1);spawnBlood(npc.x,npc.y+20,10,'#991b1b');if(npc.ring)npc.ring.visible=false;
   toast(`☠ ${npc.name} mati (${cause}). Dunia tidak menunggu siapa pun.`,5200);AudioSys.play('betray');
   for(const other of npcs)if(other.alive)other.memory.push(`${npc.name} mati karena ${cause} hari ${S.day}`);
  }
 }
+
+/* ============ V9 KAMP HIDUP & PERINTAH REGU ============ */
+const CAMP_POS={x:0,y:42};
+function campJobFor(role){
+ if(/Perawat|Dokter|Apoteker/.test(role))return 'medis';
+ if(/Satpam|Polisi|Pemburu|Pemadam|tentara/.test(role))return 'penjaga';
+ if(/Mekanik|Teknisi|Buruh|Petani|Supir|Sopir/.test(role))return 'perajin';
+ if(/Pedagang|Ibu warung|Kurir/.test(role))return 'pencari';
+ return 'warga';
+}
+function ensureCamp(){
+ if(S.camp&&S.camp._v9&&S.camp._npcCount===npcs.length)return S.camp;
+ const d={food:18,water:16,med:6,material:8,morale:58,defense:1,order:'follow',consumeT:75,workT:35,report:'Kamp baru berdiri.'};
+ S.camp=Object.assign({},d,S.camp||{});
+ for(const k of ['food','water','med','material'])S.camp[k]=clamp(Math.round(+S.camp[k]||0),0,999);
+ S.camp.morale=clamp(Math.round(+S.camp.morale||58),0,100);
+ S.camp.defense=clamp(Math.round(+S.camp.defense||1),1,5);
+ if(!['follow','guard','scavenge'].includes(S.camp.order))S.camp.order='follow';
+ for(const n of npcs){n.job=n.job||campJobFor(n.role);n.order=n.order||'kamp';
+  n.resident=!!n.resident;n.squad=!!(n.squad||n.following);n.carry=n.carry||0;n.workCd=n.workCd||rand(8,40)}
+ S.camp._v9=1;S.camp._npcCount=npcs.length;
+ return S.camp;
+}
+function campStats(){
+ ensureCamp();
+ const residents=npcs.filter(n=>n.alive&&n.present&&n.resident);
+ const squad=npcs.filter(n=>n.alive&&n.present&&(n.squad||n.following));
+ const jobs={};for(const n of residents)jobs[n.job]=(jobs[n.job]||0)+1;
+ const days=Math.floor(Math.min(S.camp.food,S.camp.water)/Math.max(1,residents.length*.55));
+ return {residents:residents.length,squad:squad.length,jobs,days,
+  guards:npcs.filter(n=>n.alive&&n.present&&n.order==='guard').length,
+  scavengers:npcs.filter(n=>n.alive&&n.present&&n.order==='scavenge').length};
+}
+function updateCampVisuals(){
+ const c=ensureCamp(),segs=window.__campBarricades||[];
+ segs.forEach((seg,i)=>{seg.visible=i<c.defense*4;
+  const sc=.82+c.defense*.09;seg.scale.set(62*sc,34*sc,1)});
+ if(window.__campFire){const f=.9+Math.sin(performance.now()*.006)*.08;
+  window.__campFire.scale.set(72*f,72*f,1)}
+}
+function campReport(t,show=true){ensureCamp();S.camp.report=t;if(show)toast('🏕 '+t,5200)}
+function depositCamp(kind){
+ const c=ensureCamp();
+ const cats={food:['Makanan'],water:['Minuman'],med:['Obat'],material:['Bahan','Alat']}[kind]||[];
+ let moved=0;
+ for(const id of Object.keys(S.player.bag)){
+  if(moved>=5)break;
+  if(!cats.includes(ITEM_BY_ID[id]?.kategori))continue;
+  const n=Math.min(5-moved,S.player.bag[id]);addBag(id,-n);moved+=n;
+ }
+ if(!moved){toast('Tidak ada barang kategori itu di tasmu untuk disetor ke kamp.');AudioSys.play('error');return 0}
+ c[kind]+=moved;c.morale=clamp(c.morale+moved,0,100);
+ for(const n of npcs)if(n.alive&&n.resident)n.trust=clamp(n.trust+moved*.35,-100,100);
+ AudioSys.play('loot');
+ campReport(`Kamu menyetor ${moved} ${{food:'makanan',water:'minuman',med:'obat',material:'bahan'}[kind]} ke kamp. Warga melihatnya — kepercayaan naik.`);
+ openCamp();updateHUD();return moved;
+}
+function takeCampRation(kind){
+ const c=ensureCamp(),p=S.player;
+ if(c[kind]<=0){toast('Stok kamp kosong untuk itu. Jangan ambil dari mulut warga.');AudioSys.play('error');return}
+ c[kind]--;c.morale=clamp(c.morale-1,0,100);
+ if(kind==='food')p.food=clamp(p.food+38,0,100);
+ if(kind==='water')p.water=clamp(p.water+42,0,100);
+ if(kind==='med'){p.hp=clamp(p.hp+34,0,p.maxhp);if(p.infected>0)p.infected=Math.max(0,p.infected-40)}
+ AudioSys.play(kind==='water'?'drink':'eat');
+ campReport('Kamu mengambil ransum kamp. Badan pulih, tapi stok warga berkurang.');
+ openCamp();updateHUD();
+}
+function buildBarricade(){
+ const c=ensureCamp();
+ if(c.defense>=5){toast('Barikade kamp sudah level maksimum 5.');return}
+ const cost=8+c.defense*6;
+ if(c.material<cost){toast(`Bahan kamp kurang: butuh ${cost}, ada ${c.material}. Setor Bahan/Alat atau suruh regu cari makan.`);AudioSys.play('error');return}
+ c.material-=cost;c.defense++;c.morale=clamp(c.morale+6,0,100);
+ for(const n of npcs)if(n.alive&&n.resident){n.trust=clamp(n.trust+2,-100,100);n.fear=Math.max(0,n.fear-6)}
+ AudioSys.play('levelup');updateCampVisuals();
+ campReport(`Barikade naik ke level ${c.defense}! Zombie melambat di sekitar kamp dan warga lebih berani tidur.`);
+ openCamp();updateHUD();
+}
+function setCampOrder(order){
+ const c=ensureCamp();c.order=order;
+ let squad=npcs.filter(n=>n.alive&&n.present&&(n.squad||n.following));
+ if(!squad.length){
+  const near=nearest(npcs,9999,n=>n.alive&&n.present&&n.trust>12);
+  if(near){near.squad=true;squad=[near]}
+ }
+ if(!squad.length){toast('Belum ada regu. Ajak survivor yang percaya padamu untuk ikut dulu (tombol BICARA).');AudioSys.play('error');openCamp();return 0}
+ for(const n of squad){
+  n.squad=true;n.order=order==='follow'?'kamp':order;n.workCd=0;
+  n.following=order==='follow';
+  n.memory.push('perintah regu: '+order+' hari '+S.day);
+ }
+ AudioSys.play('system');
+ campReport(order==='follow'?`${squad.length} anggota regu mengikutimu lagi.`
+  :order==='guard'?`${squad.length} anggota regu menjaga kamp. Mereka menyerang zombie yang mendekat.`
+  :`${squad.length} anggota regu mencari perbekalan dan membawanya pulang ke kamp.`);
+ openCamp();updateHUD();return squad.length;
+}
+function openCamp(){
+ const c=ensureCamp(),st=campStats();
+ const bar=(label,v,max,color)=>`<div style="margin:7px 0"><b>${label}</b> ${v}<div class="bar"><i style="width:${clamp(v/max*100,0,100)}%;background:${color}"></i></div></div>`;
+ const jobText=Object.entries(st.jobs).map(([j,n])=>`${j} ${n}`).join(' · ')||'belum ada warga';
+ showInfo('🏕 KAMP GUDANG BERAS — HIDUP',
+  `Warga tinggal <b>${st.residents}</b> · regu <b>${st.squad}</b> (jaga ${st.guards} · cari makan ${st.scavengers})<br>
+   Peran warga: ${jobText}<br>
+   Stok cukup kira-kira <b>${st.days} hari</b> · barikade <b>level ${c.defense}/5</b> · perintah regu <b>${{follow:'Ikuti aku',guard:'Jaga kamp',scavenge:'Cari makan'}[c.order]}</b>
+   ${bar('🍱 Makanan',c.food,60,'#f59e0b')}${bar('💧 Air',c.water,60,'#38bdf8')}
+   ${bar('✚ Obat',c.med,30,'#4ade80')}${bar('🧱 Bahan',c.material,60,'#a78bfa')}
+   ${bar('❤ Moral warga',c.morale,100,c.morale<30?'#ef4444':c.morale<55?'#f59e0b':'#4ade80')}
+   <small>${c.report||''}<br>Warga makan/minum dari stok, medis merawat yang luka, perajin membuat bahan, penjaga melawan zombie, pencari membawa pulang perbekalan. Stok kosong = moral jatuh, warga bisa pergi atau mengkhianati.</small>`,
+  `<div class="row" style="flex-wrap:wrap">
+    <button class="btn gold" onclick="window.__game.depositCamp('food')">Setor Makanan ×5</button>
+    <button class="btn gold" onclick="window.__game.depositCamp('water')">Setor Air ×5</button>
+    <button class="btn" onclick="window.__game.depositCamp('med')">Setor Obat ×5</button>
+    <button class="btn" onclick="window.__game.depositCamp('material')">Setor Bahan ×5</button>
+   </div>
+   <div class="row" style="flex-wrap:wrap;margin-top:8px">
+    <button class="btn" onclick="window.__game.takeCampRation('food')">Makan di Kamp</button>
+    <button class="btn" onclick="window.__game.takeCampRation('water')">Minum di Kamp</button>
+    <button class="btn" onclick="window.__game.takeCampRation('med')">Berobat di Kamp</button>
+    <button class="btn gold" onclick="window.__game.buildBarricade()">🧱 Barikade Lv.${Math.min(5,c.defense+1)} (${c.defense>=5?'maks':(8+c.defense*6)+' bahan'})</button>
+   </div>
+   <div class="row" style="flex-wrap:wrap;margin-top:8px">
+    <button class="btn" onclick="window.__game.setCampOrder('follow')">👣 Regu: Ikuti Aku</button>
+    <button class="btn" onclick="window.__game.setCampOrder('guard')">🛡 Regu: Jaga Kamp</button>
+    <button class="btn" onclick="window.__game.setCampOrder('scavenge')">🎒 Regu: Cari Makan</button>
+   </div>`);
+}
+function campTick(dt){
+ const c=ensureCamp(),st=campStats();
+ updateCampVisuals();
+ c.consumeT-=dt;c.workT-=dt;
+ if(c.consumeT<=0){
+  c.consumeT=75;
+  const need=Math.max(1,Math.round(st.residents/6));
+  const fed=c.food>=need&&c.water>=need;
+  c.food=Math.max(0,c.food-need);c.water=Math.max(0,c.water-need);
+  if(fed){c.morale=clamp(c.morale+1,0,100);
+   for(const n of npcs)if(n.alive&&n.resident){n.food=clamp(n.food+7,0,100);n.water=clamp(n.water+7,0,100)}}
+  else{c.morale=clamp(c.morale-5,0,100);
+   for(const n of npcs)if(n.alive&&n.resident){n.trust=clamp(n.trust-1.4,-100,100);n.fear=clamp(n.fear+3,0,100)}
+   campReport('Stok kamp tidak cukup. Warga kelaparan dan mulai mempertanyakan kepemimpinanmu.',dist(S.player,CAMP_POS)<520);
+   if(c.morale<24){
+    const leaver=npcs.find(n=>n.alive&&n.present&&n.resident&&!n.squad&&n.loyalty<.45);
+    if(leaver){leaver.present=false;leaver.resident=false;if(leaver.sprite)leaver.sprite.visible=false;
+     if(leaver.ring)leaver.ring.visible=false;
+     campReport(`${leaver.name} meninggalkan kamp karena kelaparan. Moral warga runtuh.`)}
+   }
+  }
+ }
+ if(c.workT<=0){
+  c.workT=rand(55,85);
+  const hour=S.minute/60,daytime=hour>=6&&hour<19;
+  if(daytime&&st.residents){
+   const gains=[];
+   if((st.jobs.perajin||0)>0&&Math.random()<.8){c.material+=2;gains.push('+2 bahan dari perajin')}
+   if((st.jobs.pencari||0)>0&&Math.random()<.65){c.food+=2;c.water+=1;gains.push('+2 makanan +1 air dari pencari')}
+   if((st.jobs.medis||0)>0&&Math.random()<.4){c.med+=1;gains.push('+1 obat dari medis')}
+   if((st.jobs.penjaga||0)>0)c.morale=clamp(c.morale+1,0,100);
+   // medis kamp merawat warga terluka memakai stok obat
+   const hurt=npcs.filter(n=>n.alive&&n.present&&n.resident&&n.hp<n.maxhp-18)
+     .sort((a,b)=>a.hp-b.hp)[0];
+   if(hurt&&c.med>0&&(st.jobs.medis||0)>0){c.med--;hurt.hp=Math.min(hurt.maxhp,hurt.hp+30);
+    gains.push(`medis merawat ${hurt.name}`)}
+   if(gains.length)campReport('Kerja warga: '+gains.join(' · ')+'.',dist(S.player,CAMP_POS)<460);
+  }
+ }
+}
+function campDaily(){
+ const c=ensureCamp(),st=campStats();
+ const need=Math.max(2,Math.round(st.residents*.55));
+ const ok=c.food>=need&&c.water>=need;
+ c.food=Math.max(0,c.food-need);c.water=Math.max(0,c.water-need);
+ c.morale=clamp(c.morale+(ok?4:-9),0,100);
+ campReport(ok?`Pagi hari ${S.day}: ${st.residents} warga sarapan dari stok kamp. Moral ${c.morale}.`
+  :`Pagi hari ${S.day}: stok kamp kurang untuk ${st.residents} warga. Moral jatuh ke ${c.morale}.`);
+}
+
 /* NPC agency: mereka bertindak sendiri bila punya barang & mampu */
 function npcHas(npc,kat){return Object.keys(npc.inv).some(id=>ITEM_BY_ID[id]?.kategori===kat)}
 function npcUse(npc,kat){
@@ -1421,11 +1631,54 @@ function npcAct(npc,dt){
   npc.memory.push('mengobati infeksi pemain hari '+S.day);
   toast(`✚ ${npc.name} mengobatimu dengan ${it.nama}. Infeksi turun drastis!`,5200);AudioSys.play('loot')}
  // makan/minum/obat sendiri bila punya
+ if(npc.resident&&(npc.food<34||npc.water<34)&&Math.hypot(npc.x-CAMP_POS.x,npc.y-CAMP_POS.y)<260){
+  const c=ensureCamp();
+  if(npc.food<34&&c.food>0){c.food--;npc.food=clamp(npc.food+42,0,100);if(d<420)toast(`${npc.name} makan ransum kamp.`)}
+  if(npc.water<34&&c.water>0){c.water--;npc.water=clamp(npc.water+46,0,100)}
+ }
  if(npc.food<32&&npcHas(npc,'Makanan')){const it=npcUse(npc,'Makanan');if(d<420)toast(`${npc.name} makan ${it.nama}.`)}
  if(npc.water<32&&npcHas(npc,'Minuman'))npcUse(npc,'Minuman');
  if(npc.hp<42&&npcHas(npc,'Obat')){const it=npcUse(npc,'Obat');if(d<420)toast(`${npc.name} memakai ${it.nama}.`)}
  let tx=null,ty=null,sp=62+npc.skill*38;
- if(npc.following&&npc.trust>5){
+ npc.workCd=Math.max(0,(npc.workCd||0)-dt);
+ if(npc.order==='guard'&&npc.squad){
+  // V9 penjaga kamp: serang zombie terdekat dari kamp, selain itu patroli gerbang
+  let z=null,zd=1e9;
+  for(const zz of zombies)if(zz.alive){const dd=Math.hypot(zz.x-CAMP_POS.x,zz.y-CAMP_POS.y);
+   if(dd<430&&dd<zd){zd=dd;z=zz}}
+  if(z){const dn=Math.hypot(z.x-npc.x,z.y-npc.y);
+   if(dn>74){tx=z.x;ty=z.y;sp=158}
+   else if(npc.workCd<=0){npc.workCd=.85;damageZombie(z,11+npc.skill*17+ensureCamp().defense*2,false,
+     (z.x-npc.x)*2.2,(z.y-npc.y)*2.2);
+    if(d<460)toast(`🛡 ${npc.name} menghantam zombie di gerbang kamp!`)}}
+  else{const a=performance.now()*.00022+(npc.name.length*1.7);
+   tx=CAMP_POS.x+Math.cos(a)*118;ty=CAMP_POS.y+Math.sin(a)*72;sp=82}
+ }else if(npc.order==='scavenge'&&npc.squad){
+  // V9 pencari makan: geledah bangunan, bawa pulang, setor ke stok kamp; zombie dekat = lari pulang
+  if(danger.length&&npc.courage<.68){tx=CAMP_POS.x;ty=CAMP_POS.y;sp=178;
+   if(d<420&&Math.random()<dt*.3)toast(`🎒 ${npc.name} lari pulang ke kamp, zombie terlalu dekat!`)}
+  else{
+  if(npc.carry>=3){
+   tx=CAMP_POS.x;ty=CAMP_POS.y;sp=150;
+   if(Math.hypot(npc.x-CAMP_POS.x,npc.y-CAMP_POS.y)<72){
+    const c=ensureCamp();c[npc.carryKind]=(c[npc.carryKind]||0)+npc.carry;
+    c.morale=clamp(c.morale+2,0,100);
+    campReport(`${npc.name} pulang membawa ${npc.carry} ${{food:'makanan',water:'air',med:'obat',material:'bahan'}[npc.carryKind]} untuk kamp.`,d<620);
+    npc.carry=0;npc.workCd=2;
+   }
+  }else{
+   let b=null,bd=1e9;
+   for(const bb of buildings){if(bb.loot<=0||bb.id===9999)continue;
+    const dd=Math.hypot(bb.door.x-npc.x,bb.door.y-npc.y);if(dd<bd){bd=dd;b=bb}}
+   if(b){tx=b.door.x;ty=b.door.y;sp=142;
+    if(bd<76&&npc.workCd<=0){npc.workCd=3.2;b.loot--;
+     npc.carryKind=pick(['food','food','water','water','med','material']);npc.carry++;
+     if(d<460)toast(`🎒 ${npc.name} menggeledah ${b.name} (${npc.carry}/3 bawaan).`)}}
+   else{tx=CAMP_POS.x;ty=CAMP_POS.y;sp=130}
+  }}
+ }else if(npc.following&&npc.trust>5){
+  if(d>920){npc.x=p.x+rand(-70,70);npc.y=p.y+rand(-70,70);
+   if(d<1400)toast(`${npc.name} akhirnya menyusulmu lewat jalan pintas.`)}
   if(d>86){tx=p.x;ty=p.y;sp=150}
   // rekan bertarung bila punya senjata & berani; kabur bila tidak mampu
   const z=danger[0];
@@ -1450,7 +1703,7 @@ function npcAct(npc,dt){
  // pengkhianatan: serakah + tidak loyal + pemain kaya/lemah
  npc.betrayal+=dt*((npc.greed-.55)+(0.45-npc.loyalty)+(p.hp<38?.25:0)+(bagCount()>45?.18:0)-(npc.trust/260));
  if(npc.betrayal>26&&d<520&&!S.flags['betray_'+npc.id]){
-  S.flags['betray_'+npc.id]=1;npc.following=false;npc.trust=-80;AudioSys.play('betray');
+  S.flags['betray_'+npc.id]=1;npc.following=false;npc.squad=false;npc.order='kamp';npc.trust=-80;AudioSys.play('betray');
   const stolen=Object.keys(p.bag).slice(0,3);
   for(const id of stolen){const n=Math.min(p.bag[id],irand(1,3));addBag(id,-n);npc.inv[id]=(npc.inv[id]||0)+n}
   p.hp=Math.max(8,p.hp-14);npc.memory.push('mengkhianati pemain dan mencuri perbekalan');
@@ -1485,7 +1738,7 @@ function worldLifeTick(){
    age:irand(17,55),role:pick(['Pengembara','Pemburu','Pedagang keliling','Mantan tentara','Dokter keliling']),color:pick(['#f9a8d4','#93c5fd','#fbbf24','#4ade80']),
    trait:'waspada, belum dikenal',secret:'menyembunyikan masa lalunya',x:clamp(S.player.x+rand(-650,650),-1150,1150),y:clamp(S.player.y+rand(-650,650),-1150,1150),
    home:{x:0,y:0},hp:90,maxhp:110,food:rand(25,70),water:rand(25,70),trust:rand(-15,15),fear:rand(30,75),greed:Math.random(),loyalty:Math.random(),
-   courage:Math.random(),skill:rand(.3,1),state:'idle',inv:{},memory:['baru tiba di kota'],chat:[],alive:true,present:true,following:false,betrayal:0,walkPhase:0,sprite:null,ring:null};
+   courage:Math.random(),skill:rand(.3,1),state:'idle',inv:{},memory:['baru tiba di kota'],chat:[],alive:true,present:true,following:false,squad:false,order:'kamp',resident:false,job:'pencari',workCd:20,carry:0,carryKind:'food',betrayal:0,walkPhase:0,sprite:null,ring:null};
   n.home={x:n.x,y:n.y};n.inv=npcInventory(n.role);npcs.push(n);ensureNPCSprites();
   toast(`Survivor asing masuk kota: ${n.name}, ${n.role}.`);
  }
@@ -1545,7 +1798,7 @@ function updateHUD(){
  const hh=Math.floor(S.minute/60),mm=Math.floor(S.minute%60);
  $('clock').textContent=`Hari ${S.day} · ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')} · ${S.weather} · Lv.${p.level}`;
  const weapon=p.weapon?ITEM_BY_ID[p.weapon].nama:'Tangan kosong';
- $('inv').innerHTML=`◆ <b>${fmt(p.points)}</b> poin · EXP ${p.exp}/${expNeed(p.level)}<br>${weapon.length>22?weapon.slice(0,22)+'…':weapon}${p.ammo?' · 🔫'+p.ammo:''}<br>Tas ${bagCount()} · Ruang ${storageCount()}/${p.storageSlots}`;
+ $('inv').innerHTML=`◆ <b>${fmt(p.points)}</b> poin · EXP ${p.exp}/${expNeed(p.level)}<br>${weapon.length>22?weapon.slice(0,22)+'…':weapon}${p.ammo?' · 🔫'+p.ammo:''}<br>Tas ${bagCount()} · Ruang ${storageCount()}/${p.storageSlots}<br>🏕${ensureCamp().morale} 🍱${ensureCamp().food} 💧${ensureCamp().water} 🧱Lv${ensureCamp().defense}`;
  const ch=CHAPTERS[S.chapter];
  const q=S.quests.find(q=>!q.done);
  const ct=ch?chapterTarget(ch):null;
@@ -1584,6 +1837,8 @@ function drawMinimap(){
   x.strokeStyle='#f2c14e';x.lineWidth=2.6;x.beginPath();x.arc(mx,my,pr+4,0,7);x.stroke();
   x.fillStyle='#f2c14e';x.beginPath();x.moveTo(mx,my-pr);x.lineTo(mx+pr*.72,my);x.lineTo(mx,my+pr);x.lineTo(mx-pr*.72,my);x.closePath();x.fill();
   x.fillStyle='#241a08';x.font='bold 10px system-ui';x.textAlign='center';x.fillText('!',mx,my+3.5)}
+ const kmx=clamp(ox+CAMP_POS.x*scale,16,W-16),kmy=clamp(oy-CAMP_POS.y*scale,16,H-16);
+ x.fillStyle='#f2c14e';x.font='bold 15px system-ui';x.textAlign='center';x.fillText('⌂',kmx,kmy+5);
  x.fillStyle='#fff';x.strokeStyle='#f2c14e';x.lineWidth=3;
  x.beginPath();x.arc(W/2,H/2,6,0,7);x.fill();x.stroke();
  x.fillStyle='#f2c14e';x.font='bold 17px system-ui';x.textAlign='center';x.fillText('U',W/2,20);
@@ -1902,9 +2157,9 @@ function applyNPCAction(npc,action,reply){
    toast(`${npc.name} memberimu ${ITEM_BY_ID[id].nama}.`);AudioSys.play('loot')}
   else toast(npc.name+' ingin memberi, tapi ternyata tidak punya barang itu.');
  }
- if(action==='follow'){if(npc.trust>5){npc.following=true;toast(npc.name+' sekarang mengikutimu dan akan membantumu bertarung bila mampu.')}else toast(npc.name+' menolak ikut. Kepercayaan belum cukup.')}
- if(action==='leave'){npc.following=false;npc.home={x:clamp(npc.x+rand(-500,500),-1100,1100),y:clamp(npc.y+rand(-500,500),-1100,1100)};toast(npc.name+' pergi meninggalkanmu.')}
- if(action==='flee'){npc.following=false;npc.state='flee';npc.home={x:clamp(npc.x+rand(-800,800),-1100,1100),y:clamp(npc.y+rand(-800,800),-1100,1100)};closeTalk();toast(npc.name+' kabur!')}
+ if(action==='follow'){if(npc.trust>5){npc.following=true;npc.squad=true;npc.order='kamp';ensureCamp().order='follow';toast(npc.name+' sekarang mengikutimu dan akan membantumu bertarung bila mampu.')}else toast(npc.name+' menolak ikut. Kepercayaan belum cukup.')}
+ if(action==='leave'){npc.following=false;npc.squad=false;npc.order='kamp';npc.home={x:clamp(npc.x+rand(-500,500),-1100,1100),y:clamp(npc.y+rand(-500,500),-1100,1100)};toast(npc.name+' pergi meninggalkanmu.')}
+ if(action==='flee'){npc.following=false;npc.squad=false;npc.order='kamp';npc.state='flee';npc.home={x:clamp(npc.x+rand(-800,800),-1100,1100),y:clamp(npc.y+rand(-800,800),-1100,1100)};closeTalk();toast(npc.name+' kabur!')}
  if(action==='attack'){p.hp=Math.max(5,p.hp-(8+npc.skill*14));AudioSys.play('hurt');toast(npc.name+' menyerangmu!');closeTalk()}
  if(action==='steal'||action==='betray'){
   const ids=Object.keys(p.bag).slice(0,2);
@@ -1983,8 +2238,8 @@ function resolveEvent(label,risk,result){
 }
 /* ============ SAVE / SETTINGS / BANTUAN ============ */
 function saveGame(silent=false){
- const data={hordeDoneDay:horde.doneDay,hordeWarnedDay:horde.warnedDay,chapter:S.chapter,lootTotal:S.lootTotal,talkTotal:S.talkTotal,bossKilled:S.bossKilled,storySeen:S.storySeen,pointsPeak:S.pointsPeak,tutorialStep:S.tutorialStep,muteVoice:!!S.flags.muteVoice,day:S.day,minute:S.minute,weather:S.weather,player:{...S.player,inCar:null},quests:S.quests,
-  npcs:npcs.map(n=>({id:n.id,name:n.name,x:n.x,y:n.y,hp:n.hp,trust:n.trust,alive:n.alive,present:n.present,inv:n.inv,memory:n.memory,following:n.following})),
+ const data={camp:ensureCamp(),hordeDoneDay:horde.doneDay,hordeWarnedDay:horde.warnedDay,chapter:S.chapter,lootTotal:S.lootTotal,talkTotal:S.talkTotal,bossKilled:S.bossKilled,storySeen:S.storySeen,pointsPeak:S.pointsPeak,tutorialStep:S.tutorialStep,muteVoice:!!S.flags.muteVoice,day:S.day,minute:S.minute,weather:S.weather,player:{...S.player,inCar:null},quests:S.quests,
+  npcs:npcs.map(n=>({id:n.id,name:n.name,x:n.x,y:n.y,hp:n.hp,food:n.food,water:n.water,trust:n.trust,alive:n.alive,present:n.present,inv:n.inv,memory:n.memory,following:n.following,squad:n.squad,order:n.order,resident:n.resident,job:n.job,carry:n.carry,carryKind:n.carryKind})),
   buildings:buildings.map(b=>b.loot)};
  localStorage.setItem('senja_terakhir_save',JSON.stringify(data));
  if(!silent){toast('Game tersimpan di HP ini.');AudioSys.play('system')}
@@ -1992,6 +2247,7 @@ function saveGame(silent=false){
 function loadGame(){
  try{
   const d=JSON.parse(localStorage.getItem('senja_terakhir_save'));if(!d)return false;
+  S.camp=d.camp||null;ensureCamp();updateCampVisuals();
   horde.doneDay=d.hordeDoneDay||0;horde.warnedDay=d.hordeWarnedDay||0;S.chapter=d.chapter||0;S.lootTotal=d.lootTotal||0;S.talkTotal=d.talkTotal||0;S.bossKilled=d.bossKilled||0;S.storySeen=d.storySeen||{};S.pointsPeak=d.pointsPeak||0;S.tutorialStep=(d.tutorialStep===undefined?-1:d.tutorialStep);S.flags.muteVoice=!!d.muteVoice;S.day=d.day;S.minute=d.minute;S.weather=d.weather;Object.assign(S.player,d.player);S.player.inCar=null;
   S.quests=d.quests&&d.quests.length?d.quests:S.quests;
   for(const sn of d.npcs||[]){const n=npcs.find(x=>x.id===sn.id);if(n)Object.assign(n,sn)}
@@ -2041,6 +2297,7 @@ function openHelp(){
    ◆ Hanya kamu yang punya <b>Sistem</b>: zombie drop kristal inti + item, toko perbekalan ribuan item, ruang penyimpanan waktu-berhenti, undian, tempa, misi, evolusi.<br>
    👥 NPC manusia normal: punya barang sendiri, makan/minum/obat sendiri, menggeledah, bertarung, kabur, muncul, menghilang, mati, dan bisa <b>mengkhianatimu</b>.<br>
    🔊 Suara tembakan, mobil, pintu, langkah jalan/lari, napas kecapean, zombie, hujan, petir, kristal — semua interaksi bersuara.<br>
+   🏕 <b>Kamp Hidup &amp; Perintah Regu V9</b>: tombol <b>Kamp</b> membuka stok makanan/air/obat/bahan, moral warga, dan barikade level 1–5 (zombie melambat di sekitar kamp, segmen barikade terlihat mengelilingi gudang). Warga bekerja sesuai peran: medis merawat, perajin membuat bahan, pencari membawa perbekalan, penjaga melawan zombie. Setor barang dari tasmu untuk menaikkan kepercayaan; stok kosong membuat moral jatuh dan warga bisa pergi. Regu yang ikut bisa disuruh <b>Ikuti Aku / Jaga Kamp / Cari Makan</b> — pencari benar-benar menggeledah bangunan lalu menyetor hasilnya ke stok kamp.<br>
    🤫 <b>Sembunyi &amp; Horde Malam V8</b>: tombol SEMBUNYI (C) = jongkok lambat tapi senyap — zombie hanya sadar dari sangat dekat, yang mengejar bisa kehilangan jejakmu, dan serangan melee dari belakang zombie yang belum sadar = <b>×3 + bonus poin</b>. Indikator 👁 di atas layar menunjukkan Tidak terlihat / Dicurigai / DIBURU. Tiap malam sirene 21:00 lalu <b>HORDE 21:30</b> (13+2/hari, maks 30) datang dari satu arah — tumbangkan semua untuk poin + kristal tier tinggi. Tembakan &amp; lari membongkar persembunyian.<br>
    📖 <b>Cerita Hidup V7</b>: tiap chapter punya lokasi kota nyata — ikuti penanda emas di minimap dan jarak/arah di panel misi; tiba di lokasi memutar adegan narator + bonus poin. Tombol Misi membuka Jurnal Cerita 12 chapter (putar ulang narasi, bisukan suara). Survivor menyapa dengan suara saat diajak bicara, tiap NPC beda nada.<br>
    🎬 <b>Animasi Hidup V6</b>: zombie tertatih & mencakar, semua karakter menghadap arah geraknya, yang mati jatuh (tidak hilang seketika), ayunan seranganmu terlihat, dodge meninggalkan bayangan, layar memerah saat kamu kena pukul / HP kritis.<br>
@@ -2321,7 +2578,7 @@ function updateWorld(dt,force){
  S.minute+=dt*1.15; // 1 hari game ≈ 21 menit nyata
  if(S.minute>=1440){S.minute-=1440;S.day++;sysMsg('Hari '+S.day+' dimulai. Zombie berevolusi, harga barang mewah naik.');
   for(const b of buildings)if(Math.random()<.3)b.loot=Math.min(6,b.loot+1);
-  spawnZombies(12);checkChapter(); // V7 chapter hari tidak macet
+  spawnZombies(12);checkChapter();campDaily(); // V7 chapter + V9 sarapan kamp
  }
  const hour=S.minute/60;
  // V4 siklus matahari sungguhan: terbit 05:30, terbenam 19:00, puncak senja oranye ±17:48
@@ -2356,7 +2613,7 @@ function updateWorld(dt,force){
    if(ff.visible){ff.position.x=camera.position.x+Math.sin(performance.now()*.0004)*26;
      ff.position.y=camera.position.y+Math.cos(performance.now()*.00031)*20;
      ff.material.opacity=.45+.4*Math.abs(Math.sin(performance.now()*.0016))}}
- if(frame%10===0)updateEye();checkHordeSchedule(); // V8 mata deteksi + horde malam
+ if(frame%10===0)updateEye();checkHordeSchedule();campTick(dt); // V8 horde + V9 kamp hidup
  weatherTimer-=dt;
  if(weatherTimer<0){weatherTimer=rand(70,160);
   S.weather=pick(['Cerah','Berawan','Hujan','Hujan','Badai','Hujan Darah','Kabut']);
@@ -2401,7 +2658,7 @@ function bindTouch(){
  hold('actDodge',dodgeRoll);
  hold('actSneak',()=>toggleSneak());
  $('btnSystem').onclick=openSystem;$('btnShop').onclick=()=>openShop();$('btnBag').onclick=openBag;
- $('btnQuest').onclick=openQuests;$('btnEvent').onclick=()=>triggerEvent(true);
+ $('btnQuest').onclick=openQuests;$('btnCamp').onclick=openCamp;$('btnEvent').onclick=()=>triggerEvent(true);
  $('btnSave').onclick=()=>saveGame();$('btnSet').onclick=openSettings;$('btnHelp').onclick=openHelp;
  $('infoClose').onclick=closeInfo;$('talkClose').onclick=closeTalk;$('chatSend').onclick=sendChat;
  $('npcVoice').onclick=()=>{S.flags.muteVoice=!S.flags.muteVoice;if(S.flags.muteVoice)Narrator.stop();$('npcVoice').textContent=S.flags.muteVoice?'🔇 Suara':'🔊 Suara';toast(S.flags.muteVoice?'🔇 Suara dimatikan.':'🔊 Suara dihidupkan.')};
@@ -2412,7 +2669,7 @@ function bindTouch(){
    addChat('npc','Deal. '+ITEM_BY_ID[id].nama+' untukmu.');AudioSys.play('buy')}
   else addChat('npc','Kamu tidak punya cukup barang bernilai untuk ditukar.');updateHUD()};
  $('npcFollow').onclick=()=>{const npc=currentNPC;if(!npc)return;
-  if(npc.trust>12){npc.following=!npc.following;addChat('npc',npc.following?'Baik, aku ikut. Jangan buat aku menyesal.':'Aku berhenti di sini. Hati-hati.')}
+  if(npc.trust>12){npc.following=!npc.following;npc.squad=npc.following;npc.order='kamp';addChat('npc',npc.following?'Baik, aku ikut. Jangan buat aku menyesal.':'Aku berhenti di sini. Hati-hati.')}
   else addChat('npc','Aku belum percaya padamu. Buktikan dulu.');AudioSys.play('click')};
 }
 function startGame(continueSave){
@@ -2433,9 +2690,9 @@ function startGame(continueSave){
  else if(!continueSave)startChapter(0,false);
  setTimeout(()=>{if(S.started&&!$('intro').classList.contains('open'))toast('Ikuti titik hijau di minimap untuk bicara dengan survivor. Geledah bangunan di Jakarta Pusat.',5200)},900);
 }
-window.__game={testAI,closeInfo,replayChapter,replayChapterIdx,toggleVoice,absorbAll,lottery,forge,upgradeStorage,openShop,buy,useItem,equip,equipArmor,learn,sell,saveKey,setupServerKey,
+window.__game={testAI,closeInfo,openCamp,depositCamp,takeCampRation,buildBarricade,setCampOrder,replayChapter,replayChapterIdx,toggleVoice,absorbAll,lottery,forge,upgradeStorage,openShop,buy,useItem,equip,equipArmor,learn,sell,saveKey,setupServerKey,
  state:()=>({day:S.day,minute:S.minute,player:{x:S.player.x,y:S.player.y,hp:S.player.hp,level:S.player.level,points:S.player.points,kills:S.player.kills},
-  npcs:npcs.filter(n=>n.alive).length,zombies:zombies.filter(z=>z.alive).length,buildings:buildings.length,catalog:CATALOG.length,combo:combo.n,carSpeed:S.player.inCar?Math.round(S.player.inCar.vel||0):0,build:'SENJA-V8-SEMBUNYI-HORDE',version:'v8.0',anim:{corpses:corpses.length},
+  npcs:npcs.filter(n=>n.alive).length,zombies:zombies.filter(z=>z.alive).length,buildings:buildings.length,catalog:CATALOG.length,combo:combo.n,carSpeed:S.player.inCar?Math.round(S.player.inCar.vel||0):0,build:'SENJA-V9-KAMP-HIDUP',version:'v9.0',kamp:(()=>{const c=ensureCamp(),st=campStats();return{food:c.food,water:c.water,med:c.med,material:c.material,morale:c.morale,defense:c.defense,order:c.order,residents:st.residents,squad:st.squad,guards:st.guards,scavengers:st.scavengers,days:st.days,barricades:(window.__campBarricades||[]).filter(b=>b.visible).length,carry:npcs.reduce((a,n)=>a+(n.carry||0),0)}})(),anim:{corpses:corpses.length},
   cerita:{chapter:S.chapter,adegan:Object.keys(S.storySeen||{}).length,pointsPeak:S.pointsPeak||0,lokasi:CHAPTERS[S.chapter]?CHAPTERS[S.chapter].place:null,jarak:(()=>{const c=CHAPTERS[S.chapter],t=c?chapterTarget(c):null;return t?Math.round(Math.hypot(t.x-S.player.x,t.y-S.player.y)):null})()},
   kinds:Object.fromEntries(['biasa','pelari','bomber','peludah','brute'].map(k=>[k,zombies.filter(z=>z.alive&&z.kind===k).length])),
   infected:Math.round(S.player.infected),projectiles:projectiles.length,sembunyi:sneaking,deteksi:detectLevel,horde:{active:horde.active,total:horde.total,left:horde.left},grafik:{senja:Math.round(senjaLevel*100)/100,lamps:(window.__lamps||[]).length,puddles:window.__puddleCount||0,shadows:(window.__bShadows||[]).length}}),
@@ -2452,6 +2709,12 @@ window.__game={testAI,closeInfo,replayChapter,replayChapterIdx,toggleVoice,absor
   arrive:()=>{const c=CHAPTERS[S.chapter],t=c?chapterTarget(c):null;if(t){S.player.x=t.x;S.player.y=t.y}updateStory();return{adegan:!!S.storySeen[S.chapter],points:S.player.points}},
   purge:()=>{let n=0;for(const z of zombies)if(z.alive&&!z.horde){z.alive=false;scene.remove(z.sprite);if(z.hpBg)scene.remove(z.hpBg);if(z.hpFg)scene.remove(z.hpFg);n++}updateEye();return n},
   sneak:v=>toggleSneak(v),horde:n=>startHorde(n),slayHorde:()=>{for(const z of[...zombies])if(z.alive&&z.horde)damageZombie(z,99999,true);checkHorde();return{...horde,points:S.player.points}},hordeInfo:()=>({...horde,alive:zombies.filter(z=>z.alive&&z.horde).length}),
+  camp:(patch={})=>{Object.assign(ensureCamp(),patch);S.camp._v9=0;ensureCamp();updateCampVisuals();return window.__game.state().kamp},
+  recruit:(n=2)=>{let made=0;for(const npc of npcs){if(made>=n)break;
+    if(npc.alive&&npc.present&&!npc.squad){npc.trust=Math.max(npc.trust,40);npc.squad=true;npc.following=true;npc.order='kamp';made++}}
+   return made},
+  campStep:(sec=1)=>{for(let t=0;t<sec;t+=.05){frame++;for(const npc of npcs)npcAct(npc,.05);campTick(.05);updateZombies(.05)}
+   return window.__game.state().kamp},
   setStat:(k,v)=>{if(k==='points'){S.player.points=v;S.pointsPeak=Math.max(S.pointsPeak||0,v)}else if(k==='level')S.player.level=v;else if(k==='day')S.day=v;else if(k==='kills')S.player.kills=v;checkChapter();return S.chapter},
   step:(sec=1)=>{let maxProj=0;for(let t=0;t<sec;t+=.05){frame++;updateZombies(.05);updateProjectiles(.05);updateFX(.05);updateCorpses(.05);
     maxProj=Math.max(maxProj,projectiles.length)}updateEye();checkHorde();
