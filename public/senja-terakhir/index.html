@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<!-- SENJA-V5-MEKANIK-JENIS-ZOMBIE: 4 zombie spesial (Pelari lunge, Bomber meledak, Peludah asam, Brute slam), infeksi bertahap demam/menggigil/kritis, NPC medis menyembuhkan, fix label wilayah + panel kanan + penanda versi. V4 grafik senja sinematik tetap. -->
+<!-- SENJA-V6-ANIMASI-HIDUP: facing zombie/NPC sesuai arah gerak (tidak jalan mundur), zombie tertatih + animasi cakaran, mati jatuh memudar + genangan darah, ayunan serangan & recoil pemain, ghost trail dodge, percik darah, flash merah kena pukul + denyut HP rendah, napas idle. V5 jenis zombie + V4 grafik tetap. -->
 <title>SENJA TERAKHIR: Kota Mati — Game Zombie Open World AI | Corinth Interactive</title>
 <meta name="description" content="SENJA TERAKHIR: Kota Mati, game zombie open world 2D Three.js dari Corinth Interactive oleh Khalid Talal Muhammad Zain Al-Ghunaim. Jelajahi kota luas, bicara bebas dengan NPC survivor AI, hadapi event random, bangun kamp, dan bertahan hidup.">
 <meta name="author" content="Khalid Talal Muhammad Zain Al-Ghunaim">
@@ -104,7 +104,7 @@ max-width:92vw;display:none;box-shadow:0 14px 40px rgba(0,0,0,.5)}
 
 <div class="hud" id="topbar">
   <div class="panel" id="status">
-    <h1>SENJA TERAKHIR <small>v5.1</small></h1>
+    <h1>SENJA TERAKHIR <small>v6.0</small></h1>
     <div id="clock">Hari 1 · 07:00 · Cerah</div>
     <div class="bar" id="hp"><i style="width:100%"></i></div>
     <div class="bar" id="food"><i style="width:82%"></i></div>
@@ -168,7 +168,7 @@ max-width:92vw;display:none;box-shadow:0 14px 40px rgba(0,0,0,.5)}
   <p>Jakarta runtuh dalam tujuh hari, lalu Surabaya, Bandung, Medan, dan kota-kota Indonesia lain menyusul. Kamu terbangun di gudang beras Jakarta Pusat bersama para survivor yang masih hidup, mengingat, dan punya maunya sendiri. Jelajahi kota yang luas, geledah bangunan, bicara bebas dengan NPC, hadapi event yang tidak pernah sama, dan bangun kamp sebelum gerombolan datang.</p>
   <button class="btn gold big" id="btnPlay">▶ Main</button>
   <button class="btn big" id="btnContinue">Lanjutkan</button>
-  <div class="credit">Game zombie open world 2D Three.js oleh <b>Khalid Talal Muhammad Zain Al-Ghunaim</b><br>Corinth Interactive · corinthinteractive@gmail.com<br><b>v5.1 Mekanik</b> — 4 jenis zombie spesial + infeksi bertahap</div>
+  <div class="credit">Game zombie open world 2D Three.js oleh <b>Khalid Talal Muhammad Zain Al-Ghunaim</b><br>Corinth Interactive · corinthinteractive@gmail.com<br><b>v6.0 Animasi Hidup</b> — gerakan tertatih, cakaran, mati jatuh, ayunan serangan</div>
 </div></div>
 
 <script type="importmap">{"imports":{"three":"./assets/three.module.js"}}</script>
@@ -847,6 +847,7 @@ function ensureNPCSprites(){
 const keys={};let joyVec={x:0,y:0},running=false,lastTime=performance.now(),frame=0;
 let camShake=0,atkCd=0,facing=1,dustTimer=0,skidTimer=0,crashToastAt=0;
 const dodge={t:0,cd:0,dx:1,dy:0};const combo={n:0,t:0};
+const corpses=[];let atkAnim={t:0,dir:1,gun:false},hurtFlash=0,ghostTimer=0; // V6 animasi
 function shake(n){camShake=Math.min(14,camShake+n)}
 function angleDiff(a,b){let d=a-b;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;return d}
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;
@@ -875,6 +876,32 @@ function nearest(list,maxD,filter=()=>true){
  let best=null,bd=maxD;
  for(const o of list){if(!filter(o))continue;const d=dist(S.player,o);if(d<bd){bd=d;best=o}}
  return best;
+}
+function spawnBlood(x,y,n=7,color='#991b1b'){ // V6 percik darah beterbangan lalu jatuh
+ for(let i=0;i<n;i++){const s=glowSprite(x+rand(-8,8),y+rand(-6,14),color,rand(9,20));
+  fxList.push({sprite:s,life:rand(.35,.6),max:.6,spin:0,vx:rand(-150,150),vy:rand(40,190),grav:520,baseOpacity:.9})}
+}
+function startCorpse(sprite,dir=1){ // V6 mati JATUH memudar, bukan hilang seketika
+ if(!sprite)return;sprite.material.transparent=true;
+ corpses.push({sprite,t:0,dir:dir<0?-1:1,baseY:sprite.position.y});
+ const pool=glowSprite(sprite.position.x,sprite.position.y-30,'#7f1d1d',86);
+ pool.scale.y=34;pool.position.z=3;
+ fxList.push({sprite:pool,life:7,max:7,spin:0,baseOpacity:.5}); // genangan darah tinggal
+}
+function updateCorpses(dt){
+ for(let i=corpses.length-1;i>=0;i--){const c=corpses[i];c.t+=dt;
+  const k=Math.min(1,c.t/.55),fall=k*k; // jatuh makin cepat (gravitasi)
+  c.sprite.material.rotation=c.dir*fall*1.42;
+  c.sprite.position.y=c.baseY-fall*20;
+  c.sprite.material.opacity=c.t<.75?1:Math.max(0,1-(c.t-.75)/.85);
+  if(c.t>1.65){scene.remove(c.sprite);corpses.splice(i,1)}}
+}
+function applyVignette(){ // V6 flash kena pukul + denyut HP rendah + infeksi kritis
+ const el=$('vignette');if(!el)return;const parts=[],p=S.player;
+ if(hurtFlash>0)parts.push(`inset 0 0 150px rgba(220,38,38,${(.6*hurtFlash).toFixed(3)})`);
+ else if(p.hp>0&&p.hp<p.maxhp*.3)parts.push(`inset 0 0 140px rgba(185,28,28,${(.30+.20*Math.sin(performance.now()*.006)).toFixed(3)})`);
+ if(p.infected>0&&infectStage()>=3)parts.push('inset 0 0 140px rgba(101,163,13,.55)');
+ el.style.boxShadow=parts.length?parts.join(','):'none';
 }
 function spawnDust(x,y,scale=34,color='rgba(214,196,160,'){
  const tex=canvasTex(96,96,(c)=>{c.clearRect(0,0,96,96);const g=c.createRadialGradient(48,48,4,48,48,46);
@@ -987,6 +1014,10 @@ function updatePlayer(dt){
    p.vx=tx;p.vy=ty;
    playerSprite.material.rotation=-dodge.dx*(0.34-dodge.t)*7.5;
    dustTimer-=dt;if(dustTimer<=0){spawnDust(p.x,p.y-16,36);dustTimer=.05}
+   ghostTimer-=dt;if(ghostTimer<=0&&window.__playerFrames){ghostTimer=.045; // V6 bayangan dodge
+    const g=new THREE.Sprite(new THREE.SpriteMaterial({map:playerSprite.material.map,transparent:true,opacity:.34,depthWrite:false,color:0x7dd3fc}));
+    g.scale.copy(playerSprite.scale);g.position.set(p.x,p.y+2,29);g.material.rotation=playerSprite.material.rotation;
+    scene.add(g);fxList.push({sprite:g,life:.3,max:.3,spin:0,baseOpacity:.34})}
   }else{
    const k=1-Math.exp(-dt*(moving?9.5:12)); // akselerasi & pengereman halus
    p.vx+=(tx-p.vx)*k;p.vy+=(ty-p.vy)*k;
@@ -1014,9 +1045,17 @@ function updatePlayer(dt){
   if(st>=3&&!S.flags.infectWarn3){S.flags.infectWarn3=1;sysMsg('Infeksi tahap menggigil: gerakan melambat, HP terkuras. Cari serum anti infeksi atau dokter survivor!')}
   if(st>=4&&!S.flags.infectWarn4){S.flags.infectWarn4=1;sysMsg('INFEKSI KRITIS! Tubuhmu hampir menyerah. Serum sekarang, atau mati.')}}
  if(p.hp<=0)die();
- const bob=moving&&!inCar?Math.abs(Math.sin(performance.now()/(wantRun?72:105)))*4.5:0;
- playerSprite.position.set(p.x,p.y+bob,30);
- playerSprite.scale.x=58*facing;
+ const nowMs=performance.now();
+ const bob=moving&&!inCar?Math.abs(Math.sin(nowMs/(wantRun?72:105)))*4.5:(!inCar?Math.sin(nowMs*.0022)*1.7:0); // V6 napas idle
+ atkAnim.t=Math.max(0,atkAnim.t-dt);
+ const swing=atkAnim.t>0?Math.sin((1-atkAnim.t/(atkAnim.gun?.22:.26))*Math.PI):0;
+ if(swing>0&&!inCar)playerSprite.material.rotation=-atkAnim.dir*swing*(atkAnim.gun?.16:.44); // ayunan / recoil
+ else if(wantRun&&moving&&!inCar&&dodge.t<=0)playerSprite.material.rotation=clamp(-p.vx*.00095,-.24,.24); // condong sprint
+ const atkOff=swing>0&&!inCar?atkAnim.dir*swing*(atkAnim.gun?-8:14):0;
+ playerSprite.position.set(p.x+atkOff,p.y+bob,30);
+ playerSprite.scale.x=58*facing*(1+swing*.06);
+ playerSprite.scale.y=88*(1-swing*.07+(!moving&&!inCar?Math.sin(nowMs*.0022)*.015:0));
+ hurtFlash=Math.max(0,hurtFlash-dt*2.1);applyVignette();
  if(moving&&window.__playerFrames)playerSprite.material.map=window.__playerFrames[Math.floor(performance.now()/(wantRun||dodge.t>0?76:128))%8];
  playerSprite.visible=!inCar;
  playerRing.position.set(p.x,p.y,2);
@@ -1063,9 +1102,10 @@ function spawnDamageNumber(x,y,text,color='#fde68a'){
 }
 function updateFX(dt){
  for(let i=fxList.length-1;i>=0;i--){const f=fxList[i];f.life-=dt;
-   if(f.sprite.material){f.sprite.material.opacity=clamp(f.life/f.max,0,1);
+   if(f.sprite.material){f.sprite.material.opacity=clamp(f.life/f.max,0,1)*(f.baseOpacity||1);
      if(f.spin)f.sprite.material.rotation+=f.spin*dt}
    if(f.rise)f.sprite.position.y+=f.rise*dt;
+   if(f.vx!==undefined){f.sprite.position.x+=f.vx*dt;f.sprite.position.y+=f.vy*dt;f.vy-=(f.grav||0)*dt}
    if(f.life<=0){scene.remove(f.sprite);fxList.splice(i,1)}}
 }
 
@@ -1076,7 +1116,7 @@ function attack(){
  if(isGun){
   atkCd=.24;
   if(p.ammo<=0){AudioSys.play('error');toast('Amunisi habis! Beli di Toko Sistem atau geledah bangunan.');return}
-  p.ammo--;AudioSys.play('gun');S.noise=100;shake(1.6);
+  p.ammo--;AudioSys.play('gun');S.noise=100;shake(1.6);atkAnim={t:.22,dir:facing,gun:true};
   const z=nearest(zombies,430,z=>z.alive);
   if(z){spawnTracer(p.x,p.y+24,z.x,z.y+18);
    const l=dist(p,z)||1;damageZombie(z,p.weaponDmg+p.str*1.4,true,(z.x-p.x)/l*190,(z.y-p.y)/l*190)}
@@ -1089,6 +1129,7 @@ function attack(){
   const z=nearest(zombies,138,z=>z.alive);
   if(z&&dist(p,z)>62)moveEntity(p,(z.x-p.x)*.30,(z.y-p.y)*.30,16);
   const ang=z?Math.atan2(z.y-p.y,z.x-p.x):(facing>0?0:Math.PI);
+  atkAnim={t:.26,dir:z?(Math.sign(z.x-p.x)||facing):facing,gun:false};if(z)facing=atkAnim.dir;
   spawnSlash(p.x+Math.cos(ang)*46,p.y+24+Math.sin(ang)*30,ang-Math.PI/2,combo.n===3||p.level>=5);
   if(z){const l=dist(p,z)||1,kb=combo.n===3?330:150;
    damageZombie(z,(p.weaponDmg+p.str*1.2)*mult,true,(z.x-p.x)/l*kb,(z.y-p.y)/l*kb);
@@ -1104,7 +1145,7 @@ function hurtPlayer(dmg,infect=0,cause=''){
  p.hp-=dmg*clamp(1-p.armor/180,.25,1);
  if(infect>0){const before=p.infected;p.infected=Math.min(260,p.infected+infect);
   if(before<=0&&p.infected>0)toast('☣ Kamu terinfeksi! Bar hijau naik terus — cari obat/serum sebelum kritis.',5200)}
- AudioSys.play('hurt');shake(Math.min(6,dmg*.22));
+ AudioSys.play('hurt');shake(Math.min(6,dmg*.22));hurtFlash=1;spawnBlood(p.x,p.y+22,7,'#dc2626');
  if(p.hp<=0)die();
  return true;
 }
@@ -1112,7 +1153,7 @@ function infectStage(){const v=S.player.infected;return v<=0?0:v<60?1:v<140?2:v<
 function damageZombie(z,dmg,byPlayer,kx=0,ky=0){
  if(!z.alive)return;z.hp-=dmg;
  const resist=z.kind==='brute'?.15:1; // brute hampir tidak terpental
- if(kx||ky){z.kx=(z.kx||0)+kx*resist;z.ky=(z.ky||0)+ky*resist;z.stun=Math.max(z.stun||0,(dmg>70?.5:.26)*resist)}AudioSys.play('hit');spawnDamageNumber(z.x,z.y,'-'+Math.round(dmg),dmg>60?'#fb7185':'#fde68a');
+ if(kx||ky){z.kx=(z.kx||0)+kx*resist;z.ky=(z.ky||0)+ky*resist;z.stun=Math.max(z.stun||0,(dmg>70?.5:.26)*resist)}AudioSys.play('hit');spawnBlood(z.x,z.y+24,dmg>60?11:6,'#7f1d1d');spawnDamageNumber(z.x,z.y,'-'+Math.round(dmg),dmg>60?'#fb7185':'#fde68a');
  z.sprite.material.color.setHex(0xff6666);setTimeout(()=>z.sprite&&z.alive&&z.sprite.material.color.setHex(z.tint||0xffffff),110);
  if(z.hp<=0)killZombie(z,byPlayer);
 }
@@ -1126,7 +1167,7 @@ function dropSprite(x,y,color,scale=30){
  s.scale.set(scale,scale,1);s.position.set(x,y,42);scene.add(s);return s;
 }
 function killZombie(z,byPlayer){
- z.alive=false;scene.remove(z.sprite);if(z.hpBg)scene.remove(z.hpBg);if(z.hpFg)scene.remove(z.hpFg);
+ z.alive=false;z.sprite.material.color.setHex(z.tint||0xffffff);startCorpse(z.sprite,z.face||1);spawnBlood(z.x,z.y+20,12,'#7f1d1d');if(z.hpBg)scene.remove(z.hpBg);if(z.hpFg)scene.remove(z.hpFg);
  const p=S.player;
  if(!byPlayer)return; // HANYA protagonis yang dapat drop sistem. NPC manusia normal tidak.
  p.kills++;const km=ZKIND[z.kind]||ZKIND.biasa;
@@ -1270,12 +1311,27 @@ function updateZombies(dt){
   }
   if(d<44&&!p.inCar&&!(p.iframes>0)&&z.stun<=0&&z.fuse<0){p.hp-=z.dmg*dt*clamp(1-p.armor/160,.25,1);const infRate=z.kind==='pelari'?.55:z.kind==='brute'?.4:.25;if(Math.random()<dt*infRate){const before=p.infected;p.infected=Math.min(260,p.infected+rand(14,26));if(before<=0)toast('☣ Kamu tercakar dan terinfeksi! Bar hijau naik terus — cari obat/serum.',5200)}if(Math.random()<dt*.8)AudioSys.play('hurt')}
   z.groan-=dt;if(z.groan<0&&d<420){AudioSys.play('zombie');z.groan=rand(4,15)}
-  z.walkPhase+=dt*6;
-  z.sprite.position.set(z.x,z.y,26);z.sprite.visible=d<840;if(z.frames&&d<840)z.sprite.material.map=z.frames[Math.floor(z.walkPhase*1.9)%8];
+  z.walkPhase+=dt*(z.kind==='pelari'?10.5:6);
+  // V6 facing sesuai arah gerak + tertatih miring + bob tidak rata
+  if(tx!==null&&Math.abs(tx-z.x)>7)z.face=tx>z.x?1:-1;
+  const zFace=z.face||1,stepPh=z.walkPhase*1.9;
+  const bobZ=Math.abs(Math.sin(stepPh))*3.4*(z.kind==='pelari'?1.6:1);
+  // V6 animasi cakaran saat menempel ke pemain
+  z.clawCd=Math.max(0,(z.clawCd||0)-dt);z.clawT=Math.max(0,(z.clawT||0)-dt);
+  if(d<54&&!p.inCar&&z.stun<=0&&z.fuse<0&&z.clawCd<=0){z.clawT=.34;z.clawCd=rand(.85,1.3);
+   if(d<320)AudioSys.play('melee')}
+  const claw=z.clawT>0?Math.sin((1-z.clawT/.34)*Math.PI):0;
+  const clawOff=claw*17,clawDir=d>1?(p.x-z.x)/d:zFace;
+  z.sprite.position.set(z.x+clawDir*clawOff,z.y+bobZ+claw*5,26);
+  z.sprite.visible=d<840;if(z.frames&&d<840)z.sprite.material.map=z.frames[Math.floor(stepPh)%8];
+  if(!(z.kind==='bomber'&&z.fuse>=0)&&!(z.kind==='brute'&&z.slamT>0)){
+   const sq=Math.sin(stepPh*2)*.028; // squash tiap langkah tertatih
+   z.sprite.scale.set(z.baseScale*zFace*(1+sq+claw*.08),z.baseScale*1.5*(1-sq),1);
+  }else z.sprite.scale.x=Math.abs(z.sprite.scale.x)*zFace;
   if(z.hpBg){const ratio=clamp(z.hp/z.maxhp,0,1);z.hpBg.position.set(z.x,z.y+54,90);z.hpFg.position.set(z.x-(1-ratio)*25,z.y+54,91);
    z.hpFg.scale.x=Math.max(.001,ratio);z.hpFg.material.color.setHex(ratio>.5?0xef4444:ratio>.25?0xf97316:0xfacc15);
    const show=d<520&&z.hp<z.maxhp;z.hpBg.visible=show;z.hpFg.visible=show}
-  z.sprite.material.rotation=clamp((tx-z.x)*-.0006,-.14,.14);
+  z.sprite.material.rotation=Math.sin(stepPh+z.walkPhase)*.085-claw*zFace*.38; // tertatih + ayun cakar
  }
  // zombie saling menjauh agar tidak menumpuk jadi satu sprite
  if(frame%2===0)for(let i=0;i<zombies.length;i++){const a=zombies[i];if(!a.alive)continue;
@@ -1290,7 +1346,7 @@ function updateZombies(dt){
 function hurtNPC(npc,dmg,cause){
  if(!npc.alive)return;npc.hp-=dmg;npc.fear=Math.min(100,npc.fear+dmg);
  if(npc.hp<=0){
-  npc.alive=false;npc.present=false;if(npc.sprite)npc.sprite.visible=false;if(npc.ring)npc.ring.visible=false;
+  npc.alive=false;npc.present=false;startCorpse(npc.sprite,npc.face||1);spawnBlood(npc.x,npc.y+20,10,'#991b1b');if(npc.ring)npc.ring.visible=false;
   toast(`☠ ${npc.name} mati (${cause}). Dunia tidak menunggu siapa pun.`,5200);AudioSys.play('betray');
   for(const other of npcs)if(other.alive)other.memory.push(`${npc.name} mati karena ${cause} hari ${S.day}`);
  }
@@ -1356,7 +1412,15 @@ function npcAct(npc,dt){
  if(npc.state==='betray'){tx=npc.home.x;ty=npc.home.y;sp=190;if(Math.hypot(tx-npc.x,ty-npc.y)<60){npc.present=false;if(npc.sprite)npc.sprite.visible=false;if(npc.ring)npc.ring.visible=false;toast(`${npc.name} menghilang dari kota… untuk sekarang.`)}}
  if(tx!==null){const dx=tx-npc.x,dy=ty-npc.y,l=Math.hypot(dx,dy)||1;moveEntity(npc,dx/l*sp*dt,dy/l*sp*dt,15)}
  npc.walkPhase+=dt*7;
- if(npc.sprite){npc.sprite.position.set(npc.x,npc.y,28);npc.sprite.visible=npc.present;if(npc.frames&&tx!==null)npc.sprite.material.map=npc.frames[Math.floor(npc.walkPhase*2.0)%8]}
+ if(npc.sprite){ // V6 facing + bob jalan + condong saat kabur + napas idle
+  if(tx!==null&&Math.abs(tx-npc.x)>7)npc.face=tx>npc.x?1:-1;
+  const nFace=npc.face||1,nMoving=tx!==null;
+  const nBob=nMoving?Math.abs(Math.sin(npc.walkPhase*2.0))*3.6:Math.sin(performance.now()*.0021+npc.name.length)*1.5;
+  npc.sprite.position.set(npc.x,npc.y+nBob,28);npc.sprite.visible=npc.present;
+  npc.sprite.scale.set(56*nFace,84*(1+(nMoving?0:Math.sin(performance.now()*.0021+npc.name.length)*.014)),1);
+  const lean=nMoving?clamp(-(tx-npc.x)*.0009,-.17,.17)*(sp>140?1.7:1):0;
+  npc.sprite.material.rotation+=(lean-npc.sprite.material.rotation)*Math.min(1,dt*9);
+  if(npc.frames&&nMoving)npc.sprite.material.map=npc.frames[Math.floor(npc.walkPhase*2.0)%8]}
  if(npc.ring){npc.ring.position.set(npc.x,npc.y,2);npc.ring.visible=npc.present;
   npc.ring.material.color.setHex(npc.trust>35?0x4ade80:npc.trust<-20?0xef4444:0xf2c14e)}
 }
@@ -1429,7 +1493,7 @@ function updateHUD(){
  $('infect').style.display=inf?'block':'none';$('infectLabel').style.display=inf?'block':'none';
  if(inf){$('infect').firstElementChild.style.width=clamp(p.infected/260*100,0,100)+'%';
   $('infectLabel').textContent='☣ INFEKSI '+['','· demam','· demam berat','· menggigil','· KRITIS'][stage]+' '+Math.round(p.infected/2.6)+'%'}
- $('vignette').style.boxShadow=inf&&stage>=3?'inset 0 0 140px rgba(101,163,13,.55)':'none';
+ applyVignette();
  const hh=Math.floor(S.minute/60),mm=Math.floor(S.minute%60);
  $('clock').textContent=`Hari ${S.day} · ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')} · ${S.weather} · Lv.${p.level}`;
  const weapon=p.weapon?ITEM_BY_ID[p.weapon].nama:'Tangan kosong';
@@ -1907,6 +1971,7 @@ function openHelp(){
    ◆ Hanya kamu yang punya <b>Sistem</b>: zombie drop kristal inti + item, toko perbekalan ribuan item, ruang penyimpanan waktu-berhenti, undian, tempa, misi, evolusi.<br>
    👥 NPC manusia normal: punya barang sendiri, makan/minum/obat sendiri, menggeledah, bertarung, kabur, muncul, menghilang, mati, dan bisa <b>mengkhianatimu</b>.<br>
    🔊 Suara tembakan, mobil, pintu, langkah jalan/lari, napas kecapean, zombie, hujan, petir, kristal — semua interaksi bersuara.<br>
+   🎬 <b>Animasi Hidup V6</b>: zombie tertatih & mencakar, semua karakter menghadap arah geraknya, yang mati jatuh (tidak hilang seketika), ayunan seranganmu terlihat, dodge meninggalkan bayangan, layar memerah saat kamu kena pukul / HP kritis.<br>
    🧟 <b>4 zombie spesial V5</b>: ⚡Pelari (cepat+menerjang) · 💣Bomber (meledak radius besar, kristal pasti — sulut dia di tengah gerombolan!) · ☣Peludah Asam (jaga jarak, proyektil infeksi) · 🦍Brute (raksasa, hantaman area, kristal pasti). Warna titik minimap membedakannya.<br>
    ☣ <b>Infeksi bertahap</b>: cakaran/ludah/ledakan menaikkan bar hijau yang terus naik — demam (stamina lambat) → menggigil (gerakan lambat) → kritis (HP terkuras). Obat biasa menekan −55, serum menyembuhkan total, dan survivor medis yang ikut + percaya padamu akan mengobatimu sendiri.<br>
    🎨 Grafik V4 Senja Sinematik: tekstur foto CC0 ambientCG, matahari bergerak timur–barat, langit oranye saat senja, bayangan gedung memanjang, 121 lampu jalan menyala malam, zebra cross, trotoar, genangan memantulkan senja, kunang-kunang, vignette film, hujan miring tertiup angin.<br><br>
@@ -2139,7 +2204,7 @@ function loop(){
  requestAnimationFrame(loop);
  const now=performance.now();let dt=Math.min(.05,(now-lastTime)/1000);lastTime=now;frame++;
  if(S.started&&!S.paused){
-  updatePlayer(dt);updateZombies(dt);updateProjectiles(dt);updateFX(dt);updateTutorial(dt);
+  updatePlayer(dt);updateZombies(dt);updateProjectiles(dt);updateFX(dt);updateCorpses(dt);updateTutorial(dt);
   for(const npc of npcs)npcAct(npc,dt);
   updateWorld(dt);
   if(frame%12===0)updateHUD();
@@ -2198,14 +2263,18 @@ function startGame(continueSave){
 }
 window.__game={testAI,closeInfo,absorbAll,lottery,forge,upgradeStorage,openShop,buy,useItem,equip,equipArmor,learn,sell,saveKey,setupServerKey,
  state:()=>({day:S.day,minute:S.minute,player:{x:S.player.x,y:S.player.y,hp:S.player.hp,level:S.player.level,points:S.player.points,kills:S.player.kills},
-  npcs:npcs.filter(n=>n.alive).length,zombies:zombies.filter(z=>z.alive).length,buildings:buildings.length,catalog:CATALOG.length,combo:combo.n,carSpeed:S.player.inCar?Math.round(S.player.inCar.vel||0):0,build:'SENJA-V5-MEKANIK-JENIS-ZOMBIE',version:'v5.1',
+  npcs:npcs.filter(n=>n.alive).length,zombies:zombies.filter(z=>z.alive).length,buildings:buildings.length,catalog:CATALOG.length,combo:combo.n,carSpeed:S.player.inCar?Math.round(S.player.inCar.vel||0):0,build:'SENJA-V6-ANIMASI-HIDUP',version:'v6.0',anim:{corpses:corpses.length},
   kinds:Object.fromEntries(['biasa','pelari','bomber','peludah','brute'].map(k=>[k,zombies.filter(z=>z.alive&&z.kind===k).length])),
   infected:Math.round(S.player.infected),projectiles:projectiles.length,grafik:{senja:Math.round(senjaLevel*100)/100,lamps:(window.__lamps||[]).length,puddles:window.__puddleCount||0,shadows:(window.__bShadows||[]).length}}),
  debug:{spawn:(kind,dx=130,dy=0)=>{spawnZombies(1,kind);const z=zombies[zombies.length-1];
    z.x=S.player.x+dx;z.y=S.player.y+dy;z.tx=z.x;z.ty=z.y;return{kind:z.kind,hp:Math.round(z.hp),speed:Math.round(z.speed)}},
   infect:v=>{S.player.infected=v;updateHUD();return infectStage()},
   heal:()=>{S.player.hp=S.player.maxhp;S.player.infected=0;updateHUD()},
-  step:(sec=1)=>{let maxProj=0;for(let t=0;t<sec;t+=.05){frame++;updateZombies(.05);updateProjectiles(.05);updateFX(.05);
+  slay:()=>{spawnZombies(1,'biasa');const z=zombies[zombies.length-1];z.x=S.player.x+70;z.y=S.player.y;z.face=-1;damageZombie(z,9999,true);
+   return{corpses:corpses.length,rot:corpses.length?corpses[0].sprite.material.rotation:null}},
+  faceInfo:()=>{const z=zombies.find(z=>z.alive&&z.face);const n=npcs.find(n=>n.alive&&n.face);
+   return{zFace:z?z.face:null,zScaleX:z?Math.round(z.sprite.scale.x):null,nFace:n?n.face:null,corpses:corpses.length}},
+  step:(sec=1)=>{let maxProj=0;for(let t=0;t<sec;t+=.05){frame++;updateZombies(.05);updateProjectiles(.05);updateFX(.05);updateCorpses(.05);
     maxProj=Math.max(maxProj,projectiles.length)}
    return{hp:Math.round(S.player.hp),infected:Math.round(S.player.infected),maxProj,
     zombies:zombies.filter(z=>z.alive).length}}},
