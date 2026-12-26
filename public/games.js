@@ -14,6 +14,19 @@
 // ============================================================
 window.CORINTH_GAMES = [
   {
+    id: "senja-terakhir",
+    nama: "SENJA TERAKHIR: Kota Mati",
+    genre: "Zombie Open World AI",
+    status: "live",
+    halaman: "senja-terakhir/",
+    gambar: "assets/keyart-senja-terakhir.jpg", lebar: 1200, tinggi: 630,
+    alt: "Key art SENJA TERAKHIR: Kota Mati — game zombie open world oleh Khalid Talal Muhammad Zain Al-Ghunaim",
+    ringkas: "Game zombie open world 2D Three.js ala manhua Tiongkok: hanya kamu yang punya Sistem rahasia, zombie drop kristal inti, toko perbekalan ribuan item, ruang penyimpanan, dan NPC survivor AI yang hidup, bisa ikut, kabur, mati, dan mengkhianatimu di kota-kota nyata Indonesia.",
+    fitur: ["Map luas Jakarta–Manado", "NPC AI bicara bebas & bertindak", "Drop kristal + toko sistem", "Ribuan item, semua bisa dipakai"],
+    platform: "Browser · Android & PC · Gratis",
+    link: "senja-terakhir/"
+  },
+  {
     id: "parlementer",
     nama: "Parlementer",
     genre: "Simulasi Geopolitik Online",
