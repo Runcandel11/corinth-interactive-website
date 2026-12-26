@@ -1536,7 +1536,7 @@ async function npcBrain(npc,text){
   const j=parseAIJson(raw);
   return {text:String(j.text||'…'),action:String(j.action||'none'),item:String(j.item||''),trust:clamp(Number(j.trust)||0,-15,15)};
  }catch(e){
-  if(aiKey())toast('AI gagal ('+lastAIError+'), memakai otak lokal. Cek menu AI → Tes Koneksi.',6500);
+  toast('⚠️ AI belum tersambung: '+lastAIError+'. NPC memakai otak lokal. Buka menu AI → Tes Koneksi AI.',8000);
   return localNPCBrain(npc,text);
  }
 }
