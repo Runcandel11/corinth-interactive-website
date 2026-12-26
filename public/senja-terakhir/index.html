@@ -3,12 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<!-- SENJA-V4-GRAFIK-SENJA-SINEMATIK: matahari bergerak timur-barat, langit senja oranye, bayangan gedung memanjang, lampu jalan menyala malam, zebra cross, trotoar, genangan memantulkan senja, kunang-kunang, vignette film, detail kotor/urat karakter -->
+<!-- SENJA-V5-MEKANIK-JENIS-ZOMBIE: 4 zombie spesial (Pelari lunge, Bomber meledak, Peludah asam, Brute slam), infeksi bertahap demam/menggigil/kritis, NPC medis menyembuhkan, fix label wilayah + panel kanan + penanda versi. V4 grafik senja sinematik tetap. -->
 <title>SENJA TERAKHIR: Kota Mati — Game Zombie Open World AI | Corinth Interactive</title>
 <meta name="description" content="SENJA TERAKHIR: Kota Mati, game zombie open world 2D Three.js dari Corinth Interactive oleh Khalid Talal Muhammad Zain Al-Ghunaim. Jelajahi kota luas, bicara bebas dengan NPC survivor AI, hadapi event random, bangun kamp, dan bertahan hidup.">
 <meta name="author" content="Khalid Talal Muhammad Zain Al-Ghunaim">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://corinthinteractive.my.id/senja-terakhir/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🧟%3C/text%3E%3C/svg%3E">
 <meta property="og:title" content="SENJA TERAKHIR: Kota Mati">
 <meta property="og:description" content="Game zombie open world 2D dengan NPC AI yang bisa diajak bicara bebas dan event random. Oleh Khalid Talal Muhammad Zain Al-Ghunaim, Corinth Interactive.">
 <meta property="og:type" content="website">
@@ -26,8 +27,9 @@ canvas{display:block}
 .hud{position:fixed;z-index:10;pointer-events:none}
 #topbar{top:calc(env(safe-area-inset-top) + 8px);left:8px;right:8px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .panel{background:linear-gradient(160deg,rgba(16,24,20,.88),rgba(8,12,10,.82));border:1px solid rgba(242,193,78,.45);border-radius:14px;padding:9px 11px;box-shadow:0 8px 24px rgba(0,0,0,.45);backdrop-filter:blur(6px)}
-#status{min-width:190px;max-width:46vw}
-#status h1{font-size:14px;margin:0 0 2px;letter-spacing:.06em;color:#f2c14e}
+#status{min-width:186px;max-width:52vw}
+#status h1{white-space:nowrap}
+#status h1{font-size:13.5px;margin:0 0 2px;letter-spacing:.03em;color:#f2c14e}
 #clock{font-size:12px;opacity:.92}
 .bar{height:8px;background:rgba(255,255,255,.14);border-radius:99px;overflow:hidden;margin-top:5px}
 .bar i{display:block;height:100%;border-radius:99px;transition:width .3s}
@@ -37,8 +39,11 @@ canvas{display:block}
 #stam i{background:linear-gradient(90deg,#15803d,#4ade80)}
 #rightbox{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 #minimap{width:118px;height:118px;border-radius:50%;border:2px solid rgba(242,193,78,.65);background:#101812;box-shadow:0 8px 24px rgba(0,0,0,.5)}
-#inv{font-size:11px;text-align:right;line-height:1.45;max-width:150px}
-#objective{left:8px;top:calc(env(safe-area-inset-top) + 196px);max-width:min(340px,72vw);font-size:12.5px;line-height:1.45}
+#inv{font-size:10.5px;text-align:right;line-height:1.5;width:min(176px,44vw);white-space:nowrap;overflow:hidden}
+#status h1 small{font-size:10px;color:#ffe9b0;background:rgba(242,193,78,.22);border:1px solid rgba(242,193,78,.55);border-radius:99px;padding:1px 7px;vertical-align:2px;letter-spacing:.03em}
+#infect i{background:linear-gradient(90deg,#65a30d,#a3e635)}
+#infectLabel{font-size:10.5px;color:#bef264;margin-top:3px;display:none}
+#objective{left:8px;top:calc(env(safe-area-inset-top) + 240px);max-width:min(340px,72vw);font-size:12.5px;line-height:1.45}
 #objective b{color:#f2c14e}
 #toast{left:50%;bottom:118px;transform:translateX(-50%);max-width:88vw;text-align:center;font-size:13.5px;opacity:0;transition:opacity .25s}
 #toast.show{opacity:1}
@@ -69,8 +74,8 @@ input[type=text],input[type=password]{flex:1;min-width:0;background:#0a100d;bord
 .choice{display:block;width:100%;text-align:left;margin:8px 0;padding:12px;border-radius:14px;border:1px solid rgba(242,193,78,.5);background:rgba(255,255,255,.06);color:#f3ead8;font-size:14.5px;line-height:1.45;cursor:pointer}
 .choice:active{background:rgba(242,193,78,.25)}
 .choice small{display:block;opacity:.8;margin-top:3px}
-#menuBtns{top:calc(env(safe-area-inset-top) + 150px);left:8px;right:8px;transform:none;display:flex;gap:6px;max-width:98vw;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
-#menuBtns button{pointer-events:auto;background:rgba(16,24,20,.85);color:#ffe9b0;border:1px solid rgba(242,193,78,.5);border-radius:99px;padding:7px 12px;font-weight:700;font-size:12.5px;cursor:pointer}
+#menuBtns{top:calc(env(safe-area-inset-top) + 198px);left:8px;right:8px;transform:none;display:flex;align-items:flex-start;gap:6px;max-width:98vw;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+#menuBtns button{pointer-events:auto;flex:0 0 auto;white-space:nowrap;height:34px;background:rgba(16,24,20,.85);color:#ffe9b0;border:1px solid rgba(242,193,78,.5);border-radius:99px;padding:7px 12px;font-weight:700;font-size:12.5px;cursor:pointer}
 #start{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(120% 90% at 50% 0%,rgba(146,64,14,.72),transparent 60%),linear-gradient(180deg,rgba(5,8,7,.88),rgba(5,8,7,.97))}
 #startCard{width:min(620px,100%);text-align:center}
 #startCard .kicker{letter-spacing:.35em;font-size:11px;color:#f2c14e;font-weight:800}
@@ -88,7 +93,7 @@ background:linear-gradient(180deg,rgba(4,6,8,.18) 0%,rgba(4,6,8,.55) 46%,rgba(4,
 background:linear-gradient(180deg,#fff3c4,#f2c14e 55%,#b45309);-webkit-background-clip:text;background-clip:text;color:transparent}
 #introText{max-width:640px;margin:0 auto;text-align:center;font-size:17px;line-height:1.75;color:#f5ecd7;text-shadow:0 2px 12px #000}
 #introDots{text-align:center;margin:16px 0;color:#f2c14e;letter-spacing:.4em}
-#chapterBanner{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 246px);transform:translateX(-50%);z-index:25;
+#chapterBanner{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 330px);transform:translateX(-50%);z-index:25;
 background:rgba(10,14,12,.88);border:1px solid rgba(242,193,78,.65);border-radius:16px;padding:10px 16px;text-align:center;
 max-width:92vw;display:none;box-shadow:0 14px 40px rgba(0,0,0,.5)}
 #chapterBanner b{color:#f2c14e}
@@ -99,12 +104,13 @@ max-width:92vw;display:none;box-shadow:0 14px 40px rgba(0,0,0,.5)}
 
 <div class="hud" id="topbar">
   <div class="panel" id="status">
-    <h1>SENJA TERAKHIR</h1>
+    <h1>SENJA TERAKHIR <small>v5.1</small></h1>
     <div id="clock">Hari 1 · 07:00 · Cerah</div>
     <div class="bar" id="hp"><i style="width:100%"></i></div>
     <div class="bar" id="food"><i style="width:82%"></i></div>
     <div class="bar" id="water"><i style="width:78%"></i></div>
     <div class="bar" id="stam"><i style="width:100%"></i></div>
+    <div id="infectLabel">☣ INFEKSI</div><div class="bar" id="infect" style="display:none"><i style="width:0%"></i></div>
   </div>
   <div id="rightbox">
     <canvas id="minimap" width="236" height="236"></canvas>
@@ -162,7 +168,7 @@ max-width:92vw;display:none;box-shadow:0 14px 40px rgba(0,0,0,.5)}
   <p>Jakarta runtuh dalam tujuh hari, lalu Surabaya, Bandung, Medan, dan kota-kota Indonesia lain menyusul. Kamu terbangun di gudang beras Jakarta Pusat bersama para survivor yang masih hidup, mengingat, dan punya maunya sendiri. Jelajahi kota yang luas, geledah bangunan, bicara bebas dengan NPC, hadapi event yang tidak pernah sama, dan bangun kamp sebelum gerombolan datang.</p>
   <button class="btn gold big" id="btnPlay">▶ Main</button>
   <button class="btn big" id="btnContinue">Lanjutkan</button>
-  <div class="credit">Game zombie open world 2D Three.js oleh <b>Khalid Talal Muhammad Zain Al-Ghunaim</b><br>Corinth Interactive · corinthinteractive@gmail.com</div>
+  <div class="credit">Game zombie open world 2D Three.js oleh <b>Khalid Talal Muhammad Zain Al-Ghunaim</b><br>Corinth Interactive · corinthinteractive@gmail.com<br><b>v5.1 Mekanik</b> — 4 jenis zombie spesial + infeksi bertahap</div>
 </div></div>
 
 <script type="importmap">{"imports":{"three":"./assets/three.module.js"}}</script>
@@ -199,7 +205,7 @@ function buildCatalog(){
   const groups=[
     [FOOD_BASE,'Makanan','🍱',b=>({food:irand(18,55),hp:irand(0,8)})],
     [DRINK_BASE,'Minuman','🧴',b=>({water:irand(20,60),stam:irand(0,12)})],
-    [MED_BASE,'Obat','✚',b=>({hp:irand(12,55),cure:Math.random()<.25})],
+    [MED_BASE,'Obat','✚',b=>({hp:irand(12,55),cure:/Serum Anti Infeksi|Penawar Racun/.test(b)})],
     [MELEE_BASE,'Senjata Melee','⚔',b=>({dmg:irand(9,30),weapon:'melee'})],
     [GUN_BASE,'Senjata Api','⌖',b=>({dmg:irand(24,80),weapon:'gun',ammo:irand(4,18)})],
     [AMMO_BASE,'Amunisi','▮',b=>({ammo:irand(6,40)})],
@@ -260,6 +266,11 @@ const AudioSys={ctx:null,master:null,engine:null,rain:null,
   crash:()=>{this.burst({dur:.4,freq:260,q:.6,gain:.75,type:'lowpass',sweepTo:55});this.burst({dur:.22,freq:3400,q:.5,gain:.28,type:'highpass'});this.tone({freq:72,dur:.4,gain:.45,sweepTo:38})},
   combo:()=>{this.tone({freq:784,dur:.14,gain:.14,type:'triangle'});this.tone({freq:1174,dur:.2,gain:.14,type:'triangle',delay:.07})},
   betray:()=>{[392,370,349,311].forEach((f,i)=>this.tone({freq:f,dur:.35,gain:.14,type:'triangle',delay:i*.16}))},
+  beep:()=>this.tone({freq:1568,dur:.07,gain:.12,type:'square'}),
+  explode:()=>{this.burst({dur:.7,freq:180,q:.5,gain:.95,type:'lowpass',sweepTo:38});this.burst({dur:.3,freq:2800,q:.5,gain:.35,type:'highpass'});this.tone({freq:58,dur:.6,gain:.6,sweepTo:30})},
+  spit:()=>{this.burst({dur:.18,freq:900,q:2,gain:.18,sweepTo:2400});this.tone({freq:620,dur:.14,gain:.08,sweepTo:180})},
+  slam:()=>{this.burst({dur:.45,freq:140,q:.6,gain:.85,type:'lowpass',sweepTo:42});this.tone({freq:66,dur:.4,gain:.5,sweepTo:34})},
+  lunge:()=>this.burst({dur:.2,freq:2200,q:1.6,gain:.16,sweepTo:600}),
  };(P[name]||P.click)()},
  setEngine(on,speed=0){this.resume();if(!this.ctx)return;
   if(on&&!this.engine){const o=this.ctx.createOscillator(),g=this.ctx.createGain(),f=this.ctx.createBiquadFilter();o.type='sawtooth';o.frequency.value=55;f.type='lowpass';f.frequency.value=320;g.gain.value=.05;o.connect(f).connect(g).connect(this.master);o.start();this.engine={o,g}}
@@ -348,7 +359,7 @@ const NPC_DEFS=[
  ['Putri',23,'Perawat gigi','#e9d5ff','manja, berani','takut darah sendiri'],
  ['Galang',26,'Pemburu','#fbbf24','pendiam, mematikan','pernah makan daging manusia tanpa tahu'],
 ];
-const npcs=[],zombies=[],buildings=[],cars=[],drops=[],props=[];
+const npcs=[],zombies=[],buildings=[],cars=[],drops=[],props=[],projectiles=[];
 function npcInventory(role){
  const inv={};const give=(kat,n)=>{const pool=CATALOG.filter(i=>i.kategori===kat&&i.rarity==='Umum');for(let i=0;i<n;i++)inv[pick(pool).id]=irand(1,3)};
  give('Makanan',2);give('Minuman',2);
@@ -604,9 +615,11 @@ function carTexture(color,seed){
  });
 }
 function signTexture(text,color){
- return canvasTex(512,128,(x,w,h)=>{x.fillStyle='rgba(12,16,14,.92)';x.beginPath();x.roundRect(4,4,w-8,h-8,18);x.fill();
-  x.strokeStyle=color;x.lineWidth=5;x.stroke();x.fillStyle='#fff7d6';x.font='900 44px system-ui';x.textAlign='center';x.textBaseline='middle';
-  x.fillText(text,w/2,h/2+2,w-36)});
+ return canvasTex(640,128,(x,w,h)=>{x.fillStyle='rgba(12,16,14,.92)';x.beginPath();x.roundRect(4,4,w-8,h-8,18);x.fill();
+  x.strokeStyle=color;x.lineWidth=5;x.stroke();x.fillStyle='#fff7d6';x.textAlign='center';x.textBaseline='middle';
+  let fs=46;x.font='900 '+fs+'px system-ui';
+  while(x.measureText(text).width>w-48&&fs>20){fs-=2;x.font='900 '+fs+'px system-ui'}
+  x.fillText(text,w/2,h/2+2)});
 }
 const DISTRICTS=[
  ['JAKARTA PUSAT — KAMP GUDANG',0,0,'gudang'],['SURABAYA — PASAR TURI',-520,-420,'toko'],['BANDUNG — RS HASAN SADIKIN',560,-460,'rs'],
@@ -705,7 +718,7 @@ function buildCity(){
  let id=0;
  for(const [name,dx,dy,kind] of DISTRICTS){
   const sign=new THREE.Sprite(new THREE.SpriteMaterial({map:signTexture(name,'#f2c14e'),transparent:true,depthWrite:false}));
-  sign.scale.set(168,42,1);sign.position.set(dx,dy+150,80);scene.add(sign);
+  sign.scale.set(clamp(120+name.length*4.4,176,272),42,1);sign.position.set(dx,dy+150,80);scene.add(sign);
  }
  for(let gx=-5;gx<=5;gx++)for(let gy=-5;gy<=5;gy++){
   for(let k=0;k<3;k++){
@@ -738,7 +751,7 @@ function buildCity(){
    const facade=new THREE.Sprite(new THREE.SpriteMaterial({map:facadeTex,transparent:true}));
    facade.scale.set(w,Math.min(64,h*.62),1);facade.position.set(x,y-h/2+8,34);scene.add(facade);(window.__facades=window.__facades||[]).push(facade.material);
    const label=new THREE.Sprite(new THREE.SpriteMaterial({map:signTexture(labels[kind],'rgba(242,193,78,.8)'),transparent:true,depthWrite:false}));
-   label.scale.set(72,18,1);label.position.set(x,y-h/2-16,70);scene.add(label);
+   label.scale.set(clamp(52+labels[kind].length*5,72,118),18,1);label.position.set(x,y-h/2-16,70);scene.add(label);
    buildings.push({id:id++,x,y,w,h,kind,name:labels[kind]+' '+(['Jakarta','Surabaya','Bandung','Medan','Semarang','Makassar','Palembang','Yogyakarta','Denpasar','Balikpapan','Bogor','Bekasi','Malang','Solo','Padang','Manado'][id%16])+' '+(id),loot:irand(2,6),searched:false,mesh,door:{x,y:y-h/2-14}});
   }
  }
@@ -776,20 +789,47 @@ function buildCars(){
   cars.push({id:i,x,y,angle:s.material.rotation,vel:0,fuel:rand(0,70),hp:rand(35,100),sprite:s,drivable:Math.random()<.55,light:null});
  }
 }
-function spawnZombies(n){
- const tex=[0,1,2].map(i=>[0,1,2,3,4,5,6,7].map(f=>personTexture(['#4a5548','#5b4a3a','#3a4a5b'][i],true,'z'+(i+1),f)));
+/* V5: 4 jenis zombie spesial — tiap jenis memaksa cara melawan berbeda */
+const ZKIND={
+ biasa:{nama:'Zombie',tint:0xffffff,exp:1,pts:1,info:''},
+ pelari:{nama:'Zombie Pelari',tint:0xffb37a,exp:1.6,pts:1.5,info:'⚡ ZOMBIE PELARI! Cepat dan menerjang — HINDAR saat ia melompat.'},
+ bomber:{nama:'Zombie Bomber',tint:0xffe066,exp:2,pts:2,info:'💣 ZOMBIE BOMBER! Perutnya meledak — bunuh dari jauh atau lari saat berbunyi bip!'},
+ peludah:{nama:'Zombie Peludah Asam',tint:0xa7f36d,exp:1.8,pts:1.8,info:'☣ ZOMBIE PELUDAH ASAM! Ia menjaga jarak dan meludah — dekati sambil menghindar.'},
+ brute:{nama:'Zombie Brute',tint:0xc4a7ff,exp:3,pts:3,info:'🦍 ZOMBIE BRUTE! Raksasa kebal terpental, hantaman tanahnya area — jangan diam di dekatnya.'},
+};
+function rollZombieKind(tier){
+ const r=Math.random();
+ const fase=(S.day>=3||S.player.level>=6)?2:(S.day>=2||S.player.level>=3)?1:0;
+ const [br,bo,pe,pl]=[[.02,.05,.10,.05],[.04,.08,.14,.07],[.07,.10,.16,.09]][fase];
+ if(tier>=1&&r<br)return 'brute';
+ if(r<br+bo)return 'bomber';
+ if(r<br+bo+pe)return 'pelari';
+ if(r<br+bo+pe+pl)return 'peludah';
+ return 'biasa';
+}
+function spawnZombies(n,forceKind){
+ const tex=window.__zombieTex||(window.__zombieTex=[0,1,2].map(i=>[0,1,2,3,4,5,6,7].map(f=>personTexture(['#4a5548','#5b4a3a','#3a4a5b'][i],true,'z'+(i+1),f))));
  for(let i=0;i<n;i++){
   const tier=Math.random()<.72?0:Math.random()<.75?1:Math.random()<.8?2:3;
+  const kind=forceKind||rollZombieKind(tier);
   const a=rand(0,Math.PI*2),r=rand(320,1150);
   const z={x:clamp(Math.cos(a)*r,-WORLD/2,WORLD/2),y:clamp(Math.sin(a)*r,-WORLD/2,WORLD/2),
-   hp:(42+tier*55)*rand(.8,1.25),maxhp:42+tier*55,tier,speed:rand(24,42)+tier*7,dmg:6+tier*6,
+   hp:(42+tier*55)*rand(.8,1.25),maxhp:42+tier*55,tier,speed:rand(24,42)+tier*7,dmg:6+tier*6,kind,
    state:'wander',tx:0,ty:0,walkPhase:rand(0,9),groan:rand(2,14),sprite:null,alive:true,
+   fuse:-1,beepT:0,spitCd:rand(1,2.6),slamCd:rand(.5,1.5),slamT:0,lungeCd:rand(.5,1.5),
    element:pick(CRYSTAL_ELEMENTS)[0],boss:false};
+  if(kind==='pelari'){z.speed=96+tier*10+rand(0,14);z.hp*=.75;z.dmg*=.8}
+  else if(kind==='bomber'){z.speed*=1.12;z.hp*=.85}
+  else if(kind==='peludah'){z.speed*=.92;z.hp*=.8;z.dmg*=.7}
+  else if(kind==='brute'){z.speed=30+tier*4;z.hp*=2.6;z.dmg*=1.7}
+  z.maxhp=z.hp;z.tint=ZKIND[kind].tint;
   z.frames=pick(tex);z.sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:z.frames[0],transparent:true}));
   z.hpBg=new THREE.Mesh(new THREE.PlaneGeometry(52,7),new THREE.MeshBasicMaterial({color:0x111111,transparent:true,opacity:.78,depthWrite:false}));
   z.hpFg=new THREE.Mesh(new THREE.PlaneGeometry(50,5),new THREE.MeshBasicMaterial({color:0xef4444,depthWrite:false}));
   z.hpBg.position.set(z.x,z.y+52,90);z.hpFg.position.set(z.x,z.y+52,91);scene.add(z.hpBg);scene.add(z.hpFg);
-  const sc=50+tier*8;z.sprite.scale.set(sc,sc*1.5,1);z.sprite.position.set(z.x,z.y,26);scene.add(z.sprite);
+  const sc=(50+tier*8)*(kind==='brute'?1.42:kind==='bomber'?1.1:kind==='pelari'?.92:1);
+  z.baseScale=sc;z.sprite.scale.set(sc,sc*1.5,1);z.sprite.position.set(z.x,z.y,26);
+  z.sprite.material.color.setHex(z.tint);scene.add(z.sprite);
   zombies.push(z);
  }
 }
@@ -939,7 +979,7 @@ function updatePlayer(dt){
   lookX=Math.cos(car.angle)*car.vel*.42;lookY=Math.sin(car.angle)*car.vel*.42;
  }else{
   $('speedo').style.display='none';
-  const speed=(wantRun?222:130)*(1+p.agi*.006);
+  const speed=(wantRun?222:130)*(1+p.agi*.006)*(p.infected>=140?.88:1); // menggigil: langkah berat
   let tx=0,ty=0;
   if(len>.12){const n=Math.max(1,len);tx=dx/n*speed;ty=dy/n*speed;moving=true}
   if(dodge.t>0){
@@ -963,11 +1003,16 @@ function updatePlayer(dt){
   }
   lookX=p.vx*.34;lookY=p.vy*.34;
  }
- if(!wantRun&&!inCar)p.stam=Math.min(100,p.stam+dt*7);
+ if(!wantRun&&!inCar)p.stam=Math.min(100,p.stam+dt*(p.infected>=60?3.2:7)); // demam: napas pendek
  if(p.stam<24&&!inCar){S.breathTimer-=dt;if(S.breathTimer<=0){AudioSys.play('breath');S.breathTimer=2.6}}
  p.food=Math.max(0,p.food-dt*.16);p.water=Math.max(0,p.water-dt*.22);
  if(p.food<=0||p.water<=0)p.hp-=dt*1.1;
- if(p.infected>0){p.infected+=dt;p.hp-=dt*.35;if(p.infected>240&&!S.flags.infectWarn){S.flags.infectWarn=1;sysMsg('Infeksi menyebar. Cari serum anti infeksi segera!')}}
+ if(p.infected>0){p.infected=Math.min(260,p.infected+dt*1.15);
+  const st=infectStage();
+  p.hp-=dt*[0,.15,.35,.7,1.15][st];
+  if(st>=2&&!S.flags.infectWarn2){S.flags.infectWarn2=1;sysMsg('Infeksi tahap demam: stamina pulih lambat. Minum obat untuk menurunkannya, serum untuk menyembuhkan.')}
+  if(st>=3&&!S.flags.infectWarn3){S.flags.infectWarn3=1;sysMsg('Infeksi tahap menggigil: gerakan melambat, HP terkuras. Cari serum anti infeksi atau dokter survivor!')}
+  if(st>=4&&!S.flags.infectWarn4){S.flags.infectWarn4=1;sysMsg('INFEKSI KRITIS! Tubuhmu hampir menyerah. Serum sekarang, atau mati.')}}
  if(p.hp<=0)die();
  const bob=moving&&!inCar?Math.abs(Math.sin(performance.now()/(wantRun?72:105)))*4.5:0;
  playerSprite.position.set(p.x,p.y+bob,30);
@@ -1052,10 +1097,23 @@ function attack(){
  }
  updateHUD();
 }
+function hurtPlayer(dmg,infect=0,cause=''){
+ const p=S.player;
+ if(p.iframes>0)return false; // dodge roll menyelamatkan
+ if(p.inCar)dmg*=.3;
+ p.hp-=dmg*clamp(1-p.armor/180,.25,1);
+ if(infect>0){const before=p.infected;p.infected=Math.min(260,p.infected+infect);
+  if(before<=0&&p.infected>0)toast('☣ Kamu terinfeksi! Bar hijau naik terus — cari obat/serum sebelum kritis.',5200)}
+ AudioSys.play('hurt');shake(Math.min(6,dmg*.22));
+ if(p.hp<=0)die();
+ return true;
+}
+function infectStage(){const v=S.player.infected;return v<=0?0:v<60?1:v<140?2:v<220?3:4}
 function damageZombie(z,dmg,byPlayer,kx=0,ky=0){
  if(!z.alive)return;z.hp-=dmg;
- if(kx||ky){z.kx=(z.kx||0)+kx;z.ky=(z.ky||0)+ky;z.stun=Math.max(z.stun||0,dmg>70?.5:.26)}AudioSys.play('hit');spawnDamageNumber(z.x,z.y,'-'+Math.round(dmg),dmg>60?'#fb7185':'#fde68a');
- z.sprite.material.color.setHex(0xff6666);setTimeout(()=>z.sprite&&z.sprite.material.color.setHex(0xffffff),110);
+ const resist=z.kind==='brute'?.15:1; // brute hampir tidak terpental
+ if(kx||ky){z.kx=(z.kx||0)+kx*resist;z.ky=(z.ky||0)+ky*resist;z.stun=Math.max(z.stun||0,(dmg>70?.5:.26)*resist)}AudioSys.play('hit');spawnDamageNumber(z.x,z.y,'-'+Math.round(dmg),dmg>60?'#fb7185':'#fde68a');
+ z.sprite.material.color.setHex(0xff6666);setTimeout(()=>z.sprite&&z.alive&&z.sprite.material.color.setHex(z.tint||0xffffff),110);
  if(z.hp<=0)killZombie(z,byPlayer);
 }
 function dropSprite(x,y,color,scale=30){
@@ -1071,11 +1129,12 @@ function killZombie(z,byPlayer){
  z.alive=false;scene.remove(z.sprite);if(z.hpBg)scene.remove(z.hpBg);if(z.hpFg)scene.remove(z.hpFg);
  const p=S.player;
  if(!byPlayer)return; // HANYA protagonis yang dapat drop sistem. NPC manusia normal tidak.
- p.kills++;const exp=14+z.tier*22;gainExp(exp);
- const pts=irand(4,12)+z.tier*14;p.points+=pts;
+ p.kills++;const km=ZKIND[z.kind]||ZKIND.biasa;
+ const exp=Math.round((14+z.tier*22)*km.exp);gainExp(exp);
+ const pts=Math.round((irand(4,12)+z.tier*14)*km.pts);p.points+=pts;
  let msgs=[`+${exp} EXP`,`+${pts} poin`];
  // drop kristal inti
- const crystalChance=[.34,.62,.9,1][z.tier]||.3;
+ const crystalChance=z.kind==='bomber'||z.kind==='brute'?1:([.34,.62,.9,1][z.tier]||.3);
  if(Math.random()<crystalChance){
   const tier=clamp(z.tier+1+(Math.random()<.12?1:0),1,9);
   const id=`crystal_${z.element}_${tier}`;addBag(id,1);
@@ -1091,7 +1150,7 @@ function killZombie(z,byPlayer){
   msgs.push('Drop: '+item.nama);
  }
  if(z.boss){S.bossKilled=(S.bossKilled||0)+1;checkChapter();const item=pick(CATALOG.filter(i=>i.rarity==='Legendaris'||i.rarity==='Mitos'));addBag(item.id,1);msgs.push('★ DROP BOSS: '+item.nama);sysMsg('Zombie raja tumbang! '+item.nama+' masuk ruang penyimpanan.')}
- sysMsg('Zombie tumbang. '+msgs.join(' · '));
+ sysMsg((z.kind&&z.kind!=='biasa'?ZKIND[z.kind].nama+' tumbang. ':'Zombie tumbang. ')+msgs.join(' · '));
  checkQuests();checkChapter();updateHUD();
 }
 function gainExp(n){
@@ -1104,6 +1163,56 @@ function gainExp(n){
   if(p.level===10)sysMsg('Jalur elemen terbuka. Serap kristal elemen favoritmu untuk mengunci elemen.');
  }
 }
+const glowTexCache={};
+function glowSprite(x,y,color,scale){
+ if(!glowTexCache[color])glowTexCache[color]=canvasTex(96,96,(c)=>{c.clearRect(0,0,96,96);
+  const g=c.createRadialGradient(48,48,4,48,48,46);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.35,color);g.addColorStop(1,'rgba(0,0,0,0)');
+  c.fillStyle=g;c.beginPath();c.arc(48,48,46,0,7);c.fill()});
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTexCache[color],transparent:true,depthWrite:false}));
+ s.scale.set(scale,scale,1);s.position.set(x,y,60);scene.add(s);return s;
+}
+function explodeBomber(z){
+ if(!z.alive)return;z.alive=false;z.exploded=true;
+ scene.remove(z.sprite);if(z.hpBg)scene.remove(z.hpBg);if(z.hpFg)scene.remove(z.hpFg);
+ const p=S.player,R=135,dp=dist(p,z);
+ AudioSys.play('explode');S.noise=100;shake(clamp(14-dp/28,2,14));
+ const fx=glowSprite(z.x,z.y,'#f97316',230);fxList.push({sprite:fx,life:.42,max:.42,spin:0});
+ const fx2=glowSprite(z.x,z.y,'#facc15',140);fxList.push({sprite:fx2,life:.3,max:.3,spin:0});
+ for(let i=0;i<8;i++)spawnDust(z.x+rand(-50,50),z.y+rand(-40,40),52+i*7,'rgba(90,70,50,');
+ spawnDamageNumber(z.x,z.y,'💥 MELEDAK!','#fb923c');
+ // pemain: dodge (iframes) atau jarak menyelamatkan; di mobil bodi yang menahan
+ if(dp<R){if(p.inCar){p.inCar.hp=Math.max(0,p.inCar.hp-16);toast('💥 Ledakan menghantam bodi mobil!')}
+  hurtPlayer(Math.min(40,26+z.tier*6)*(1-dp/R*.65),26,'ledakan')}
+ for(const npc of npcs)if(npc.alive&&npc.present){const dn=Math.hypot(npc.x-z.x,npc.y-z.y);
+  if(dn<R)hurtNPC(npc,21*(1-dn/R*.5),'ledakan zombie bomber')}
+ // zombie lain ikut hancur; bomber lain ikut tersulut (rantai). Bait yang berhasil = hadiah pemain.
+ const baited=dp<300;
+ for(const o of[...zombies])if(o!==z&&o.alive){const dz2=Math.hypot(o.x-z.x,o.y-z.y);
+  if(dz2<R){if(o.kind==='bomber'&&o.fuse<0){o.fuse=Math.min(o.fuse<0?.28:o.fuse,.28)}
+   else damageZombie(o,48*(1-dz2/R*.5),baited,(o.x-z.x)*2.2,(o.y-z.y)*2.2)}}
+ updateHUD();
+}
+function spitAcid(z){
+ const p=S.player,l=dist(p,z)||1;
+ const lead=.55,tx=p.x+(p.vx||0)*lead,ty=p.y+(p.vy||0)*lead;
+ const dx=tx-z.x,dy=ty-z.y,ll=Math.hypot(dx,dy)||1;
+ const s=glowSprite(z.x,z.y+26,'#84cc16',30);
+ projectiles.push({x:z.x,y:z.y+26,vx:dx/ll*285,vy:dy/ll*285,life:1.6,dmg:11+z.tier*3,sprite:s});
+ AudioSys.play('spit');
+}
+function updateProjectiles(dt){
+ const p=S.player;
+ for(let i=projectiles.length-1;i>=0;i--){const pr=projectiles[i];
+  pr.life-=dt;pr.x+=pr.vx*dt;pr.y+=pr.vy*dt;
+  pr.sprite.position.set(pr.x,pr.y,60);
+  let dead=pr.life<=0;
+  if(!dead&&Math.hypot(pr.x-p.x,pr.y-p.y)<26){
+   if(p.iframes>0){/* dodge: asam meleset */}
+   else{hurtPlayer(pr.dmg,24,'ludah asam');toast('☣ Terkena ludah asam! Infeksi naik.');dead=true}}
+  if(!dead)for(const npc of npcs)if(npc.alive&&npc.present&&Math.hypot(pr.x-npc.x,pr.y-npc.y)<26){
+   hurtNPC(npc,pr.dmg,'ludah asam');dead=true;break}
+  if(dead){scene.remove(pr.sprite);projectiles.splice(i,1)}}
+}
 function updateZombies(dt){
  const p=S.player;const night=S.minute>19*60||S.minute<5*60;
  for(const z of zombies){
@@ -1112,7 +1221,7 @@ function updateZombies(dt){
    if(Math.hypot(z.kx,z.ky)<6){z.kx=0;z.ky=0}}
   z.stun=Math.max(0,(z.stun||0)-dt);
   const d=dist(p,z);
-  const sense=(night?300:210)+S.noise*3.2;
+  const sense=(night?300:210)+S.noise*3.2+(z.kind==='peludah'?130:z.kind==='pelari'?40:0);
   let tx=null,ty=null,sp=z.speed*(night?1.25:1);
   if(d<sense){tx=p.x;ty=p.y;z.state='chase'}
   else{
@@ -1122,14 +1231,47 @@ function updateZombies(dt){
    if(victim){tx=victim.x;ty=victim.y;if(vd<42)hurtNPC(victim,z.dmg*dt*.55,'zombie')}
    else{z.state='wander';if(!z.tx||Math.hypot(z.tx-z.x,z.ty-z.y)<24){z.tx=z.x+rand(-260,260);z.ty=z.y+rand(-260,260)}tx=z.tx;ty=z.ty;sp*=.38}
   }
+  // V5 perilaku jenis spesial
+  if(z.kind&&z.kind!=='biasa'&&d<320&&!S.flags['seen_'+z.kind]){
+   S.flags['seen_'+z.kind]=1;toast(ZKIND[z.kind].info,6200);AudioSys.play('zombie')}
+  z.lungeCd=Math.max(0,(z.lungeCd||0)-dt);z.spitCd=Math.max(0,(z.spitCd||0)-dt);z.slamCd=Math.max(0,(z.slamCd||0)-dt);
+  if(z.kind==='pelari'&&z.state==='chase'&&d>88&&d<175&&z.lungeCd<=0&&z.stun<=0){
+   z.lungeCd=2.4;const l=d||1;z.kx=(p.x-z.x)/l*430;z.ky=(p.y-z.y)/l*430;
+   if(d<400)AudioSys.play('lunge');spawnDust(z.x,z.y-14,34)}
+  if(z.kind==='bomber'){
+   if(z.fuse<0&&d<80&&!p.inCar){z.fuse=.9;z.beepT=0;toast('💣 Bomber menyulut diri! LARI atau HINDAR!',2600)}
+   if(z.fuse>=0){z.fuse-=dt;z.beepT-=dt;sp*=.22;
+    if(z.beepT<=0){AudioSys.play('beep');z.beepT=Math.max(.07,z.fuse*.22)}
+    const pulse=1+Math.sin(performance.now()*.045)*.13;
+    z.sprite.scale.set(z.baseScale*pulse,z.baseScale*1.5*pulse,1);
+    z.sprite.material.color.setHex(Math.floor(performance.now()/90)%2?0xff2222:0xffe066);
+    if(z.fuse<=0){explodeBomber(z);continue}}
+  }
+  if(z.kind==='peludah'&&z.state==='chase'){
+   if(d<320&&z.spitCd<=0&&z.stun<=0){spitAcid(z);z.spitCd=2.7}
+   if(d<200){tx=z.x+(z.x-p.x);ty=z.y+(z.y-p.y)}       // mundur menjaga jarak
+   else if(d<280){tx=z.x-(p.y-z.y)*.6;ty=z.y+(p.x-z.x)*.6;sp*=.55} // menyamping
+  }
+  if(z.kind==='brute'){
+   if(z.slamT>0){z.slamT-=dt;sp=0;
+    z.sprite.scale.set(z.baseScale*1.12,z.baseScale*1.68,1);
+    if(z.slamT<=0){z.sprite.scale.set(z.baseScale,z.baseScale*1.5,1);
+     AudioSys.play('slam');shake(clamp(11-d/40,2,11));S.noise=Math.min(100,S.noise+35);
+     for(let i=0;i<6;i++)spawnDust(z.x+rand(-70,70),z.y+rand(-50,50),58,'rgba(150,130,100,');
+     spawnDamageNumber(z.x,z.y,'💥 HANTAMAN!','#c4a7ff');
+     if(d<110&&!p.inCar)hurtPlayer(20+z.tier*5,12,'hantaman brute');
+     for(const npc of npcs)if(npc.alive&&npc.present&&Math.hypot(npc.x-z.x,npc.y-z.y)<110)hurtNPC(npc,22,'hantaman brute')}}
+   else if(d<105&&z.slamCd<=0&&z.stun<=0){z.slamCd=3.2;z.slamT=.65;
+    if(d<420)toast('🦍 Brute mengangkat kedua tangan — HINDAR SEKARANG!',2200)}
+  }
   if(tx!==null&&z.stun<=0){
    const dx=tx-z.x,dy=ty-z.y,l=Math.hypot(dx,dy)||1;
    if(l>34)moveEntity(z,dx/l*sp*dt,dy/l*sp*dt,15);
   }
-  if(d<44&&!p.inCar&&!(p.iframes>0)&&z.stun<=0){p.hp-=z.dmg*dt*(1-p.armor/160);if(Math.random()<dt*.25){p.infected=Math.max(p.infected,1);toast('Kamu tercakar! Risiko infeksi naik.')}if(Math.random()<dt*.8)AudioSys.play('hurt')}
+  if(d<44&&!p.inCar&&!(p.iframes>0)&&z.stun<=0&&z.fuse<0){p.hp-=z.dmg*dt*clamp(1-p.armor/160,.25,1);const infRate=z.kind==='pelari'?.55:z.kind==='brute'?.4:.25;if(Math.random()<dt*infRate){const before=p.infected;p.infected=Math.min(260,p.infected+rand(14,26));if(before<=0)toast('☣ Kamu tercakar dan terinfeksi! Bar hijau naik terus — cari obat/serum.',5200)}if(Math.random()<dt*.8)AudioSys.play('hurt')}
   z.groan-=dt;if(z.groan<0&&d<420){AudioSys.play('zombie');z.groan=rand(4,15)}
   z.walkPhase+=dt*6;
-  z.sprite.position.set(z.x,z.y,26);if(z.frames)z.sprite.material.map=z.frames[Math.floor(z.walkPhase*1.9)%8];
+  z.sprite.position.set(z.x,z.y,26);z.sprite.visible=d<840;if(z.frames&&d<840)z.sprite.material.map=z.frames[Math.floor(z.walkPhase*1.9)%8];
   if(z.hpBg){const ratio=clamp(z.hp/z.maxhp,0,1);z.hpBg.position.set(z.x,z.y+54,90);z.hpFg.position.set(z.x-(1-ratio)*25,z.y+54,91);
    z.hpFg.scale.x=Math.max(.001,ratio);z.hpFg.material.color.setHex(ratio>.5?0xef4444:ratio>.25?0xf97316:0xfacc15);
    const show=d<520&&z.hp<z.maxhp;z.hpBg.visible=show;z.hpFg.visible=show}
@@ -1143,6 +1285,7 @@ function updateZombies(dt){
     moveEntity(a,-dx/d*push,-dy/d*push,15);moveEntity(b,dx/d*push,dy/d*push,15)}}}
  // respawn jauh agar dunia tetap hidup
  if(frame%240===0&&zombies.filter(z=>z.alive).length<70)spawnZombies(52);
+ if(frame%900===0)for(let i=zombies.length-1;i>=0;i--)if(!zombies[i].alive)zombies.splice(i,1);
 }
 function hurtNPC(npc,dmg,cause){
  if(!npc.alive)return;npc.hp-=dmg;npc.fear=Math.min(100,npc.fear+dmg);
@@ -1168,6 +1311,11 @@ function npcAct(npc,dt){
  npc.food=Math.max(0,npc.food-dt*.10);npc.water=Math.max(0,npc.water-dt*.14);
  const p=S.player,d=dist(p,npc);
  const danger=zombies.filter(z=>z.alive&&Math.hypot(z.x-npc.x,z.y-npc.y)<170);
+ npc.healCd=Math.max(0,(npc.healCd||0)-dt);
+ if(npc.following&&p.infected>=80&&npc.trust>25&&npc.healCd<=0&&/Perawat|Dokter|Apoteker/.test(npc.role)&&npcHas(npc,'Obat')){
+  const it=npcUse(npc,'Obat');npc.healCd=25;p.infected=Math.max(0,p.infected-95);
+  npc.memory.push('mengobati infeksi pemain hari '+S.day);
+  toast(`✚ ${npc.name} mengobatimu dengan ${it.nama}. Infeksi turun drastis!`,5200);AudioSys.play('loot')}
  // makan/minum/obat sendiri bila punya
  if(npc.food<32&&npcHas(npc,'Makanan')){const it=npcUse(npc,'Makanan');if(d<420)toast(`${npc.name} makan ${it.nama}.`)}
  if(npc.water<32&&npcHas(npc,'Minuman'))npcUse(npc,'Minuman');
@@ -1260,7 +1408,7 @@ function lootBuilding(b){
   const pool=CATALOG.filter(it=>cats.includes(it.kategori)&&Math.random()<.92);
   const it=pick(pool);addBag(it.id,1);found.push(it.nama);
  }
- if(Math.random()<.16){const z=pick(zombies.filter(z=>z.alive));if(z){z.x=b.door.x+rand(-60,60);z.y=b.door.y-40;toast('⚠ Zombie bersembunyi di dalam '+b.name+'!');AudioSys.play('zombie')}}
+ if(Math.random()<.16){const z=pick(zombies.filter(z=>z.alive&&!z.boss&&z.kind!=='brute'&&z.kind!=='bomber'));if(z){z.x=b.door.x+rand(-60,60);z.y=b.door.y-40;toast('⚠ Zombie bersembunyi di dalam '+b.name+'!');AudioSys.play('zombie')}}
  toast(`Menggeledah ${b.name}: dapat ${found.join(', ')}. Sisa loot ${b.loot}.`,4600);
  S.player.suspicion=Math.min(100,S.player.suspicion+2);
  checkQuests();updateHUD();
@@ -1277,10 +1425,15 @@ function updateHUD(){
  $('food').firstElementChild.style.width=p.food+'%';
  $('water').firstElementChild.style.width=p.water+'%';
  $('stam').firstElementChild.style.width=p.stam+'%';
+ const inf=p.infected>0,stage=infectStage();
+ $('infect').style.display=inf?'block':'none';$('infectLabel').style.display=inf?'block':'none';
+ if(inf){$('infect').firstElementChild.style.width=clamp(p.infected/260*100,0,100)+'%';
+  $('infectLabel').textContent='☣ INFEKSI '+['','· demam','· demam berat','· menggigil','· KRITIS'][stage]+' '+Math.round(p.infected/2.6)+'%'}
+ $('vignette').style.boxShadow=inf&&stage>=3?'inset 0 0 140px rgba(101,163,13,.55)':'none';
  const hh=Math.floor(S.minute/60),mm=Math.floor(S.minute%60);
  $('clock').textContent=`Hari ${S.day} · ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')} · ${S.weather} · Lv.${p.level}`;
  const weapon=p.weapon?ITEM_BY_ID[p.weapon].nama:'Tangan kosong';
- $('inv').innerHTML=`◆ <b>${fmt(p.points)}</b> poin · EXP ${p.exp}/${expNeed(p.level)}<br>${weapon}${p.ammo?' · peluru '+p.ammo:''}<br>Tas ${bagCount()} item · Ruang ${storageCount()}/${p.storageSlots} slot`;
+ $('inv').innerHTML=`◆ <b>${fmt(p.points)}</b> poin · EXP ${p.exp}/${expNeed(p.level)}<br>${weapon.length>22?weapon.slice(0,22)+'…':weapon}${p.ammo?' · 🔫'+p.ammo:''}<br>Tas ${bagCount()} · Ruang ${storageCount()}/${p.storageSlots}`;
  const ch=CHAPTERS[S.chapter];
  const q=S.quests.find(q=>!q.done);
  $('objective').innerHTML=(ch?`<b>${ch.title}</b><br>${ch.goal} <b>(${Math.min(chapterProgress(ch),ch.target)}/${ch.target})</b><br>`:'<b>Mode bebas:</b> bangun kembali Indonesia.<br>')
@@ -1308,8 +1461,9 @@ function drawMinimap(){
  for(const d of DISTRICTS){x.beginPath();x.arc(ox+d[1]*scale,oy-d[2]*scale,3.4,0,7);x.fill()}
  x.fillStyle='#4ade80';
  for(const n of npcs)if(n.alive&&n.present){x.beginPath();x.arc(ox+n.x*scale,oy-n.y*scale,3,0,7);x.fill()}
- x.fillStyle='#ef4444';
- for(const z of zombies)if(z.alive&&dist(S.player,z)<700){x.beginPath();x.arc(ox+z.x*scale,oy-z.y*scale,z.tier>=2?4:2.6,0,7);x.fill()}
+ for(const z of zombies)if(z.alive&&dist(S.player,z)<700){
+  x.fillStyle=z.boss?'#fb7185':z.kind==='pelari'?'#fb923c':z.kind==='bomber'?(frame%30<15?'#facc15':'#fff7d6'):z.kind==='peludah'?'#84cc16':z.kind==='brute'?'#c084fc':'#ef4444';
+  x.beginPath();x.arc(ox+z.x*scale,oy-z.y*scale,z.boss?7:z.kind==='brute'?5.4:z.tier>=2?4:2.6,0,7);x.fill()}
  x.fillStyle='#fff';x.strokeStyle='#f2c14e';x.lineWidth=3;
  x.beginPath();x.arc(W/2,H/2,6,0,7);x.fill();x.stroke();
  x.fillStyle='#f2c14e';x.font='bold 17px system-ui';x.textAlign='center';x.fillText('U',W/2,20);
@@ -1441,7 +1595,8 @@ function useItem(id){
  if(it.efek.food)p.food=Math.min(100,p.food+it.efek.food);
  if(it.efek.water)p.water=Math.min(100,p.water+it.efek.water);
  if(it.efek.stam)p.stam=Math.min(100,p.stam+it.efek.stam);
- if(it.efek.cure){p.infected=0;toast('Infeksi dibersihkan!')}
+ if(it.efek.cure||/Anti Infeksi/.test(it.nama)){p.infected=0;S.flags.infectWarn2=S.flags.infectWarn3=S.flags.infectWarn4=0;toast('☣ Infeksi dibersihkan total!')}
+ else if(it.kategori==='Obat'&&p.infected>0){p.infected=Math.max(0,p.infected-55);toast('Obat menekan infeksi (−55). Belum sembuh total.')}
  if(it.efek.attr)p[it.efek.attr]+=1;
  AudioSys.play(it.kategori==='Minuman'?'drink':'eat');
  toast('Memakai '+it.nama+'.');openBag();updateHUD();
@@ -1752,6 +1907,8 @@ function openHelp(){
    ◆ Hanya kamu yang punya <b>Sistem</b>: zombie drop kristal inti + item, toko perbekalan ribuan item, ruang penyimpanan waktu-berhenti, undian, tempa, misi, evolusi.<br>
    👥 NPC manusia normal: punya barang sendiri, makan/minum/obat sendiri, menggeledah, bertarung, kabur, muncul, menghilang, mati, dan bisa <b>mengkhianatimu</b>.<br>
    🔊 Suara tembakan, mobil, pintu, langkah jalan/lari, napas kecapean, zombie, hujan, petir, kristal — semua interaksi bersuara.<br>
+   🧟 <b>4 zombie spesial V5</b>: ⚡Pelari (cepat+menerjang) · 💣Bomber (meledak radius besar, kristal pasti — sulut dia di tengah gerombolan!) · ☣Peludah Asam (jaga jarak, proyektil infeksi) · 🦍Brute (raksasa, hantaman area, kristal pasti). Warna titik minimap membedakannya.<br>
+   ☣ <b>Infeksi bertahap</b>: cakaran/ludah/ledakan menaikkan bar hijau yang terus naik — demam (stamina lambat) → menggigil (gerakan lambat) → kritis (HP terkuras). Obat biasa menekan −55, serum menyembuhkan total, dan survivor medis yang ikut + percaya padamu akan mengobatimu sendiri.<br>
    🎨 Grafik V4 Senja Sinematik: tekstur foto CC0 ambientCG, matahari bergerak timur–barat, langit oranye saat senja, bayangan gedung memanjang, 121 lampu jalan menyala malam, zebra cross, trotoar, genangan memantulkan senja, kunang-kunang, vignette film, hujan miring tertiup angin.<br><br>
    <small>Oleh Khalid Talal Muhammad Zain Al-Ghunaim · Corinth Interactive · corinthinteractive@gmail.com</small>`);
 }
@@ -1880,7 +2037,7 @@ function spawnBoss(){
  const a=rand(0,Math.PI*2);
  const boss={x:clamp(S.player.x+Math.cos(a)*420,-1150,1150),y:clamp(S.player.y+Math.sin(a)*420,-1150,1150),
   hp:2600,maxhp:2600,tier:5,speed:58,dmg:34,state:'chase',tx:0,ty:0,walkPhase:0,groan:2,alive:true,
-  element:'Darah',boss:true,frames:null,sprite:null};
+  element:'Darah',boss:true,kind:'brute',tint:0xffb3c1,fuse:-1,slamCd:2,slamT:0,baseScale:96,frames:null,sprite:null};
  boss.frames=[0,1,2,3,4,5,6,7].map(f=>personTexture('#3a2a2a',true,'raja-zombie',f));
  boss.sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:boss.frames[0],transparent:true}));
  boss.sprite.scale.set(96,144,1);boss.sprite.position.set(boss.x,boss.y,34);scene.add(boss.sprite);
@@ -1906,7 +2063,7 @@ function startTutorial(){
  Narrator.speak(TUTORIAL[0].text);
  // satu zombie tutorial dekat kamp agar pemain langsung praktik
  spawnZombies(1);
- const z=zombies[zombies.length-1];z.x=S.player.x+150;z.y=S.player.y-60;z.hp=34;z.maxhp=34;
+ const z=zombies[zombies.length-1];z.x=S.player.x+150;z.y=S.player.y-60;z.hp=34;z.maxhp=34;z.kind='biasa';z.tint=0xffffff;z.speed=30;z.sprite.material.color.setHex(0xffffff);
 }
 function updateTutorial(dt){
  if(S.tutorialStep<0||S.tutorialStep>=TUTORIAL.length)return;
@@ -1982,7 +2139,7 @@ function loop(){
  requestAnimationFrame(loop);
  const now=performance.now();let dt=Math.min(.05,(now-lastTime)/1000);lastTime=now;frame++;
  if(S.started&&!S.paused){
-  updatePlayer(dt);updateZombies(dt);updateFX(dt);updateTutorial(dt);
+  updatePlayer(dt);updateZombies(dt);updateProjectiles(dt);updateFX(dt);updateTutorial(dt);
   for(const npc of npcs)npcAct(npc,dt);
   updateWorld(dt);
   if(frame%12===0)updateHUD();
@@ -2030,6 +2187,7 @@ function startGame(continueSave){
   // bekal awal sistem
   const starter=CATALOG.filter(i=>['Makanan','Minuman','Obat'].includes(i.kategori)&&i.rarity==='Umum');
   for(let i=0;i<6;i++)addBag(pick(starter).id,1);
+  const serum=CATALOG.find(i=>i.nama.startsWith('Serum Anti Infeksi'));if(serum)addBag(serum.id,1);
   const knife=CATALOG.find(i=>i.nama.startsWith('Golok'));addBag(knife.id,1);S.player.weapon=knife.id;S.player.weaponDmg=knife.efek.dmg;
   sysMsg('Sistem Evolusi terikat. Hanya kamu yang bisa melihatnya. Bunuh zombie, kumpulkan kristal, jangan sampai NPC curiga.');
  }
@@ -2040,7 +2198,17 @@ function startGame(continueSave){
 }
 window.__game={testAI,closeInfo,absorbAll,lottery,forge,upgradeStorage,openShop,buy,useItem,equip,equipArmor,learn,sell,saveKey,setupServerKey,
  state:()=>({day:S.day,minute:S.minute,player:{x:S.player.x,y:S.player.y,hp:S.player.hp,level:S.player.level,points:S.player.points,kills:S.player.kills},
-  npcs:npcs.filter(n=>n.alive).length,zombies:zombies.filter(z=>z.alive).length,buildings:buildings.length,catalog:CATALOG.length,combo:combo.n,carSpeed:S.player.inCar?Math.round(S.player.inCar.vel||0):0,build:'SENJA-V4-GRAFIK-SENJA-SINEMATIK',grafik:{senja:Math.round(senjaLevel*100)/100,lamps:(window.__lamps||[]).length,puddles:window.__puddleCount||0,shadows:(window.__bShadows||[]).length}}),
+  npcs:npcs.filter(n=>n.alive).length,zombies:zombies.filter(z=>z.alive).length,buildings:buildings.length,catalog:CATALOG.length,combo:combo.n,carSpeed:S.player.inCar?Math.round(S.player.inCar.vel||0):0,build:'SENJA-V5-MEKANIK-JENIS-ZOMBIE',version:'v5.1',
+  kinds:Object.fromEntries(['biasa','pelari','bomber','peludah','brute'].map(k=>[k,zombies.filter(z=>z.alive&&z.kind===k).length])),
+  infected:Math.round(S.player.infected),projectiles:projectiles.length,grafik:{senja:Math.round(senjaLevel*100)/100,lamps:(window.__lamps||[]).length,puddles:window.__puddleCount||0,shadows:(window.__bShadows||[]).length}}),
+ debug:{spawn:(kind,dx=130,dy=0)=>{spawnZombies(1,kind);const z=zombies[zombies.length-1];
+   z.x=S.player.x+dx;z.y=S.player.y+dy;z.tx=z.x;z.ty=z.y;return{kind:z.kind,hp:Math.round(z.hp),speed:Math.round(z.speed)}},
+  infect:v=>{S.player.infected=v;updateHUD();return infectStage()},
+  heal:()=>{S.player.hp=S.player.maxhp;S.player.infected=0;updateHUD()},
+  step:(sec=1)=>{let maxProj=0;for(let t=0;t<sec;t+=.05){frame++;updateZombies(.05);updateProjectiles(.05);updateFX(.05);
+    maxProj=Math.max(maxProj,projectiles.length)}
+   return{hp:Math.round(S.player.hp),infected:Math.round(S.player.infected),maxProj,
+    zombies:zombies.filter(z=>z.alive).length}}},
  save:()=>saveGame(true),load:()=>loadGame(),talkToNpc:async t=>{const n=nearest(npcs,9999,n=>n.alive&&n.present);if(n){openTalk(n);$('chatInput').value=t;await sendChat()}return n?.name},
  triggerEvent:()=>triggerEvent(true),setMinute:m=>{S.minute=((m%1440)+1440)%1440;updateWorld(0,true);return S.minute}};
 window.__ZOMBIE_GAME__=window.__game;
