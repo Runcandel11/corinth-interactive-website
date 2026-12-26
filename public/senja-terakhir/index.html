@@ -1674,8 +1674,20 @@ function openSettings(){
   `<div class="row"><input type="password" id="aiKeyInput" placeholder="Tempel API key CiptaRouterAI di sini" value="">
    <button class="btn gold" onclick="window.__game.saveKey()">Simpan Key</button>
    <button class="btn" onclick="window.__game.testAI()">Tes Koneksi AI</button></div>
+   <div class="row"><button class="btn gold" onclick="window.__game.setupServerKey()">🌐 Pasang Key ke Server (sekali, untuk semua pemain)</button></div>
    <p id="aiTestResult"><small>${aiKey()?'Key sudah tersimpan di HP ini ('+aiKey().length+' karakter). Tekan Tes Koneksi AI untuk memastikan.':'Key belum tersimpan.'}</small></p>
    <p><small>Model: DeepSeek V4.1 Flash Eco · Rp150/1 juta token. Saldo percobaan Rp300 cukup untuk ribuan dialog pendek.</small></p>`);
+}
+async function setupServerKey(){
+ const v=$('aiKeyInput').value.replace(/\s+/g,'')||aiKey();
+ if(v.length<12){toast('Tempel API key dulu di kolom di atas.');return}
+ const el=document.getElementById('aiTestResult');if(el)el.textContent='Memasang key ke server Corinth…';
+ try{
+  const res=await fetch('/senja-ai/setup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:v})});
+  const data=await res.json().catch(()=>({}));
+  if(res.ok){localStorage.setItem('senja_ai_key',v);if(el)el.innerHTML='✅ <b>Key terpasang di server.</b> Sekarang pemain mana pun otomatis memakai AI tanpa key.';toast('✅ AI otomatis aktif untuk semua pemain!');testAI()}
+  else if(el)el.innerHTML='❌ Gagal pasang ke server: '+(data.error||('HTTP '+res.status))+'<br><small>Bila 404, proxy server belum terpasang. Key tetap bisa dipakai di HP ini lewat Simpan Key.</small>';
+ }catch(e){if(el)el.innerHTML='❌ Gagal pasang ke server: '+e.message}
 }
 function saveKey(){
  const v=$('aiKeyInput').value.replace(/\s+/g,'');
@@ -1950,7 +1962,7 @@ function startGame(continueSave){
  else if(!continueSave)startChapter(0,false);
  setTimeout(()=>{if(S.started&&!$('intro').classList.contains('open'))toast('Ikuti titik hijau di minimap untuk bicara dengan survivor. Geledah bangunan di Jakarta Pusat.',5200)},900);
 }
-window.__game={testAI,closeInfo,absorbAll,lottery,forge,upgradeStorage,openShop,buy,useItem,equip,equipArmor,learn,sell,saveKey,
+window.__game={testAI,closeInfo,absorbAll,lottery,forge,upgradeStorage,openShop,buy,useItem,equip,equipArmor,learn,sell,saveKey,setupServerKey,
  state:()=>({day:S.day,minute:S.minute,player:{x:S.player.x,y:S.player.y,hp:S.player.hp,level:S.player.level,points:S.player.points,kills:S.player.kills},
   npcs:npcs.filter(n=>n.alive).length,zombies:zombies.filter(z=>z.alive).length,buildings:buildings.length,catalog:CATALOG.length,combo:combo.n,carSpeed:S.player.inCar?Math.round(S.player.inCar.vel||0):0,build:'SENJA-V3-GERAKAN-MOBIL-COMBO'}),
  save:()=>saveGame(true),load:()=>loadGame(),talkToNpc:async t=>{const n=nearest(npcs,9999,n=>n.alive&&n.present);if(n){openTalk(n);$('chatInput').value=t;await sendChat()}return n?.name},
