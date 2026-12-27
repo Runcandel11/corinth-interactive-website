@@ -1933,21 +1933,19 @@ function proposalHTML(){
    (stagesI>1?` Dibayar <b>bertahap ${stagesI}×</b>: hanya cicilan jatuh tempo yang masuk kas tiap hari, bukan sekaligus.`:"");
  }
  if(p.type==="custom"&&p.amount<0){
-  gate=`<br><span class="gold">Pembayaran keluar:</span> kas perusahaan <b>berkurang ${fmtRp(Math.abs(p.amount))}</b>${(p.installments||1)>1?` bertahap ${p.installments}× per hari`:" sekarang"}. Pembayaran keluar tidak mengembalikan cap kredit harian.`;
+  gate=`<br><span class="gold">Pembayaran keluar:</span> kas perusahaan <b>berkurang ${fmtRp(Math.abs(p.amount))}</b>${(p.installments||1)>1?` bertahap ${p.installments}× per hari`:" sekarang"}. `;
  }
  if(!sahamInvestor&&["custom","loan","investor"].includes(p.type)&&p.amount>0){
   const left=customCapLeft(),cd=dealCooldownLeft(p.contact);
   const stages=Math.max(1,Math.min(12,Math.round(p.installments||1)));
   const firstDue=stages>1?Math.ceil(p.amount/stages):p.amount;
   const creditNow=cd>0?0:Math.min(firstDue,left);
-  gate=`<br><span class="gold">Suntikan tidak terbatas:</span> seluruh jumlah masuk kas penuh tanpa cap harian, `+
-   `sudah terpakai ${fmtRp(ensureDealGate().customUsed||0)}, <b>sisa cap hari ini ${fmtRp(left)}</b>. `+
-   (cd>0?`<b class="down">Kontak ini cooldown ${cd} hari lagi</b> — kesepakatan uang dari orang yang sama tidak bisa diterapkan sekarang.`
-    :stages>1?`Dibayar <b>bertahap ${stages}×</b>: tahap pertama ${fmtRp(firstDue)}, dikredit sekarang <b>${fmtRp(creditNow)}</b>, sisanya antre per hari berikutnya (tetap kena cap harian; bila cap penuh, sisa tidak hilang dan lanjut besoknya sampai lunas).`
-    :`Dikredit sekarang <b>${fmtRp(creditNow)}</b>${creditNow<p.amount?` — sisanya ${fmtRp(p.amount-creditNow)} <b>tertahan cap</b>, tidak masuk kas hari ini`:""}.`);
+  gate=`<br><span class="gold">Suntikan tidak terbatas:</span> seluruh jumlah masuk kas penuh, tanpa cap harian dan tanpa cooldown. `+
+   (stages>1?`Dibayar <b>bertahap ${stages}×</b>: tahap pertama ${fmtRp(firstDue)} dikredit sekarang, sisanya antre per hari berikutnya sampai lunas.`
+    :`Dikredit sekarang <b>${fmtRp(p.amount)}</b> penuh.`);
  }
  return `<div class="proposal" style="margin-top:12px"><b>Usulan kesepakatan (divalidasi sistem):</b><br>${esc(p.text)}${gate}
- <p class="small muted" style="margin:10px 0 0">Belum ada uang/saham yang berubah. <b>Tolak</b> hanya menghapus kartu ini — kas, saham, cap, dan cooldown tidak berubah. <b>Terapkan</b> meminta konfirmasi dulu sebelum dieksekusi sekali.</p>
+ <p class="small muted" style="margin:10px 0 0">Belum ada uang/saham yang berubah. <b>Tolak</b> hanya menghapus kartu ini — kas dan saham tidak berubah. <b>Terapkan</b> meminta konfirmasi dulu sebelum dieksekusi sekali.</p>
  <div style="display:grid;gap:12px;margin-top:12px">
   <button type="button" class="btn gold" id="acceptDeal" data-deal-action="accept" style="min-height:52px">✅ Terapkan Kesepakatan</button>
   <button type="button" class="btn ghost" id="rejectDeal" data-deal-action="reject" style="min-height:52px">✕ Tolak, Lanjut Nego</button></div></div>`;
@@ -2016,10 +2014,20 @@ function fallbackReply(c,text){
   reply=`${fmtN(S.employees)} karyawan menunggu bukti, bukan pidato. Moral kami ${Math.round(S.morale)}. ${sweet?"Kalau gaji dan kepastian kerja membaik, kami berjuang untuk perusahaan ini.":"Jangan salahkan kami bila mogok terjadi."}`;
   if(mood>52)proposal={type:"union",amount:.1,text:`Kesepakatan serikat: pengali gaji naik 10%, moral karyawan melonjak, produktivitas naik.`};
  }else if(c.kind==="custom"||c.kind==="exec"){
+  const mAmt=t.match(/(\d+(?:[.,]\d+)?)\s*(triliun|miliar|juta)/);
+  const asked=mAmt?parseFloat(mAmt[1].replace(",","."))*(mAmt[2]==="triliun"?1e12:mAmt[2]==="miliar"?1e9:1e6):0;
+  const wantsOut=/tarik|penarikan|bayar|membayar|kembalikan|refund|keluar|minus|negatif|potong/.test(t);
   reply=`Sebagai ${c.role}, saya menilai ${S.company} dari bukti: kas ${fmtRp(S.cash)}, saham Rp${fmtN(S.stock.price)}, reputasi ${Math.round(S.reputation)}/100. ${sweet?"Sikapmu membuat saya mau membuka pintu kerja sama.":"Yakinkan saya dengan tawaran konkret, bukan sekadar kata-kata."} ${c.persona?("Catatan saya: "+c.persona+"."):""}`;
-  if(mood>52){const bertahap=/bertahap|cicil|angsur|tahap/.test(t);
-   proposal={type:"custom",amount:10000000000,installments:bertahap?3:1,
-    text:`${c.n} (${c.role}) sepakat bermitra dengan ${S.company}: suntikan dana/kerja sama senilai ${fmtRp(10000000000)} ${bertahap?"dibayar bertahap 3× per hari (tahap pertama sekarang, sisanya hari berikutnya)":"masuk kas"}, reputasi dan sentimen naik.`};}
+  if(mood>52||asked>0){const bertahap=/bertahap|cicil|angsur|tahap/.test(t);
+   if(wantsOut&&asked>0){ // permintaan pembayaran KELUAR tidak boleh berubah jadi suntikan masuk
+    proposal={type:"custom",amount:-asked,installments:bertahap?3:1,
+     text:`${S.company} membayar keluar ${fmtRp(asked)} ke ${c.n} (${c.role})${bertahap?" bertahap 3× per hari":" sekarang"} sesuai permintaan CEO. Kas berkurang, bukan suntikan masuk.`};
+    reply+=` Baik, pembayaran keluar ${fmtRp(asked)} saya catat sebagai kewajiban ${S.company} ke saya — bukan suntikan masuk.`;
+   }else if(!wantsOut){
+    const amt=asked>0?asked:10000000000;
+    proposal={type:"custom",amount:amt,installments:bertahap?3:1,
+     text:`${c.n} (${c.role}) sepakat bermitra dengan ${S.company}: suntikan dana/kerja sama senilai ${fmtRp(amt)} ${bertahap?"dibayar bertahap 3× per hari (tahap pertama sekarang, sisanya hari berikutnya)":"masuk kas"}, reputasi dan sentimen naik.`};
+   }}
  }else if(c.kind==="government"){
   // fallback pejabat harus nyambung: tangkap angka yang diminta CEO + peran pejabat
   const mAmt=t.match(/(\d+(?:[.,]\d+)?)\s*(triliun|miliar|juta)/);
@@ -2229,7 +2237,7 @@ function applyDealOnce(){
    msg=stages>1
     ?`${label} bertahap dengan ${c.n}: cicilan jatuh tempo pertama ${fmtRp(credit)} masuk kas sekarang${isLoan?" (utang naik sebesar itu)":""}, sisa cicilan ${fmtRp(total-credit)} antre mulai besok saat jatuh tempo.`
     :credit<total
-     ?`${label} dengan ${c.n} tertahan cap: hanya ${fmtRp(credit)} dari ${fmtRp(total)} masuk kas hari ini (cap gross semua kredit kesepakatan ${fmtRp(CUSTOM_DAILY_CAP)}/hari, sisa cap ${fmtRp(customCapLeft())}). Sisanya tidak dikredit${isLoan?" dan tidak menjadi utang":""}.`
+     ?`${label} dengan ${c.n} tertahan cap: hanya ${fmtRp(credit)} dari ${fmtRp(total)} masuk kas hari ini. Sisanya tidak dikredit${isLoan?" dan tidak menjadi utang":""}.`
      :`${label} dengan ${c.n} berlaku: kas +${fmtRp(credit)}${isLoan?" (utang naik sebesar itu)":""}. `;
   }
   if(p.type==="custom"){S.reputation=clamp(S.reputation+3,5,99);S.sentiment=clamp(S.sentiment+3,2,98);}
