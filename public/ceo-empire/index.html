@@ -400,7 +400,17 @@ const CONTACTS=[
  {id:"seller",n:"Mei-Lin Chen",role:"Seller marketplace terbesar & pemilik brand lokal",persona:"kreatif, sensitif soal komisi dan perang harga; suka kampanye bersama",kind:"seller",relation:57},
  {id:"regulator",n:"Dr. Sari Mahendra",role:"Regulator — pengawas perdagangan & bursa",persona:"tegas, prosedural, anti suap; menghargai transparansi dan perbaikan nyata",kind:"regulator",relation:48},
  {id:"rival",n:"Adrian Gunawan",role:"CEO pesaing — konglomerat ritel & logistik",persona:"sombong, kompetitif, suka perang harga dan perang kata; bisa diajak gencatan bila merasa terancam",kind:"rival",relation:35},
- {id:"union",n:"Dewi Lestari",role:"Ketua serikat karyawan perusahaanmu",persona:"idealistis, membela 100 karyawan; menuntut gaji layak dan kejelasan masa depan",kind:"union",relation:56}
+ {id:"union",n:"Dewi Lestari",role:"Ketua serikat karyawan perusahaanmu",persona:"idealistis, membela 100 karyawan; menuntut gaji layak dan kejelasan masa depan",kind:"union",relation:56},
+ {id:"gubernur",n:"Bima Aditya",role:"Gubernur DKI Jakarta",persona:"populis tapi hitung-hitungan; peduli banjir, transportasi, lapangan kerja dan citra Jakarta; anti suap, suka program yang terlihat warga",kind:"government",relation:52},
+ {id:"dprd",n:"Sinta Maharani",role:"Ketua DPRD DKI Jakarta",persona:"politisi tajam, pandai tawar-menawar anggaran dan perda; menghargai CEO yang mau dengar aspirasi warga",kind:"government",relation:48},
+ {id:"menkeu",n:"Dr. Larasati Ningrum",role:"Menteri Keuangan RI",persona:"disiplin fiskal, berbasis data; tidak suka subsidi boros dan penghindaran pajak; menghormati kepatuhan",kind:"government",relation:50},
+ {id:"mendag",n:"Yusuf Hamdani",role:"Menteri Perdagangan RI",persona:"pro ekspor dan UMKM, keras soal impor ilegal; bisa diajak bicara tarif dan pasar baru",kind:"government",relation:54},
+ {id:"menteri_esdm",n:"Ir. Dimas Prasetyo",role:"Menteri ESDM RI",persona:"teknokrat energi; peduli pasokan BBM, keselamatan tambang, dan hilirisasi nikel",kind:"government",relation:50},
+ {id:"ojk",n:"Prof. Hendra Gunawan",role:"Ketua OJK — pengawas pasar modal",persona:"sangat prosedural, anti manipulasi pasar; buyback dan dividen harus transparan dan wajar",kind:"government",relation:47},
+ {id:"pajak",n:"Rudi Hartawan",role:"Direktur Jenderal Pajak",persona:"tegas soal kepatuhan dan data; mau memberi keringanan prosedural bila perusahaan kooperatif",kind:"government",relation:46},
+ {id:"bkpm",n:"Nadia Rahmawati",role:"Kepala BKPM / Kementerian Investasi",persona:"pro investasi, cepat soal izin; suka perusahaan yang membuka lapangan kerja dan ekspor",kind:"government",relation:56},
+ {id:"walikota",n:"Fajar Nugroho",role:"Wali Kota Jakarta Selatan",persona:"dekat warga dan UMKM; peduli kemacetan, parkir, dan ketertiban kantor di wilayahnya",kind:"government",relation:53},
+ {id:"dishub",n:"Tania Kusuma",role:"Kepala Dinas Perhubungan DKI Jakarta",persona:"fokus keselamatan dan kemacetan; menekan operator ojek online soal tarif, helm, dan data perjalanan",kind:"government",relation:49}
 ];
 /* ---------- Rekening valas & aset simpan nilai ---------- */
 const FX_CURRENCIES=[
@@ -624,7 +634,7 @@ function newState(company,ceo,avatar,color){
   floors:{21:{level:1},22:{level:1},23:{level:1}},
   pnl:[],news:[],chats:{},customContacts:[],rooms:[],activeRoomId:null,relations:Object.fromEntries(CONTACTS.map(c=>[c.id,c.relation])),
   executives:defaultExecutives(),energy:defaultEnergy(),shipments:[],firedLog:[],removedContacts:[],totalDays:0,nickelEmbargo:0,pendingProposal:null,fx:defaultFx(),payCur:"IDR",receiveFx:false,dealGate:{dayKey:0,customUsed:0,cooldowns:{},installments:[]},
-  lastReport:null,gameOver:false,boardTarget:260e9
+  lastReport:null,gameOver:false,boardTarget:260e9,gov:defaultGov(),stockBoost:{lastDay:-99,totalSpent:0,programs:0}
  };
 }
 function save(silent){try{if(S&&typeof pendingProposal!=="undefined")S.pendingProposal=pendingProposal;localStorage.setItem(SAVE_KEY,JSON.stringify(S));if(!silent)toast("Permainan tersimpan.");}catch(e){}}
@@ -666,6 +676,163 @@ function divRevenueEstimate(){
  const mk=S.market.visitors*(0.021+S.market.trust/9000)*(1+S.market.promo/4e9)*185000*S.market.commission;
  const rd=S.ride.drivers*rnd(11,15)*S.ride.fare*S.ride.take;
  return {trade:t,market:mk,ride:rd};
+}
+
+
+/* ---------- Pemerintah, Jakarta & event negara ---------- */
+function defaultGov(){return {trust:55,permit:60,taxCompliance:70,activeEvent:null,eventLog:[],lastEventDay:-99,eventsResolved:0};}
+function ensureGov(){if(!S.gov)S.gov=defaultGov();const d=defaultGov();
+ for(const k in d)if(S.gov[k]===undefined)S.gov[k]=d[k];
+ if(!S.stockBoost)S.stockBoost={lastDay:-99,totalSpent:0,programs:0};
+ for(const c of CONTACTS)if(S.relations&&S.relations[c.id]===undefined)S.relations[c.id]=c.relation;}
+const GOV_EVENTS=[
+ {id:"audit_pajak",actor:"pajak",icon:"🧾",n:"Audit Pajak Perusahaan",d:"Ditjen Pajak memeriksa laporan {co} tiga tahun terakhir. Ada selisih pencatatan impor yang harus dijelaskan.",choices:[
+  {t:"Kooperatif penuh + bayar kekurangan",cost:8e9,trust:10,rep:4,sent:2,rel:10,msg:"Audit selesai bersih. Kepatuhan pajakmu dipuji."},
+  {t:"Lawan lewat konsultan pajak",cost:3e9,trust:-6,rep:-2,sent:-3,rel:-8,msg:"Sengketa pajak berjalan. Pasar waswas."},
+  {t:"Minta cicilan & keringanan denda",cost:5e9,trust:3,rep:1,sent:0,rel:4,msg:"Cicilan disetujui, denda dipotong separuh."}]},
+ {id:"izin_tambang",actor:"menteri_esdm",icon:"⛏️",n:"Perpanjangan Izin Tambang & Smelter",d:"Kementerian ESDM menilai izin batu bara dan nikel {co}. Keselamatan dan lingkungan jadi sorotan.",choices:[
+  {t:"Investasi keselamatan & reklamasi",cost:12e9,trust:12,rep:6,sent:4,rel:10,msg:"Izin diperpanjang, kuota produksi aman."},
+  {t:"Lobi percepatan berkas saja",cost:2e9,trust:-4,rep:-3,sent:-2,rel:-5,msg:"Berkas jalan, tapi pengawasan diperketat."},
+  {t:"Tunda, fokus produksi dulu",cost:0,trust:-10,rep:-5,sent:-6,rel:-10,msg:"Izin menggantung, investor gelisah."}]},
+ {id:"subsidi_bbm",actor:"menteri_esdm",icon:"⛽",n:"Kuota BBM Subsidi & Harga Bensin",d:"Pemerintah menata ulang kuota BBM. Kilang {co} diminta menjamin pasokan bensin Jakarta.",choices:[
+  {t:"Jamin pasokan Jakarta prioritas",cost:6e9,trust:11,rep:5,sent:3,rel:9,msg:"Pasokan aman, pemerintah berterima kasih."},
+  {t:"Minta kompensasi subsidi penuh",cost:0,cash:9e9,trust:-3,rep:-2,sent:2,rel:-4,msg:"Kompensasi cair, tapi hubungan menegang."},
+  {t:"Kurangi pasokan domestik, kejar ekspor",cost:0,cash:6e9,trust:-12,rep:-8,sent:-5,rel:-12,msg:"Antrean BBM memicu kritik publik."}]},
+ {id:"mrt_jakarta",actor:"gubernur",icon:"🚇",n:"Proyek MRT & Transportasi Jakarta",d:"Pemprov DKI membuka kemitraan pembayaran digital dan feeder ojek untuk stasiun MRT baru.",choices:[
+  {t:"Jadi mitra feeder + pembayaran resmi",cost:10e9,trust:12,rep:7,sent:5,rel:11,msg:"Ojekmu jadi feeder MRT, order melonjak."},
+  {t:"Ikut tender dengan syarat ringan",cost:3e9,trust:4,rep:2,sent:2,rel:4,msg:"Masuk daftar pendek mitra Pemprov."},
+  {t:"Lewatkan, fokus bisnis inti",cost:0,trust:-5,rep:-2,sent:-2,rel:-6,msg:"Pesaing mengambil kemitraan MRT."}]},
+ {id:"banjir",actor:"gubernur",icon:"🌊",n:"Banjir Besar Jakarta",d:"Banjir melumpuhkan gudang dan rute driver {co} di Jakarta. Warga dan Pemprov menunggu respons perusahaan besar.",choices:[
+  {t:"Bantuan logistik + dapur umum besar",cost:7e9,trust:13,rep:9,sent:4,rel:12,morale:5,msg:"Bantuanmu viral positif. Jakarta berterima kasih."},
+  {t:"Bantuan secukupnya untuk karyawan",cost:2e9,trust:3,rep:2,sent:1,rel:3,morale:3,msg:"Karyawan terbantu, publik biasa saja."},
+  {t:"Diam, selamatkan aset saja",cost:0,trust:-11,rep:-10,sent:-6,rel:-11,morale:-4,msg:"Kamu dicap perusahaan tak peduli warga."}]},
+ {id:"ump_dki",actor:"gubernur",icon:"💼",n:"Upah Minimum DKI Naik",d:"Pemprov DKI menetapkan kenaikan upah minimum. Serikat karyawan {co} menuntut penyesuaian segera.",choices:[
+  {t:"Naikkan gaji di atas UMP",cost:9e9,trust:8,rep:5,sent:2,rel:8,morale:9,msg:"Karyawan loyal, serikat memuji."},
+  {t:"Ikuti UMP persis",cost:5e9,trust:3,rep:1,sent:0,rel:3,morale:3,msg:"Patuh aturan, suasana tenang."},
+  {t:"Tahan gaji, ancam efisiensi",cost:0,trust:-8,rep:-6,sent:-5,rel:-9,morale:-10,msg:"Ancaman mogok menghantui kantor."}]},
+ {id:"tender_pemerintah",actor:"bkpm",icon:"🏛️",n:"Tender Pengadaan Pemerintah",d:"Pemerintah membuka tender platform marketplace UMKM dan logistik daerah. {co} diundang ikut.",choices:[
+  {t:"Bid agresif + jaminan layanan",cost:8e9,cash:20e9,trust:9,rep:5,sent:6,rel:8,msg:"Menang tender! Kontrak pemerintah masuk."},
+  {t:"Bid hati-hati margin aman",cost:3e9,cash:9e9,trust:4,rep:2,sent:3,rel:4,msg:"Dapat paket kecil pengadaan."},
+  {t:"Tidak ikut tender",cost:0,trust:-3,rep:0,sent:-1,rel:-3,msg:"Tender diambil konglomerat lain."}]},
+ {id:"insentif_ekspor",actor:"mendag",icon:"🚢",n:"Insentif Ekspor & Pasar Baru",d:"Kementerian Perdagangan menawarkan insentif ekspor dan misi dagang ke Timur Tengah dan Afrika.",choices:[
+  {t:"Ikut misi dagang + buka pasar baru",cost:6e9,cash:14e9,trust:9,rep:4,sent:5,rel:10,msg:"Pembeli baru dari dua negara bergabung."},
+  {t:"Ambil insentif saja",cost:1e9,cash:5e9,trust:3,rep:1,sent:2,rel:4,msg:"Insentif ekspor cair ke kas."},
+  {t:"Abaikan, pasar lama cukup",cost:0,trust:-4,rep:-1,sent:-2,rel:-5,msg:"Pesaing merebut pasar baru."}]},
+ {id:"ojk_periksa",actor:"ojk",icon:"🔎",n:"Pemeriksaan OJK soal Saham",d:"OJK memeriksa transaksi saham {co}: buyback, keterbukaan informasi, dan dugaan penggorengan harga.",choices:[
+  {t:"Transparan penuh + audit independen",cost:4e9,trust:11,rep:6,sent:3,rel:11,msg:"OJK menyatakan bersih. Investor lega."},
+  {t:"Jawab seperlunya lewat kuasa hukum",cost:2e9,trust:-5,rep:-3,sent:-4,rel:-7,msg:"Pemeriksaan berlanjut, saham tertekan."},
+  {t:"Serang balik di media",cost:0,trust:-14,rep:-9,sent:-9,rel:-15,msg:"Pasar panik, regulator murka."}]},
+ {id:"pilkada",actor:"dprd",icon:"🗳️",n:"Pilkada DKI Jakarta",d:"Pilkada Jakarta memanas. Semua kandidat mendekati {co} minta dukungan program dan sponsor acara warga.",choices:[
+  {t:"Netral, dukung program warga semua pihak",cost:5e9,trust:7,rep:6,sent:2,rel:6,msg:"Dianggap negarawan bisnis, aman siapa pun menang."},
+  {t:"Dukung kandidat terkuat terang-terangan",cost:8e9,trust:2,rep:-3,sent:3,rel:2,msg:"Dekat penguasa, tapi lawan politik mengincarmu."},
+  {t:"Tutup pintu semua politisi",cost:0,trust:-6,rep:1,sent:-2,rel:-8,msg:"Dianggap sombong oleh elite Jakarta."}]},
+ {id:"ganjil_genap",actor:"dishub",icon:"🚦",n:"Aturan Ojek Online Jakarta Diperketat",d:"Dishub DKI mewajibkan data perjalanan, helm standar, dan batas tarif ojek online.",choices:[
+  {t:"Patuh total + subsidi helm driver",cost:6e9,trust:10,rep:6,sent:3,rel:10,morale:4,msg:"Driver aman, Dishub memuji kepatuhanmu."},
+  {t:"Patuh bertahap sambil nego",cost:2e9,trust:2,rep:1,sent:0,rel:2,msg:"Dispensasi tiga bulan diberikan."},
+  {t:"Lawan aturan di pengadilan",cost:3e9,trust:-9,rep:-5,sent:-4,rel:-11,msg:"Sengketa dengan Pemprov jadi berita."}]},
+ {id:"festival_umkm",actor:"walikota",icon:"🎪",n:"Festival UMKM Jakarta Selatan",d:"Wali Kota mengajak marketplace {co} jadi sponsor utama festival UMKM dan kuliner.",choices:[
+  {t:"Sponsor utama + promo seller lokal",cost:5e9,trust:9,rep:7,sent:4,rel:10,msg:"Seller lokal meledak, citra perusahaan naik."},
+  {t:"Sponsor kecil saja",cost:1.5e9,trust:3,rep:2,sent:1,rel:4,msg:"Logo tampil, dampak sedang."},
+  {t:"Tolak, bukan prioritas",cost:0,trust:-6,rep:-3,sent:-2,rel:-7,msg:"UMKM kecewa, pesaing jadi sponsor."}]},
+ {id:"ppn_naik",actor:"menkeu",icon:"📈",n:"Kenaikan PPN & Bea Masuk",d:"Kementerian Keuangan menaikkan PPN dan bea beberapa barang impor. Margin dagang {co} tertekan.",choices:[
+  {t:"Serap sebagian, jaga harga konsumen",cost:7e9,trust:8,rep:6,sent:2,rel:8,msg:"Konsumen loyal, pemerintah menghargai."},
+  {t:"Teruskan penuh ke harga jual",cost:0,trust:-2,rep:-4,sent:-3,rel:-2,msg:"Harga naik, penjualan melambat."},
+  {t:"Geser impor ke jalur bebas bea",cost:2e9,cash:6e9,trust:-8,rep:-5,sent:-2,rel:-9,msg:"Margin selamat, dicurigai akal-akalan."}]},
+ {id:"izin_kantor",actor:"walikota",icon:"🏢",n:"Izin Gedung & Parkir Kantor Lantai 21–23",d:"Pemkot memeriksa izin gedung, parkir, dan keselamatan kantor pusat {co} di Jakarta Selatan.",choices:[
+  {t:"Renovasi keselamatan + parkir tertib",cost:6e9,trust:9,rep:5,sent:2,rel:9,morale:4,msg:"Izin bersih, karyawan nyaman."},
+  {t:"Perbaiki yang ditegur saja",cost:2e9,trust:2,rep:1,sent:0,rel:2,msg:"Lolos pemeriksaan dengan catatan."},
+  {t:"Suap jalan pintas (berisiko!)",cost:1e9,trust:-16,rep:-12,sent:-8,rel:-14,msg:"Oknum tertangkap. Nama perusahaan tercemar."}]}
+];
+function govEventById(id){return GOV_EVENTS.find(e=>e.id===id);}
+function triggerGovEvent(forceId){
+ ensureGov();if(S.gov.activeEvent)return S.gov.activeEvent;
+ const pool=GOV_EVENTS.filter(e=>!S.gov.eventLog.slice(-4).some(l=>l.id===e.id));
+ const e=forceId?govEventById(forceId):pick(pool.length?pool:GOV_EVENTS);
+ if(!e)return null;
+ S.gov.activeEvent={id:e.id,day:S.totalDays||0};
+ const actor=CONTACTS.find(c=>c.id===e.actor);
+ addNews(`${e.icon} EVENT PEMERINTAH: ${e.n} — ${e.d.replaceAll("{co}",S.company)}`,"macro");
+ toast("Event pemerintah: "+e.n);
+ return S.gov.activeEvent;
+}
+function resolveGovEvent(idx){
+ ensureGov();const ae=S.gov.activeEvent;if(!ae)return {ok:false,msg:"Tidak ada event pemerintah aktif."};
+ const e=govEventById(ae.id),ch=e.choices[idx];if(!ch)return {ok:false,msg:"Pilihan tidak valid."};
+ const cost=ch.cost||0;
+ if(S.cash<cost)return {ok:false,msg:"Kas tidak cukup untuk pilihan ini ("+fmtRp(cost)+")."};
+ S.cash-=cost;if(ch.cash)S.cash+=ch.cash;
+ S.gov.trust=clamp(S.gov.trust+(ch.trust||0),0,100);
+ S.gov.permit=clamp(S.gov.permit+((ch.trust||0)>0?4:-4),0,100);
+ S.reputation=clamp(S.reputation+(ch.rep||0),3,99);
+ S.sentiment=clamp(S.sentiment+(ch.sent||0),2,98);
+ if(ch.morale)S.morale=clamp(S.morale+ch.morale,5,100);
+ if(e.actor&&S.relations)S.relations[e.actor]=clamp((S.relations[e.actor]??50)+(ch.rel||0),0,100);
+ if(!S.stock.delisted&&S.stock.suspended===0)S.stock.price=Math.max(18,S.stock.price*(1+(ch.sent||0)*.0012));
+ S.gov.eventLog.unshift({id:e.id,n:e.n,choice:ch.t,msg:ch.msg,day:S.day,month:S.month,year:S.year});
+ S.gov.eventLog=S.gov.eventLog.slice(0,20);
+ S.gov.activeEvent=null;S.gov.lastEventDay=S.totalDays||0;S.gov.eventsResolved++;
+ addNews(`${e.icon} ${e.n}: ${ch.msg}` ,(ch.trust||0)>=0?"good":"bad");
+ save(true);render();
+ return {ok:true,msg:ch.msg,event:e.n,choice:ch.t};
+}
+function govEventHTML(){
+ ensureGov();const ae=S.gov.activeEvent;if(!ae)return "";
+ const e=govEventById(ae.id);if(!e)return "";
+ const actor=CONTACTS.find(c=>c.id===e.actor);
+ return `<div class="card c12" style="border:1px solid var(--gold)"><h3>${e.icon} Event Pemerintah: ${esc(e.n)}</h3>
+ <p class="hint">${esc(e.d.replaceAll("{co}",S.company))}</p>
+ <p class="small muted">Tokoh terkait: <b class="gold">${actor?esc(actor.n)+" — "+esc(actor.role):"-"}</b> · kepercayaan pemerintah ${Math.round(S.gov.trust)}/100 · kas ${fmtRp(S.cash)}</p>
+ <div style="display:grid;gap:10px;margin-top:10px">
+ ${e.choices.map((ch,i)=>`<button type="button" class="btn ${i===0?"gold":"ghost"}" data-govchoice="${i}" style="min-height:52px;text-align:left">
+  ${esc(ch.t)}${ch.cost?` — biaya ${fmtRp(ch.cost)}`:" — tanpa biaya kas"}${ch.cash?` · potensi masuk ${fmtRp(ch.cash)}`:""}</button>`).join("")}
+ </div>
+ <div class="rowbtns" style="margin-top:10px"><button class="btn small" data-govtalk="${e.actor}">💬 Negosiasi Dulu dengan ${actor?esc(actor.n.split(" ")[0]):"Pejabat"}</button></div>
+ <p class="small muted">Pilihan berdampak nyata ke kas, kepercayaan pemerintah, reputasi, sentimen saham, dan hubungan pejabat terkait.</p></div>`;
+}
+/* ---------- Dongkrak harga saham pakai kas perusahaan ---------- */
+const BOOST_PROGRAMS={
+ buyback:{n:"Buyback Besar Saham Publik",mul:1.15,sent:6,rep:2,d:"Kas membeli saham publik: porsimu naik, jumlah saham beredar di publik menyusut, harga terdongkrak paling kuat."},
+ dividen:{n:"Dividen Spesial untuk Pemegang Saham",mul:.8,sent:8,rep:5,d:"Kas dibagikan sebagai dividen: investor senang, sentimen naik, tapi porsi kepemilikan tidak berubah."},
+ roadshow:{n:"Roadshow Investor + Kampanye Analis",mul:.65,sent:10,rep:6,d:"Kas untuk roadshow Jakarta–Singapura, laporan analis, dan kampanye reputasi: dongkrakan lebih lembut tapi sentimen panjang."},
+ paket:{n:"Paket Agresif: Buyback + Dividen + Roadshow",mul:1.35,sent:12,rep:4,d:"Semua senjata sekaligus. Dongkrakan terbesar, tapi regulator OJK mengawasi ketat bila terlalu sering atau terlalu besar."}
+};
+function boostPreview(amount,program){
+ const pr=BOOST_PROGRAMS[program]||BOOST_PROGRAMS.buyback;
+ const mc=Math.max(1,mcap()),ratio=amount/mc;
+ let impact=Math.min(12,Math.sqrt(Math.max(0,ratio))*28*pr.mul);
+ if(S.sentiment>80)impact*=.7; // pasar sudah euforia, dongkrakan mengecil
+ const risk=ratio>.15?"TINGGI — OJK bisa memeriksa dugaan penggorengan harga":ratio>.07?"SEDANG — keterbukaan informasi wajib rapi":"RENDAH — aksi korporasi wajar";
+ return {impact,ratio,risk,pr};
+}
+function boostStock(amount,program){
+ ensureGov();
+ if(S.stock.delisted)return {ok:false,msg:"Sudah delisting, tidak ada harga saham untuk didongkrak."};
+ if(S.stock.suspended>0)return {ok:false,msg:"Saham sedang disuspensi bursa."};
+ amount=Math.round(+amount||0);
+ if(amount<1e9)return {ok:false,msg:"Minimal dana program Rp1 M."};
+ if(S.cash<amount)return {ok:false,msg:"Kas tidak cukup. Kas sekarang "+fmtRp(S.cash)+"."};
+ const since=(S.totalDays||0)-S.stockBoost.lastDay;
+ if(since<14)return {ok:false,msg:"Cooldown aksi korporasi: tunggu "+(14-since)+" hari lagi agar tidak dicurigai manipulasi pasar."};
+ const pv=boostPreview(amount,program),pr=pv.pr;
+ const priceBefore=S.stock.price;
+ S.cash-=amount;
+ let boughtPct=0;
+ if(program==="buyback"||program==="paket"){
+  const buyAmt=program==="paket"?amount*.55:amount;
+  boughtPct=Math.min(S.stock.publicPct,buyAmt/(mcap()*1.06)*100);
+  S.stock.playerPct+=boughtPct;S.stock.publicPct-=boughtPct;
+ }
+ S.stock.price=Math.max(18,S.stock.price*(1+pv.impact/100));
+ S.stock.boostDays=10;S.stock.boostDrift=pv.impact/100/10; // momentum lanjutan 10 hari
+ S.sentiment=clamp(S.sentiment+pr.sent,2,98);
+ S.reputation=clamp(S.reputation+pr.rep,3,99);
+ S.stockBoost.lastDay=S.totalDays||0;S.stockBoost.totalSpent+=amount;S.stockBoost.programs++;
+ let scrutiny="";
+ if(pv.ratio>.15){S.gov.trust=clamp(S.gov.trust-8,0,100);scrutiny=" OJK membuka pemeriksaan keterbukaan informasi karena program sangat besar.";
+  if(S.relations.ojk!==undefined)S.relations.ojk=clamp(S.relations.ojk-8,0,100);}
+ addNews(`📈 ${S.company} menjalankan ${pr.n} senilai ${fmtRp(amount)}. Harga saham terdongkrak ${pv.impact.toFixed(1)}% ke Rp${fmtN(S.stock.price)}.${scrutiny}`,"good");
+ save(true);render();
+ return {ok:true,impact:pv.impact,priceBefore,priceAfter:S.stock.price,boughtPct,amount,program,msg:`${pr.n} ${fmtRp(amount)}: harga Rp${fmtN(priceBefore)} → Rp${fmtN(S.stock.price)} (+${pv.impact.toFixed(1)}%)${boughtPct?`, porsimu naik ${boughtPct.toFixed(2)}%`:""}.${scrutiny}`};
 }
 
 /* ---------- Negara mitra dagang ---------- */
@@ -726,7 +893,8 @@ function maybeMacro(){
 function advanceDay(){
  if(!S||S.gameOver)return;
  S.day++;S.totalDays=(S.totalDays||0)+1;if(S.day>30){S.day=1;S.month++;if(S.month>12){S.month=1;S.year++;}}
- ensureDealGate();processInstallments();
+ ensureDealGate();processInstallments();ensureGov();
+ if(!S.gov.activeEvent&&(S.totalDays||0)-S.gov.lastEventDay>=6&&Math.random()<.16)triggerGovEvent();
  maybeMacro();
  const fx=macroFx();
  // kurs & harga barang dunia
@@ -884,7 +1052,8 @@ function advanceDay(){
  if(Math.random()<.16)S.employees=Math.max(20,S.employees+ri(-1,2));
  // saham dinamik
  const perf=clamp(profit/2.2e9,-1,1);
- const drift=perf*.007+(S.sentiment-50)*.00045+(S.reputation-60)*.0002;
+ const boostDrift=(S.stock.boostDays>0)?(S.stock.boostDrift||0):0;if(S.stock.boostDays>0)S.stock.boostDays--;
+ const drift=perf*.007+(S.sentiment-50)*.00045+(S.reputation-60)*.0002+boostDrift+((S.gov&&S.gov.trust>75)?.0006:(S.gov&&S.gov.trust<30)?-.0008:0);
  const open=S.stock.price;
  let close=open*(1+drift+rnd(-.028,.028));
  if(Math.random()<.05){const n=pick(NEWS_T);const good=n[1]==="good";
@@ -921,7 +1090,7 @@ function advanceDay(){
 
 /* ---------- Render ---------- */
 const TABS=[["dasbor","Dasbor"],["kantor","Kantor & Direksi"],["energi","Tambang & Energi"],["dagang","Impor–Ekspor"],["market","Marketplace"],
- ["ojek","Ojek Online"],["keuangan","Keuangan & Valas"],["investasi","Investasi"],["saham","Saham"],["negosiasi","Ruang Negosiasi"],["laporan","Laporan"]];
+ ["ojek","Ojek Online"],["keuangan","Keuangan & Valas"],["investasi","Investasi"],["saham","Saham"],["pemerintah","Pemerintah & Jakarta"],["negosiasi","Ruang Negosiasi"],["laporan","Laporan"]];
 function stockChange(){const h=S.stock.history;if(h.length<2)return 0;
  return (S.stock.price-h[h.length-2].c)/h[h.length-2].c*100;}
 function renderTop(){
@@ -986,6 +1155,7 @@ function viewDasbor(){
  const est=divRevenueEstimate(),ch=stockChange(),last=S.pnl[S.pnl.length-1];
  return `<div class="grid">
   <div class="c12">${macroBanner()}</div>
+ ${govEventHTML()}
   ${S.gameOver?`<div class="c12 alert"><b>Perusahaan diambil alih kreditur.</b> Kas minus terlalu dalam. Muat ulang permainan untuk mencoba lagi.</div>`:""}
   ${kpi("Kas perusahaan",fmtRp(S.cash),`Utang ${fmtRp(S.debt)} · kekayaan bersih ${fmtRp(netWorth())}`,S.cash<0?"down":"")}
   ${kpi("Harga saham","Rp"+fmtN(S.stock.price),`${ch>=0?"▲":"▼"} ${Math.abs(ch).toFixed(2)}% hari ini · kapitalisasi ${fmtRp(mcap())}`,ch>=0?"up":"down")}
@@ -1391,7 +1561,26 @@ function viewSaham(){
  <div class="card c4"><h3>Order Book</h3>
   <table><tr><th>Bid</th><th class="num">Lot</th><th class="num">Ask</th></tr>
   ${book.map(b=>`<tr><td class="up">${fmtN(b.bid)}</td><td class="num">${fmtN(b.vol)}</td><td class="num down">${fmtN(b.ask)}</td></tr>`).join("")}</table>
-  <h3 style="margin-top:18px">Berita Pasar</h3>${newsHTML()}</div></div>`;
+  <h3 style="margin-top:18px">Berita Pasar</h3>${newsHTML()}</div>
+ <div class="card c12 goldline"><h3>📈 Dongkrak Harga Saham Pakai Kas Perusahaan</h3>
+  <p class="hint">Pakai kas perusahaan untuk mengangkat harga saham lewat aksi korporasi resmi. Makin besar dana dibanding kapitalisasi pasar
+  (${fmtRp(mcap())}), makin besar dongkrakan — tapi hasil mengecil (diminishing) dan program di atas 15% kapitalisasi memicu pemeriksaan OJK.
+  Cooldown 14 hari antar program. Kas sekarang <b class="gold">${fmtRp(S.cash)}</b>.</p>
+  <div class="qtyrow" style="max-width:640px">
+   <label class="f">Program aksi korporasi</label>
+   <select class="sel" id="boostProgram">
+    ${Object.entries(BOOST_PROGRAMS).map(([id,pr])=>`<option value="${id}">${pr.n}</option>`).join("")}
+   </select>
+   <label class="f" style="margin-top:10px">Dana kas yang dipakai (Rp miliar)</label>
+   <input class="txt" id="boostAmount" type="number" min="1" step="1" value="10">
+   <p class="small" id="boostPreview" style="margin-top:10px"></p>
+  </div>
+  <div class="rowbtns" style="margin-top:12px">
+   <button type="button" class="btn gold" id="boostBtn" style="min-height:52px">🚀 Jalankan Program Dongkrak Saham</button>
+  </div>
+  <p class="small muted">Sudah ${S.stockBoost?S.stockBoost.programs:0} program dijalankan, total kas terpakai ${fmtRp(S.stockBoost?S.stockBoost.totalSpent:0)}.
+  Momentum lanjutan berjalan 10 hari sesudah program. Harga tetap bisa turun bila laba buruk, makro krisis, atau sentimen runtuh — dongkrakan bukan jaminan.</p>
+ </div></div>`;
 }
 function viewLaporan(){
  const m=S.pnl.slice(-30),rev=m.reduce((a,b)=>a+b.revenue,0),pr=m.reduce((a,b)=>a+b.profit,0);
@@ -1567,6 +1756,33 @@ function roomTitle(r){const names=[...new Set((r.members||[]).map(id=>contactByI
  if(names.length===1)return "Berdua: "+names[0];
  if(names.length>1)return names.join(" + ");
  return r.name==="Ruangan baru"?"Ruangan baru":"Ruangan kosong";}
+
+function viewPemerintah(){
+ ensureGov();
+ const govs=CONTACTS.filter(c=>c.kind==="government");
+ return `<div class="grid">
+ ${govEventHTML()||`<div class="card c12 goldline"><h3>🏛️ Pemerintah & Jakarta</h3>
+  <p class="hint">Tidak ada event pemerintah aktif hari ini. Event muncul berkala: audit pajak, izin tambang, subsidi BBM, proyek MRT Jakarta,
+  banjir, upah minimum DKI, tender pemerintah, insentif ekspor, pemeriksaan OJK, Pilkada DKI, aturan ojek, festival UMKM, PPN, dan izin kantor.
+  Pilihanmu berdampak ke kas, saham, reputasi, dan hubungan pejabat.</p>
+  <div class="rowbtns"><button class="btn gold" id="govTrigger">📣 Minta Audiensi Pemerintah (picu event)</button></div></div>`}
+ <div class="card c4"><h3>Kepercayaan Pemerintah</h3><div class="big">${Math.round(S.gov.trust)}<span class="muted" style="font-size:15px">/100</span></div>
+  <div class="bar ${S.gov.trust<35?"red":S.gov.trust>65?"green":""}"><i style="width:${S.gov.trust}%"></i></div>
+  <p class="small muted">Di atas 75: saham dapat dorongan sentimen harian. Di bawah 30: pasar menekan harga.</p></div>
+ <div class="card c4"><h3>Kelancaran Perizinan</h3><div class="big">${Math.round(S.gov.permit)}<span class="muted" style="font-size:15px">/100</span></div>
+  <div class="bar ${S.gov.permit<35?"red":S.gov.permit>65?"green":""}"><i style="width:${S.gov.permit}%"></i></div>
+  <p class="small muted">Izin tambang, gedung lantai 21–23, dan operasional Jakarta.</p></div>
+ <div class="card c4"><h3>Event Terselesaikan</h3><div class="big">${S.gov.eventsResolved}</div>
+  <p class="small muted">Kantor pusat: Jakarta Selatan, lantai 21–23. Operasi: marketplace, ojek online, impor–ekspor, batu bara, nikel, bensin.</p></div>
+ <div class="card c12"><h3>Pejabat & Peran Pemerintah — ketuk untuk negosiasi ketik bebas</h3>
+  <div class="contacts">${govs.map(x=>`<div><button class="contact" data-govtalk="${x.id}" style="width:100%">
+   ${avaHTML(x)}<div class="nm">${esc(x.n)}</div><div class="rl">${esc(x.role)}</div>
+   <div class="small gold" style="margin-top:6px">Hubungan ${Math.round(S.relations[x.id]??50)}/100</div></button></div>`).join("")}</div>
+  <p class="small muted">Semua pejabat juga muncul di Ruang Negosiasi: bisa diundang rapat meja bundar, dibujuk, ditawar, diajak berdebat — ketik sendiri kata-katamu.</p></div>
+ <div class="card c12"><h3>Riwayat Event Pemerintah</h3>
+  ${S.gov.eventLog.length?S.gov.eventLog.map(l=>`<p class="small"><b>${esc(l.n)}</b> (${l.day}/${l.month}/${l.year}) — ${esc(l.choice)}. <span class="muted">${esc(l.msg)}</span></p>`).join(""):'<p class="small muted">Belum ada event yang diselesaikan.</p>'}
+ </div></div>`;
+}
 function viewNegosiasi(){
  ensureRooms();const room=activeRoom();
  const members=room.members.map(contactById).filter(Boolean);
@@ -1668,7 +1884,7 @@ function companyContext(){
  return `Perusahaan ${S.company} berbasis Jakarta, Indonesia. CEO ${S.ceo}. Tanggal ${dateStr()}. `+
  `Kas ${fmtRp(S.cash)}, utang ${fmtRp(S.debt)}, karyawan ${S.employees} di lantai 21-23, moral ${Math.round(S.morale)}/100, reputasi ${Math.round(S.reputation)}/100. `+
  `Saham Rp${fmtN(S.stock.price)}, kapitalisasi ${fmtRp(mcap())}, kepemilikan CEO ${S.stock.playerPct.toFixed(1)}%, publik ${S.stock.publicPct.toFixed(1)}%, sentimen ${Math.round(S.sentiment)}/100${S.stock.delisted?", SUDAH DELISTING":""}${S.stock.suspended>0?", sedang disuspensi":""}. `+
- `Kurs USD/IDR ${fmtN(S.kurs)}. ${fxSummaryText()} Makro: ${macro}. `+
+ `Kurs USD/IDR ${fmtN(S.kurs)}. ${fxSummaryText()} Makro: ${macro}. Kepercayaan pemerintah ${S.gov?Math.round(S.gov.trust):55}/100, perizinan ${S.gov?Math.round(S.gov.permit):60}/100${S.gov&&S.gov.activeEvent?", event pemerintah aktif: "+(govEventById(S.gov.activeEvent.id)?.n||""):""}. `+
  `Marketplace ${fmtN(S.market.sellers)} seller, komisi ${(S.market.commission*100).toFixed(1)}%. `+
  `Ojek online ${fmtN(S.ride.drivers)} driver, potongan ${(S.ride.take*100).toFixed(0)}%, insentif ${fmtRp(S.ride.incentive)}/bulan, rating ${S.ride.rating.toFixed(2)}. `+
  (last?`Laba hari terakhir ${fmtRp(last.profit)}, pendapatan ${fmtRp(last.revenue)}. `:"")+
@@ -2065,7 +2281,7 @@ function inviteNamedRole(name,role,persona){
 function render(){
  if(!S)return;renderTop();
  const views={dasbor:viewDasbor,kantor:viewKantor,dagang:viewDagang,market:viewMarket,
-  ojek:viewOjek,keuangan:viewKeuangan,investasi:viewInvestasi,saham:viewSaham,negosiasi:viewNegosiasi,laporan:viewLaporan,energi:viewEnergi};
+  ojek:viewOjek,keuangan:viewKeuangan,investasi:viewInvestasi,saham:viewSaham,pemerintah:viewPemerintah,negosiasi:viewNegosiasi,laporan:viewLaporan,energi:viewEnergi};
  $("#main").innerHTML=(views[tab]||viewDasbor)();
  const sc=$("#stockChart");if(sc)drawCandles(sc);
  const fxc=$("#fxChart");if(fxc)drawLine(fxc,(S.fx?.hist||[0]).slice(-60).map(x=>x/1e9),"#57b6ff");
@@ -2284,6 +2500,23 @@ function render(){
  $$(".sellAsset").forEach(b=>b.onclick=()=>{const a=ASSETS.find(x=>x.id===b.dataset.a),h=S.invest.holdings[a.id]||0;
   if(!h)return toast("Tidak ada kepemilikan untuk dijual.");
   S.cash+=h*S.invest.prices[a.id];S.invest.holdings[a.id]=0;save(true);render();toast(`Menjual semua ${a.n}.`);});
+ 
+ const boostUpd=()=>{const amt=(+($("#boostAmount")?.value)||0)*1e9,prog=$("#boostProgram")?.value||"buyback";
+  const el=$("#boostPreview");if(!el)return;const pv=boostPreview(amt,prog);
+  const cd=14-((S.totalDays||0)-(S.stockBoost?S.stockBoost.lastDay:-99));
+  el.innerHTML=`${esc(pv.pr.d)}<br>Perkiraan dongkrakan: <b class="gold">+${pv.impact.toFixed(1)}%</b> (Rp${fmtN(S.stock.price)} → ±Rp${fmtN(S.stock.price*(1+pv.impact/100))}) · dana ${(pv.ratio*100).toFixed(1)}% kapitalisasi · risiko regulator: <b>${pv.risk}</b>${cd>0?` · <span class="down">cooldown ${cd} hari lagi</span>`:""}`;};
+ if($("#boostAmount")){$("#boostAmount").oninput=boostUpd;$("#boostProgram").onchange=boostUpd;boostUpd();}
+ bind("#boostBtn",()=>{const amt=(+($("#boostAmount")?.value)||0)*1e9,prog=$("#boostProgram")?.value||"buyback";
+  const pv=boostPreview(amt,prog);
+  confirmModal("Jalankan "+pv.pr.n+"?",
+   `Kas perusahaan keluar ${fmtRp(amt)}. Perkiraan harga saham +${pv.impact.toFixed(1)}% ke ±Rp${fmtN(S.stock.price*(1+pv.impact/100))}, momentum 10 hari. Risiko regulator: ${pv.risk}. Cooldown program berikutnya 14 hari.`,
+   "Ya, Dongkrak Saham",()=>{const r=boostStock(amt,prog);toast(r.msg);});});
+ $$("[data-govchoice]").forEach(b=>b.onclick=()=>{const r=resolveGovEvent(+b.dataset.govchoice);toast(r.msg);});
+ $$("[data-govtalk]").forEach(b=>b.onclick=()=>{ensureRooms();const room=activeRoom();
+  if(!room.members.includes(b.dataset.govtalk)&&room.members.length<8)room.members.push(b.dataset.govtalk);
+  selContact=b.dataset.govtalk;tab="negosiasi";save(true);render();
+  toast("Pejabat masuk ruangan. Ketik sendiri negosiasimu.");});
+ bind("#govTrigger",()=>{triggerGovEvent();save(true);render();});
  bind("#buyback",()=>{if(S.stock.delisted)return toast("Sudah delisting.");
   const pct=Math.min(2,S.stock.publicPct),cost=mcap()*pct/100*1.06;
   if(S.cash<cost)return toast("Kas tidak cukup untuk buyback.");
@@ -2353,7 +2586,7 @@ function migrateSave(){S.customContacts=S.customContacts||[];S.rooms=S.rooms||[]
  for(const k of ["coal","nickel","fuel"])if(!S.energy[k])S.energy[k]=defaultEnergy()[k];
  for(const k of ["coal","nickel","fuel"]){ensureEnergyEquip(S.energy[k]);if(!S.energy[k].prodToday)S.energy[k].prodToday=prodCalc(S.energy[k]).prod;}
  S.shipments=S.shipments||[];S.firedLog=S.firedLog||[];S.removedContacts=S.removedContacts||[];
- pendingProposal=S.pendingProposal||null;ensureDealGate();ensureFx();
+ pendingProposal=S.pendingProposal||null;ensureDealGate();ensureFx();ensureGov();
  S.totalDays=S.totalDays||0;S.nickelEmbargo=S.nickelEmbargo||0;
  ensureRooms();
  if(!S.stock.history||S.stock.history.length<10)S.stock.history=seedHistory(S.stock.price);
@@ -2363,7 +2596,7 @@ function migrateSave(){S.customContacts=S.customContacts||[];S.rooms=S.rooms||[]
   if(!g.dest)g.dest=g.exportOnly?"nl":"id";}
  save(true);
 }
-window.CEO_EMPIRE={applyDeal,rejectDeal,confirmApplyDeal,convertToFx,convertToRp,payWithFx,fxTotalRp,fxRate,ensureFx,sendChat,prodCalc,ensureEnergyEquip,customCapLeft,dealCooldownLeft,processInstallments,investorCooldownLeft,ensureDealGate,
+window.CEO_EMPIRE={boostStock,boostPreview,triggerGovEvent,resolveGovEvent,ensureGov,GOV_EVENTS,BOOST_PROGRAMS,applyDeal,rejectDeal,confirmApplyDeal,convertToFx,convertToRp,payWithFx,fxTotalRp,fxRate,ensureFx,sendChat,prodCalc,ensureEnergyEquip,customCapLeft,dealCooldownLeft,processInstallments,investorCooldownLeft,ensureDealGate,
  setPendingProposal:p=>{pendingProposal=p;save(true);render();},
  getPendingProposal:()=>pendingProposal};
 function startApp(){
