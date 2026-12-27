@@ -14,6 +14,19 @@
 // ============================================================
 window.CORINTH_GAMES = [
   {
+    id: "ceo-empire",
+    nama: "CEO EMPIRE: Takhta Korporat",
+    genre: "Tycoon Korporat AI",
+    status: "live",
+    halaman: "ceo-empire/",
+    gambar: "assets/keyart-ceo-empire.jpg", lebar: 1200, tinggi: 630,
+    alt: "Key art CEO EMPIRE: Takhta Korporat — gedung Jakarta dan grafik saham oleh Khalid Talal Muhammad Zain Al-Ghunaim",
+    ringkas: "Jadi CEO perusahaan Indonesia dari lantai 21-23 dengan 100 karyawan: investasi, impor-ekspor pilih negara, marketplace, ojek online, saham dinamik 90% milikmu yang bisa anjlok sampai delisting, dan negosiasi AI ketik bebas dengan investor, bank, driver, sampai pesaing.",
+    fitur: ["Saham 90% milikmu, bisa delisting", "Ekspor pilih 15 negara", "Resesi, inflasi & perang", "Negosiasi AI ketik bebas"],
+    platform: "Browser · Android & PC · Gratis",
+    link: "ceo-empire/"
+  },
+  {
     id: "senja-terakhir",
     nama: "SENJA TERAKHIR: Kota Mati",
     genre: "Zombie Open World AI",
