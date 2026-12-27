@@ -1299,13 +1299,28 @@ function viewLaporan(){
 
 /* ---------- Negosiasi AI ketik bebas ---------- */
 let pendingProposal=null;
-const CUSTOM_DAILY_CAP=20000000000, DEAL_COOLDOWN_DAYS=7;
+const CUSTOM_DAILY_CAP=20000000000, DEAL_COOLDOWN_DAYS=7, INVESTOR_COOLDOWN_DAYS=30;
 function ensureDealGate(){
- if(!S.dealGate||typeof S.dealGate!=="object")S.dealGate={dayKey:S.totalDays||0,customUsed:0,cooldowns:{},installments:[]};
+ if(!S.dealGate||typeof S.dealGate!=="object")S.dealGate={dayKey:S.totalDays||0,customUsed:0,cooldowns:{},installments:[],lastInvestorDay:null};
  if(!S.dealGate.cooldowns)S.dealGate.cooldowns={};
  if(!Array.isArray(S.dealGate.installments))S.dealGate.installments=[];
+ if(S.dealGate.lastInvestorDay===undefined)S.dealGate.lastInvestorDay=null;
  if(S.dealGate.dayKey!==(S.totalDays||0)){S.dealGate.dayKey=S.totalDays||0;S.dealGate.customUsed=0;}
+ // Normalisasi cicilan (termasuk save lama yang daysLeft-nya habis padahal belum lunas):
+ // antrean hanya boleh hilang bila sisa benar-benar 0.
+ S.dealGate.installments=S.dealGate.installments.filter(ins=>ins&&+ins.total>0).map(ins=>{
+  ins.total=+ins.total;ins.paid=clamp(+ins.paid||0,0,ins.total);
+  ins.perDay=Math.max(1,+ins.perDay||Math.ceil(ins.total/Math.max(1,+ins.daysLeft||1)));
+  const sisa=ins.total-ins.paid;
+  ins.daysLeft=sisa>0?Math.ceil(sisa/ins.perDay):0; // estimasi tahap tersisa, BUKAN penentu antrean dibuang
+  if(sisa>0&&!(+ins.nextDay>0))ins.nextDay=(S.totalDays||0)+1; // jadwal berikutnya: besok
+  return ins;
+ }).filter(ins=>ins.total-ins.paid>0);
  return S.dealGate;
+}
+function investorCooldownLeft(){
+ const g=ensureDealGate();if(g.lastInvestorDay==null)return 0;
+ return Math.max(0,INVESTOR_COOLDOWN_DAYS-((S.totalDays||0)-g.lastInvestorDay));
 }
 function customCapLeft(){const g=ensureDealGate();return Math.max(0,CUSTOM_DAILY_CAP-(g.customUsed||0));}
 function dealCooldownLeft(contactId){
@@ -1313,17 +1328,37 @@ function dealCooldownLeft(contactId){
  if(last==null)return 0;return Math.max(0,DEAL_COOLDOWN_DAYS-((S.totalDays||0)-last));
 }
 function processInstallments(){
- const g=ensureDealGate();let paidTotal=0;
+ const g=ensureDealGate();let paidTotal=0;const today=S.totalDays||0;
  for(const ins of g.installments){
-  if(ins.daysLeft<=0||ins.paid>=ins.total)continue;
-  const due=Math.min(ins.perDay,ins.total-ins.paid);
+  const sisaAwal=ins.total-ins.paid;
+  if(sisaAwal<=0)continue;
+  if(ins.nextDay!=null&&ins.nextDay>today)continue; // belum jadwalnya
+  const due=Math.min(ins.perDay,sisaAwal);
   const pay=Math.min(due,customCapLeft());
-  if(pay>0){S.cash+=pay;g.customUsed+=pay;ins.paid+=pay;ins.daysLeft--;paidTotal+=pay;
-   addNews(`💸 Tahap kesepakatan ${ins.name}: ${fmtRp(pay)} masuk kas (total terbayar ${fmtRp(ins.paid)} dari ${fmtRp(ins.total)}${ins.daysLeft>0?`, sisa ${ins.daysLeft} tahap lagi`:" — lunas"}).`,"good");}
-  else addNews(`⏸️ Tahap kesepakatan ${ins.name} tertunda: cap kesepakatan custom hari ini sudah habis (maks ${fmtRp(CUSTOM_DAILY_CAP)}/hari). Dibayar hari berikutnya.`,"info");
+  // Apa pun hasilnya (penuh, parsial kena cap, atau tertahan total), sisa tetap antre besok.
+  ins.nextDay=today+1;
+  if(pay>0){S.cash+=pay;g.customUsed+=pay;ins.paid+=pay;paidTotal+=pay;
+   const sisa=ins.total-ins.paid;
+   ins.daysLeft=sisa>0?Math.ceil(sisa/ins.perDay):0;
+   addNews(sisa<=0
+    ?`💸 Tahap kesepakatan ${ins.name}: ${fmtRp(pay)} masuk kas (total terbayar ${fmtRp(ins.paid)} dari ${fmtRp(ins.total)} — lunas).`
+    :`💸 Tahap kesepakatan ${ins.name}: ${fmtRp(pay)} masuk kas (terbayar ${fmtRp(ins.paid)} dari ${fmtRp(ins.total)}; sisa cicilan ${fmtRp(sisa)}${pay<due?" — tahap ini terpotong cap harian, kekurangannya tetap antre":""}, ±${ins.daysLeft} tahap lagi, jadwal berikutnya besok).`,
+    "good");}
+  else{ins.daysLeft=Math.ceil(sisaAwal/ins.perDay);
+   addNews(`⏸️ Cicilan kesepakatan ${ins.name} tertahan cap hari ini (maks ${fmtRp(CUSTOM_DAILY_CAP)}/hari): sisa ${fmtRp(sisaAwal)} TIDAK hilang, tetap antre dan dicoba lagi besok.`,"info");}
  }
- g.installments=g.installments.filter(i=>i.daysLeft>0&&i.paid<i.total);
+ g.installments=g.installments.filter(i=>i.total-i.paid>0); // hanya lunas (sisa 0) yang keluar antrean
  return paidTotal;
+}
+function installmentsHTML(){
+ const g=ensureDealGate();if(!g.installments.length)return "";
+ const rows=g.installments.map(ins=>{const sisa=ins.total-ins.paid;
+  const tahap=Math.ceil(sisa/ins.perDay);
+  return `<div class="small" style="margin-top:6px">💸 <b>${esc(ins.name||"Mitra")}</b>: terbayar ${fmtRp(ins.paid)} dari ${fmtRp(ins.total)} ·
+   <b>sisa cicilan ${fmtRp(sisa)}</b> · ±${tahap} tahap lagi (maks ${fmtRp(ins.perDay)}/hari, tetap kena cap ${fmtRp(CUSTOM_DAILY_CAP)}/hari) ·
+   jadwal berikutnya: <b>${ins.nextDay!=null&&ins.nextDay>(S.totalDays||0)?"besok (hari game ke-"+ins.nextDay+")":"hari ini"}</b>.
+   Bila cap hari itu penuh, sisa otomatis antre ke hari berikutnya sampai lunas.</div>`;}).join("");
+ return `<div class="proposal" style="margin-top:12px"><b>Antrean cicilan kesepakatan bertahap (${g.installments.length}):</b>${rows}</div>`;
 }
 function allContacts(){
  const removed=new Set(S.removedContacts||[]);
@@ -1413,6 +1448,7 @@ function viewNegosiasi(){
    <textarea id="chatText" placeholder="Ketik kata-katamu ke ruangan ini… contoh: Bapak/Ibu sekalian, saya tawarkan kemitraan eksklusif, tapi harga harus turun 15%."></textarea>
    <button class="btn gold" id="chatSend">Kirim</button></div>
   <p class="small muted" id="aiStatus">AI negosiasi tersambung lewat server Corinth — kamu tidak perlu API key.</p>
+  ${installmentsHTML()}
   <p class="small gold">Gate kesepakatan custom: cap ${fmtRp(CUSTOM_DAILY_CAP)}/hari game · sisa cap hari ini <b>${fmtRp(customCapLeft())}</b> · cooldown kontak yang sama ${DEAL_COOLDOWN_DAYS} hari · kesepakatan bertahap dibayar bertahap per hari.</p></div></div>`;
 }
 function openingLine(c){
@@ -1431,6 +1467,12 @@ function openingLine(c){
 function proposalHTML(){
  const p=pendingProposal;if(!p)return "";
  let gate="";
+ if(p.type==="investor"){
+  const cdI=investorCooldownLeft();
+  gate=`<br><span class="gold">Gate investor:</span> suntikan investor hanya bisa <b>1× per ${INVESTOR_COOLDOWN_DAYS} hari game</b> untuk semua investor (ganti orang tidak mereset), `+
+   (cdI>0?`<b class="down">masih cooldown ${cdI} hari lagi</b> — kesepakatan ini tidak bisa diterapkan sekarang.`
+        :`sekarang tersedia. Nilai dibatasi wajar terhadap kapitalisasi dan dilusi saham.`);
+ }
  if(p.type==="custom"&&p.amount>0){
   const left=customCapLeft(),cd=dealCooldownLeft(p.contact);
   const stages=Math.max(1,Math.min(12,Math.round(p.installments||1)));
@@ -1439,7 +1481,7 @@ function proposalHTML(){
   gate=`<br><span class="gold">Gate anti-farming:</span> cap kesepakatan custom <b>${fmtRp(CUSTOM_DAILY_CAP)}/hari game</b>, `+
    `sudah terpakai ${fmtRp(ensureDealGate().customUsed||0)}, <b>sisa cap hari ini ${fmtRp(left)}</b>. `+
    (cd>0?`<b class="down">Kontak ini cooldown ${cd} hari lagi</b> — kesepakatan uang dari orang yang sama tidak bisa diterapkan sekarang.`
-    :stages>1?`Dibayar <b>bertahap ${stages}×</b>: tahap pertama ${fmtRp(firstDue)}, dikredit sekarang <b>${fmtRp(creditNow)}</b>, sisanya masuk per hari berikutnya (tetap kena cap harian).`
+    :stages>1?`Dibayar <b>bertahap ${stages}×</b>: tahap pertama ${fmtRp(firstDue)}, dikredit sekarang <b>${fmtRp(creditNow)}</b>, sisanya antre per hari berikutnya (tetap kena cap harian; bila cap penuh, sisa tidak hilang dan lanjut besoknya sampai lunas).`
     :`Dikredit sekarang <b>${fmtRp(creditNow)}</b>${creditNow<p.amount?` — sisanya ${fmtRp(p.amount-creditNow)} <b>tertahan cap</b>, tidak masuk kas hari ini`:""}.`);
  }
  return `<div class="proposal" style="margin-top:12px"><b>Usulan kesepakatan (divalidasi sistem):</b><br>${esc(p.text)}${gate}
@@ -1616,6 +1658,10 @@ async function sendChat(){
   lines.push({who:proposal.contact,text:`Soal uang, kita baru saja sepakat — beri saya ${dealCooldownLeft(proposal.contact)} hari lagi sebelum kesepakatan dana berikutnya. Sistem perusahaanmu juga menahan cap harian. Kita bisa tetap bicara soal lain.`});
   proposal=null;
  }
+ if(proposal&&proposal.type==="investor"&&investorCooldownLeft()>0){
+  lines.push({who:proposal.contact,text:`Perusahaanmu baru saja menerima suntikan investor. Investor mana pun — termasuk saya — harus menunggu ${investorCooldownLeft()} hari lagi sebelum putaran berikutnya. Kita bisa tetap bicara soal strategi.`});
+  proposal=null;
+ }
  for(const l of lines)room.hist.push({...l,whoName:contactById(l.who)?.n||l.who});
  room.hist=room.hist.slice(-60);
  pendingProposal=proposal?{...proposal,room:room.id,contactName:contactById(proposal.contact)?.n||null}:null;
@@ -1636,10 +1682,20 @@ function applyDeal(){
   pendingProposal=null;save(true);render();return;
  }
  let msg="";
- if(p.type==="investor"){const eq=p.equity||4;S.cash+=p.amount;
-  S.stock.playerPct=Math.max(5,S.stock.playerPct-eq);S.stock.publicPct=100-S.stock.playerPct;
+ if(p.type==="investor"&&investorCooldownLeft()>0){
+  toast("Suntikan investor masih cooldown global "+investorCooldownLeft()+" hari — ganti investor tidak mereset gate ini.");
+  addNews(`⏸️ Suntikan investor dari ${c.n} ditahan: putaran investor hanya 1× per ${INVESTOR_COOLDOWN_DAYS} hari game, sisa ${investorCooldownLeft()} hari.`,"info");
+  pendingProposal=null;save(true);render();return;
+ }
+ if(p.type==="investor"){const eq=clamp(p.equity||4,.5,15);
+  // nilai wajar: maks 15% di atas nilai porsi saham yang dilepas, dan tidak boleh menggerus porsi CEO di bawah 5%
+  const eqEff=Math.min(eq,Math.max(0,S.stock.playerPct-5));
+  const amt=Math.max(0,Math.min(p.amount||0,mcap()*eqEff/100*1.15));
+  S.cash+=amt;
+  S.stock.playerPct=Math.max(5,S.stock.playerPct-eqEff);S.stock.publicPct=100-S.stock.playerPct;
   S.sentiment=clamp(S.sentiment+9,2,98);S.stock.price*=1.045;
-  msg=`${c.n} menyuntik ${fmtRp(p.amount)}. Porsimu kini ${S.stock.playerPct.toFixed(1)}%.`;}
+  ensureDealGate().lastInvestorDay=S.totalDays||0;
+  msg=`${c.n} menyuntik ${fmtRp(amt)} untuk ${eqEff.toFixed(1)}% saham. Porsimu kini ${S.stock.playerPct.toFixed(1)}%. Putaran investor berikutnya minimal ${INVESTOR_COOLDOWN_DAYS} hari lagi.`;}
  else if(p.type==="loan"){S.cash+=p.amount;S.debt+=p.amount;msg=`Kredit ${fmtRp(p.amount)} cair dari bank.`;}
  else if(p.type==="supplier"){const amt=p.amount||.08;
   S.trade.supplierDisc=clamp(S.trade.supplierDisc+amt,-.2,.3);
@@ -1670,9 +1726,10 @@ function applyDeal(){
    S.cash+=credit;g.customUsed+=credit;
    if(stages>1&&total-credit>0)
     g.installments.push({id:"ins-"+Date.now()+"-"+ri(100,999),contact:p.contact,name:c.n,
-     total,paid:credit,perDay:Math.ceil(total/stages),daysLeft:stages-1});
+     total,paid:credit,perDay:Math.ceil(total/stages),
+     daysLeft:Math.ceil((total-credit)/Math.ceil(total/stages)),nextDay:(S.totalDays||0)+1});
    msg=stages>1
-    ?`Kesepakatan bertahap dengan ${c.n}: tahap pertama ${fmtRp(credit)} masuk kas sekarang, sisa ${fmtRp(total-credit)} dibayar bertahap ${stages-1} hari berikutnya (cap ${fmtRp(CUSTOM_DAILY_CAP)}/hari). Sisa cap hari ini ${fmtRp(customCapLeft())}.`
+    ?`Kesepakatan bertahap dengan ${c.n}: tahap pertama ${fmtRp(credit)} masuk kas sekarang, sisa cicilan ${fmtRp(total-credit)} antre mulai besok (cap ${fmtRp(CUSTOM_DAILY_CAP)}/hari; bila cap penuh sisa lanjut hari berikutnya sampai lunas, tidak hilang). Sisa cap hari ini ${fmtRp(customCapLeft())}.`
     :credit<total
      ?`Kesepakatan dengan ${c.n} tertahan cap: hanya ${fmtRp(credit)} dari ${fmtRp(total)} masuk kas hari ini (cap kumulatif custom ${fmtRp(CUSTOM_DAILY_CAP)}/hari, sisa cap ${fmtRp(customCapLeft())}). Sisanya tidak dikredit.`
      :`Kesepakatan dengan ${c.n} berlaku: kas +${fmtRp(credit)}. Sisa cap custom hari ini ${fmtRp(customCapLeft())}.`;
@@ -2072,7 +2129,7 @@ function migrateSave(){S.customContacts=S.customContacts||[];S.rooms=S.rooms||[]
   const base=GOODS.find(x=>x.id===g.id);if(base)g.from=base.from; // rute lama di save tidak boleh bertabrakan dgn negara tujuan
   if(!g.dest)g.dest=g.exportOnly?"nl":"id";}
 }
-window.CEO_EMPIRE={applyDeal,sendChat,prodCalc,ensureEnergyEquip,customCapLeft,dealCooldownLeft,
+window.CEO_EMPIRE={applyDeal,sendChat,prodCalc,ensureEnergyEquip,customCapLeft,dealCooldownLeft,processInstallments,investorCooldownLeft,ensureDealGate,
  setPendingProposal:p=>{pendingProposal=p;save(true);render();},
  getPendingProposal:()=>pendingProposal};
 function startApp(){
