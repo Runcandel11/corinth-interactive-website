@@ -312,6 +312,7 @@ function fmtRp(v){const s=v<0?"−":"";v=Math.abs(v);
  if(v>=1e6)return s+"Rp"+(v/1e6).toFixed(0)+" jt";
  return s+"Rp"+Math.round(v).toLocaleString("id-ID");}
 const fmtN=v=>Math.round(v).toLocaleString("id-ID");
+const fmtRpExact=v=>(v<0?"−":"")+"Rp"+Math.round(Math.abs(v)).toLocaleString("id-ID"); // rupiah persis untuk toast/riwayat transaksi
 const fmtUnitRp=v=>(v<0?"−":"")+"Rp"+Math.round(Math.abs(v)).toLocaleString("id-ID"); // harga per unit eksak, satu sumber kebenaran
 function severanceOf(pr){const mult=2+Math.min(10,(pr.tenureMonths||0)/6);
  return {mult,amount:Math.round(pr.salary*mult)};}
@@ -428,20 +429,21 @@ function fxValueRp(id){ensureFx();return (S.fx.balances[id]||0)*fxRate(id);}
 function fxTotalRp(){ensureFx();return FX_CURRENCIES.reduce((a,c)=>a+fxValueRp(c.id),0);}
 function fmtFx(id,v){const c=fxCfg(id);return c.sym+" "+(+v).toLocaleString("id-ID",{minimumFractionDigits:c.dec,maximumFractionDigits:c.dec})+" "+id;}
 function fxFrozen(id){ensureFx();return (S.fx.frozen[id]||0)>0;}
+function fxSpreadLabel(c){const per=(c.spread*100).toFixed(2).replace(".",",");const tot=(c.spread*200).toFixed(2).replace(".",",");return `spread ${per}% per sisi (total jual–beli ~${tot}% kurs tengah)`;}
 function convertToFx(id,rpAmount){ensureFx();const c=fxCfg(id);rpAmount=Math.floor(+rpAmount||0);
  if(!c||rpAmount<=0)return {ok:false,msg:"Jumlah tidak valid."};
  if(fxFrozen(id))return {ok:false,msg:"Rekening "+id+" sedang dibekukan sanksi "+S.fx.frozen[id]+" hari lagi."};
  if(S.cash<rpAmount)return {ok:false,msg:"Kas rupiah tidak cukup."};
- const buyRate=fxRate(id)*(1+c.spread),got=rpAmount/buyRate;
+ const buyRate=Math.round(fxRate(id)*(1+c.spread)),got=rpAmount/buyRate; // kurs hitung = kurs tampil (rupiah bulat), tidak ada kelebihan pembulatan
  S.cash-=rpAmount;S.fx.balances[id]+=got;
- addNews(`💱 ${S.company} menyimpan ${fmtRp(rpAmount)} ke rekening ${c.n} (${id}): dapat ${fmtFx(id,got)} pada kurs jual bank Rp${fmtN(buyRate)} (spread ${(c.spread*100).toFixed(1)}%).`,"info");
- save(true);return {ok:true,got,rate:buyRate};}
+ addNews(`💱 ${S.company} menyimpan ${fmtRpExact(rpAmount)} ke rekening ${c.n} (${id}): dapat ${fmtFx(id,got)} pada kurs jual bank Rp${fmtN(buyRate)} (${fxSpreadLabel(c)}).`,"info");
+ save(true);return {ok:true,got,rate:buyRate,rpAmount};}
 function convertToRp(id,frac){ensureFx();const c=fxCfg(id);frac=clamp(+frac||1,0,1);
  const bal=S.fx.balances[id]||0;if(!c||bal<=0||frac<=0)return {ok:false,msg:"Saldo "+id+" kosong."};
  if(fxFrozen(id))return {ok:false,msg:"Rekening "+id+" sedang dibekukan sanksi "+S.fx.frozen[id]+" hari lagi."};
- const amt=bal*frac,sellRate=fxRate(id)*(1-c.spread),got=amt*sellRate;
+ const amt=bal*frac,sellRate=Math.round(fxRate(id)*(1-c.spread)),got=Math.round(amt*sellRate); // kurs hitung = kurs tampil, kas masuk rupiah bulat persis
  S.fx.balances[id]-=amt;S.cash+=got;
- addNews(`💱 ${S.company} menarik ${fmtFx(id,amt)} ke rupiah: masuk kas ${fmtRp(got)} pada kurs beli bank Rp${fmtN(sellRate)} (spread ${(c.spread*100).toFixed(1)}%).`,"info");
+ addNews(`💱 ${S.company} menarik ${fmtFx(id,amt)} ke rupiah: masuk kas ${fmtRpExact(got)} pada kurs beli bank Rp${fmtN(sellRate)} (${fxSpreadLabel(c)}).`,"info");
  save(true);return {ok:true,got,amt,rate:sellRate};}
 function payWithFx(id,rpCost){ensureFx();if(id==="IDR"||!fxCfg(id))return false;
  if(fxFrozen(id))return false;
@@ -1315,7 +1317,7 @@ function viewKeuangan(){ensureFx();
     <span>Kurs tengah <b>Rp${fmtN(rate)}</b></span>
     <span>Nilai rupiah <b class="gold">${fmtRp(val)}</b></span>
     <span>Bunga deposito <b>${c.interest?(c.interest*100).toFixed(1)+"%/tahun":"—"}</b></span>
-    <span>Spread bank <b>${(c.spread*100).toFixed(1)}%</b> (jual Rp${fmtN(rate*(1+c.spread))} · beli Rp${fmtN(rate*(1-c.spread))})</span>
+    <span>Spread bank <b>${(c.spread*100).toFixed(2).replace(".",",")}% per sisi</b> (total jual–beli ~${(c.spread*200).toFixed(2).replace(".",",")}% kurs tengah; jual Rp${fmtN(Math.round(rate*(1+c.spread)))} · beli Rp${fmtN(Math.round(rate*(1-c.spread)))})</span>
    </div>
    ${frozen?`<div class="small down">🧊 Dibekukan sanksi ${S.fx.frozen[c.id]} hari lagi — tidak bisa ditarik/dipakai.</div>`:""}
    <div class="qtyrow"><label class="f">Simpan dari kas rupiah (Rp)</label>
@@ -1328,7 +1330,7 @@ function viewKeuangan(){ensureFx();
   </div>`;}).join("");
  return `<div class="grid"><div class="card c12 goldline"><h3>💱 Keuangan & Rekening Valas</h3>
   <p class="hint">Simpan uang perusahaan di <b>dolar, euro, dolar Singapura, yuan, yen, pound, dolar Australia, emas, dan kripto</b>.
-  Konversi dari kas rupiah memakai kurs hidup + spread bank. Nilai rupiah saldo bergerak tiap hari ikut kurs dan makro —
+  Konversi dari kas rupiah memakai kurs hidup + spread bank per sisi (simpan kena sisi jual, tarik kena sisi beli, jadi bolak-balik totalnya dua kali spread). Nilai rupiah saldo bergerak tiap hari ikut kurs dan makro —
   krisis mata uang/perang membuat valas & emas menguat terhadap rupiah, investasi asing membuat rupiah menguat.
   Saldo valas berbunga deposito, bisa ditarik kembali ke rupiah, dan bisa dipakai langsung membayar impor serta utang.
   Risiko: sanksi/embargo bisa membekukan satu rekening beberapa hari.</p>
@@ -2309,10 +2311,10 @@ function render(){
   const inp=document.querySelector('.fxAmt[data-fx="'+id+'"]');
   const r=convertToFx(id,+inp?.value||0);
   if(!r.ok)return toast(r.msg);
-  save(true);render();toast("Tersimpan "+fmtFx(id,r.got)+" di rekening "+id+".");});
+  save(true);render();toast("Tersimpan "+fmtFx(id,r.got)+" di rekening "+id+" dari "+fmtRpExact(r.rpAmount)+" (kurs jual Rp"+fmtN(r.rate)+").");});
  $$(".fxWithdraw").forEach(b=>b.onclick=()=>{const r=convertToRp(b.dataset.fx,+b.dataset.frac||1);
   if(!r.ok)return toast(r.msg);
-  save(true);render();toast("Ditarik ke kas rupiah "+fmtRp(r.got)+".");});
+  save(true);render();toast("Ditarik "+fmtFx(b.dataset.fx,r.amt)+" ke kas rupiah "+fmtRpExact(r.got)+" (kurs beli Rp"+fmtN(r.rate)+").");});
  const pcs=$("#payCurSel");if(pcs)pcs.onchange=()=>{S.payCur=pcs.value;save(true);render();
   toast(pcs.value==="IDR"?"Impor dibayar kas rupiah.":"Impor akan dibayar dari rekening "+pcs.value+".");};
  const rfc=$("#receiveFxChk");if(rfc)rfc.onchange=()=>{S.receiveFx=rfc.checked;save(true);render();
