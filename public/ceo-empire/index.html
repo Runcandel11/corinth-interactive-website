@@ -106,9 +106,9 @@ main{padding-top:14px}
  border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;position:relative}
 .card.goldline:before{content:"";position:absolute;inset:0 0 auto 0;height:3px;border-radius:18px 18px 0 0;
  background:linear-gradient(90deg,transparent,var(--gold),transparent)}
-.c12{grid-column:span 12}.c8{grid-column:span 8}.c6{grid-column:span 6}.c4{grid-column:span 4}.c3{grid-column:span 3}
+.c12{grid-column:span 12}.c8{grid-column:span 8}.c7{grid-column:span 7}.c6{grid-column:span 6}.c5{grid-column:span 5}.c4{grid-column:span 4}.c3{grid-column:span 3}
 @media(max-width:560px){.daybar .when{display:none}.daybar{flex-wrap:nowrap;gap:6px;padding-left:8px;padding-right:8px}.daybar .btn{padding:12px 4px;font-size:12.5px;flex:1 1 0;white-space:nowrap}#app{padding-bottom:calc(150px + env(safe-area-inset-bottom))}.toast{bottom:calc(104px + env(safe-area-inset-bottom));width:max-content}}
-@media(max-width:820px){.c8,.c6,.c4,.c3{grid-column:span 12}.c3.half{grid-column:span 6}}
+@media(max-width:820px){.c8,.c7,.c6,.c5,.c4,.c3{grid-column:span 12}.c3.half{grid-column:span 6}}
 .card h3{margin:0 0 4px;font-size:15px;letter-spacing:.04em;color:var(--cream)}
 .card .hint{color:var(--muted);font-size:12.5px;margin:0 0 12px;line-height:1.55}
 .big{font-size:26px;font-weight:800;color:var(--cream);letter-spacing:.01em}
@@ -193,6 +193,30 @@ footer.credits{margin-top:26px;color:var(--muted);font-size:12.5px;line-height:1
 footer.credits a{color:var(--gold2)}
 .alert{border:1px solid #a34a56;background:rgba(124,39,51,.22);border-radius:14px;padding:13px 15px;font-size:14px;line-height:1.6}
 .okbox{border:1px solid #2c7a5c;background:rgba(29,158,110,.14);border-radius:14px;padding:13px 15px;font-size:14px;line-height:1.6}
+
+/* kartu barang + direksi + energi (HP tanpa scroll horizontal) */
+.good-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:14px}
+@media(max-width:560px){.good-grid{grid-template-columns:1fr}}
+.good-card{border:1px solid var(--line2);border-radius:16px;padding:15px;background:linear-gradient(170deg,rgba(24,52,96,.75),rgba(10,26,50,.9));min-width:0}
+.good-card h4{margin:0 0 3px;font-size:16px;color:var(--cream)}
+.good-stats{display:grid;grid-template-columns:1fr 1fr;gap:7px 12px;margin:11px 0;font-size:13px}.good-stats>*{min-width:0;overflow-wrap:anywhere}.grid>*{min-width:0}.card{min-width:0;overflow:hidden}
+.good-stats b{color:var(--cream);float:right;font-variant-numeric:tabular-nums}
+.good-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
+.good-actions .btn{padding:14px 6px;font-size:15px;font-weight:800;letter-spacing:.03em}
+.btn.impor{background:linear-gradient(180deg,#2b6cb0,#17457c);border-color:#63b3ff;color:#eaf4ff}
+.btn.ekspor{background:linear-gradient(180deg,#f6dd8a,#d4af37 55%,#a97f1e);color:#241a02;border-color:#ffe9a3}
+.qtyrow{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+.qtyrow input,.qtyrow select{width:100%;min-width:0}
+.exec-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr));gap:14px}
+@media(max-width:560px){.exec-grid{grid-template-columns:1fr}}
+.exec-card{border:1px solid var(--line2);border-radius:16px;padding:15px;background:linear-gradient(170deg,rgba(24,52,96,.7),rgba(10,26,50,.9));min-width:0}
+.exec-card.vacant{border-style:dashed;opacity:.92}
+.exec-head{display:flex;gap:11px;align-items:center}
+.exec-head .nm{font-weight:800;font-size:16px;color:var(--cream)}
+.pers{display:inline-block;border:1px solid var(--line);color:var(--gold2);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;margin-top:3px}
+.ship-item{border:1px solid var(--line2);border-radius:13px;padding:11px 13px;margin-bottom:9px;background:rgba(255,255,255,.03);font-size:13.5px;line-height:1.55}
+.risk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:9px}
+.risk-chip{border:1px solid var(--line2);border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.03);font-size:12.5px;line-height:1.6;min-width:0}
 </style>
 </head>
 <body>
@@ -366,6 +390,66 @@ const FLOORS=[
  {no:22,n:"Impor–Ekspor & Logistik",d:"Trading, kepabeanan, gudang transit, dan rantai pasok global.",share:.34},
  {no:21,n:"Operasional, Marketplace & Ojek",d:"Product, customer care, seller ops, dan dispatch driver.",share:.48}
 ];
+
+/* ---------- Orang: nama & kepribadian random ---------- */
+const FIRST_NAMES=["Agus","Bambang","Citra","Dewi","Eko","Fitri","Galih","Hana","Irfan","Joko","Kartika","Lukman","Maya","Nugroho","Putri","Rizky","Sari","Teguh","Utami","Wahyu","Yusuf","Zainal","Ahmad","Budi","Clara","Dian","Erwin","Farhan","Gita","Hendra","Intan","Kevin","Laras","Made","Nadia","Oscar","Prasetyo","Ratna","Slamet","Tania","Umar","Vina","Wulan","Yoga","Zahra","Andi","Bagus","Cahya","Dimas","Elisa"];
+const LAST_NAMES=["Pratama","Saputra","Wijaya","Nugraha","Hidayat","Kusuma","Anggraini","Firmansyah","Handoko","Irawan","Jatmiko","Kurniawan","Lestari","Mahendra","Nugroho","Oktaviani","Permana","Rahmawati","Santoso","Tanjung","Utama","Wibowo","Yulianto","Zulkarnain","Ananda","Budiman","Cahyono","Darmawan","Effendi","Fauzi","Gunawan","Hartono","Iskandar","Jaya","Kartono","Lubis","Maulana","Nasution","Pangestu","Ramadhan","Salim","Tirta","Usman","Wahyudi","Yudha","Zainuddin","Ardiansyah","Basuki","Chandra","Dewanto"];
+const PERSONALITIES=[
+ {n:"Tegas & Disiplin",d:"tegas, disiplin, tidak toleran alasan; target harus tercapai",mod:.06},
+ {n:"Licik & Ambisius",d:"licik, ambisius, pintar membaca celah; bisa menguntungkan sekaligus berisiko",mod:.05},
+ {n:"Rajin & Teliti",d:"rajin, teliti, semua dicatat rapi; lambat tapi jarang salah",mod:.05},
+ {n:"Visioner",d:"visioner, penuh ide ekspansi; kadang mengabaikan detail biaya",mod:.07},
+ {n:"Karismatik",d:"karismatik, pandai membujuk tim dan mitra; disukai banyak orang",mod:.05},
+ {n:"Pemalas Santai",d:"santai cenderung pemalas, sering menunda; perlu diawasi CEO",mod:-.09},
+ {n:"Penakut & Hati-hati",d:"penakut mengambil risiko, sangat hati-hati; aman tapi lambat tumbuh",mod:-.03},
+ {n:"Pemberani Spekulan",d:"pemberani dan spekulatif, berani bertaruh besar; hasil bisa meledak dua arah",mod:.02},
+ {n:"Jujur & Idealistis",d:"jujur, idealistis, anti korupsi; menjaga reputasi perusahaan",mod:.04},
+ {n:"Keras Kepala",d:"keras kepala, sulit diarahkan; kuat bila idenya benar, merepotkan bila salah",mod:-.02},
+ {n:"Pendiam Analitis",d:"pendiam, analitis, bicara dengan data; dingin tapi akurat",mod:.06},
+ {n:"Humoris & Loyal",d:"humoris, loyal pada perusahaan, moral tim naik di dekatnya",mod:.03}];
+const EXEC_ROLES=[
+ {slot:"market",division:"market",title:"Direktur Marketplace"},
+ {slot:"trade",division:"trade",title:"Direktur Impor–Ekspor"},
+ {slot:"ride",division:"ride",title:"Direktur Ojek Online"},
+ {slot:"energy",division:"energy",title:"Direktur Tambang & Energi"},
+ {slot:"finance",division:"finance",title:"Direktur Keuangan"},
+ {slot:"hr",division:"hr",title:"Direktur SDM & Operasional"}];
+const RANDOM_ROLES=["Menteri ESDM","Pembeli batu bara Tiongkok","Pembeli nikel India","Distributor BBM nasional","Aktivis lingkungan","Wartawan ekonomi","Ketua partai","CEO pesaing","Investor asing","Kepala pelabuhan","Bupati daerah tambang","Selebriti & influencer","Hacker white-hat","Raja minyak","Ketua serikat buruh tambang","Direktur bank BUMN","Pengusaha smelter","Kepala bea cukai","Konsultan politik","Tokoh masyarakat sekitar tambang"];
+function randomPersonName(exclude){
+ let n="";let guard=0;
+ do{n=pick(FIRST_NAMES)+" "+pick(LAST_NAMES);guard++;}while(exclude&&n===exclude&&guard<30);
+ return n;
+}
+function randomPerson(excludeName){
+ const pers=pick(PERSONALITIES);
+ return {n:randomPersonName(excludeName),personality:pers.n,persona:pers.d,persMod:pers.mod,
+  salary:Math.round(rnd(85,260))*1000000,performance:ri(38,96),loyalty:ri(32,96),
+  tenureMonths:0,age:ri(28,58)};
+}
+function defaultExecutives(){
+ return EXEC_ROLES.map(r=>{const person=randomPerson();person.tenureMonths=ri(6,60);
+  return {slot:r.slot,division:r.division,title:r.title,person};});
+}
+function execOf(division){return (S.executives||[]).find(e=>e.division===division);}
+function execFactor(division){
+ const e=execOf(division);
+ if(!e||!e.person)return .8; // jabatan kosong: divisi pincang
+ return clamp(.8+e.person.performance/100*.34+(e.person.persMod||0),.68,1.22);
+}
+function execContact(e){
+ if(!e||!e.person)return null;
+ return {id:"exec-"+e.slot,n:e.person.n,role:e.title+" di "+S.company,
+  persona:`berkepribadian ${e.person.personality}: ${e.person.persona}. Kinerja ${e.person.performance}/100, loyalitas ${e.person.loyalty}/100, gaji ${fmtRp(e.person.salary)}/bulan, masa kerja ${e.person.tenureMonths} bulan. Bicara sebagai direksi yang bisa dipecat CEO kapan saja`,
+  kind:"exec",custom:false,execSlot:e.slot,relation:e.person.loyalty};
+}
+/* ---------- Produksi inti: batu bara, nikel, bensin ---------- */
+function defaultEnergy(){
+ return {
+  coal:{id:"coal",n:"Batu Bara",icon:"⬛",unit:"ton",base:650,level:1,stock:4200,reserve:8500000,price:1350000,cost:820000,workers:38,safety:74,env:62,prodToday:0,soldToday:0,dest:"cn"},
+  nickel:{id:"nickel",n:"Nikel",icon:"🪨",unit:"ton",base:9,level:1,stock:64,reserve:42000,price:190000000,cost:118000000,workers:27,safety:70,env:55,prodToday:0,soldToday:0,dest:"cn"},
+  fuel:{id:"fuel",n:"Bensin (BBM)",icon:"⛽",unit:"liter",base:180000,level:1,stock:950000,reserve:null,price:12400,cost:8900,workers:35,safety:78,env:58,prodToday:0,soldToday:0,dest:"id"}
+ };
+}
 const NEWS_T=[
  ["Analis menaikkan rekomendasi {co} setelah volume marketplace tumbuh.","good"],
  ["Rumor akuisisi mengangkat sentimen saham {co} di sesi pagi.","good"],
@@ -404,6 +488,7 @@ function newState(company,ceo,avatar,color){
   invest:{holdings:{},prices:Object.fromEntries(ASSETS.map(a=>[a.id,a.price]))},
   floors:{21:{level:1},22:{level:1},23:{level:1}},
   pnl:[],news:[],chats:{},customContacts:[],rooms:[],activeRoomId:null,relations:Object.fromEntries(CONTACTS.map(c=>[c.id,c.relation])),
+  executives:defaultExecutives(),energy:defaultEnergy(),shipments:[],firedLog:[],removedContacts:[],totalDays:0,nickelEmbargo:0,
   lastReport:null,gameOver:false,boardTarget:260e9
  };
 }
@@ -488,7 +573,7 @@ function maybeMacro(){
 /* ---------- Simulasi harian ---------- */
 function advanceDay(){
  if(!S||S.gameOver)return;
- S.day++;if(S.day>30){S.day=1;S.month++;if(S.month>12){S.month=1;S.year++;}}
+ S.day++;S.totalDays=(S.totalDays||0)+1;if(S.day>30){S.day=1;S.month++;if(S.month>12){S.month=1;S.year++;}}
  maybeMacro();
  const fx=macroFx();
  // kurs & harga barang dunia
@@ -496,6 +581,31 @@ function advanceDay(){
  for(const g of S.trade.goods)g.priceMul=clamp(g.priceMul*rnd(.97,1.032)* (fx.goods>1?1.004:1),.55,2.1);
  for(const a of ASSETS)S.invest.prices[a.id]=Math.max(a.price*.08,
    S.invest.prices[a.id]*(1+rnd(-a.vol,a.vol)+(S.sentiment-50)/9000));
+ // pengiriman ekspor manual yang tiba hari ini -> kas masuk
+ let shipmentRev=0;
+ S.shipments=S.shipments||[];
+ for(const sh of S.shipments){
+  sh.daysLeft--;
+  if(sh.daysLeft<=0){
+   let pay=sh.revenue;
+   if(Math.random()<sh.risk*.3){pay=Math.round(pay*.65);
+    addNews(`⚠️ Pengiriman ${sh.name} ke ${sh.destName} bermasalah di perjalanan — hanya 65% pembayaran diterima (${fmtRp(pay)}).`,"bad");}
+   else addNews(`🚢 Ekspor tiba: ${fmtN(sh.qty)} ${sh.unit} ${sh.name} sampai di ${sh.destName}. Pembayaran ${fmtRp(pay)} masuk kas.`,"good");
+   S.cash+=pay;shipmentRev+=pay;sh.done=true;
+  }
+ }
+ S.shipments=S.shipments.filter(sh=>!sh.done);
+ if(S.nickelEmbargo>0)S.nickelEmbargo--;
+ // harga dunia batu bara / nikel / minyak-bensin bergerak + makro
+ const macroIds=(S.macro||[]).map(m=>m.id);
+ const eAdj=(macroIds.includes("perang")?.012:0)+(macroIds.includes("boom")?.01:0)
+  -(macroIds.includes("resesi_id")||macroIds.includes("resesi_mitra")?.012:0)
+  +(macroIds.includes("inflasi")?.005:0);
+ if(S.energy){
+  S.energy.coal.price=clamp(S.energy.coal.price*(1+rnd(-.02,.02)+eAdj),650000,2600000);
+  S.energy.nickel.price=clamp(S.energy.nickel.price*(1+rnd(-.026,.026)+eAdj*1.2-(S.nickelEmbargo>0?.01:0)),90000000,380000000);
+  S.energy.fuel.price=clamp(S.energy.fuel.price*(1+rnd(-.018,.018)+eAdj),8500,19000);
+ }
  // divisi
  const est=divRevenueEstimate();
  let tradeRev=0,tradeCost=0;
@@ -506,7 +616,7 @@ function advanceDay(){
   // elastisitas: harga jual jauh di atas harga pasar menekan permintaan; margin negatif ditahan
   const priceRatio=price/(g.sell*dest.price);
   const elasticity=clamp(1.55-priceRatio*.55,.12,1.15);
-  const wanted=Math.round(g.demand*rnd(.55,1.0)*fx.demand*(g.exportOnly?fx.exportDemand:1)*dest.demand*elasticity);
+  const wanted=Math.round(g.demand*rnd(.55,1.0)*fx.demand*(g.exportOnly?fx.exportDemand:1)*dest.demand*elasticity*execFactor("trade"));
   const sold=g.stock<=0?0:Math.min(g.stock,wanted);
   g.stock-=sold;
   g.note=g.stock<=0?"Stok habis — beli stok lagi agar penjualan jalan."
@@ -519,25 +629,59 @@ function advanceDay(){
   tradeCost+=sold*g.usd*S.kurs*(1+S.trade.tariff+dest.tariff)*(1-S.trade.supplierDisc)*.92;
   g.lastSold=sold;
  }
- const mktOrders=S.market.visitors*(0.021+S.market.trust/9000)*(1+S.market.promo/4e9)*fx.market*fx.demand*rnd(.9,1.1);
+ const mktOrders=S.market.visitors*(0.021+S.market.trust/9000)*(1+S.market.promo/4e9)*fx.market*fx.demand*rnd(.9,1.1)*execFactor("market");
  const marketRev=mktOrders*185000*S.market.commission;
- const rideOrders=Math.round(S.ride.drivers*rnd(10.5,15.5)*fx.ride*fx.demand*(0.8+S.ride.rating/12));
+ const rideOrders=Math.round(S.ride.drivers*rnd(10.5,15.5)*fx.ride*fx.demand*(0.8+S.ride.rating/12)*execFactor("ride"));
  S.ride.orders=rideOrders;
  const rideRev=rideOrders*S.ride.fare*S.ride.take;
  let invYield=0;for(const a of ASSETS)invYield+=(S.invest.holdings[a.id]||0)*S.invest.prices[a.id]*a.yield/30;
- const revenue=tradeRev+marketRev+rideRev+invYield;
- const payroll=S.employees*9000000*S.salaryLevel/30;
+ invYield*=execFactor("finance");
+ // produksi inti: tambang batu bara, tambang/smelter nikel, kilang bensin
+ let energyRev=0,energyCost=0;
+ if(S.energy){
+  const eFac=execFactor("energy");
+  for(const key of ["coal","nickel","fuel"]){
+   const e=S.energy[key];
+   let prod=e.base*e.level*eFac*rnd(.9,1.08)*(e.safety<45?.82:1);
+   if(e.reserve!=null){prod=Math.min(prod,e.reserve);e.reserve-=prod;}
+   prod=Math.round(prod);e.prodToday=prod;e.stock+=prod;
+   energyCost+=prod*e.cost;
+   const sellFrac=key==="fuel"?.7:key==="coal"?.62:.45;
+   let domestic=Math.min(e.stock,Math.round(prod*sellFrac*fx.demand));
+   if(key==="nickel"&&S.nickelEmbargo>0)domestic=Math.round(domestic*.4);
+   const domPrice=key==="fuel"?Math.min(e.price,13500):e.price; // harga BBM domestik diatur pemerintah
+   e.stock-=domestic;e.soldToday=domestic;energyRev+=domestic*domPrice;
+   e.safety=clamp(e.safety+rnd(-.25,.2),15,98);e.env=clamp(e.env+rnd(-.3,.15),10,98);
+   if(Math.random()<(100-e.safety)/4200){
+    const dmg=Math.round(rnd(2,9)*1e9);S.cash-=dmg;e.safety=clamp(e.safety-9,10,98);
+    S.morale=clamp(S.morale-7,5,100);S.reputation=clamp(S.reputation-6,5,99);
+    addNews(`⛏️ Kecelakaan di operasi ${e.n}! Operasi dihentikan sementara, kompensasi & perbaikan ${fmtRp(dmg)}. Keselamatan turun.`,"bad");
+    toast("Kecelakaan tambang/kilang "+e.n+"!");
+   }else if(e.env<42&&Math.random()<.012){
+    S.reputation=clamp(S.reputation-5,5,99);S.sentiment=clamp(S.sentiment-4,2,98);
+    addNews(`🌿 Aktivis & warga memprotes dampak lingkungan operasi ${e.n} ${S.company}. Reputasi terpukul.`,"bad");
+   }
+  }
+  if(Math.random()<.006&&S.nickelEmbargo<=0){S.nickelEmbargo=ri(20,45);
+   addNews(`🚫 Embargo nikel diberlakukan ${S.nickelEmbargo} hari: ekspor nikel ke luar negeri diblokir, harga dunia tertekan.`,"macro");}
+ }
+ const revenue=tradeRev+marketRev+rideRev+invYield+energyRev+shipmentRev;
+ const execPay=(S.executives||[]).reduce((a,e)=>a+(e.person?e.person.salary:0),0)/30;
+ const payroll=S.employees*9000000*S.salaryLevel/30+execPay;
  const ops=(2.6e9+S.employees*4.2e7+(S.floors[21].level+S.floors[22].level+S.floors[23].level)*1.1e8)/30*fx.cost;
  const incentive=S.ride.drivers*S.ride.incentive/30*(rideOrders>0?1:.4);
  const interest=S.debt*0.09*fx.interest/365;
  const promoCost=S.market.promo/30;
- const costs=payroll+ops+incentive+interest+promoCost+tradeCost;
+ const costs=payroll+ops+incentive+interest+promoCost+tradeCost+energyCost;
  const profit=revenue-costs;
  S.cash+=profit;
- S.pnl.push({day:S.day,month:S.month,revenue,costs,profit,tradeRev,marketRev,rideRev});
+ S.pnl.push({day:S.day,month:S.month,revenue,costs,profit,tradeRev,marketRev,rideRev,energyRev});
  S.pnl=S.pnl.slice(-90);
  // manusia & pasar
- S.morale=clamp(S.morale+(S.salaryLevel-1)*.5+(profit>0?.25:-.7)+rnd(-.5,.5),5,100);
+ S.morale=clamp(S.morale+(S.salaryLevel-1)*.5+(profit>0?.25:-.7)+rnd(-.5,.5)+((execOf("hr")?.person?.performance??45)-60)/220,5,100);
+ for(const e of (S.executives||[]))if(e.person){if(S.day===1)e.person.tenureMonths++;
+  e.person.performance=clamp(e.person.performance+rnd(-.4,.45),25,99);
+  e.person.loyalty=clamp(e.person.loyalty+(profit>0?.15:-.3)+rnd(-.3,.3),5,99);}
  S.market.sellers=Math.max(800,Math.round(S.market.sellers*(1+rnd(-.004,.009)+(S.market.commission>.11?-.006:.002))));
  S.market.visitors=Math.max(120000,S.market.visitors*rnd(.995,1.012)*(1+S.market.promo/2.5e10));
  S.market.trust=clamp(S.market.trust+rnd(-.6,.7)+(S.market.commission>.12?-1:0),20,98);
@@ -583,7 +727,7 @@ function advanceDay(){
 }
 
 /* ---------- Render ---------- */
-const TABS=[["dasbor","Dasbor"],["kantor","Kantor 21–23"],["dagang","Impor–Ekspor"],["market","Marketplace"],
+const TABS=[["dasbor","Dasbor"],["kantor","Kantor & Direksi"],["energi","Tambang & Energi"],["dagang","Impor–Ekspor"],["market","Marketplace"],
  ["ojek","Ojek Online"],["investasi","Investasi"],["saham","Saham"],["negosiasi","Ruang Negosiasi"],["laporan","Laporan"]];
 function stockChange(){const h=S.stock.history;if(h.length<2)return 0;
  return (S.stock.price-h[h.length-2].c)/h[h.length-2].c*100;}
@@ -654,6 +798,15 @@ function viewDasbor(){
   ${kpi("Harga saham","Rp"+fmtN(S.stock.price),`${ch>=0?"▲":"▼"} ${Math.abs(ch).toFixed(2)}% hari ini · kapitalisasi ${fmtRp(mcap())}`,ch>=0?"up":"down")}
   ${kpi("Kepemilikanmu",S.stock.playerPct.toFixed(1)+"%",`Publik ${S.stock.publicPct.toFixed(1)}% · ${fmtN(S.stock.shares)} lembar`)}
   ${kpi("Karyawan & moral",fmtN(S.employees)+" orang",`Moral ${Math.round(S.morale)}/100 · reputasi ${Math.round(S.reputation)}/100`)}
+  <div class="card c12 goldline"><h3>⛏️ Produksi Inti: Batu Bara · Nikel · Bensin</h3>
+   <p class="hint">Perusahaanmu produsen batu bara, nikel, dan bensin. Harga dunia bergerak tiap hari dan dipengaruhi perang, resesi, dan inflasi.</p>
+   <div class="good-stats" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr))">
+   ${["coal","nickel","fuel"].map(k=>{const e=S.energy[k];return `<div>${e.icon} <b style="float:none">${e.n}</b><br>
+    Produksi <b>${fmtN(e.prodToday)} ${e.unit}/hari</b><br>Stok gudang <b>${fmtN(e.stock)} ${e.unit}</b><br>
+    Harga dunia <b>${fmtRp(e.price)}/${e.unit}</b></div>`;}).join("")}
+   </div>
+   <div class="rowbtns"><button class="btn small gold" data-go="energi">Kelola Tambang & Kilang</button>
+   <button class="btn small" data-go="dagang">Ekspor Batu Bara / Nikel / Bensin</button></div></div>
   <div class="card c8 goldline"><h3>Grafik Saham ${esc(S.company)}</h3>
    <p class="hint">Harga bergerak dari laba, sentimen, berita, makro (resesi, inflasi, perang), dan hasil negosiasimu.</p>
    <canvas class="chart" id="stockChart"></canvas>
@@ -705,46 +858,184 @@ function viewKantor(){
     <button class="btn small" id="hire10">Rekrut 10 Karyawan</button>
     <button class="btn small danger" id="fire10">PHK 10 Karyawan</button>
     <button class="btn small gold" data-go="negosiasi">Bicara dengan Serikat</button></div>
-  </div></div>`;
+  </div>${execHTML()}</div>`;
 }
 
 function countryOptions(sel){return COUNTRIES.map(c=>`<option value="${c.id}" ${c.id===sel?"selected":""}>${c.flag} ${c.n}</option>`).join("");}
+function exportQuote(g,qty,dest){
+ const fx=macroFx();
+ const sellPrice=g.sell*g.priceMul*dest.price*(g.exportOnly?fx.exportBonus*(1+S.trade.buyerBonus):1);
+ const gross=sellPrice*qty;
+ const fees=gross*(dest.tariff+dest.ship/400);
+ return {sellPrice,gross,fees,net:gross-fees,days:dest.shipDays,mode:dest.id==="id"?"truk":"kapal"};
+}
+function energyQuote(e,qty,dest){
+ const gross=e.price*dest.price*qty;
+ const fees=gross*(dest.tariff+dest.ship/400);
+ return {sellPrice:e.price*dest.price,gross,fees,net:gross-fees,days:dest.shipDays,mode:dest.id==="id"?"truk":"kapal"};
+}
 function viewDagang(){
  const fx=macroFx();
- const rows=S.trade.goods.map(g=>{
+ const goodCards=S.trade.goods.map(g=>{
   const dest=goodDest(g);
   const buyCost=g.usd*S.kurs*(1+S.trade.tariff+dest.tariff)*fx.ship*(1-S.trade.supplierDisc);
-  const sellPrice=g.sell*g.priceMul*dest.price*(g.exportOnly?fx.exportBonus*(1+S.trade.buyerBonus):1);
-  const margin=(sellPrice-buyCost)/sellPrice*100;
-  return `<tr><td><b>${g.icon} ${g.n}</b><div class="small muted">${g.exportOnly?"Ekspor dari "+g.from+" → "+dest.flag+" "+dest.n:"Impor dari "+g.from}</div></td>
-   <td><select class="sel dest" data-good="${g.id}" aria-label="Negara tujuan ${g.n}">${countryOptions(dest.id)}</select>
-    <div class="small gold" data-dest-label="${g.id}">Tujuan: ${dest.flag} ${dest.n}</div>
-    <div class="small muted">bea ${(dest.tariff*100).toFixed(0)}% · kirim ±${dest.shipDays} hari · risiko ${(dest.risk*100).toFixed(0)}%</div></td>
-   <td class="num">${fmtN(g.stock)}<div class="small muted">${g.lastSold==null?"belum ada penjualan (hari pertama)":"jual "+fmtN(g.lastSold)+"/hari"}</div>
-    <div class="small ${g.stock<=0?"down":"muted"}" style="max-width:210px;white-space:normal">${esc(g.note||"")}</div></td>
-   <td class="num">${fmtRp(buyCost)}<div class="small muted">harga jual ${fmtRp(sellPrice)}</div></td>
-   <td class="num ${margin>=0?"up":"down"}">${margin.toFixed(0)}%</td>
-   <td><div class="rowbtns"><button class="btn small buyGood" data-good="${g.id}">Beli ${fmtN(g.demand*5)}</button>
-   <button class="btn small ghost buyGood5" data-good="${g.id}">Beli ${fmtN(g.demand*20)}</button></div></td></tr>`;}).join("");
+  const q=exportQuote(g,g.demand*3,dest);
+  const margin=(q.sellPrice-buyCost)/q.sellPrice*100;
+  return `<div class="good-card"><h4>${g.icon} ${g.n}</h4>
+   <div class="small muted">${g.exportOnly?"Produksi dalam negeri dari "+g.from:"Impor dari "+g.from} · penjualan harian otomatis tetap jalan</div>
+   <div class="good-stats">
+    <span>Stok <b>${fmtN(g.stock)} unit</b></span>
+    <span>Jual otomatis <b>${g.lastSold==null?"—":fmtN(g.lastSold)+"/hari"}</b></span>
+    <span>Modal impor <b>${fmtRp(buyCost)}/unit</b></span>
+    <span>Harga ekspor <b>${fmtRp(q.sellPrice)}/unit</b></span>
+    <span>Margin <b class="${margin>=0?"up":"down"}">${margin.toFixed(0)}%</b></span>
+    <span>Risiko negara <b>${(dest.risk*100).toFixed(0)}%</b></span>
+   </div>
+   <div class="small ${g.stock<=0?"down":"muted"}">${esc(g.note||"")}</div>
+   <div class="qtyrow">
+    <label class="f">Negara tujuan ekspor</label>
+    <select class="sel dest" data-good="${g.id}" aria-label="Negara tujuan ${g.n}">${countryOptions(dest.id)}</select>
+    <div class="small gold" data-dest-label="${g.id}">Tujuan: ${dest.flag} ${dest.n} · bea ${(dest.tariff*100).toFixed(0)}% · ${dest.id==="id"?"truk":"kapal"} ±${dest.shipDays} hari</div>
+    <label class="f">Jumlah (unit) untuk impor / ekspor</label>
+    <input class="txt qty" data-qty="${g.id}" type="number" min="1" value="${g.demand*3}">
+    <div class="small muted">Ekspor ${fmtN(g.demand*3)} unit ke ${dest.n}: terima ±<b class="gold">${fmtRp(q.net)}</b> saat tiba
+     (kotor ${fmtRp(q.gross)}, bea+ongkir ${fmtRp(q.fees)}, tiba ${q.days} hari).</div>
+   </div>
+   <div class="good-actions">
+    <button class="btn impor buyGood" data-good="${g.id}">⬇ IMPOR<br><span class="small">beli stok masuk</span></button>
+    <button class="btn ekspor exportGood" data-good="${g.id}">⬆ EKSPOR<br><span class="small">kirim ke ${dest.flag} ${dest.n}</span></button>
+   </div></div>`;}).join("");
+ const energyCards=["coal","nickel","fuel"].map(k=>{
+  const e=S.energy[k];const dest=country(e.dest||"cn");
+  const defQty=k==="fuel"?100000:k==="coal"?1200:18;
+  const q=energyQuote(e,defQty,dest);
+  return `<div class="good-card"><h4>${e.icon} ${e.n} <span class="tag good">PRODUKSI SENDIRI</span></h4>
+   <div class="small muted">Hasil ${k==="fuel"?"kilang bensin":k==="nickel"?"tambang & smelter nikel":"tambang batu bara"} ${esc(S.company)} · produksi ${fmtN(e.prodToday)} ${e.unit}/hari</div>
+   <div class="good-stats">
+    <span>Stok gudang <b>${fmtN(e.stock)} ${e.unit}</b></span>
+    <span>Harga dunia <b>${fmtRp(e.price)}/${e.unit}</b></span>
+    <span>Biaya produksi <b>${fmtRp(e.cost)}/${e.unit}</b></span>
+    <span>Margin <b class="${e.price>=e.cost?"up":"down"}">${((e.price-e.cost)/e.price*100).toFixed(0)}%</b></span>
+   </div>
+   ${k==="nickel"&&S.nickelEmbargo>0?`<div class="small down">🚫 Embargo nikel ${S.nickelEmbargo} hari — ekspor luar negeri diblokir.</div>`:""}
+   <div class="qtyrow">
+    <label class="f">Negara tujuan ekspor</label>
+    <select class="sel destEnergy" data-k="${k}" aria-label="Negara tujuan ${e.n}">${countryOptions(dest.id)}</select>
+    <div class="small gold">Tujuan: ${dest.flag} ${dest.n} · bea ${(dest.tariff*100).toFixed(0)}% · ${dest.id==="id"?"truk":"kapal"} ±${dest.shipDays} hari</div>
+    <label class="f">Jumlah ekspor (${e.unit})</label>
+    <input class="txt qtyEnergy" data-qty-energy="${k}" type="number" min="1" value="${defQty}">
+    <div class="small muted">Ekspor ${fmtN(defQty)} ${e.unit} ke ${dest.n}: terima ±<b class="gold">${fmtRp(q.net)}</b> saat tiba
+     (kotor ${fmtRp(q.gross)}, bea+ongkir ${fmtRp(q.fees)}, tiba ${q.days} hari).</div>
+   </div>
+   <div class="good-actions" style="grid-template-columns:1fr">
+    <button class="btn ekspor exportEnergy" data-k="${k}">⬆ EKSPOR ${e.n.toUpperCase()} ke ${dest.flag} ${dest.n}</button>
+   </div></div>`;}).join("");
  return `<div class="grid"><div class="c12">${macroBanner()}</div>
- <div class="card c12 goldline"><h3>Impor–Ekspor Barang — Pilih Negara Tujuanmu</h3>
-  <p class="hint">Perusahaan berbasis di <b>Jakarta, Indonesia</b>. Untuk tiap barang, pilih negara tujuan ekspor / pasar penjualan:
-  permintaan, harga, bea masuk, ongkir, lama kirim, dan risiko tiap negara berbeda — pilihanmu mengubah margin sungguhan.
-  Kurs USD/IDR saat ini <b>${fmtN(S.kurs)}</b>, bea dasar Indonesia ${(S.trade.tariff*100).toFixed(0)}%.
-  ${S.trade.supplierDisc!==0?`Penyesuaian harga impor dari negosiasi ${S.trade.supplierDisc>0?"diskon":"premium yang kamu bayar"} ${Math.abs(S.trade.supplierDisc*100).toFixed(0)}%.`:""}
-  ${S.trade.buyerBonus!==0?`Penyesuaian harga ekspor dari negosiasi ${S.trade.buyerBonus>0?"+":""}${(S.trade.buyerBonus*100).toFixed(0)}% (${S.trade.buyerBonus>0?"premium pembeli":"diskon yang kamu berikan"}).`:""}</p>
-  <div style="overflow-x:auto"><table><tr><th>Barang</th><th>Negara tujuan</th><th class="num">Stok</th>
-  <th class="num">Modal/unit</th><th class="num">Margin</th><th>Aksi</th></tr>${rows}</table></div>
+ <div class="card c12 goldline"><h3>⬇⬆ Impor–Ekspor — Kamu yang Memutuskan</h3>
+  <p class="hint">Tiap barang punya dua aksi jelas: <b>IMPOR</b> membeli stok masuk, <b>EKSPOR</b> mengirim stokmu ke negara tujuan pilihanmu.
+  Ekspor mengurangi stok sekarang, kapal/truk berjalan, dan pembayaran masuk kas <b>saat tiba</b> sesudah lama kirim negara itu.
+  Penjualan harian otomatis tetap jalan di latar. Kurs USD/IDR <b>${fmtN(S.kurs)}</b>, bea dasar Indonesia ${(S.trade.tariff*100).toFixed(0)}%.
+  ${S.trade.supplierDisc!==0?`Penyesuaian impor dari negosiasi ${S.trade.supplierDisc>0?"diskon":"premium"} ${Math.abs(S.trade.supplierDisc*100).toFixed(0)}%.`:""}
+  ${S.trade.buyerBonus!==0?`Penyesuaian ekspor dari negosiasi ${S.trade.buyerBonus>0?"+":""}${(S.trade.buyerBonus*100).toFixed(0)}%.`:""}</p>
+  <h3 style="margin:14px 0 10px">⛏️ Ekspor Produksi Sendiri: Batu Bara · Nikel · Bensin</h3>
+  <div class="good-grid">${energyCards}</div>
+  <h3 style="margin:20px 0 10px">📦 Barang Dagangan: Impor & Ekspor</h3>
+  <div class="good-grid">${goodCards}</div>
   <div class="rowbtns" style="margin-top:14px">
-   <button class="btn small gold" data-go="negosiasi">Negosiasi Pemasok / Pembeli Ekspor</button></div></div>
+   <button class="btn small gold" data-go="negosiasi">Negosiasi Pemasok / Pembeli Ekspor</button>
+   <button class="btn small" data-go="energi">Kelola Tambang & Kilang</button></div></div>
+ <div class="card c12"><h3>🚢 Pengiriman Ekspor Berjalan</h3>${shipmentsHTML()}</div>
  <div class="card c12"><h3>Peta Risiko Negara Mitra</h3>
-  <div style="overflow-x:auto"><table><tr><th>Negara</th><th class="num">Permintaan</th><th class="num">Harga</th>
-  <th class="num">Bea</th><th class="num">Kirim</th><th class="num">Risiko</th><th class="num">Hubungan dagang</th></tr>
-  ${COUNTRIES.map(c=>`<tr><td>${c.flag} <b>${c.n}</b> <span class="muted small">${c.cur}</span></td>
-   <td class="num">${c.demand.toFixed(2)}×</td><td class="num">${c.price.toFixed(2)}×</td>
-   <td class="num">${(c.tariff*100).toFixed(0)}%</td><td class="num">±${c.shipDays} hari</td>
-   <td class="num ${c.risk>.15?"down":""}">${(c.risk*100).toFixed(0)}%</td><td class="num">${c.rel}/100</td></tr>`).join("")}
-  </table></div></div></div>`;
+  <div class="risk-grid">${COUNTRIES.map(c=>`<div class="risk-chip">${c.flag} <b>${c.n}</b> <span class="muted">${c.cur}</span><br>
+   Permintaan ${c.demand.toFixed(2)}× · harga ${c.price.toFixed(2)}×<br>
+   Bea ${(c.tariff*100).toFixed(0)}% · kirim ±${c.shipDays} hari<br>
+   Risiko <span class="${c.risk>.15?"down":""}">${(c.risk*100).toFixed(0)}%</span> · hubungan ${c.rel}/100</div>`).join("")}
+  </div></div></div>`;
+}
+function shipmentsHTML(){
+ const sh=S.shipments||[];
+ if(!sh.length)return `<p class="hint">Belum ada pengiriman ekspor berjalan. Pilih barang, negara tujuan, dan jumlah, lalu ketuk tombol <b>EKSPOR</b> besar di kartu barang.</p>`;
+ return sh.map(x=>`<div class="ship-item">${x.mode==="kapal"?"🚢":"🚚"} <b>${esc(x.name)}</b> — ${fmtN(x.qty)} ${esc(x.unit)}
+  → ${esc(x.destFlag)} <b>${esc(x.destName)}</b><br>
+  Berangkat ${esc(x.depart)} · tiba dalam <b>${x.daysLeft} hari</b> · pembayaran saat tiba <b class="gold">${fmtRp(x.revenue)}</b>
+  <span class="muted">(kotor ${fmtRp(x.gross)}, bea+ongkir ${fmtRp(x.fees)})</span></div>`).join("");
+}
+function viewEnergi(){
+ const cards=["coal","nickel","fuel"].map(k=>{
+  const e=S.energy[k];
+  const margin=(e.price-e.cost)/e.price*100;
+  const expandCost=e.level*22e9;
+  return `<div class="good-card"><h4>${e.icon} ${e.n}</h4>
+   <div class="small muted">${k==="coal"?"Tambang batu bara":k==="nickel"?"Tambang & smelter nikel":"Kilang & depo bensin (BBM)"} · level ${e.level} · ${e.workers} pekerja khusus</div>
+   <div class="good-stats">
+    <span>Produksi <b>${fmtN(e.prodToday)} ${e.unit}/hari</b></span>
+    <span>Terjual domestik <b>${fmtN(e.soldToday)} ${e.unit}/hari</b></span>
+    <span>Stok gudang <b>${fmtN(e.stock)} ${e.unit}</b></span>
+    <span>${e.reserve!=null?"Cadangan":"Kapasitas kilang"} <b>${e.reserve!=null?fmtN(e.reserve)+" "+e.unit:fmtN(e.base*e.level)+" liter/hari"}</b></span>
+    <span>Harga dunia <b>${fmtRp(e.price)}/${e.unit}</b></span>
+    <span>Biaya produksi <b>${fmtRp(e.cost)}/${e.unit}</b></span>
+    <span>Margin <b class="${margin>=0?"up":"down"}">${margin.toFixed(0)}%</b></span>
+    <span>Nilai stok <b>${fmtRp(e.stock*e.price)}</b></span>
+   </div>
+   <label class="f">Keselamatan kerja ${Math.round(e.safety)}/100</label>
+   <div class="bar ${e.safety<45?"red":"green"}"><i style="width:${e.safety}%"></i></div>
+   <label class="f" style="margin-top:9px">Lingkungan ${Math.round(e.env)}/100</label>
+   <div class="bar ${e.env<42?"red":"blue"}"><i style="width:${e.env}%"></i></div>
+   ${k==="nickel"&&S.nickelEmbargo>0?`<p class="small down">🚫 Embargo nikel aktif ${S.nickelEmbargo} hari — ekspor nikel ke luar negeri diblokir.</p>`:""}
+   ${k==="fuel"?`<p class="small muted">Harga bensin domestik diatur pemerintah (maks Rp13.500/liter + subsidi); ekspor mengikuti harga dunia.</p>`:""}
+   <div class="rowbtns" style="margin-top:12px">
+    <button class="btn small gold expandEnergy" data-k="${k}">Ekspansi (${fmtRp(expandCost)})</button>
+    <button class="btn small safetyEnergy" data-k="${k}">Keselamatan (Rp6 M)</button>
+    <button class="btn small ghost envEnergy" data-k="${k}">Lingkungan (Rp5 M)</button>
+    <button class="btn small" data-go="dagang">Ekspor ${e.n}</button>
+   </div></div>`;}).join("");
+ return `<div class="grid"><div class="c12">${macroBanner()}</div>
+ <div class="card c12 goldline"><h3>⛏️ Tambang & Energi — Batu Bara, Nikel, Bensin</h3>
+  <p class="hint">Lini produksi inti ${esc(S.company)}. Hasil produksi masuk gudang: sebagian terjual otomatis ke pasar domestik,
+  sisanya kamu putuskan sendiri — ekspor manual ke negara pilihan di tab Impor–Ekspor, atau tahan stok menunggu harga dunia naik.
+  Direktur Tambang & Energi yang kamu angkat memengaruhi produksi; pecat dan ganti orangnya di tab Kantor & Direksi.</p>
+  <div class="good-grid">${cards}</div>
+  <div class="rowbtns" style="margin-top:14px">
+   <button class="btn small gold inviteRole" data-name="Li Jian" data-role="Pembeli batu bara Tiongkok" data-persona="memburu volume besar, sensitif harga dan jadwal kapal">Bicara Pembeli Batu Bara Tiongkok</button>
+   <button class="btn small inviteRole" data-name="Arvind Patel" data-role="Pembeli nikel India" data-persona="agresif soal harga, loyal pada pasokan stabil">Bicara Pembeli Nikel India</button>
+   <button class="btn small inviteRole" data-name="Bahlil Rahman" data-role="Menteri ESDM" data-persona="tegas soal izin, hilirisasi, dan subsidi BBM; anti penyelundupan">Bicara Menteri ESDM</button>
+   <button class="btn small inviteRole" data-name="Sinta Prameswari" data-role="Aktivis lingkungan" data-persona="vokal soal tambang dan emisi; menghargai perusahaan yang berbenah nyata">Bicara Aktivis Lingkungan</button>
+   <button class="btn small inviteRole" data-name="Hendra Wijaya" data-role="Distributor BBM nasional" data-persona="fokus pasokan bensin stabil dan margin distribusi">Bicara Distributor BBM</button>
+  </div></div>
+ <div class="card c12"><h3>🚢 Pengiriman Ekspor Berjalan</h3>${shipmentsHTML()}</div></div>`;
+}
+function execHTML(){
+ const cards=(S.executives||[]).map(e=>{
+  if(!e.person)return `<div class="exec-card vacant"><div class="exec-head">${avaHTML({n:"?"},44)}
+   <div><div class="nm">Jabatan Kosong</div><div class="small muted">${esc(e.title)}</div></div></div>
+   <p class="hint" style="margin-top:10px">Divisi ini pincang tanpa pemimpin (kinerja −20%). Rekrut orang baru nama & kepribadian random.</p>
+   <div class="rowbtns"><button class="btn gold hireExec" data-slot="${e.slot}">🎲 Rekrut Orang Random</button></div></div>`;
+  const pr=e.person;
+  const severance=Math.round(pr.salary*(2+Math.min(10,pr.tenureMonths/6)));
+  return `<div class="exec-card"><div class="exec-head">${avaHTML(pr,44)}
+   <div><div class="nm">${esc(pr.n)}</div><div class="small muted">${esc(e.title)} · umur ${pr.age}</div>
+   <span class="pers">${esc(pr.personality)}</span></div></div>
+   <div class="good-stats">
+    <span>Kinerja <b>${Math.round(pr.performance)}/100</b></span>
+    <span>Loyalitas <b>${Math.round(pr.loyalty)}/100</b></span>
+    <span>Gaji <b>${fmtRp(pr.salary)}/bln</b></span>
+    <span>Masa kerja <b>${pr.tenureMonths} bulan</b></span>
+    <span>Pesangon bila dipecat <b>${fmtRp(severance)}</b></span>
+    <span>Efek divisi <b>×${execFactor(e.division).toFixed(2)}</b></span>
+   </div>
+   <p class="small muted">${esc(pr.persona)}.</p>
+   <div class="rowbtns">
+    <button class="btn small gold talkExec" data-slot="${e.slot}">💬 Bicara</button>
+    <button class="btn small danger fireExec" data-slot="${e.slot}">🔥 Pecat</button>
+    <button class="btn small replaceExec" data-slot="${e.slot}">🎲 Pecat & Ganti Random</button>
+   </div></div>`;}).join("");
+ const log=(S.firedLog||[]).slice(0,6).map(f=>`<div class="ship-item">🔥 <b>${esc(f.n)}</b> (${esc(f.title)}) dipecat ${esc(f.when)} · pesangon ${fmtRp(f.severance)}${f.replacement?` · diganti <b>${esc(f.replacement)}</b>`:""}</div>`).join("");
+ return `<div class="card c12 goldline"><h3>👔 Direksi & Orang Kunci — Pecat dan Ganti Orang Baru</h3>
+  <p class="hint">Tiap divisi dipimpin orang bernama dengan kepribadian, gaji, kinerja, dan loyalitas sendiri.
+  <b>Pecat</b> orangnya (bayar pesangon, moral & berita terpengaruh, orangnya bisa marah dan menyebar rumor),
+  lalu <b>ganti orang baru nama & kepribadian random</b> yang langsung memengaruhi divisi dan bisa diajak bicara di Ruang Negosiasi.</p>
+  <div class="exec-grid">${cards}</div>
+  ${log?`<h3 style="margin-top:16px">Riwayat Pemecatan</h3>${log}`:""}</div>`;
 }
 function viewMarket(){
  const orders=Math.round(S.market.visitors*(0.021+S.market.trust/9000));
@@ -854,7 +1145,11 @@ function viewLaporan(){
 
 /* ---------- Negosiasi AI ketik bebas ---------- */
 let pendingProposal=null;
-function allContacts(){return CONTACTS.concat(S.customContacts||[]);}
+function allContacts(){
+ const removed=new Set(S.removedContacts||[]);
+ const execs=(S.executives||[]).map(execContact).filter(Boolean);
+ return CONTACTS.filter(c=>!removed.has(c.id)).concat(execs).concat(S.customContacts||[]);
+}
 function contactById(id){return allContacts().find(c=>c.id===id);}
 function contact(){return contactById(selContact)||CONTACTS[0];}
 function avaColor(name){let h=0;for(const ch of String(name))h=(h*31+ch.charCodeAt(0))%360;return `hsl(${h} 55% 38%)`;}
@@ -903,7 +1198,12 @@ function viewNegosiasi(){
    ${avaHTML(x)}<div class="nm">${esc(x.n)}</div><div class="rl">${esc(x.role)}</div>
    <div class="small gold" style="margin-top:6px">Hubungan ${Math.round(S.relations[x.id]??50)}/100${x.custom?" · undanganmu":""}</div></button>
    <div class="minirow"><button data-add="${x.id}">➕ Ke Ruangan</button>
-   ${x.custom?`<button data-delcontact="${x.id}">Hapus</button>`:""}</div></div>`).join("")}</div></div>
+   ${x.execSlot?`<button data-fireexec="${x.execSlot}">🔥 Pecat</button><button data-replaceexec="${x.execSlot}">🎲 Ganti Random</button>`
+    :`<button data-firecontact="${x.id}">🔥 Pecat/Buang</button><button data-replacecontact="${x.id}">🎲 Ganti Random</button>`}
+   ${x.custom?`<button data-delcontact="${x.id}">Hapus</button>`:""}</div></div>`).join("")}</div>
+  <div class="rowbtns" style="margin-top:12px">
+   <button class="btn gold" id="randomPersonBtn">🎲 Undang Orang Random (nama, peran & kepribadian acak)</button>
+  </div></div>
  <div class="card c12"><h3>${esc(roomTitle(room))}</h3>
   <p class="hint">Peserta di ruangan (${members.length}):</p>
   <div class="chips">${members.map(c=>`<span class="chip">${avaHTML(c,28)} ${esc(c.n)} <span class="muted small">${esc(c.role)}</span>
@@ -932,6 +1232,7 @@ function openingLine(c){
   regulator:`${S.ceo}, terima kasih sudah datang. Kami memantau ${S.company} — perdagangan, bursa, dan perlindungan konsumen. Ada yang ingin Anda sampaikan?`,
   rival:`${S.ceo}. Berani juga kamu menghubungiku. ${S.company} sedang saya tekan di semua lini. Mau menyerah, atau mau perang?`,
   union:`${S.ceo}, ${fmtN(S.employees)} karyawan di lantai 21–23 menitipkan suara mereka ke saya. Moral kami ${Math.round(S.morale)} dari 100. Saya dengarkan.`};
+ if(c.kind==="exec")return `Selamat pagi, ${S.ceo}. Saya ${c.n}, ${c.role}. Kepribadian saya ${c.persona.split(":")[0].replace("berkepribadian ","")}. Divisi saya siap Anda arahkan — atau Anda nilai. Apa perintah Anda hari ini?`;
  return base[c.kind]||`Halo ${S.ceo}, saya ${c.n}, ${c.role}. ${c.persona?c.persona+". ":""}Saya dengarkan — apa yang ingin Anda bicarakan dengan saya soal ${S.company}?`;
 }
 function proposalHTML(){
@@ -951,7 +1252,12 @@ function companyContext(){
  `Marketplace ${fmtN(S.market.sellers)} seller, komisi ${(S.market.commission*100).toFixed(1)}%. `+
  `Ojek online ${fmtN(S.ride.drivers)} driver, potongan ${(S.ride.take*100).toFixed(0)}%, insentif ${fmtRp(S.ride.incentive)}/bulan, rating ${S.ride.rating.toFixed(2)}. `+
  (last?`Laba hari terakhir ${fmtRp(last.profit)}, pendapatan ${fmtRp(last.revenue)}. `:"")+
- `Negara ekspor utama: ${[...new Set(S.trade.goods.map(g=>goodDest(g).n))].join(", ")}.`;
+ `Negara ekspor utama: ${[...new Set(S.trade.goods.map(g=>goodDest(g).n))].join(", ")}. `+
+ `Produksi inti: batu bara ${fmtN(S.energy.coal.prodToday)} ton/hari (harga dunia ${fmtRp(S.energy.coal.price)}/ton, stok ${fmtN(S.energy.coal.stock)} ton), `+
+ `nikel ${fmtN(S.energy.nickel.prodToday)} ton/hari (${fmtRp(S.energy.nickel.price)}/ton, stok ${fmtN(S.energy.nickel.stock)} ton${S.nickelEmbargo>0?", SEDANG EMBARGO":""}), `+
+ `bensin ${fmtN(S.energy.fuel.prodToday)} liter/hari (${fmtRp(S.energy.fuel.price)}/liter, stok ${fmtN(S.energy.fuel.stock)} liter). `+
+ `Direksi: ${(S.executives||[]).map(e=>e.title+"="+(e.person?e.person.n+" ("+e.person.personality+", kinerja "+Math.round(e.person.performance)+")":"KOSONG")).join("; ")}. `+
+ `Pengiriman ekspor berjalan: ${(S.shipments||[]).length}.`;
 }
 function fallbackReply(c,text){
  const t=text.toLowerCase();
@@ -1000,7 +1306,7 @@ function fallbackReply(c,text){
  }else if(c.kind==="union"){
   reply=`${fmtN(S.employees)} karyawan menunggu bukti, bukan pidato. Moral kami ${Math.round(S.morale)}. ${sweet?"Kalau gaji dan kepastian kerja membaik, kami berjuang untuk perusahaan ini.":"Jangan salahkan kami bila mogok terjadi."}`;
   if(mood>52)proposal={type:"union",amount:.1,text:`Kesepakatan serikat: pengali gaji naik 10%, moral karyawan melonjak, produktivitas naik.`};
- }else if(c.kind==="custom"){
+ }else if(c.kind==="custom"||c.kind==="exec"){
   reply=`Sebagai ${c.role}, saya menilai ${S.company} dari bukti: kas ${fmtRp(S.cash)}, saham Rp${fmtN(S.stock.price)}, reputasi ${Math.round(S.reputation)}/100. ${sweet?"Sikapmu membuat saya mau membuka pintu kerja sama.":"Yakinkan saya dengan tawaran konkret, bukan sekadar kata-kata."} ${c.persona?("Catatan saya: "+c.persona+"."):""}`;
   if(mood>52)proposal={type:"custom",amount:10000000000,text:`${c.n} (${c.role}) sepakat bermitra dengan ${S.company}: suntikan dana/kerja sama senilai ${fmtRp(10000000000)} masuk kas, reputasi dan sentimen naik.`};
  }else reply=`Saya dengarkan, ${S.ceo}. Sampaikan tawaran konkretmu.`;
@@ -1119,11 +1425,118 @@ function applyDeal(){
  pendingProposal=null;save(true);render();toast(msg);
 }
 
+
+/* ---------- Pecat & ganti orang random ---------- */
+function addFiredContact(person,title,angry){
+ const c={id:"mantan-"+Date.now()+"-"+ri(100,999),n:person.n,
+  role:"Mantan "+title+" (dipecat "+S.company+")",
+  persona:(angry?"marah dan sakit hati dipecat; bisa menuntut, menyebar rumor, atau minta pesangon lebih; ":"kecewa dipecat; masih bisa diajak bicara baik-baik; ")
+   +"berkepribadian "+(person.personality||"kuat")+": "+(person.persona||""),
+  kind:"custom",custom:true,relation:angry?18:38};
+ S.customContacts=S.customContacts||[];S.customContacts.push(c);S.relations[c.id]=c.relation;
+ return c;
+}
+function hireExecutive(slot,quiet){
+ const e=(S.executives||[]).find(x=>x.slot===slot);if(!e)return null;
+ const oldName=e.person?e.person.n:null;
+ const person=randomPerson(oldName);
+ const signing=person.salary;
+ if(S.cash<signing){toast("Kas tidak cukup untuk bonus tanda tangan "+fmtRp(signing)+".");return null;}
+ S.cash-=signing;e.person=person;S.relations["exec-"+slot]=person.loyalty;
+ addNews(`👔 ${person.n} (${person.personality}) diangkat jadi ${e.title} ${S.company}. Gaji ${fmtRp(person.salary)}/bulan, kinerja awal ${person.performance}/100.`,"good");
+ if(!quiet)toast(person.n+" ("+person.personality+") jadi "+e.title+" baru.");
+ return person;
+}
+function fireExecutive(slot,replace){
+ const e=(S.executives||[]).find(x=>x.slot===slot);
+ if(!e||!e.person)return toast("Jabatan itu sudah kosong.");
+ const pr=e.person;
+ const severance=Math.round(pr.salary*(2+Math.min(10,pr.tenureMonths/6)));
+ if(typeof confirm==="function"&&!confirm(`Pecat ${pr.n} (${e.title}, ${pr.personality})?\nPesangon ${fmtRp(severance)}. Moral karyawan dan berita akan terpengaruh.`))return;
+ S.cash-=severance;
+ const angry=pr.loyalty<55||Math.random()<.45;
+ addFiredContact(pr,e.title,angry);
+ S.firedLog=S.firedLog||[];
+ const entry={n:pr.n,title:e.title,when:dateStr(),severance,replacement:null};
+ S.firedLog.unshift(entry);S.firedLog=S.firedLog.slice(0,30);
+ e.person=null;
+ S.morale=clamp(S.morale-(angry?7:4),5,100);
+ S.sentiment=clamp(S.sentiment-2,2,98);
+ if(angry&&Math.random()<.6){S.reputation=clamp(S.reputation-4,5,99);
+  addNews(`🔥 ${pr.n} dipecat dari jabatan ${e.title} ${S.company} dan marah besar — rumor buruk menyebar ke pasar dan karyawan. Pesangon ${fmtRp(severance)}.`,"bad");}
+ else addNews(`🔥 ${pr.n} diberhentikan sebagai ${e.title} ${S.company}. Pesangon ${fmtRp(severance)} dibayar.`,"bad");
+ ensureRooms();
+ S.rooms.forEach(r=>r.members=r.members.filter(id=>id!=="exec-"+slot));
+ let replacement=null;
+ if(replace){replacement=hireExecutive(slot,true);
+  if(replacement)entry.replacement=replacement.n+" ("+replacement.personality+")";}
+ save(true);render();
+ toast(replacement?pr.n+" dipecat. Pengganti random: "+replacement.n+" ("+replacement.personality+")."
+  :pr.n+" dipecat. Jabatan "+e.title+" kosong — rekrut orang random kapan saja.");
+}
+function fireContact(id,replace){
+ const c=contactById(id);if(!c)return;
+ if(c.execSlot)return fireExecutive(c.execSlot,replace);
+ if(typeof confirm==="function"&&!confirm((replace?"Pecat/buang ":"Buang ")+c.n+" ("+c.role+")"+(replace?" dan ganti orang baru nama & kepribadian random dengan peran yang sama?":" dari kontak negosiasi?")))return;
+ const angry=Math.random()<.5;
+ if(c.custom)S.customContacts=(S.customContacts||[]).filter(x=>x.id!==id);
+ else{S.removedContacts=S.removedContacts||[];if(!S.removedContacts.includes(id))S.removedContacts.push(id);}
+ ensureRooms();S.rooms.forEach(r=>r.members=r.members.filter(x=>x!==id));
+ delete S.relations[id];
+ addFiredContact({n:c.n,personality:"sesuai perannya",persona:c.persona},c.role,angry);
+ S.firedLog=S.firedLog||[];
+ const entry={n:c.n,title:c.role,when:dateStr(),severance:0,replacement:null};
+ S.firedLog.unshift(entry);
+ addNews(`🔥 ${c.n} (${c.role}) ${angry?"dipecat/dibuang dan marah — hubungan bisnis retak":"diberhentikan dari meja negosiasi "+S.company}.`,"bad");
+ if(angry)S.sentiment=clamp(S.sentiment-2,2,98);
+ let replacement=null;
+ if(replace){
+  const person=randomPerson(c.n);
+  replacement={id:"custom-"+Date.now()+"-"+ri(100,999),n:person.n,role:c.role,
+   persona:"berkepribadian "+person.personality+": "+person.persona+". Menggantikan "+c.n+" yang dipecat; menilai CEO dari bukti dan angka",
+   kind:c.kind,custom:true,relation:ri(42,68)};
+  S.customContacts.push(replacement);S.relations[replacement.id]=replacement.relation;
+  entry.replacement=replacement.n+" ("+person.personality+")";
+  addNews(`🎲 Pengganti random: ${replacement.n} (${person.personality}) kini memegang peran ${c.role}.`,"good");
+  const room=activeRoom();
+  if(room.members.length<8){room.members.push(replacement.id);
+   room.name=room.members.length===1?"Berdua: "+replacement.n:room.members.map(x=>contactById(x)?.n).filter(Boolean).join(" + ");
+   room.hist.push({who:replacement.id,text:openingLine(replacement)});}
+ }
+ save(true);render();
+ toast(replacement?c.n+" dipecat. Pengganti random: "+replacement.n+".":c.n+" dibuang dari kontak. Ia masih bisa diajak bicara sebagai mantan.");
+}
+function inviteRandomPerson(){
+ ensureRooms();
+ const person=randomPerson();
+ const role=pick(RANDOM_ROLES);
+ const c={id:"custom-"+Date.now()+"-"+ri(100,999),n:person.n,role,
+  persona:"berkepribadian "+person.personality+": "+person.persona,
+  kind:"custom",custom:true,relation:ri(40,70)};
+ S.customContacts.push(c);S.relations[c.id]=c.relation;
+ const room=activeRoom();
+ if(room.members.length>=8){save(true);render();return toast(c.n+" ("+role+") ditambah ke kontak, ruangan penuh.");}
+ room.members.push(c.id);
+ room.name=room.members.length===1?"Berdua: "+c.n:room.members.map(x=>contactById(x)?.n).filter(Boolean).join(" + ");
+ room.hist.push({who:c.id,text:openingLine(c)});
+ pendingProposal=null;save(true);render();
+ toast("Orang random datang: "+c.n+" — "+role+" ("+person.personality+").");
+}
+function inviteNamedRole(name,role,persona){
+ ensureRooms();
+ let c=allContacts().find(x=>x.n===name&&x.role===role);
+ if(!c){c={id:"custom-"+Date.now()+"-"+ri(100,999),n:name,role,persona,kind:"custom",custom:true,relation:52};
+  S.customContacts.push(c);S.relations[c.id]=52;}
+ let room=S.rooms.find(r=>r.members.length===1&&r.members[0]===c.id);
+ if(!room){room={id:"room-"+c.id+"-"+Date.now(),name:"Berdua: "+c.n,members:[c.id],fav:false,hist:[]};S.rooms.push(room);}
+ S.activeRoomId=room.id;tab="negosiasi";pendingProposal=null;save(true);render();
+ toast(c.n+" ("+role+") siap diajak bicara.");
+}
 /* ---------- Dispatch & aksi ---------- */
 function render(){
  if(!S)return;renderTop();
  const views={dasbor:viewDasbor,kantor:viewKantor,dagang:viewDagang,market:viewMarket,
-  ojek:viewOjek,investasi:viewInvestasi,saham:viewSaham,negosiasi:viewNegosiasi,laporan:viewLaporan};
+  ojek:viewOjek,investasi:viewInvestasi,saham:viewSaham,negosiasi:viewNegosiasi,laporan:viewLaporan,energi:viewEnergi};
  $("#main").innerHTML=(views[tab]||viewDasbor)();
  const sc=$("#stockChart");if(sc)drawCandles(sc);
  const pc=$("#pnlChart");if(pc)drawLine(pc,S.pnl.slice(-30).map(x=>x.profit/1e9),"#35d99a");
@@ -1149,6 +1562,19 @@ function render(){
   pendingProposal=null;save(true);render();});
  $$("[data-room]").forEach(b=>b.onclick=()=>{S.activeRoomId=b.dataset.room;pendingProposal=null;save(true);render();
   const log=$("#chatLog");if(log)log.scrollTop=log.scrollHeight;});
+ $$("[data-firecontact]").forEach(b=>b.onclick=()=>fireContact(b.dataset.firecontact,false));
+ $$("[data-replacecontact]").forEach(b=>b.onclick=()=>fireContact(b.dataset.replacecontact,true));
+ $$("[data-fireexec]").forEach(b=>b.onclick=()=>fireExecutive(b.dataset.fireexec,false));
+ $$("[data-replaceexec]").forEach(b=>b.onclick=()=>fireExecutive(b.dataset.replaceexec,true));
+ $$(".fireExec").forEach(b=>b.onclick=()=>fireExecutive(b.dataset.slot,false));
+ $$(".replaceExec").forEach(b=>b.onclick=()=>fireExecutive(b.dataset.slot,true));
+ $$(".hireExec").forEach(b=>b.onclick=()=>{if(hireExecutive(b.dataset.slot)){save(true);render();}});
+ $$(".talkExec").forEach(b=>b.onclick=()=>{const id="exec-"+b.dataset.slot;ensureRooms();
+  let room=S.rooms.find(r=>r.members.length===1&&r.members[0]===id);
+  if(!room){const c=contactById(id);room={id:"room-"+id+"-"+Date.now(),name:"Berdua: "+c.n,members:[id],fav:false,hist:[]};S.rooms.push(room);}
+  S.activeRoomId=room.id;tab="negosiasi";pendingProposal=null;save(true);render();});
+ bind("#randomPersonBtn",inviteRandomPerson);
+ $$(".inviteRole").forEach(b=>b.onclick=()=>inviteNamedRole(b.dataset.name,b.dataset.role,b.dataset.persona));
  $$("[data-delcontact]").forEach(b=>b.onclick=()=>{const id=b.dataset.delcontact;
   S.customContacts=(S.customContacts||[]).filter(c=>c.id!==id);
   S.rooms.forEach(r=>r.members=r.members.filter(x=>x!==id));delete S.relations[id];
@@ -1200,8 +1626,49 @@ function render(){
   if(Math.random()<dest.risk*.35){S.cash-=cost*.35;addNews(`⚠️ Pengiriman ${g.n} ke ${dest.n} bermasalah di perjalanan — 35% nilai hilang.`,"bad");
    save(true);render();return toast("Pengiriman bermasalah! Sebagian nilai hilang.");}
   S.cash-=cost;g.stock+=qty;save(true);render();toast(`Membeli ${fmtN(qty)} unit ${g.n} seharga ${fmtRp(cost)}.`);};
- $$(".buyGood").forEach(b=>b.onclick=()=>{const g=S.trade.goods.find(x=>x.id===b.dataset.good);buyGood(b.dataset.good,g.demand*5);});
- $$(".buyGood5").forEach(b=>b.onclick=()=>{const g=S.trade.goods.find(x=>x.id===b.dataset.good);buyGood(b.dataset.good,g.demand*20);});
+ $$(".buyGood").forEach(b=>b.onclick=()=>{const g=S.trade.goods.find(x=>x.id===b.dataset.good);
+  const inp=document.querySelector('[data-qty="'+g.id+'"]');
+  const qty=Math.max(1,Math.floor(+inp?.value||g.demand*5));buyGood(g.id,qty);});
+ $$(".exportGood").forEach(b=>b.onclick=()=>{
+  const g=S.trade.goods.find(x=>x.id===b.dataset.good),dest=goodDest(g);
+  const inp=document.querySelector('[data-qty="'+g.id+'"]');
+  const qty=Math.max(1,Math.floor(+inp?.value||0));
+  if(qty>g.stock)return toast("Stok "+g.n+" hanya "+fmtN(g.stock)+" unit — impor dulu atau kurangi jumlah ekspor.");
+  const q=exportQuote(g,qty,dest);
+  g.stock-=qty;S.shipments=S.shipments||[];
+  S.shipments.push({id:"ship-"+Date.now()+"-"+ri(100,999),kind:"good",itemId:g.id,name:g.n,unit:"unit",qty,
+   destId:dest.id,destName:dest.n,destFlag:dest.flag,mode:q.mode,depart:dateStr(),daysLeft:q.days,
+   gross:Math.round(q.gross),fees:Math.round(q.fees),revenue:Math.round(q.net),risk:dest.risk});
+  addNews(`⬆ EKSPOR: ${fmtN(qty)} unit ${g.n} diberangkatkan ${q.mode==="kapal"?"dengan kapal":"dengan truk"} ke ${dest.flag} ${dest.n}. Tiba ±${q.days} hari, pembayaran ${fmtRp(q.net)} saat tiba.`,"good");
+  save(true);render();toast("Ekspor "+g.n+" ke "+dest.n+" berangkat! Tiba "+q.days+" hari, terima "+fmtRp(q.net)+".");});
+ $$(".destEnergy").forEach(sel=>sel.onchange=()=>{S.energy[sel.dataset.k].dest=sel.value;save(true);render();
+  toast(S.energy[sel.dataset.k].n+" diarahkan ekspor ke "+country(sel.value).n);});
+ $$(".exportEnergy").forEach(b=>b.onclick=()=>{
+  const e=S.energy[b.dataset.k],dest=country(e.dest||"cn");
+  const inp=document.querySelector('[data-qty-energy="'+e.id+'"]');
+  const qty=Math.max(1,Math.floor(+inp?.value||0));
+  if(e.id==="nickel"&&dest.id!=="id"&&S.nickelEmbargo>0)return toast("Embargo nikel aktif "+S.nickelEmbargo+" hari — ekspor nikel luar negeri diblokir.");
+  if(qty>e.stock)return toast("Stok "+e.n+" hanya "+fmtN(e.stock)+" "+e.unit+" — tunggu produksi atau kurangi jumlah.");
+  const q=energyQuote(e,qty,dest);
+  e.stock-=qty;S.shipments=S.shipments||[];
+  S.shipments.push({id:"ship-"+Date.now()+"-"+ri(100,999),kind:"energy",itemId:e.id,name:e.n,unit:e.unit,qty,
+   destId:dest.id,destName:dest.n,destFlag:dest.flag,mode:q.mode,depart:dateStr(),daysLeft:q.days,
+   gross:Math.round(q.gross),fees:Math.round(q.fees),revenue:Math.round(q.net),risk:dest.risk});
+  addNews(`⬆ EKSPOR ${e.n.toUpperCase()}: ${fmtN(qty)} ${e.unit} diberangkatkan ${q.mode==="kapal"?"dengan kapal":"dengan truk"} ke ${dest.flag} ${dest.n}. Tiba ±${q.days} hari, pembayaran ${fmtRp(q.net)} saat tiba.`,"good");
+  save(true);render();toast("Ekspor "+e.n+" ke "+dest.n+" berangkat! Tiba "+q.days+" hari, terima "+fmtRp(q.net)+".");});
+ $$(".expandEnergy").forEach(b=>b.onclick=()=>{const e=S.energy[b.dataset.k],cost=e.level*22e9;
+  if(S.cash<cost)return toast("Kas tidak cukup ekspansi "+e.n+".");
+  S.cash-=cost;e.level++;e.workers+=ri(6,14);S.employees+=ri(4,10);
+  addNews(`⛏️ Ekspansi ${e.n} level ${e.level}: kapasitas produksi naik.`,"good");
+  save(true);render();toast(e.n+" naik level "+e.level+". Produksi bertambah.");});
+ $$(".safetyEnergy").forEach(b=>b.onclick=()=>{const e=S.energy[b.dataset.k];
+  if(S.cash<6e9)return toast("Kas tidak cukup.");
+  S.cash-=6e9;e.safety=clamp(e.safety+14,0,98);S.morale=clamp(S.morale+3,5,100);
+  save(true);render();toast("Keselamatan "+e.n+" naik ke "+Math.round(e.safety)+"/100.");});
+ $$(".envEnergy").forEach(b=>b.onclick=()=>{const e=S.energy[b.dataset.k];
+  if(S.cash<5e9)return toast("Kas tidak cukup.");
+  S.cash-=5e9;e.env=clamp(e.env+14,0,98);S.reputation=clamp(S.reputation+4,5,99);
+  save(true);render();toast("Lingkungan "+e.n+" membaik ke "+Math.round(e.env)+"/100.");});
  const com=$("#commission");if(com){com.oninput=()=>$("#comVal").textContent=(com.value*100).toFixed(1)+"%";
   com.onchange=()=>{S.market.commission=+com.value;save(true);render();};}
  const promo=$("#promo");if(promo){promo.oninput=()=>$("#promoVal").textContent=fmtRp(+promo.value);
@@ -1263,7 +1730,15 @@ function renderSetup(){
   Lanjutkan: ${esc(sv.company)} — ${esc(sv.ceo)} (${sv.day}/${sv.month}/${sv.year})</button>`:"";
  const cb=$("#continueBtn");if(cb)cb.onclick=()=>{S=sv;S.macro=S.macro||[];migrateSave();startApp();};
 }
-function migrateSave(){S.customContacts=S.customContacts||[];S.rooms=S.rooms||[];ensureRooms();
+function migrateSave(){S.customContacts=S.customContacts||[];S.rooms=S.rooms||[];
+ S.executives=S.executives||defaultExecutives();
+ for(const r of EXEC_ROLES)if(!S.executives.find(e=>e.slot===r.slot))
+  S.executives.push({slot:r.slot,division:r.division,title:r.title,person:randomPerson()});
+ S.energy=S.energy||defaultEnergy();
+ for(const k of ["coal","nickel","fuel"])if(!S.energy[k])S.energy[k]=defaultEnergy()[k];
+ S.shipments=S.shipments||[];S.firedLog=S.firedLog||[];S.removedContacts=S.removedContacts||[];
+ S.totalDays=S.totalDays||0;S.nickelEmbargo=S.nickelEmbargo||0;
+ ensureRooms();
  if(!S.stock.history||S.stock.history.length<10)S.stock.history=seedHistory(S.stock.price);
  if(S.stock.shares>=1e9)S.stock.shares=150e6; // skala kapitalisasi lama 10x kekayaan bersih
  for(const g of S.trade.goods){if(g.lastSold===undefined)g.lastSold=null;
