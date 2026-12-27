@@ -611,10 +611,12 @@ const NEWS_T=[
 /* ---------- State ---------- */
 let S=null, tab="dasbor", selFloor=23, selContact="investor", autoTimer=null, chatBusy=false;
 const SAVE_KEY="ceo-empire-save-v1";
-function seedHistory(endPrice){
- const h=[];let p=endPrice*rnd(.82,.92);
- for(let i=0;i<60;i++){const o=p;const drift=(endPrice-p)/Math.max(1,60-i)*.55;
-  const c=Math.max(60,o+drift+o*rnd(-.018,.018));
+const IPO_DAYS=2920; // ±8 tahun sejak awal terbit (IPO)
+function seedHistory(endPrice,days){
+ days=days||IPO_DAYS;
+ const h=[];let p=Math.max(80,endPrice*rnd(.18,.3)); // harga IPO jauh di bawah harga sekarang
+ for(let i=0;i<days;i++){const o=p;const drift=(endPrice-p)/Math.max(1,days-i)*.9;
+  const c=Math.max(50,o+drift+o*rnd(-.02,.02));
   h.push({o,h:Math.max(o,c)*rnd(1,1.01),l:Math.min(o,c)*rnd(.99,1),c,
    v:Math.round(150e6*.1*rnd(.004,.028))});p=c;}
  const last=h[h.length-1];last.c=endPrice;last.h=Math.max(last.h,endPrice);last.l=Math.min(last.l,endPrice);
@@ -1065,7 +1067,7 @@ function advanceDay(){
  close=Math.max(18,close);
  S.stock.history.push({o:open,h:Math.max(open,close)*rnd(1,1.012),l:Math.min(open,close)*rnd(.988,1),c:close,
   v:Math.round(S.stock.shares*S.stock.publicPct/100*rnd(.004,.03))});
- S.stock.history=S.stock.history.slice(-120);
+ S.stock.history=S.stock.history.slice(-7300); // simpan s.d. ±20 tahun untuk rentang MAX
  S.stock.price=close;
  S.sentiment=clamp(S.sentiment+(perf*2.2)+rnd(-1.4,1.4),2,98);
  S.reputation=clamp(S.reputation+(profit>0?.18:-.35)+rnd(-.3,.3),5,99);
@@ -1127,16 +1129,73 @@ function drawLine(cv,data,color){
  const gr=ctx.createLinearGradient(0,0,0,H);gr.addColorStop(0,"rgba(212,175,55,.32)");gr.addColorStop(1,"rgba(212,175,55,0)");
  ctx.fillStyle=gr;ctx.fill();
 }
+const STOCK_RANGES=[["1d","1 Hari",1],["7d","7 Hari",7],["1m","1 Bulan",30],["3m","3 Bulan",90],
+ ["6m","6 Bulan",182],["1y","1 Tahun",365],["5y","5 Tahun",1825],["max","MAX",Infinity]];
+let selRange=localStorage.getItem("ceo-empire-range")||"1m";
+if(!STOCK_RANGES.some(r=>r[0]===selRange))selRange="1m";
+function ensureStockHistory(){
+ // save lama: lengkapi riwayat sejak IPO (±8 tahun) di depan data yang sudah ada
+ const h=S.stock.history||(S.stock.history=[]);
+ if(h.length>=IPO_DAYS)return;
+ const firstOpen=h.length?h[0].o:S.stock.price;
+ const back=seedHistory(firstOpen,IPO_DAYS-h.length);
+ S.stock.history=back.concat(h);
+}
+function rangeCandles(range){
+ ensureStockHistory();
+ const days=(STOCK_RANGES.find(r=>r[0]===range)||STOCK_RANGES[2])[2];
+ const h=S.stock.history;
+ if(range==="1d"){ // intraday hari ini: 24 titik jam dari open ke close hari terakhir
+  const last=h[h.length-1]||{o:S.stock.price,c:S.stock.price,h:S.stock.price,l:S.stock.price,v:0};
+  let seed=(S.totalDays||0)*7919+13;const rndS=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;};
+  const pts=[];let p=last.o;
+  for(let i=0;i<24;i++){const o=p;const target=last.o+(last.c-last.o)*(i+1)/24;
+   const c=i===23?last.c:Math.max(last.l*.995,target+(rndS()-.5)*last.o*.006);
+   pts.push({o,h:Math.max(o,c)*1.0015,l:Math.min(o,c)*.9985,c,v:Math.round((last.v||0)/24)});p=c;}
+  return pts;}
+ const slice=days===Infinity?h.slice():h.slice(-days);
+ // agregasi candle agar grafik tetap terbaca di rentang panjang
+ const maxBars=90;if(slice.length<=maxBars)return slice;
+ const per=Math.ceil(slice.length/maxBars),out=[];
+ for(let i=0;i<slice.length;i+=per){const g=slice.slice(i,i+per);
+  out.push({o:g[0].o,h:Math.max(...g.map(x=>x.h)),l:Math.min(...g.map(x=>x.l)),
+   c:g[g.length-1].c,v:g.reduce((a,x)=>a+(x.v||0),0)});}
+ return out;
+}
+function rangeStats(range){
+ const raw=range==="1d"?rangeCandles("1d"):(()=>{ensureStockHistory();
+  const days=(STOCK_RANGES.find(r=>r[0]===range)||STOCK_RANGES[2])[2];
+  return days===Infinity?S.stock.history:S.stock.history.slice(-days);})();
+ if(!raw.length)return null;
+ const open=raw[0].o,close=raw[raw.length-1].c;
+ return {open,close,chg:open?(close/open-1)*100:0,
+  hi:Math.max(...raw.map(x=>x.h)),lo:Math.min(...raw.map(x=>x.l)),
+  vol:raw.reduce((a,x)=>a+(x.v||0),0),days:range==="1d"?1:raw.length};
+}
+function stockChartHTML(){
+ const st=rangeStats(selRange);
+ const label=(STOCK_RANGES.find(r=>r[0]===selRange)||[])[1]||"";
+ return `<div class="rowbtns" style="margin:8px 0;flex-wrap:wrap" role="tablist" aria-label="Rentang data saham">
+  ${STOCK_RANGES.map(([id,n])=>`<button type="button" class="btn small ${id===selRange?"gold":"ghost"}" data-range="${id}" style="min-height:44px">${n}</button>`).join("")}
+ </div>
+ <canvas class="chart" id="stockChart"></canvas>
+ ${st?`<div class="good-stats" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:10px">
+  <div>Perubahan ${label}<br><b class="${st.chg>=0?"up":"down"}">${st.chg>=0?"▲":"▼"} ${Math.abs(st.chg).toFixed(2)}%</b><br><span class="small muted">Rp${fmtN(st.open)} → Rp${fmtN(st.close)}</span></div>
+  <div>Tertinggi<br><b>Rp${fmtN(st.hi)}</b></div>
+  <div>Terendah<br><b>Rp${fmtN(st.lo)}</b></div>
+  <div>Volume<br><b>${fmtN(st.vol)} lembar</b><br><span class="small muted">${selRange==="max"?"sejak awal terbit (IPO)":selRange==="1d"?"hari ini":fmtN(st.days)+" hari"}</span></div>
+ </div>`:""}`;
+}
 function drawCandles(cv){
  const ctx=cv.getContext&&cv.getContext("2d");if(!ctx)return;const W=cv.width=cv.offsetWidth*2,H=cv.height=cv.offsetHeight*2;
- ctx.clearRect(0,0,W,H);const h=S.stock.history.slice(-60);if(!h.length)return;
+ ctx.clearRect(0,0,W,H);const h=rangeCandles(selRange);if(!h.length)return;
  const mn=Math.min(...h.map(x=>x.l)),mx=Math.max(...h.map(x=>x.h)),pad=(mx-mn)*.12||1;
  const Y=v=>H-((v-mn+pad)/(mx-mn+2*pad))*H, bw=W/h.length;
  ctx.strokeStyle="rgba(140,175,225,.16)";
  ctx.font="600 21px sans-serif";
  for(let i=0;i<=4;i++){const y=H*i/4;ctx.beginPath();ctx.moveTo(86,y);ctx.lineTo(W,y);ctx.stroke();
   ctx.fillStyle="#c7d6ee";ctx.fillText("Rp"+fmtN(mx-(mx-mn)*i/4),6,Math.max(22,y-6));}
- ctx.fillStyle="#9db1cc";ctx.fillText(h.length+" hari terakhir",92,H-8);
+ ctx.fillStyle="#9db1cc";ctx.fillText(((STOCK_RANGES.find(r=>r[0]===selRange)||[])[1]||"")+(selRange==="max"?" — sejak awal terbit (IPO)":""),92,H-8);
  const lastC=h[h.length-1].c;ctx.strokeStyle="rgba(243,214,123,.55)";ctx.setLineDash([7,7]);
  ctx.beginPath();ctx.moveTo(86,Y(lastC));ctx.lineTo(W,Y(lastC));ctx.stroke();ctx.setLineDash([]);
  ctx.fillStyle="#f3d67b";ctx.fillText("Rp"+fmtN(lastC),W-118,Math.max(22,Y(lastC)-8));
@@ -1173,7 +1232,7 @@ function viewDasbor(){
    <button class="btn small" data-go="dagang">Ekspor Batu Bara / Nikel / Bensin</button></div></div>
   <div class="card c8 goldline"><h3>Grafik Saham ${esc(S.company)}</h3>
    <p class="hint">Harga bergerak dari laba, sentimen, berita, makro (resesi, inflasi, perang), dan hasil negosiasimu.</p>
-   <canvas class="chart" id="stockChart"></canvas>
+   ${stockChartHTML()}
    <div class="rowbtns" style="margin-top:10px">
     <button class="btn small" data-go="saham">Kelola Saham</button>
     <button class="btn small gold" data-go="negosiasi">Negosiasi dengan Investor</button>
@@ -1548,7 +1607,7 @@ function viewSaham(){
  <div class="card c8 goldline"><h3>${esc(S.company)} — Bursa Efek Indonesia</h3>
   <p class="hint">Harga <b class="gold">Rp${fmtN(st.price)}</b> <span class="${ch>=0?"up":"down"}">${ch>=0?"▲":"▼"} ${Math.abs(ch).toFixed(2)}%</span>
   · kapitalisasi pasar ${fmtRp(mcap())} · sentimen ${Math.round(S.sentiment)}/100</p>
-  <canvas class="chart" id="stockChart"></canvas>
+  ${stockChartHTML()}
   <div style="margin-top:14px"><div class="bar"><i style="width:${st.playerPct}%"></i></div>
   <p class="small muted">Kepemilikan: <b class="gold">Kamu ${st.playerPct.toFixed(1)}%</b> · Publik ${st.publicPct.toFixed(1)}% · ${fmtN(st.shares)} lembar beredar</p></div>
   <div class="rowbtns">
@@ -2310,6 +2369,8 @@ function render(){
  const pc=$("#pnlChart");if(pc)drawLine(pc,S.pnl.slice(-30).map(x=>x.profit/1e9),"#35d99a");
  $$(".prodChart").forEach(cv=>{const e=S.energy[cv.dataset.k];ensureEnergyEquip(e);drawLine(cv,e.prodHist.slice(-30),"#f3d67b");});
  $$("[data-go]").forEach(b=>b.onclick=()=>{tab=b.dataset.go;render();window.scrollTo({top:0,behavior:"smooth"});});
+ $$("[data-range]").forEach(b=>b.onclick=()=>{selRange=b.dataset.range;
+  try{localStorage.setItem("ceo-empire-range",selRange);}catch(e){}render();});
  $$("[data-floor]").forEach(el=>el.onclick=()=>{selFloor=+el.dataset.floor;
   if(tab!=="kantor")tab="kantor";render();});
  const bind=(id,fn)=>{const el=$(id);if(el)el.onclick=fn;};
@@ -2618,7 +2679,7 @@ function migrateSave(){S.customContacts=S.customContacts||[];S.rooms=S.rooms||[]
   if(!g.dest)g.dest=g.exportOnly?"nl":"id";}
  save(true);
 }
-window.CEO_EMPIRE={sanitizeProposal,processInstallments,boostStock,boostPreview,triggerGovEvent,resolveGovEvent,ensureGov,GOV_EVENTS,BOOST_PROGRAMS,applyDeal,rejectDeal,confirmApplyDeal,convertToFx,convertToRp,payWithFx,fxTotalRp,fxRate,ensureFx,sendChat,prodCalc,ensureEnergyEquip,customCapLeft,dealCooldownLeft,investorCooldownLeft,ensureDealGate,
+window.CEO_EMPIRE={rangeStats,rangeCandles,STOCK_RANGES,sanitizeProposal,processInstallments,boostStock,boostPreview,triggerGovEvent,resolveGovEvent,ensureGov,GOV_EVENTS,BOOST_PROGRAMS,applyDeal,rejectDeal,confirmApplyDeal,convertToFx,convertToRp,payWithFx,fxTotalRp,fxRate,ensureFx,sendChat,prodCalc,ensureEnergyEquip,customCapLeft,dealCooldownLeft,investorCooldownLeft,ensureDealGate,
  setPendingProposal:p=>{pendingProposal=p;save(true);render();},
  getPendingProposal:()=>pendingProposal};
 function startApp(){
