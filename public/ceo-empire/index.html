@@ -1292,6 +1292,19 @@ function exportQuote(g,qty,dest){
  const fees=gross*(dest.tariff+dest.ship/400);
  return {sellPrice,gross,fees,net:gross-fees,days:dest.shipDays,mode:dest.id==="id"?"truk":"kapal"};
 }
+function goodInsight(g,dest){
+ // insight dihitung LIVE dari negara tujuan saat ini — jangan pakai g.note lama
+ // (g.note hanya diperbarui tick harian, jadi tertinggal saat tujuan diganti)
+ const fx=macroFx();
+ const price=g.sell*g.priceMul*dest.price*(g.exportOnly?fx.exportBonus*(1+S.trade.buyerBonus):1);
+ const unitCost=g.usd*S.kurs*(1+S.trade.tariff+dest.tariff)*(1-S.trade.supplierDisc)*.92;
+ const priceRatio=price/(g.sell*dest.price);
+ if(g.stock<=0)return "Stok habis — beli stok lagi agar penjualan ke "+dest.n+" jalan lagi.";
+ if(priceRatio>1.3)return "Penjualan tertekan: harga jual kemahalan dibanding pasar "+dest.n+".";
+ if(price<unitCost)return "Margin negatif di "+dest.n+" — penjualan tetap jalan tetapi merugi; ganti negara tujuan atau nego harga.";
+ if(dest.demand<.9)return "Permintaan "+dest.n+" relatif kecil; negara berpermintaan besar menjual lebih cepat.";
+ return "Penjualan sehat di "+dest.n+".";
+}
 function energyQuote(e,qty,dest){
  const gross=e.price*dest.price*qty;
  const fees=gross*(dest.tariff+dest.ship/400);
@@ -1314,7 +1327,7 @@ function viewDagang(){
     <span>Margin <b class="${margin>=0?"up":"down"}">${margin.toFixed(1)}%</b></span>
     <span>Risiko negara <b>${(dest.risk*100).toFixed(0)}%</b></span>
    </div>
-   <div class="small ${g.stock<=0?"down":"muted"}">${esc(g.note||"")}</div>
+   <div class="small ${g.stock<=0?"down":"muted"}" data-insight-good="${g.id}">${esc(goodInsight(g,dest))}</div>
    <div class="qtyrow">
     <label class="f">Negara tujuan ekspor</label>
     <select class="sel dest" data-good="${g.id}" aria-label="Negara tujuan ${g.n}">${countryOptions(dest.id)}</select>
