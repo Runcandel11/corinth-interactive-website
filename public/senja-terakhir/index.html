@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<!-- SENJA-V14-WAJAH-KOTA: jalanan kota Indonesia hidup — 34 warung tenda (WARTEG/WARKOP/WARUNG MADURA), 28 gerobak bakso/mie ayam, 22 halte angkot, 14 pos ronda, 18 baliho, 40 tumpukan sampah/kardus, tiang listrik + kabel melengkung antar tiang, lampu warung menyala hangat saat malam, marka jalan (garis tepi + putus-putus tengah) di semua jalan, prop padat bisa ditabrak/dihindari (tidak tembus), penempatan seed tetap + audit tumpang-tindih 0 (gedung/pintu/jalan/kamp/sungai), culling jarak hemat HP. V13 gerakan + V12 rakit tetap. -->
 <!-- SENJA-V13-GERAKAN-HIDUP: langkah pemain/NPC/zombie terikat jarak tempuh nyata (kaki tidak meluncur, berhenti = pose diam), zombie sekarat MERANGKAK (lambat, rebah, tetap mencakar), zombie bangkit dari tanah saat muncul dekat/horde, jejak kaki memudar (pemain, pengikut, zombie pemburu; lebih lama saat hujan), recoil kena pukul zombie+NPC, NPC diam menoleh/meregang/kerja membungkuk di kamp, kendaraan miring saat belok + getar mesin + asap knalpot, squash mendarat dodge, animasi pakai item. V12 rakit + V11 kendaraan tetap. -->
 <!-- SENJA-V12-RAKIT-MASAK: 8 resep rakit nyata dari isi tas (perban darurat, molotov botol lempar area api, jebakan paku 3x picu, masakan kamp buff regen 120 dtk, peluru rakitan +18, obor minyak cahaya malam 180 dtk, ransel tambahan +10 slot, serum kampung sembuh total), panel Rakit tombol atas, hasil rakit dipakai dari Ruang, jebakan+buff+obor+zona api hidup di loop, save/load total rakit+jebakan. V11 kendaraan + V10 atmosfer tetap. -->
 <!-- SENJA-V11-KENDARAAN-HIDUP: 64 kendaraan 3 jenis (22 motor lincah hemat, 28 mobil seimbang, 14 pikap lambat tabrak kuat) beda kecepatan/belok/bensin/tabrak, regu pengikut naik jadi penumpang (motor 1, mobil 3, pikap 4) dan turun bersamamu, panel Kendaraan: reparasi bodi pakai Bahan/Alat dari tas (+18/item), isi bensin dari Bensin/Solar Jeriken (+45), kendaraan rusak berasap, titik kendaraan di minimap. V10 atmosfer + V9 kamp tetap. -->
@@ -113,7 +114,7 @@ max-width:92vw;display:none;box-shadow:0 14px 40px rgba(0,0,0,.5)}
 
 <div class="hud" id="topbar">
   <div class="panel" id="status">
-    <h1>SENJA TERAKHIR <small>v13.0</small></h1>
+    <h1>SENJA TERAKHIR <small>v14.0</small></h1>
     <div id="clock">Hari 1 · 07:00 · Cerah</div>
     <div id="eyeHud">👁 Tidak terlihat</div>
     <div class="bar" id="hp"><i style="width:100%"></i></div>
@@ -179,7 +180,7 @@ max-width:92vw;display:none;box-shadow:0 14px 40px rgba(0,0,0,.5)}
   <p>Jakarta runtuh dalam tujuh hari, lalu Surabaya, Bandung, Medan, dan kota-kota Indonesia lain menyusul. Kamu terbangun di gudang beras Jakarta Pusat bersama para survivor yang masih hidup, mengingat, dan punya maunya sendiri. Jelajahi kota yang luas, geledah bangunan, bicara bebas dengan NPC, hadapi event yang tidak pernah sama, dan bangun kamp sebelum gerombolan datang.</p>
   <button class="btn gold big" id="btnPlay">▶ Main</button>
   <button class="btn big" id="btnContinue">Lanjutkan</button>
-  <div class="credit">Game zombie open world 2D Three.js oleh <b>Khalid Talal Muhammad Zain Al-Ghunaim</b><br>Corinth Interactive · corinthinteractive@gmail.com<br><b>v13.0 Gerakan Hidup</b> — langkah seirama jarak, zombie sekarat merangkak, zombie bangkit dari tanah, jejak kaki memudar, NPC diam hidup, kendaraan miring &amp; berasap knalpot</div>
+  <div class="credit">Game zombie open world 2D Three.js oleh <b>Khalid Talal Muhammad Zain Al-Ghunaim</b><br>Corinth Interactive · corinthinteractive@gmail.com<br><b>v14.0 Wajah Kota Indonesia</b> — warung tenda, gerobak bakso, halte angkot, pos ronda, baliho, tiang &amp; kabel listrik, lampu warung menyala malam, marka jalan di semua aspal</div>
 </div></div>
 
 <script type="importmap">{"imports":{"three":"./assets/three.module.js"}}</script>
@@ -517,7 +518,7 @@ function personTexture(color,zombie=false,seed='x',frame=0){
   x.strokeStyle='rgba(0,0,0,.30)';x.lineWidth=2;
   x.beginPath();x.moveTo(cx,shoulderY+8);x.lineTo(cx,hipY-4);x.stroke();
   for(let i=0;i<6;i++){x.strokeStyle=`rgba(0,0,0,${.12+rnd()*.16})`;x.beginPath();
-    const fx=cx-shoulderW/2+8+rnd()*(shoulderW-16);x.moveTo(fx,shoulderY+14);x.quadraticCurveTo(fx+rand(-5,5),shoulderY+46,fx+rand(-4,4),hipY-8);x.stroke()}
+    const fx=cx-shoulderW/2+8+rnd()*(shoulderW-16);x.moveTo(fx,shoulderY+14);x.quadraticCurveTo(fx+(rnd()*10-5),shoulderY+46,fx+(rnd()*8-4),hipY-8);x.stroke()}
   x.strokeStyle='rgba(28,24,20,.75)';x.lineWidth=7;
   x.beginPath();x.moveTo(cx-20,shoulderY+4);x.lineTo(cx-15,hipY-8);x.stroke();
   x.beginPath();x.moveTo(cx+20,shoulderY+4);x.lineTo(cx+15,hipY-8);x.stroke();
@@ -686,6 +687,22 @@ function initThree(){
    const cv=new THREE.Mesh(new THREE.PlaneGeometry(8,WORLD+400),curbMat);cv.position.set(i*240+off,0,-21);scene.add(cv);
    const ch=new THREE.Mesh(new THREE.PlaneGeometry(WORLD+400,8),curbMat);ch.position.set(0,i*240+off,-21);scene.add(ch);
  }
+ // V14 marka jalan: garis tepi + putus-putus tengah di semua aspal (tekstur bersama, 22 bidang)
+ const markTexV=canvasTex(128,128,(mx)=>{mx.clearRect(0,0,128,128);
+   mx.fillStyle='rgba(238,234,220,.55)';mx.fillRect(5,0,4,128);mx.fillRect(119,0,4,128);
+   mx.fillStyle='rgba(242,193,78,.8)';mx.fillRect(61,8,6,52)});
+ markTexV.wrapS=markTexV.wrapT=THREE.RepeatWrapping;markTexV.repeat.set(1,24);
+ const markTexH=canvasTex(128,128,(mx)=>{mx.clearRect(0,0,128,128);
+   mx.fillStyle='rgba(238,234,220,.55)';mx.fillRect(0,5,128,4);mx.fillRect(0,119,128,4);
+   mx.fillStyle='rgba(242,193,78,.8)';mx.fillRect(8,61,52,6)});
+ markTexH.wrapS=markTexH.wrapT=THREE.RepeatWrapping;markTexH.repeat.set(24,1);
+ window.__roadMarks=0;
+ for(let i=-5;i<=5;i++){
+   const mv=new THREE.Mesh(new THREE.PlaneGeometry(86,WORLD+400),new THREE.MeshBasicMaterial({map:markTexV,transparent:true,opacity:.85,depthWrite:false}));
+   mv.position.set(i*240,0,-19);scene.add(mv);window.__roadMarks++;
+   const mh=new THREE.Mesh(new THREE.PlaneGeometry(WORLD+400,86),new THREE.MeshBasicMaterial({map:markTexH,transparent:true,opacity:.85,depthWrite:false}));
+   mh.position.set(0,i*240,-19);scene.add(mh);window.__roadMarks++;
+ }
  // V4 zebra cross sungguhan di 121 persimpangan (tekstur bersama, hemat HP)
  const zebraTex=canvasTex(128,128,(zx)=>{zx.clearRect(0,0,128,128);zx.fillStyle='rgba(238,234,220,.82)';
    for(let k=0;k<5;k++){zx.fillRect(6,8+k*24,26,13);zx.fillRect(96,8+k*24,26,13);zx.fillRect(8+k*24,6,13,26);zx.fillRect(8+k*24,96,13,26)}});
@@ -710,7 +727,7 @@ function initThree(){
    blood.position.set(rand(-WORLD/2,WORLD/2),rand(-WORLD/2,WORLD/2),-16);blood.scale.y=.55;scene.add(blood);
  }
  window.__bShadows=window.__bShadows||[];window.__facades=window.__facades||[];
- buildCity();buildNature();buildCars();buildAtmosphere();makeNPCs();spawnZombies(90);
+ buildCity();buildNature();buildCars();buildAtmosphere();makeNPCs();buildStreetProps();spawnZombies(90);
  // pemain
  window.__playerFrames=[0,1,2,3,4,5,6,7].map(f=>personTexture('#8a5a2b',false,'protagonis',f));playerSprite=new THREE.Sprite(new THREE.SpriteMaterial({map:window.__playerFrames[0],transparent:true}));
  playerSprite.scale.set(58,88,1);playerSprite.position.z=30;scene.add(playerSprite);
@@ -939,6 +956,277 @@ function updateAtmosphere(dt,hour){
   if(window.__dirLight)window.__dirLight.intensity+=atmo.flash*2.6}
 }
 
+
+/* ============ V14 WAJAH KOTA INDONESIA (grafik) ============ */
+const streetProps=[];let streetCableSpans=0;
+function streetShadow(x,ctx,cx,cy,rx){const g=ctx.createRadialGradient(cx,cy,3,cx,cy,rx);
+ g.addColorStop(0,'rgba(0,0,0,.5)');g.addColorStop(1,'rgba(0,0,0,0)');
+ ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(cx,cy,rx,rx*.16,0,0,7);ctx.fill()}
+function warungTexture(v){
+ const names=[['WARTEG','NASI · LAUK · KOPI','#1d4ed8'],['WARKOP','KOPI · INDOMIE · GORENGAN','#b45309'],['WARUNG MADURA','BUKA 24 JAM','#047857']][v%3];
+ return canvasTex(256,192,(x,w,h)=>{const rnd=seeded('warung'+v);x.clearRect(0,0,w,h);
+  streetShadow(x,x,128,182,112);
+  // tiang + dinding belakang
+  x.fillStyle='#3a3128';x.fillRect(26,58,7,122);x.fillRect(223,58,7,122);
+  x.fillStyle='rgba(52,46,38,.92)';x.fillRect(30,74,196,106);
+  for(let i=0;i<300;i++){x.fillStyle=`rgba(0,0,0,${rnd()*.25})`;x.fillRect(30+rnd()*196,74+rnd()*106,3,3)}
+  // etalase kaca berisi lauk warna-warni
+  x.fillStyle='#20262c';x.fillRect(44,104,104,52);
+  const lauk=['#d97706','#b91c1c','#65a30d','#f59e0b','#92400e','#e7e5e4'];
+  for(let r2=0;r2<2;r2++)for(let c2=0;c2<5;c2++){x.fillStyle=lauk[(r2*5+c2+v)%6];
+    x.beginPath();x.ellipse(58+c2*20,120+r2*22,8,5,0,0,7);x.fill()}
+  x.fillStyle='rgba(180,220,255,.28)';x.fillRect(48,108,26,44);
+  x.strokeStyle='rgba(220,230,240,.6)';x.lineWidth=2;x.strokeRect(44,104,104,52);
+  // meja + bangku panjang + galon + karung beras
+  x.fillStyle='#6b4a2f';x.fillRect(38,158,180,9);x.fillRect(52,172,152,7);
+  x.fillStyle='#2563eb';x.beginPath();x.roundRect(196,124,24,34,6);x.fill();
+  x.fillStyle='rgba(255,255,255,.35)';x.fillRect(200,130,6,22);
+  x.fillStyle='#cbbfa4';x.beginPath();x.ellipse(168,168,20,13,0,0,7);x.fill();
+  x.strokeStyle='rgba(90,70,40,.7)';x.beginPath();x.moveTo(150,164);x.lineTo(186,164);x.stroke();
+  // terpal miring bergaris
+  for(let i=0;i<9;i++){x.fillStyle=i%2?names[2]:'#e8e2d2';x.beginPath();
+    x.moveTo(14+i*26,64);x.lineTo(40+i*26,64);x.lineTo(48+i*26,30);x.lineTo(24+i*26,30);x.closePath();x.fill()}
+  x.fillStyle='rgba(0,0,0,.28)';x.fillRect(14,60,234,7);
+  // spanduk nama
+  x.fillStyle='#f5efdc';x.fillRect(34,8,188,26);
+  x.strokeStyle=names[2];x.lineWidth=3;x.strokeRect(34,8,188,26);
+  x.fillStyle=names[2];x.textAlign='center';x.font='900 19px system-ui';x.fillText(names[0],128,27);
+  x.font='700 9px system-ui';x.fillStyle='#57534e';x.fillText(names[1],128,44);
+  // bohlam gantung
+  x.strokeStyle='rgba(20,20,20,.8)';x.lineWidth=2;x.beginPath();x.moveTo(128,64);x.lineTo(128,84);x.stroke();
+  const bg=x.createRadialGradient(128,90,1,128,90,20);bg.addColorStop(0,'rgba(255,230,160,.95)');bg.addColorStop(1,'rgba(255,190,90,0)');
+  x.fillStyle=bg;x.beginPath();x.arc(128,90,20,0,7);x.fill();
+  x.fillStyle='#ffe9a8';x.beginPath();x.arc(128,90,4.5,0,7);x.fill();
+ })}
+function gerobakTexture(v){
+ const names=[['BAKSO SOLO','#b91c1c'],['MIE AYAM','#1d4ed8']][v%2];
+ return canvasTex(200,192,(x,w,h)=>{const rnd=seeded('gerobak'+v);x.clearRect(0,0,w,h);
+  streetShadow(x,x,100,182,82);
+  // payung besar
+  for(let i=0;i<8;i++){x.fillStyle=i%2?names[1]:'#f5efdc';x.beginPath();x.moveTo(100,26);
+    x.arc(100,58,88,Math.PI+i*Math.PI/8,Math.PI+(i+1)*Math.PI/8);x.closePath();x.fill()}
+  x.strokeStyle='rgba(0,0,0,.35)';x.lineWidth=2;x.beginPath();x.arc(100,58,88,Math.PI,0);x.stroke();
+  x.strokeStyle='#3f3a33';x.lineWidth=4;x.beginPath();x.moveTo(100,26);x.lineTo(100,150);x.stroke();
+  // badan gerobak + kaca + panci kuah mengepul
+  x.fillStyle='#7c5a36';x.fillRect(34,108,132,54);
+  x.fillStyle='rgba(0,0,0,.3)';for(let i=0;i<5;i++)x.fillRect(34,116+i*10,132,2);
+  x.fillStyle='rgba(190,225,255,.4)';x.fillRect(42,80,62,30);
+  x.strokeStyle='rgba(230,240,250,.7)';x.strokeRect(42,80,62,30);
+  for(let i=0;i<8;i++){x.fillStyle=i%2?'#e7e5e4':'#d6a05a';x.beginPath();x.arc(52+(i%4)*14,92+Math.floor(i/4)*12,5,0,7);x.fill()}
+  x.fillStyle='#9aa3ab';x.beginPath();x.ellipse(132,96,26,12,0,0,7);x.fill();
+  x.fillStyle='#6b7280';x.fillRect(108,96,48,20);
+  x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=3;x.lineCap='round';
+  for(let i=0;i<3;i++){x.beginPath();x.moveTo(120+i*12,86);x.quadraticCurveTo(114+i*12,72,122+i*12,60);x.stroke()}
+  // roda + kaki + bangku plastik
+  x.fillStyle='#191919';x.beginPath();x.arc(58,168,15,0,7);x.arc(146,168,15,0,7);x.fill();
+  x.fillStyle='#9ca3af';x.beginPath();x.arc(58,168,5,0,7);x.arc(146,168,5,0,7);x.fill();
+  x.fillStyle=names[1];x.fillRect(168,150,24,8);x.fillRect(172,158,5,18);x.fillRect(184,158,5,18);
+  // papan nama
+  x.fillStyle='#f5efdc';x.fillRect(48,124,104,24);x.strokeStyle=names[1];x.lineWidth=3;x.strokeRect(48,124,104,24);
+  x.fillStyle=names[1];x.textAlign='center';x.font='900 17px system-ui';x.fillText(names[0],100,142);
+ })}
+function halteTexture(){
+ return canvasTex(256,160,(x,w,h)=>{const rnd=seeded('halte');x.clearRect(0,0,w,h);
+  streetShadow(x,x,128,150,112);
+  x.fillStyle='#2f3a42';x.fillRect(28,44,8,104);x.fillRect(220,44,8,104);
+  // atap lengkung + lis
+  x.fillStyle='#31556b';x.beginPath();x.moveTo(10,52);x.quadraticCurveTo(128,6,246,52);x.lineTo(246,64);x.quadraticCurveTo(128,22,10,64);x.closePath();x.fill();
+  x.fillStyle='rgba(255,255,255,.2)';x.beginPath();x.moveTo(10,52);x.quadraticCurveTo(128,6,246,52);x.lineTo(246,56);x.quadraticCurveTo(128,14,10,56);x.closePath();x.fill();
+  // dinding belakang kaca kotor + poster robek
+  x.fillStyle='rgba(90,110,120,.5)';x.fillRect(38,66,180,58);
+  for(let i=0;i<220;i++){x.fillStyle=`rgba(30,36,32,${rnd()*.3})`;x.fillRect(38+rnd()*180,66+rnd()*58,3,3)}
+  x.fillStyle='#e8dcc0';x.save();x.translate(176,88);x.rotate(-.06);x.fillRect(-24,-18,48,36);
+  x.fillStyle='#b91c1c';x.font='900 11px system-ui';x.textAlign='center';x.fillText('HILANG',0,-4);
+  x.fillStyle='#44403c';x.font='700 7px system-ui';x.fillText('kucing oren',0,7);x.fillText('hub. pos ronda',0,16);x.restore();
+  // bangku panjang besi
+  x.fillStyle='#57534e';x.fillRect(44,120,168,8);x.fillRect(44,104,168,6);
+  x.fillRect(56,128,7,20);x.fillRect(193,128,7,20);
+  // papan ANGKOT
+  x.fillStyle='#f59e0b';x.fillRect(88,30,80,22);x.strokeStyle='#292524';x.lineWidth=3;x.strokeRect(88,30,80,22);
+  x.fillStyle='#292524';x.textAlign='center';x.font='900 16px system-ui';x.fillText('ANGKOT',128,47);
+ })}
+function posTexture(){
+ return canvasTex(192,192,(x,w,h)=>{const rnd=seeded('posronda');x.clearRect(0,0,w,h);
+  streetShadow(x,x,96,182,80);
+  x.fillStyle='#8a7a5f';x.fillRect(30,84,132,94);
+  for(let i=0;i<260;i++){x.fillStyle=`rgba(0,0,0,${rnd()*.22})`;x.fillRect(30+rnd()*132,84+rnd()*94,3,3)}
+  x.fillStyle='#5b4a36';x.fillRect(30,150,132,28); // panggung kayu
+  for(let i=0;i<6;i++){x.fillStyle='rgba(0,0,0,.35)';x.fillRect(30,154+i*4,132,1.6)}
+  // jendela + pintu terbuka gelap
+  x.fillStyle='#141a20';x.fillRect(44,100,34,42);x.fillRect(116,100,30,62);
+  x.strokeStyle='rgba(240,230,200,.55)';x.lineWidth=2;x.strokeRect(44,100,34,42);x.strokeRect(116,100,30,62);
+  x.fillStyle='rgba(255,214,140,.85)';x.fillRect(48,104,12,16);
+  // kentongan bambu tergantung
+  x.strokeStyle='#3f3a33';x.lineWidth=2;x.beginPath();x.moveTo(96,84);x.lineTo(96,100);x.stroke();
+  x.fillStyle='#c8a24a';x.beginPath();x.roundRect(90,100,12,34,6);x.fill();
+  x.fillStyle='rgba(0,0,0,.4)';x.fillRect(94,108,4,18);
+  // atap genteng
+  x.fillStyle='#7a4a3a';x.beginPath();x.moveTo(12,88);x.lineTo(96,34);x.lineTo(180,88);x.closePath();x.fill();
+  x.strokeStyle='rgba(0,0,0,.4)';x.lineWidth=2;
+  for(let i=1;i<5;i++){x.beginPath();x.moveTo(12+i*17,88-i*11);x.lineTo(180-i*17,88-i*11);x.stroke()}
+  x.fillStyle='rgba(255,220,170,.35)';x.beginPath();x.moveTo(96,34);x.lineTo(180,88);x.lineTo(150,88);x.lineTo(96,48);x.closePath();x.fill();
+  // papan POS RONDA + jam
+  x.fillStyle='#f5efdc';x.fillRect(46,58,100,22);x.strokeStyle='#365314';x.lineWidth=3;x.strokeRect(46,58,100,22);
+  x.fillStyle='#365314';x.textAlign='center';x.font='900 15px system-ui';x.fillText('POS RONDA',96,74);
+ })}
+function balihoTexture(v){
+ const ads=[['SENJA TERAKHIR','KOTA MATI · MAIN SEKARANG','#7f1d1d','#f2c14e'],
+  ['BAKSO SOLO','PEDAS NAMPOL · 10 RIBU','#b91c1c','#ffffff'],
+  ['KOPI KAMPUNG','SEJAK 1987','#451a03','#fde68a'],
+  ['SERVICE HP','BISA DITUNGGU','#1e3a8a','#bfdbfe'],
+  ['WARUNG MADURA','BUKA 24 JAM','#064e3b','#a7f3d0'],
+  ['TAMBAL BAN','MOTOR · MOBIL · SEPEDA','#292524','#fbbf24']][v%6];
+ return canvasTex(320,220,(x,w,h)=>{const rnd=seeded('baliho'+v);x.clearRect(0,0,w,h);
+  streetShadow(x,x,160,212,120);
+  x.fillStyle='#33383e';x.fillRect(66,140,12,72);x.fillRect(242,140,12,72);
+  x.fillStyle=ads[2];x.fillRect(14,16,292,128);
+  const g=x.createLinearGradient(14,16,306,144);g.addColorStop(0,'rgba(255,255,255,.22)');g.addColorStop(.5,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(0,0,0,.4)');
+  x.fillStyle=g;x.fillRect(14,16,292,128);
+  x.strokeStyle=ads[3];x.lineWidth=5;x.strokeRect(14,16,292,128);
+  x.fillStyle=ads[3];x.textAlign='center';
+  let fs=44;x.font='900 '+fs+'px system-ui';
+  while(x.measureText(ads[0]).width>268&&fs>20){fs-=2;x.font='900 '+fs+'px system-ui'}
+  x.fillText(ads[0],160,76);
+  x.font='800 19px system-ui';x.fillStyle='#ffffff';x.fillText(ads[1],160,112);
+  // sobekan + kotoran + coretan
+  for(let i=0;i<260;i++){x.fillStyle=`rgba(24,20,16,${rnd()*.35})`;x.fillRect(14+rnd()*292,16+rnd()*128,3,3)}
+  x.fillStyle='rgba(232,226,210,.9)';x.beginPath();x.moveTo(270,144);x.lineTo(306,144);x.lineTo(306,104);x.quadraticCurveTo(286,124,270,144);x.fill();
+  x.strokeStyle='rgba(255,255,255,.5)';x.lineWidth=3;x.beginPath();x.moveTo(40,128);x.quadraticCurveTo(90,108,150,126);x.stroke();
+ })}
+function tiangTexture(){
+ return canvasTex(96,256,(x,w,h)=>{x.clearRect(0,0,w,h);
+  streetShadow(x,x,48,248,34);
+  x.fillStyle='#6b7280';x.fillRect(42,26,12,222);
+  x.fillStyle='rgba(255,255,255,.28)';x.fillRect(42,26,4,222);
+  x.fillStyle='rgba(0,0,0,.35)';for(let y=60;y<240;y+=36)x.fillRect(42,y,12,3);
+  x.fillStyle='#4b5563';x.fillRect(8,34,80,8);x.fillRect(18,58,60,7); // crossarm
+  x.fillStyle='#e5e7eb';[16,48,80].forEach(px=>{x.beginPath();x.ellipse(px,30,5,8,0,0,7);x.fill()});
+  [26,70].forEach(px=>{x.beginPath();x.ellipse(px,54,4,7,0,0,7);x.fill()});
+  x.fillStyle='#374151';x.fillRect(56,86,30,40); // trafo
+  x.strokeStyle='rgba(255,255,255,.3)';x.strokeRect(56,86,30,40);
+  x.fillStyle='#f59e0b';x.beginPath();x.moveTo(71,94);x.lineTo(64,108);x.lineTo(70,108);x.lineTo(66,120);x.lineTo(78,104);x.lineTo(72,104);x.closePath();x.fill();
+ })}
+function sampahTexture(v){
+ return canvasTex(160,96,(x,w,h)=>{const rnd=seeded('sampah'+v);x.clearRect(0,0,w,h);
+  streetShadow(x,x,80,88,68);
+  const cols=['#a98a5f','#8a6f4d','#c2b49a','#5f6b52','#7a7f85'];
+  for(let i=0;i<14;i++){const px=18+rnd()*110,py=44+rnd()*34,pw=22+rnd()*34,ph=14+rnd()*22;
+    x.save();x.translate(px,py);x.rotate((rnd()-.5)*.5);
+    x.fillStyle=cols[Math.floor(rnd()*cols.length)];x.fillRect(-pw/2,-ph/2,pw,ph);
+    x.strokeStyle='rgba(0,0,0,.4)';x.strokeRect(-pw/2,-ph/2,pw,ph);
+    x.beginPath();x.moveTo(-pw/2,0);x.lineTo(pw/2,0);x.stroke();x.restore()}
+  for(let i=0;i<10;i++){x.fillStyle=i%2?'#2563eb':'#e5e7eb';
+    x.save();x.translate(24+rnd()*112,58+rnd()*26);x.rotate(rnd()*3);x.fillRect(-2,-8,5,16);x.restore()}
+  x.fillStyle='rgba(20,26,18,.55)';x.beginPath();x.ellipse(80,84,58,8,0,0,7);x.fill();
+ })}
+function buildStreetProps(){
+ const rnd=seeded('wajah-kota-v14');
+ const mats={};window.__streetMats=[];
+ const matFor=(key,texFn)=>{if(!mats[key]){mats[key]=new THREE.SpriteMaterial({map:texFn(),transparent:true});window.__streetMats.push(mats[key])}return mats[key]}; // tekstur dibuat sekali per varian
+ const glowTex=canvasTex(128,128,(x)=>{x.clearRect(0,0,128,128);
+   const g=x.createRadialGradient(64,64,2,64,64,62);
+   g.addColorStop(0,'rgba(255,226,150,.95)');g.addColorStop(.4,'rgba(255,176,84,.45)');g.addColorStop(1,'rgba(255,150,60,0)');
+   x.fillStyle=g;x.beginPath();x.arc(64,64,62,0,7);x.fill()});
+ window.__streetGlowMat=new THREE.SpriteMaterial({map:glowTex,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending});
+ window.__streetGlow=0;
+ const riverDist=(x,y)=>Math.abs(Math.sin(.62)*(x-0)+Math.cos(.62)*(y-180)); // pita sungai diagonal
+ const blocked=(x,y,pad)=>{
+   if(Math.abs(x)>WORLD/2-56||Math.abs(y)>WORLD/2-56)return true; // tetap di dalam dunia
+   if(Math.abs(x)<196&&y>-92&&y<272)return true; // zona kamp + gerbang + api
+   if(riverDist(x,y)<86)return true;
+   for(const b of buildings)if(Math.abs(x-b.x)<b.w/2+pad&&Math.abs(y-b.y)<b.h/2+pad)return true;
+   for(const n of npcs)if(Math.hypot(x-n.home.x,y-n.home.y)<64)return true;
+   for(const p of streetProps)if(Math.hypot(x-p.x,y-p.y)<58)return true;
+   return false};
+ const add=(kind,x,y,mat,scale,r,solid,glowY)=>{
+   const sp=new THREE.Sprite(mat);sp.center.set(.5,0);sp.scale.set(scale[0],scale[1],1);
+   sp.position.set(x,y,24);scene.add(sp);
+   const prop={kind,x,y,r,solid,sprite:sp};streetProps.push(prop);
+   if(glowY){const gl=new THREE.Sprite(window.__streetGlowMat);gl.scale.set(134,134,1);
+     gl.position.set(x,y+glowY,45);scene.add(gl);prop.glow=gl;window.__streetGlow++}
+   return prop};
+ // prop berfasad hanya tepi jalan HORIZONTAL: teks tegak terbaca, tidak menghadap menyamping
+ const placeFacade=(kind,count,texFn,scale,r,offMin,offMax,glowY)=>{
+   let placed=0,tries=0;
+   while(placed<count&&tries<count*60){tries++;
+     const lane=(Math.floor(rnd()*11)-5)*240,side=rnd()<.5?-1:1;
+     const x=(rnd()*2-1)*(WORLD/2-70),y=lane+side*(offMin+rnd()*(offMax-offMin));
+     const along=((x%240)+240)%240;if(along<74||along>166)continue; // jauh dari persimpangan/zebra/lampu sudut
+     if(blocked(x,y,34))continue;
+     const vi=placed%texFn.n;add(kind,x,y,matFor(kind+vi,()=>texFn(vi)),scale,r,true,glowY);placed++;
+   }};
+ const warungTex=v=>warungTexture(v);warungTex.n=3;
+ const gerobakTex=v=>gerobakTexture(v);gerobakTex.n=2;
+ const halteTex=()=>halteTexture();halteTex.n=1;
+ const posTex=()=>posTexture();posTex.n=1;
+ const balihoTex=v=>balihoTexture(v);balihoTex.n=6;
+ placeFacade('warung',34,warungTex,[118,88],24,66,84,52);
+ placeFacade('gerobak',28,gerobakTex,[86,82],19,62,78,46);
+ placeFacade('halte',22,halteTex,[118,74],24,66,82,0);
+ placeFacade('pos',14,posTex,[88,88],22,68,86,44);
+ placeFacade('baliho',18,balihoTex,[132,90],16,80,98,0);
+ // tumpukan sampah/kardus: kedua arah jalan, tidak padat
+ {let placed=0,tries=0;
+  while(placed<40&&tries<2400){tries++;
+    const vert=rnd()<.5,lane=(Math.floor(rnd()*11)-5)*240,side=rnd()<.5?-1:1;
+    const along=(rnd()*2-1)*(WORLD/2-60),off=54+rnd()*20;
+    const x=vert?lane+side*off:along,y=vert?along:lane+side*off;
+    const m=((along%240)+240)%240;if(m<66||m>174)continue;
+    if(blocked(x,y,16))continue;
+    const sv=placed%2;add('sampah',x,y,matFor('sampah'+sv,()=>sampahTexture(sv)),[64,38],0,false,0);placed++;
+  }}
+ // tiang listrik sepanjang jalan vertikal + kabel pita melengkung antar tiang
+ const tiangMat=matFor('tiang',()=>tiangTexture());
+ const cablePos=[];
+ for(let laneI=-4;laneI<=4;laneI++){
+   const x=laneI*240-56;let prev=null;
+   for(let j=-5;j<5;j++){
+     const y=j*240+120;
+     if(Math.abs(x)<196&&y>-92&&y<272){prev=null;continue}
+     if(riverDist(x,y)<80){prev=null;continue}
+     if(buildings.some(b=>Math.abs(x-b.x)<b.w/2+10&&Math.abs(y-b.y)<b.h/2+10)){prev=null;continue} // tiang tidak di dalam gedung
+     const sp=new THREE.Sprite(tiangMat);sp.center.set(.5,0);sp.scale.set(44,118,1);
+     sp.position.set(x,y,25);scene.add(sp);
+     streetProps.push({kind:'tiang',x,y,r:7,solid:true,sprite:sp});
+     if(prev!==null&&y-prev===240){
+       streetCableSpans++;
+       for(const xo of[-15,0,15]){ // 3 kabel dari crossarm, melengkung (sag) di tengah
+         let px=x+xo,py=prev+112;
+         for(let k=1;k<=12;k++){const t=k/12,nx=x+xo,ny=prev+240*t+112-Math.sin(t*Math.PI)*17;
+           const wdt=1.15; // pita 2,3px: terlihat di HP, bukan garis 1px
+           cablePos.push(px-wdt,py,62,px+wdt,py,62,nx-wdt,ny,62, px+wdt,py,62,nx+wdt,ny,62,nx-wdt,ny,62);
+           px=nx;py=ny}
+       }
+     }
+     prev=y;
+   }
+ }
+ const cableGeo=new THREE.BufferGeometry();
+ cableGeo.setAttribute('position',new THREE.Float32BufferAttribute(cablePos,3));
+ const cables=new THREE.Mesh(cableGeo,new THREE.MeshBasicMaterial({color:0x14181c,transparent:true,opacity:.62,depthWrite:false,side:THREE.DoubleSide}));
+ scene.add(cables);window.__streetCables=cables;
+}
+function streetAudit(){ // audit programatik: harus 0 semua
+ const riverDist=(x,y)=>Math.abs(Math.sin(.62)*(x-0)+Math.cos(.62)*(y-180));
+ let gedung=0,jalan=0,kamp=0,sungai=0,antar=0;
+ for(const p of streetProps){
+   for(const b of buildings)if(Math.abs(p.x-b.x)<b.w/2+10&&Math.abs(p.y-b.y)<b.h/2+10)gedung++;
+   if(p.kind!=='tiang'&&p.kind!=='sampah'){const m=((p.y%240)+240)%240;if(m<48||m>192)jalan++}
+   if(Math.abs(p.x)<196&&p.y>-92&&p.y<272)kamp++;
+   if(riverDist(p.x,p.y)<70)sungai++;
+ }
+ for(let i=0;i<streetProps.length;i++)for(let j=i+1;j<streetProps.length;j++){
+   const a=streetProps[i],b=streetProps[j];
+   if(a.kind==='tiang'||b.kind==='tiang')continue;
+   if(Math.hypot(a.x-b.x,a.y-b.y)<40)antar++}
+ const count=k=>streetProps.filter(p=>p.kind===k).length;
+ return{warung:count('warung'),gerobak:count('gerobak'),halte:count('halte'),pos:count('pos'),
+   baliho:count('baliho'),sampah:count('sampah'),tiang:count('tiang'),kabelBentang:streetCableSpans,
+   lampuMalam:window.__streetGlow||0,marka:window.__roadMarks||0,
+   audit:{gedung,jalan,kamp,sungai,antar},
+   glowOpacity:Math.round((window.__streetGlowMat?.opacity||0)*100)/100};
+}
+
 function buildNature(){
  const treeTex=[treeTexture('pohon1'),treeTexture('pohon2'),treeTexture('pohon3')];
  for(let i=0;i<520;i++){
@@ -1090,6 +1378,8 @@ addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.key.toLowerCas
 function collide(x,y,r=16){
  if(Math.abs(x)>WORLD/2||Math.abs(y)>WORLD/2)return true;
  for(const b of buildings)if(Math.abs(x-b.x)<b.w/2+r*.55&&Math.abs(y-b.y)<b.h/2+r*.55)return true;
+ for(const p of streetProps){if(!p.solid)continue;const rr=r*.55+p.r,dx=x-p.x,dy=y-p.y;
+   if(dx*dx+dy*dy<rr*rr)return true} // V14 warung/gerobak/halte/pos/baliho/tiang tidak tembus
  return false;
 }
 function moveEntity(e,dx,dy,r=16){
@@ -2650,6 +2940,7 @@ function openHelp(){
    🎬 <b>Animasi Hidup V6</b>: zombie tertatih & mencakar, semua karakter menghadap arah geraknya, yang mati jatuh (tidak hilang seketika), ayunan seranganmu terlihat, dodge meninggalkan bayangan, layar memerah saat kamu kena pukul / HP kritis.<br>
    🧟 <b>4 zombie spesial V5</b>: ⚡Pelari (cepat+menerjang) · 💣Bomber (meledak radius besar, kristal pasti — sulut dia di tengah gerombolan!) · ☣Peludah Asam (jaga jarak, proyektil infeksi) · 🦍Brute (raksasa, hantaman area, kristal pasti). Warna titik minimap membedakannya.<br>
    ☣ <b>Infeksi bertahap</b>: cakaran/ludah/ledakan menaikkan bar hijau yang terus naik — demam (stamina lambat) → menggigil (gerakan lambat) → kritis (HP terkuras). Obat biasa menekan −55, serum menyembuhkan total, dan survivor medis yang ikut + percaya padamu akan mengobatimu sendiri.<br>
+   🏙 <b>Wajah Kota Indonesia V14</b>: jalanan kini punya 34 warung tenda (WARTEG/WARKOP/WARUNG MADURA), 28 gerobak bakso &amp; mie ayam, 22 halte angkot, 14 pos ronda berkentongan, 18 baliho, tiang listrik berkabel melengkung, tumpukan sampah/kardus, dan marka jalan di semua aspal. Malam hari lampu warung/gerobak/pos menyala hangat — titik aman untuk berhenti. Warung dan gerobak itu padat: tidak bisa ditembus, bisa jadi perlindungan dari gerombolan.<br>
    🏃 <b>Gerakan Hidup V13</b>: langkah semua orang seirama jarak tempuh, zombie sekarat <b>merangkak</b> mengejarmu, zombie bangkit dari tanah, <b>jejak kaki</b> tertinggal di tanah (awet saat hujan — bisa melacak &amp; dilacak), NPC diam menoleh/meregang/kerja membungkuk, kendaraan miring saat belok dan berasap knalpot. Memakai item dari Ruang kini menutup panel: makan cepat di tengah kejaran!<br>
    🔨 <b>Rakit &amp; Masak V12</b>: tombol <b>Rakit</b> mengubah isi tas jadi 8 alat nyata — 🩹 perban darurat ×2, 🍾 molotov lempar (api area + zona bakar), 🪤 jebakan paku 3× picu, 🍲 masakan kamp (regen 120 detik), ▮ peluru rakitan +18, 🔥 obor minyak 180 detik, 🎒 ransel +10 slot, 💉 serum kampung sembuh total. Bahan termurah dipakai dulu, hasil rakit dipakai dari Ruang.<br>
    🚗 <b>Kendaraan Hidup V11</b>: 64 kendaraan 3 jenis — 🏍 Motor lincah hemat tapi ringkih (1 penumpang), 🚗 Mobil seimbang (3 penumpang), 🛻 Pikap lambat boros tapi tabrakannya menghancurkan gerombolan (4 penumpang). Regu yang mengikutimu otomatis naik &amp; turun bersamamu. Tombol <b>Kendaraan</b> membuka panel servis: reparasi bodi pakai Bahan/Alat dari tas (+18/item), isi bensin dari Bensin/Solar Jeriken (+45/jeriken) — kendaraan hancur/kering bisa dihidupkan lagi. Bodi di bawah 35% berasap, titik kuning minimap = kendaraan.<br>
@@ -2959,6 +3250,11 @@ function updateWorld(dt,force){
      sh.scale.x=1+senjaLevel*.85;sh.material.opacity=shO}
    for(const pm of window.__puddles||[]){pm.opacity=.13+(S.rain?.38:0)+senjaLevel*.3+nightLevel*.08;
      pm.color.setHSL(.55-.48*senjaLevel,.45+.3*senjaLevel,.62)}
+   // V14 prop ikut menggelap malam (sprite tidak kena cahaya) + lampu warung menyala
+   for(const sm of window.__streetMats||[])sm.color.setHSL(.09,.5*nightLevel,1-.3*nightLevel);
+   if(window.__streetGlowMat)window.__streetGlowMat.opacity=clamp(nightLevel*.9+senjaLevel*.3,0,.92);
+   for(const p of streetProps){const vis=Math.hypot(p.x-camera.position.x,p.y-camera.position.y)<980;
+     if(p.sprite)p.sprite.visible=vis;if(p.glow)p.glow.visible=vis} // culling jarak hemat HP
  }
  if(window.__fireflies){const ff=window.__fireflies;ff.visible=senjaLevel>.22||nightLevel>.55;
    if(ff.visible){ff.position.x=camera.position.x+Math.sin(performance.now()*.0004)*26;
@@ -3043,10 +3339,10 @@ function startGame(continueSave){
 }
 window.__game={testAI,closeInfo,openCamp,openCraft,craftItem,useCraft,openCarPanel,serviceCarById:(id,mode)=>{const c=cars.find(x=>x.id===id);const ok=serviceCar(c,mode);if(ok)openCarPanel(c);return ok},enterCarById:id=>{const c=cars.find(x=>x.id===id);if(c)enterCar(c);return !!c},exitCarNow:()=>exitCar(),depositCamp,takeCampRation,buildBarricade,setCampOrder,replayChapter,replayChapterIdx,toggleVoice,absorbAll,lottery,forge,upgradeStorage,openShop,buy,useItem,equip,equipArmor,learn,sell,saveKey,setupServerKey,
  state:()=>({day:S.day,minute:S.minute,player:{x:S.player.x,y:S.player.y,hp:S.player.hp,level:S.player.level,points:S.player.points,kills:S.player.kills},
-  npcs:npcs.filter(n=>n.alive).length,zombies:zombies.filter(z=>z.alive).length,buildings:buildings.length,catalog:CATALOG.length,combo:combo.n,carSpeed:S.player.inCar?Math.round(S.player.inCar.vel||0):0,build:'SENJA-V13-GERAKAN-HIDUP',version:'v13.0',rakit:{resep:RECIPES.length,total:S.craftTotal||0,jebakan:traps.length,zonaApi:fireZones.length,buffMasak:Math.ceil(buffMasak),obor:Math.ceil(oborTimer)},kendaraan:(()=>{const c=S.player.inCar;return{total:cars.length,motor:cars.filter(x=>x.kind==='motor').length,mobil:cars.filter(x=>x.kind==='mobil').length,pikap:cars.filter(x=>x.kind==='pikap').length,naik:c?c.kind:null,penumpang:c?(c.passengers||[]).length:0,bensin:c?Math.round(c.fuel):null,bodi:c?Math.round(c.hp):null}})(),kamp:(()=>{const c=ensureCamp(),st=campStats();return{food:c.food,water:c.water,med:c.med,material:c.material,morale:c.morale,defense:c.defense,order:c.order,residents:st.residents,squad:st.squad,guards:st.guards,scavengers:st.scavengers,days:st.days,barricades:(window.__campBarricades||[]).filter(b=>b.visible).length,carry:npcs.reduce((a,n)=>a+(n.carry||0),0)}})(),anim:{corpses:corpses.length,jejak:footprints.length,merangkak:zombies.filter(z=>z.alive&&z.crawl).length,bangkit:zombies.filter(z=>z.alive&&z.rise>0).length,stride:Math.round(playerStride)},
+  npcs:npcs.filter(n=>n.alive).length,zombies:zombies.filter(z=>z.alive).length,buildings:buildings.length,catalog:CATALOG.length,combo:combo.n,carSpeed:S.player.inCar?Math.round(S.player.inCar.vel||0):0,build:'SENJA-V14-WAJAH-KOTA',version:'v14.0',rakit:{resep:RECIPES.length,total:S.craftTotal||0,jebakan:traps.length,zonaApi:fireZones.length,buffMasak:Math.ceil(buffMasak),obor:Math.ceil(oborTimer)},kendaraan:(()=>{const c=S.player.inCar;return{total:cars.length,motor:cars.filter(x=>x.kind==='motor').length,mobil:cars.filter(x=>x.kind==='mobil').length,pikap:cars.filter(x=>x.kind==='pikap').length,naik:c?c.kind:null,penumpang:c?(c.passengers||[]).length:0,bensin:c?Math.round(c.fuel):null,bodi:c?Math.round(c.hp):null}})(),kamp:(()=>{const c=ensureCamp(),st=campStats();return{food:c.food,water:c.water,med:c.med,material:c.material,morale:c.morale,defense:c.defense,order:c.order,residents:st.residents,squad:st.squad,guards:st.guards,scavengers:st.scavengers,days:st.days,barricades:(window.__campBarricades||[]).filter(b=>b.visible).length,carry:npcs.reduce((a,n)=>a+(n.carry||0),0)}})(),anim:{corpses:corpses.length,jejak:footprints.length,merangkak:zombies.filter(z=>z.alive&&z.crawl).length,bangkit:zombies.filter(z=>z.alive&&z.rise>0).length,stride:Math.round(playerStride)},
   cerita:{chapter:S.chapter,adegan:Object.keys(S.storySeen||{}).length,pointsPeak:S.pointsPeak||0,lokasi:CHAPTERS[S.chapter]?CHAPTERS[S.chapter].place:null,jarak:(()=>{const c=CHAPTERS[S.chapter],t=c?chapterTarget(c):null;return t?Math.round(Math.hypot(t.x-S.player.x,t.y-S.player.y)):null})()},
   kinds:Object.fromEntries(['biasa','pelari','bomber','peludah','brute'].map(k=>[k,zombies.filter(z=>z.alive&&z.kind===k).length])),
-  infected:Math.round(S.player.infected),projectiles:projectiles.length,sembunyi:sneaking,deteksi:detectLevel,horde:{active:horde.active,total:horde.total,left:horde.left},grafik:{senja:Math.round(senjaLevel*100)/100,malam:Math.round(nightLevel*100)/100,lamps:(window.__lamps||[]).length,puddles:window.__puddleCount||0,shadows:(window.__bShadows||[]).length,jendela:atmo.windows.length,jendelaNyala:Math.round((atmo.winMats[0]?.opacity||0)*100)/100,asap:atmo.smoke.length,bara:atmo.embers.length,kabutTanah:atmo.fogPatches.length,gagak:atmo.crows.filter(c=>c.s.visible).length,kilat:atmo.lightning}}),
+  infected:Math.round(S.player.infected),projectiles:projectiles.length,sembunyi:sneaking,deteksi:detectLevel,horde:{active:horde.active,total:horde.total,left:horde.left},grafik:{senja:Math.round(senjaLevel*100)/100,malam:Math.round(nightLevel*100)/100,lamps:(window.__lamps||[]).length,puddles:window.__puddleCount||0,shadows:(window.__bShadows||[]).length,jendela:atmo.windows.length,jendelaNyala:Math.round((atmo.winMats[0]?.opacity||0)*100)/100,asap:atmo.smoke.length,bara:atmo.embers.length,kabutTanah:atmo.fogPatches.length,gagak:atmo.crows.filter(c=>c.s.visible).length,kilat:atmo.lightning,kota:streetAudit()}}),
  debug:{spawn:(kind,dx=130,dy=0)=>{spawnZombies(1,kind);const z=zombies[zombies.length-1];
    z.x=S.player.x+dx;z.y=S.player.y+dy;z.tx=z.x;z.ty=z.y;return{kind:z.kind,hp:Math.round(z.hp),speed:Math.round(z.speed)}},
   infect:v=>{S.player.infected=v;updateHUD();return infectStage()},
@@ -3082,6 +3378,10 @@ window.__game={testAI,closeInfo,openCamp,openCraft,craftItem,useCraft,openCarPan
   animInfo:()=>({jejak:footprints.length,merangkak:zombies.filter(z=>z.alive&&z.crawl).length,
    bangkit:zombies.filter(z=>z.alive&&z.rise>0).length,stride:Math.round(playerStride),
    frame:window.__playerFrames?window.__playerFrames.indexOf(playerSprite.material.map):-1}),
+  street:(kind)=>{const p=streetProps.find(q=>q.kind===kind)||streetProps[0];
+   if(p){S.player.x=p.x+98;S.player.y=p.y-28;camera.position.x=p.x+34;camera.position.y=p.y-6}
+   return p?{kind:p.kind,x:Math.round(p.x),y:Math.round(p.y),...streetAudit()}:null},
+  streetInfo:()=>streetAudit(),
   crawlTest:()=>{spawnZombies(1,'biasa');const z=zombies[zombies.length-1];z.x=S.player.x+150;z.y=S.player.y;z.rise=0;
    z.sprite.material.opacity=1;damageZombie(z,z.maxhp*.8,true);
    return{crawl:!!z.crawl,hp:Math.round(z.hp),maxhp:Math.round(z.maxhp),hitT:z.hitT||0}},
