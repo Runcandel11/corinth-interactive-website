@@ -1323,6 +1323,23 @@ function investorCooldownLeft(){
  return Math.max(0,INVESTOR_COOLDOWN_DAYS-((S.totalDays||0)-g.lastInvestorDay));
 }
 function customCapLeft(){const g=ensureDealGate();return Math.max(0,CUSTOM_DAILY_CAP-(g.customUsed||0));}
+/* SATU-SATUNYA pintu kredit uang kesepakatan (AI, fallback offline, bertahap, loan,
+   investor non-saham, custom): gross per hari game tidak pernah > CUSTOM_DAILY_CAP.
+   Pengecualian hanya suntikan investor SAHAM (equity>0, cooldown global 30 hari). */
+function creditDealCash(due,exempt){
+ due=Math.max(0,Math.round(+due||0));if(due<=0)return 0;
+ const g=ensureDealGate();
+ const credit=exempt?due:Math.min(due,customCapLeft());
+ if(credit>0){S.cash+=credit;if(!exempt)g.customUsed=(g.customUsed||0)+credit;}
+ return credit;
+}
+function queueDealInstallment(p,c,total,paid,stages,kind){
+ if(stages<=1||total-paid<=0)return null;
+ const perDay=Math.ceil(total/stages);
+ const ins={id:"ins-"+Date.now()+"-"+ri(100,999),contact:p.contact,name:c.n,kind:kind||p.type,
+  total,paid,perDay,daysLeft:Math.ceil((total-paid)/perDay),nextDay:(S.totalDays||0)+1};
+ ensureDealGate().installments.push(ins);return ins;
+}
 function dealCooldownLeft(contactId){
  if(!contactId)return 0;const g=ensureDealGate();const last=g.cooldowns[contactId];
  if(last==null)return 0;return Math.max(0,DEAL_COOLDOWN_DAYS-((S.totalDays||0)-last));
@@ -1334,10 +1351,13 @@ function processInstallments(){
   if(sisaAwal<=0)continue;
   if(ins.nextDay!=null&&ins.nextDay>today)continue; // belum jadwalnya
   const due=Math.min(ins.perDay,sisaAwal);
-  const pay=Math.min(due,customCapLeft());
+  const exempt=ins.kind==="investor"; // hanya suntikan investor SAHAM (cooldown global 30 hari) bebas cap
+  const pay=exempt?due:Math.min(due,customCapLeft());
   // Apa pun hasilnya (penuh, parsial kena cap, atau tertahan total), sisa tetap antre besok.
   ins.nextDay=today+1;
-  if(pay>0){S.cash+=pay;g.customUsed+=pay;ins.paid+=pay;paidTotal+=pay;
+  if(pay>0){S.cash+=pay;if(!exempt)g.customUsed+=pay; // gross: kredit kesepakatan mengurangi cap, pembayaran keluar tidak mengembalikan cap
+   if(ins.kind==="loan")S.debt+=pay; // utang hanya naik sebesar cicilan kredit yang benar-benar cair
+   ins.paid+=pay;paidTotal+=pay;
    const sisa=ins.total-ins.paid;
    ins.daysLeft=sisa>0?Math.ceil(sisa/ins.perDay):0;
    addNews(sisa<=0
@@ -1363,7 +1383,14 @@ function installmentsHTML(){
 function allContacts(){
  const removed=new Set(S.removedContacts||[]);
  const execs=(S.executives||[]).map(execContact).filter(Boolean);
- return CONTACTS.filter(c=>!removed.has(c.id)).concat(execs).concat(S.customContacts||[]);
+ const seenId=new Set(),seenLabel=new Set(),out=[];
+ for(const c of CONTACTS.filter(c=>!removed.has(c.id)).concat(execs).concat(S.customContacts||[])){
+  if(!c||!c.id||removed.has(c.id)||seenId.has(c.id))continue;
+  const label=(c.n||"").trim().toLowerCase()+"|"+(c.role||"").trim().toLowerCase();
+  if(seenLabel.has(label))continue; // kartu label ganda (nama+peran sama) hanya tampil sekali
+  seenId.add(c.id);seenLabel.add(label);out.push(c);
+ }
+ return out;
 }
 function contactById(id){return allContacts().find(c=>c.id===id);}
 function contact(){return contactById(selContact)||CONTACTS[0];}
@@ -1381,23 +1408,41 @@ function ensureRooms(){
     hist:h.map(m=>({who:m.who==="me"?"me":c.id,text:m.text}))});}
   if(!S.rooms.length)S.rooms.push({id:"room-investor",name:"Berdua: "+CONTACTS[0].n,members:["investor"],fav:true,hist:[]});
  }
- // bersihkan kontak yatim: anggota ruangan, relasi, dan kartu usulan yang orangnya sudah tidak ada
+ // bersihkan kontak yatim: duplikat kontak, anggota ruangan, relasi, label ruangan,
+ // dan KARTU usulan yang orangnya sudah tidak ada (kartu harus hilang, tidak bisa diterapkan)
+ const removedSet=new Set(S.removedContacts||[]);
+ const seenC=new Set(),seenL=new Set(),remap={};
+ S.customContacts=(S.customContacts||[]).filter(c=>{
+  if(!c||!c.id||removedSet.has(c.id))return false;
+  const label=(c.n||"").trim().toLowerCase()+"|"+(c.role||"").trim().toLowerCase();
+  if(seenC.has(c.id)||seenL.has(label)){const keep=S.customContacts.find(x=>x&&(x.n||"").trim().toLowerCase()+"|"+(x.role||"").trim().toLowerCase()===label&&x.id!==c.id);
+   if(keep)remap[c.id]=keep.id;return false;}
+  seenC.add(c.id);seenL.add(label);return true;});
  const validIds=new Set(allContacts().map(c=>c.id));
- S.rooms.forEach(r=>{const before=(r.members||[]).length;
-  r.members=[...new Set((r.members||[]).filter(id=>validIds.has(id)))];r.hist=r.hist||[];
+ S.rooms.forEach(r=>{
+  r.members=[...new Set((r.members||[]).map(id=>remap[id]||id).filter(id=>validIds.has(id)))];r.hist=r.hist||[];
   r.hist.forEach(m=>{if(m.who!=="me"&&!validIds.has(m.who)&&!m.whoName)m.whoName="Mantan peserta";});
   if(r.members.length)r.keepEmpty=false;
-  if(r.members.length&&r.members.length!==before)r.name=r.members.length===1?"Berdua: "+contactById(r.members[0]).n
-   :r.members.map(id=>contactById(id).n).join(" + ");});
+  // label ruangan SELALU dihitung ulang dari peserta yang masih ada (tanpa nama yatim/ganda)
+  if(r.members.length===1)r.name="Berdua: "+contactById(r.members[0]).n;
+  else if(r.members.length>1)r.name=[...new Set(r.members.map(id=>contactById(id).n))].join(" + ");
+  else if(r.name!=="Ruangan baru")r.name="Ruangan kosong";});
  S.rooms=S.rooms.filter(r=>r.members.length>0||r.keepEmpty);
  if(!S.rooms.length)S.rooms.push({id:"room-investor",name:"Berdua: "+CONTACTS[0].n,members:["investor"],fav:true,hist:[]});
  for(const id of Object.keys(S.relations||{}))if(!validIds.has(id))delete S.relations[id];
- if(pendingProposal&&pendingProposal.contact&&!validIds.has(pendingProposal.contact)&&!pendingProposal.contactName)
-  pendingProposal.contactName="Mitra negosiasi";
+ if(pendingProposal){
+  const pc=pendingProposal.contact?contactById(pendingProposal.contact):null;
+  // yatim, atau id yang sama kini orang lain (direksi diganti): kartu gugur
+  if(!pc||(pendingProposal.contactName&&pc.n!==pendingProposal.contactName))pendingProposal=null;
+ }
  if(!S.rooms.find(r=>r.id===S.activeRoomId))S.activeRoomId=S.rooms[0].id;
+ S.pendingProposal=pendingProposal; // kartu yatim yang gugur ikut bersih di save
 }
 function activeRoom(){ensureRooms();return S.rooms.find(r=>r.id===S.activeRoomId)||S.rooms[0];}
-function roomTitle(r){return r.name||r.members.map(id=>contactById(id)?.n).filter(Boolean).join(", ");}
+function roomTitle(r){const names=[...new Set((r.members||[]).map(id=>contactById(id)?.n).filter(Boolean))];
+ if(names.length===1)return "Berdua: "+names[0];
+ if(names.length>1)return names.join(" + ");
+ return r.name==="Ruangan baru"?"Ruangan baru":"Ruangan kosong";}
 function viewNegosiasi(){
  ensureRooms();const room=activeRoom();
  const members=room.members.map(contactById).filter(Boolean);
@@ -1449,7 +1494,7 @@ function viewNegosiasi(){
    <button class="btn gold" id="chatSend">Kirim</button></div>
   <p class="small muted" id="aiStatus">AI negosiasi tersambung lewat server Corinth — kamu tidak perlu API key.</p>
   ${installmentsHTML()}
-  <p class="small gold">Gate kesepakatan custom: cap ${fmtRp(CUSTOM_DAILY_CAP)}/hari game · sisa cap hari ini <b>${fmtRp(customCapLeft())}</b> · cooldown kontak yang sama ${DEAL_COOLDOWN_DAYS} hari · kesepakatan bertahap dibayar bertahap per hari.</p></div></div>`;
+  <p class="small gold">Gate anti-farming: cap semua kredit uang kesepakatan ${fmtRp(CUSTOM_DAILY_CAP)}/hari game (kecuali suntikan investor saham, cooldown global ${INVESTOR_COOLDOWN_DAYS} hari) · sisa cap hari ini <b>${fmtRp(customCapLeft())}</b> · cooldown kontak yang sama ${DEAL_COOLDOWN_DAYS} hari · kesepakatan bertahap dibayar bertahap per hari.</p></div></div>`;
 }
 function openingLine(c){
  const base={investor:`Selamat datang di lantai 23, ${S.ceo}. Saya sudah membaca laporan ${S.company}. Saham di Rp${fmtN(S.stock.price)}, kas ${fmtRp(S.cash)}. Yakinkan saya kenapa harus menaruh uang di sini.`,
@@ -1467,18 +1512,21 @@ function openingLine(c){
 function proposalHTML(){
  const p=pendingProposal;if(!p)return "";
  let gate="";
- if(p.type==="investor"){
+ const sahamInvestor=p.type==="investor"&&(p.equity||0)>0;
+ if(sahamInvestor){
   const cdI=investorCooldownLeft();
-  gate=`<br><span class="gold">Gate investor:</span> suntikan investor hanya bisa <b>1× per ${INVESTOR_COOLDOWN_DAYS} hari game</b> untuk semua investor (ganti orang tidak mereset), `+
+  const stagesI=Math.max(1,Math.min(12,Math.round(p.installments||1)));
+  gate=`<br><span class="gold">Gate investor saham:</span> suntikan investor hanya bisa <b>1× per ${INVESTOR_COOLDOWN_DAYS} hari game</b> untuk semua investor (ganti orang tidak mereset), `+
    (cdI>0?`<b class="down">masih cooldown ${cdI} hari lagi</b> — kesepakatan ini tidak bisa diterapkan sekarang.`
-        :`sekarang tersedia. Nilai dibatasi wajar terhadap kapitalisasi dan dilusi saham.`);
+        :`sekarang tersedia. Nilai dibatasi wajar terhadap kapitalisasi dan dilusi saham.`)+
+   (stagesI>1?` Dibayar <b>bertahap ${stagesI}×</b>: hanya cicilan jatuh tempo yang masuk kas tiap hari, bukan sekaligus.`:"");
  }
- if(p.type==="custom"&&p.amount>0){
+ if(!sahamInvestor&&["custom","loan","investor"].includes(p.type)&&p.amount>0){
   const left=customCapLeft(),cd=dealCooldownLeft(p.contact);
   const stages=Math.max(1,Math.min(12,Math.round(p.installments||1)));
   const firstDue=stages>1?Math.ceil(p.amount/stages):p.amount;
   const creditNow=cd>0?0:Math.min(firstDue,left);
-  gate=`<br><span class="gold">Gate anti-farming:</span> cap kesepakatan custom <b>${fmtRp(CUSTOM_DAILY_CAP)}/hari game</b>, `+
+  gate=`<br><span class="gold">Gate anti-farming:</span> cap SEMUA kredit uang kesepakatan (custom, kredit bank, investor non-saham, fallback, bertahap) <b>${fmtRp(CUSTOM_DAILY_CAP)}/hari game</b>, `+
    `sudah terpakai ${fmtRp(ensureDealGate().customUsed||0)}, <b>sisa cap hari ini ${fmtRp(left)}</b>. `+
    (cd>0?`<b class="down">Kontak ini cooldown ${cd} hari lagi</b> — kesepakatan uang dari orang yang sama tidak bisa diterapkan sekarang.`
     :stages>1?`Dibayar <b>bertahap ${stages}×</b>: tahap pertama ${fmtRp(firstDue)}, dikredit sekarang <b>${fmtRp(creditNow)}</b>, sisanya antre per hari berikutnya (tetap kena cap harian; bila cap penuh, sisa tidak hilang dan lanjut besoknya sampai lunas).`
@@ -1527,7 +1575,7 @@ function fallbackReply(c,text){
   if(mood>52){const amt=Math.round(mcap()*.04*1.08);proposal={type:"investor",amount:amt,equity:4,text:`${c.n} menyuntik ${fmtRp(amt)} ke kas perusahaan (valuasi pasar ${fmtRp(mcap())}), mengambil 4% saham dari porsimu (dilusi). Sentimen pasar naik.`};}
  }else if(c.kind==="bank"){
   reply=`Arus kas ${S.company} saya nilai dari data, bukan kata-kata. Utangmu ${fmtRp(S.debt)}. ${mood>50?"Fasilitas tambahan bisa saya ajukan ke komite kredit.":"Perbaiki dulu arus kasmu sebelum minta kredit lagi."}`;
-  if(mood>50)proposal={type:"loan",amount:60e9,text:`Bank memberi kredit ${fmtRp(60e9)} (kas dan utang sama-sama naik), bunga mengikuti suku bunga Indonesia.`};
+  if(mood>50)proposal={type:"loan",amount:60e9,installments:3,text:`Bank memberi kredit ${fmtRp(60e9)} dibayar bertahap 3× per hari (kas dan utang naik sebesar cicilan yang cair, kena cap kredit kesepakatan harian), bunga mengikuti suku bunga Indonesia.`};
  }else if(c.kind==="supplier"){
   reply=`Harga dari Shenzhen tergantung volume dan ketepatan bayar. ${sweet?"Karena kamu mitra lama, saya bisa beri potongan khusus.":"Tawar tanpa volume besar sulit saya kabulkan."}`;
   if(mood>52&&wantsPremium&&!wantsDiscount)proposal={type:"supplier",amount:-(frac||.05),text:`Kamu membayar premium ${Math.round((frac||.05)*100)}% di atas harga impor demi prioritas pasokan Li Wei — biaya impor NAIK, bukan diskon.`};
@@ -1573,6 +1621,7 @@ function sanitizeProposal(p){
   if(Math.abs(prop.amount)>1)prop.amount/=100;
   prop.amount=clamp(prop.amount,-.15,.15);}
  if(prop.type==="custom")prop.amount=clamp(prop.amount,-20000000000,20000000000);
+ if(prop.type==="loan")prop.amount=clamp(prop.amount,0,80000000000);
  if(prop.type==="investor"&&prop.amount<5e9)return null;
  return prop;
 }
@@ -1598,7 +1647,7 @@ async function sendChat(){
    `"mood":{"id peserta":perubahan hubungan -20..20},"proposal":null atau {"type":"investor|loan|supplier|buyer|driver|seller|regulator|rival|union|custom",`+
    `"contact":"id peserta yang menawarkan","amount":angka,"equity":angka persen bila investor,"installments":1,"text":"ringkasan kesepakatan"}}. `+
    `lines berisi 1-${Math.min(4,members.length)} ucapan dari peserta berbeda yang paling relevan. `+
-   `Proposal hanya bila ada yang benar-benar mau sepakat; amount rupiah untuk investor/loan/custom (wajar, custom maks Rp20 M dan cap kumulatif semua custom Rp20 M per hari game), pecahan untuk supplier/buyer/union. Bila pembayaran bertahap/cicilan, isi "installments": jumlah tahap 2-12 dan amount = totalnya; sistem membayar per tahap per hari, bukan sekaligus. `+
+   `Proposal hanya bila ada yang benar-benar mau sepakat; amount rupiah untuk investor/loan/custom (wajar, custom maks Rp20 M; SEMUA kredit uang kesepakatan — custom, loan/kredit bank, investor tanpa saham — kena cap kumulatif gross Rp20 M per hari game, hanya suntikan investor yang mengambil saham yang bebas cap dengan cooldown global 30 hari), pecahan untuk supplier/buyer/union. Bila pembayaran bertahap/cicilan, isi "installments": jumlah tahap 2-12 dan amount = totalnya; sistem membayar per tahap per hari, bukan sekaligus. `+
    `ARAH HARGA WAJIB BENAR: supplier amount POSITIF = diskon (biaya impor turun), NEGATIF = CEO membayar premium (biaya naik). `+
    `buyer amount POSITIF = premium pembeli (harga jual ekspor naik), NEGATIF = CEO memberi diskon (harga jual turun). Jangan terbalik.`;
   const valid=new Set(members.map(c=>c.id));
@@ -1658,7 +1707,7 @@ async function sendChat(){
   lines.push({who:proposal.contact,text:`Soal uang, kita baru saja sepakat — beri saya ${dealCooldownLeft(proposal.contact)} hari lagi sebelum kesepakatan dana berikutnya. Sistem perusahaanmu juga menahan cap harian. Kita bisa tetap bicara soal lain.`});
   proposal=null;
  }
- if(proposal&&proposal.type==="investor"&&investorCooldownLeft()>0){
+ if(proposal&&proposal.type==="investor"&&(proposal.equity||0)>0&&investorCooldownLeft()>0){
   lines.push({who:proposal.contact,text:`Perusahaanmu baru saja menerima suntikan investor. Investor mana pun — termasuk saya — harus menunggu ${investorCooldownLeft()} hari lagi sebelum putaran berikutnya. Kita bisa tetap bicara soal strategi.`});
   proposal=null;
  }
@@ -1674,7 +1723,9 @@ async function sendChat(){
 }
 function applyDeal(){
  const p=pendingProposal;if(!p)return;
- const c=contactById(p.contact)||{n:p.contactName||"Mitra negosiasi"};
+ ensureRooms(); // kontak yatim: kartu gugur di sini, tidak bisa diterapkan
+ if(!pendingProposal){toast("Kartu kesepakatan gugur: orangnya sudah tidak ada di kontak/ruangan.");save(true);render();return;}
+ const c=contactById(p.contact);
  ensureDealGate();
  if(["custom","investor","loan"].includes(p.type)&&dealCooldownLeft(p.contact)>0){
   toast(c.n+" masih cooldown "+dealCooldownLeft(p.contact)+" hari — kesepakatan uang dari kontak yang sama ditahan sistem.");
@@ -1682,21 +1733,48 @@ function applyDeal(){
   pendingProposal=null;save(true);render();return;
  }
  let msg="";
- if(p.type==="investor"&&investorCooldownLeft()>0){
+ const sahamInvestor=p.type==="investor"&&(p.equity||0)>0&&S.stock.playerPct>5;
+ if(sahamInvestor&&investorCooldownLeft()>0){
   toast("Suntikan investor masih cooldown global "+investorCooldownLeft()+" hari — ganti investor tidak mereset gate ini.");
   addNews(`⏸️ Suntikan investor dari ${c.n} ditahan: putaran investor hanya 1× per ${INVESTOR_COOLDOWN_DAYS} hari game, sisa ${investorCooldownLeft()} hari.`,"info");
   pendingProposal=null;save(true);render();return;
  }
- if(p.type==="investor"){const eq=clamp(p.equity||4,.5,15);
+ if(p.type==="investor"&&sahamInvestor){const eq=clamp(p.equity||4,.5,15);
   // nilai wajar: maks 15% di atas nilai porsi saham yang dilepas, dan tidak boleh menggerus porsi CEO di bawah 5%
   const eqEff=Math.min(eq,Math.max(0,S.stock.playerPct-5));
-  const amt=Math.max(0,Math.min(p.amount||0,mcap()*eqEff/100*1.15));
-  S.cash+=amt;
+  const total=Math.max(0,Math.min(p.amount||0,mcap()*eqEff/100*1.15));
+  const stages=clamp(Math.round(p.installments||1),1,12);
+  const firstDue=stages>1?Math.ceil(total/stages):total;
+  const credit=creditDealCash(firstDue,true); // pengecualian cap: investor SAHAM, cooldown global 30 hari
+  queueDealInstallment(p,c,total,credit,stages,"investor");
   S.stock.playerPct=Math.max(5,S.stock.playerPct-eqEff);S.stock.publicPct=100-S.stock.playerPct;
   S.sentiment=clamp(S.sentiment+9,2,98);S.stock.price*=1.045;
   ensureDealGate().lastInvestorDay=S.totalDays||0;
-  msg=`${c.n} menyuntik ${fmtRp(amt)} untuk ${eqEff.toFixed(1)}% saham. Porsimu kini ${S.stock.playerPct.toFixed(1)}%. Putaran investor berikutnya minimal ${INVESTOR_COOLDOWN_DAYS} hari lagi.`;}
- else if(p.type==="loan"){S.cash+=p.amount;S.debt+=p.amount;msg=`Kredit ${fmtRp(p.amount)} cair dari bank.`;}
+  msg=stages>1?`${c.n} menyuntik bertahap ${stages}× untuk ${eqEff.toFixed(1)}% saham: cicilan pertama ${fmtRp(credit)} masuk kas sekarang, sisa ${fmtRp(total-credit)} antre per hari berikutnya. Porsimu kini ${S.stock.playerPct.toFixed(1)}%. Putaran investor berikutnya minimal ${INVESTOR_COOLDOWN_DAYS} hari lagi.`
+   :`${c.n} menyuntik ${fmtRp(credit)} untuk ${eqEff.toFixed(1)}% saham. Porsimu kini ${S.stock.playerPct.toFixed(1)}%. Putaran investor berikutnya minimal ${INVESTOR_COOLDOWN_DAYS} hari lagi.`;}
+ else if(p.type==="investor"||p.type==="loan"||p.type==="custom"){
+  // SEMUA kredit uang kesepakatan non-saham lewat pintu cap gross yang sama:
+  // AI, fallback offline, bertahap, kredit bank, investor non-saham, custom.
+  const isLoan=p.type==="loan";
+  const total=p.type==="custom"?clamp(p.amount||0,-20000000000,20000000000)
+   :isLoan?clamp(p.amount||0,0,80000000000)
+   :clamp(p.amount||0,0,20000000000); // investor non-saham diperlakukan seperti custom
+  const stages=total>0?clamp(Math.round(p.installments||1),1,12):1;
+  if(total<=0){S.cash+=total;msg=`Kesepakatan dengan ${c.n} berlaku: kas ${fmtRp(total)} (pembayaran keluar tidak mengembalikan cap harian).`;}
+  else{
+   const firstDue=stages>1?Math.ceil(total/stages):total;
+   const credit=creditDealCash(firstDue,false);
+   if(isLoan)S.debt+=credit; // utang hanya sebesar yang benar-benar cair hari ini
+   queueDealInstallment(p,c,total,credit,stages,isLoan?"loan":"custom");
+   const label=isLoan?"Kredit bank":p.type==="investor"?"Dana investor non-saham":"Kesepakatan";
+   msg=stages>1
+    ?`${label} bertahap dengan ${c.n}: cicilan jatuh tempo pertama ${fmtRp(credit)} masuk kas sekarang${isLoan?" (utang naik sebesar itu)":""}, sisa cicilan ${fmtRp(total-credit)} antre mulai besok dan tetap mengonsumsi cap ${fmtRp(CUSTOM_DAILY_CAP)}/hari saat jatuh tempo. Sisa cap hari ini ${fmtRp(customCapLeft())}.`
+    :credit<total
+     ?`${label} dengan ${c.n} tertahan cap: hanya ${fmtRp(credit)} dari ${fmtRp(total)} masuk kas hari ini (cap gross semua kredit kesepakatan ${fmtRp(CUSTOM_DAILY_CAP)}/hari, sisa cap ${fmtRp(customCapLeft())}). Sisanya tidak dikredit${isLoan?" dan tidak menjadi utang":""}.`
+     :`${label} dengan ${c.n} berlaku: kas +${fmtRp(credit)}${isLoan?" (utang naik sebesar itu)":""}. Sisa cap kesepakatan hari ini ${fmtRp(customCapLeft())}.`;
+  }
+  if(p.type==="custom"){S.reputation=clamp(S.reputation+3,5,99);S.sentiment=clamp(S.sentiment+3,2,98);}
+ }
  else if(p.type==="supplier"){const amt=p.amount||.08;
   S.trade.supplierDisc=clamp(S.trade.supplierDisc+amt,-.2,.3);
   msg=amt>=0?`Diskon impor berlaku: biaya impor turun, total diskon ${(S.trade.supplierDisc*100).toFixed(0)}%.`
@@ -1715,26 +1793,6 @@ function applyDeal(){
   msg="Gencatan perang harga disepakati. Pasar bernapas lega.";}
  else if(p.type==="union"){S.salaryLevel=clamp(S.salaryLevel+Math.abs(p.amount||.1),.7,1.9);
   S.morale=clamp(S.morale+16,5,100);msg="Serikat menerima. Moral karyawan melonjak.";}
- else if(p.type==="custom"){
-  const total=clamp(p.amount||0,-20000000000,20000000000);
-  const stages=total>0?clamp(Math.round(p.installments||1),1,12):1;
-  if(total<=0){S.cash+=total;msg=`Kesepakatan dengan ${c.n} berlaku: kas ${fmtRp(total)}.`;}
-  else{
-   const g=ensureDealGate();
-   const firstDue=stages>1?Math.ceil(total/stages):total;
-   const credit=Math.min(firstDue,customCapLeft());
-   S.cash+=credit;g.customUsed+=credit;
-   if(stages>1&&total-credit>0)
-    g.installments.push({id:"ins-"+Date.now()+"-"+ri(100,999),contact:p.contact,name:c.n,
-     total,paid:credit,perDay:Math.ceil(total/stages),
-     daysLeft:Math.ceil((total-credit)/Math.ceil(total/stages)),nextDay:(S.totalDays||0)+1});
-   msg=stages>1
-    ?`Kesepakatan bertahap dengan ${c.n}: tahap pertama ${fmtRp(credit)} masuk kas sekarang, sisa cicilan ${fmtRp(total-credit)} antre mulai besok (cap ${fmtRp(CUSTOM_DAILY_CAP)}/hari; bila cap penuh sisa lanjut hari berikutnya sampai lunas, tidak hilang). Sisa cap hari ini ${fmtRp(customCapLeft())}.`
-    :credit<total
-     ?`Kesepakatan dengan ${c.n} tertahan cap: hanya ${fmtRp(credit)} dari ${fmtRp(total)} masuk kas hari ini (cap kumulatif custom ${fmtRp(CUSTOM_DAILY_CAP)}/hari, sisa cap ${fmtRp(customCapLeft())}). Sisanya tidak dikredit.`
-     :`Kesepakatan dengan ${c.n} berlaku: kas +${fmtRp(credit)}. Sisa cap custom hari ini ${fmtRp(customCapLeft())}.`;
-  }
-  S.reputation=clamp(S.reputation+3,5,99);S.sentiment=clamp(S.sentiment+3,2,98);}
  else msg="Kesepakatan diterapkan.";
  if(p.contact)S.relations[p.contact]=clamp((S.relations[p.contact]??50)+8,0,100);
  if(p.contact&&["custom","investor","loan"].includes(p.type))ensureDealGate().cooldowns[p.contact]=S.totalDays||0;
@@ -1788,8 +1846,10 @@ function doFireExecutive(slot,replace){
  if(angry&&Math.random()<.6){S.reputation=clamp(S.reputation-4,5,99);
   addNews(`🔥 ${pr.n} dipecat dari jabatan ${e.title} ${S.company} dan marah besar — rumor buruk menyebar ke pasar dan karyawan. Pesangon ${fmtRp(severance)}.`,"bad");}
  else addNews(`🔥 ${pr.n} diberhentikan sebagai ${e.title} ${S.company}. Pesangon ${fmtRp(severance)} dibayar.`,"bad");
+ if(pendingProposal&&pendingProposal.contact==="exec-"+slot)pendingProposal=null;
  ensureRooms();
  S.rooms.forEach(r=>r.members=r.members.filter(id=>id!=="exec-"+slot));
+ ensureRooms();
  let replacement=null;
  if(replace){replacement=hireExecutive(slot,true);
   if(replacement)entry.replacement=replacement.n+" ("+replacement.personality+")";}
@@ -1809,8 +1869,9 @@ function doFireContact(id,replace){
  const angry=Math.random()<.5;
  if(c.custom)S.customContacts=(S.customContacts||[]).filter(x=>x.id!==id);
  else{S.removedContacts=S.removedContacts||[];if(!S.removedContacts.includes(id))S.removedContacts.push(id);}
+ if(pendingProposal&&pendingProposal.contact===id)pendingProposal=null;
  ensureRooms();S.rooms.forEach(r=>r.members=r.members.filter(x=>x!==id));
- delete S.relations[id];
+ delete S.relations[id];ensureRooms();
  addFiredContact({n:c.n,personality:"sesuai perannya",persona:c.persona},c.role,angry);
  S.firedLog=S.firedLog||[];
  const entry={n:c.n,title:c.role,when:dateStr(),severance:0,replacement:null};
@@ -1905,14 +1966,19 @@ function render(){
  bind("#randomPersonBtn",inviteRandomPerson);
  $$(".inviteRole").forEach(b=>b.onclick=()=>inviteNamedRole(b.dataset.name,b.dataset.role,b.dataset.persona));
  $$("[data-delcontact]").forEach(b=>b.onclick=()=>{const id=b.dataset.delcontact;
+  if(pendingProposal&&pendingProposal.contact===id)pendingProposal=null;
   S.customContacts=(S.customContacts||[]).filter(c=>c.id!==id);
-  S.rooms.forEach(r=>r.members=r.members.filter(x=>x!==id));delete S.relations[id];
+  S.rooms.forEach(r=>r.members=r.members.filter(x=>x!==id));delete S.relations[id];ensureRooms();
   save(true);render();toast("Kontak undangan dihapus.");});
  bind("#inviteBtn",()=>{const name=($("#invName").value||"").trim(),role=($("#invRole").value||"").trim(),
    persona=($("#invPersona").value||"").trim();
   if(name.length<2)return toast("Isi nama orangnya dulu, bos.");
   if(role.length<2)return toast("Isi peran/jabatannya dulu, bos — bebas apa saja.");
   ensureRooms();
+  const dup=allContacts().find(x=>x.n.toLowerCase()===name.slice(0,40).toLowerCase()&&x.role.toLowerCase()===role.slice(0,80).toLowerCase());
+  if(dup){const room0=activeRoom();
+   if(!room0.members.includes(dup.id)&&room0.members.length<8)room0.members.push(dup.id);
+   ensureRooms();save(true);render();return toast(dup.n+" sudah ada di kontak — tidak dibuat kartu ganda.");}
   const c={id:"custom-"+Date.now(),n:name.slice(0,40),role:role.slice(0,80),
    persona:(persona||"berkepribadian kuat sesuai perannya; menilai CEO dari bukti dan angka").slice(0,160),
    kind:"custom",custom:true,relation:50};
@@ -2128,6 +2194,7 @@ function migrateSave(){S.customContacts=S.customContacts||[];S.rooms=S.rooms||[]
  for(const g of S.trade.goods){if(g.lastSold===undefined)g.lastSold=null;
   const base=GOODS.find(x=>x.id===g.id);if(base)g.from=base.from; // rute lama di save tidak boleh bertabrakan dgn negara tujuan
   if(!g.dest)g.dest=g.exportOnly?"nl":"id";}
+ save(true);
 }
 window.CEO_EMPIRE={applyDeal,sendChat,prodCalc,ensureEnergyEquip,customCapLeft,dealCooldownLeft,processInstallments,investorCooldownLeft,ensureDealGate,
  setPendingProposal:p=>{pendingProposal=p;save(true);render();},
