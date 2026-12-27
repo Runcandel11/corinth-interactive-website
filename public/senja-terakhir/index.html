@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<!-- SENJA-V11-KENDARAAN-HIDUP: 64 kendaraan 3 jenis (22 motor lincah hemat, 28 mobil seimbang, 14 pikap lambat tabrak kuat) beda kecepatan/belok/bensin/tabrak, regu pengikut naik jadi penumpang (motor 1, mobil 3, pikap 4) dan turun bersamamu, panel Kendaraan: reparasi bodi pakai Bahan/Alat dari tas (+18/item), isi bensin dari Bensin/Solar Jeriken (+45), kendaraan rusak berasap, titik kendaraan di minimap. V10 atmosfer + V9 kamp tetap. -->
 <!-- SENJA-V10-KOTA-BERNAPAS: jendela gedung menyala acak saat malam (8 varian tekstur, bahan bersama), 14 kolom asap gedung terbakar + bara berkedip, 26 kabut tanah melayang fajar/malam/kabut, kawanan 18 gagak menyeberang saat senja, 300 abu beterbangan tertiup angin, kilat petir menyambar saat Badai/Hujan Darah (flash + guntur menyusul). V9 kamp + V8 sembunyi tetap. -->
 <!-- SENJA-V9-KAMP-HIDUP: stok makanan/air/obat/bahan kamp, moral warga, barikade visual level 1-5 yang memperlambat zombie, NPC bekerja sesuai peran (medis/penjaga/pencari/perajin), perintah regu Ikuti/Jaga Kamp/Cari Makan, panel Kamp, save/load kamp+perintah. -->
 <!-- SENJA-V7-CERITA-HIDUP: 12 chapter berlokasi kota nyata + adegan narator saat tiba di lokasi, jurnal cerita + putar ulang narasi, dubbing sapaan NPC + variasi suara per NPC, penanda emas minimap + jarak/arah di objective, fix chapter level/hari/poin macet, poin chapter pakai puncak. V6 animasi + V5 zombie + V4 grafik tetap. -->
@@ -110,7 +111,7 @@ max-width:92vw;display:none;box-shadow:0 14px 40px rgba(0,0,0,.5)}
 
 <div class="hud" id="topbar">
   <div class="panel" id="status">
-    <h1>SENJA TERAKHIR <small>v10.0</small></h1>
+    <h1>SENJA TERAKHIR <small>v11.0</small></h1>
     <div id="clock">Hari 1 · 07:00 · Cerah</div>
     <div id="eyeHud">👁 Tidak terlihat</div>
     <div class="bar" id="hp"><i style="width:100%"></i></div>
@@ -125,7 +126,7 @@ max-width:92vw;display:none;box-shadow:0 14px 40px rgba(0,0,0,.5)}
   </div>
 </div>
 <div class="hud" id="menuBtns">
-  <button id="btnSystem">◆ Sistem</button><button id="btnShop">Toko</button><button id="btnBag">Ruang</button><button id="btnQuest">Misi</button><button id="btnCamp">🏕 Kamp</button><button id="btnEvent">Event</button><button id="btnSave">Simpan</button><button id="btnSet">AI</button><button id="btnHelp">Bantuan</button>
+  <button id="btnSystem">◆ Sistem</button><button id="btnShop">Toko</button><button id="btnBag">Ruang</button><button id="btnQuest">Misi</button><button id="btnCamp">🏕 Kamp</button><button id="btnCar">🚗 Kendaraan</button><button id="btnEvent">Event</button><button id="btnSave">Simpan</button><button id="btnSet">AI</button><button id="btnHelp">Bantuan</button>
 </div>
 <div class="hud panel" id="objective"></div>
 <div class="hud panel" id="prompt"></div>
@@ -176,7 +177,7 @@ max-width:92vw;display:none;box-shadow:0 14px 40px rgba(0,0,0,.5)}
   <p>Jakarta runtuh dalam tujuh hari, lalu Surabaya, Bandung, Medan, dan kota-kota Indonesia lain menyusul. Kamu terbangun di gudang beras Jakarta Pusat bersama para survivor yang masih hidup, mengingat, dan punya maunya sendiri. Jelajahi kota yang luas, geledah bangunan, bicara bebas dengan NPC, hadapi event yang tidak pernah sama, dan bangun kamp sebelum gerombolan datang.</p>
   <button class="btn gold big" id="btnPlay">▶ Main</button>
   <button class="btn big" id="btnContinue">Lanjutkan</button>
-  <div class="credit">Game zombie open world 2D Three.js oleh <b>Khalid Talal Muhammad Zain Al-Ghunaim</b><br>Corinth Interactive · corinthinteractive@gmail.com<br><b>v10.0 Kota Bernapas</b> — jendela menyala malam, asap gedung terbakar, kabut tanah, gagak senja, abu beterbangan, kilat petir badai</div>
+  <div class="credit">Game zombie open world 2D Three.js oleh <b>Khalid Talal Muhammad Zain Al-Ghunaim</b><br>Corinth Interactive · corinthinteractive@gmail.com<br><b>v11.0 Kendaraan Hidup</b> — motor lincah, mobil seimbang, pikap tabrak kuat; regu naik jadi penumpang, reparasi + isi bensin jeriken</div>
 </div></div>
 
 <script type="importmap">{"imports":{"three":"./assets/three.module.js"}}</script>
@@ -943,17 +944,27 @@ function buildNature(){
   m.position.set(x,y,0);m.rotation.z=rand(0,3);scene.add(m);props.push({x,y,r:14,type:'rubble',mesh:m});
  }
 }
+/* V11: 3 jenis kendaraan, karakter beda — pilihan rute jadi keputusan */
+const VEHICLE_KINDS={
+ motor:{nama:'Motor',icon:'🏍',max:330,boost:445,accel:300,turn:3.5,fuelUse:.5,ram:.5,crash:1.7,radius:20,scale:[66,34],seats:1,desc:'Lincah & hemat bensin, selap di gang — tapi bodi ringkih dan tabrak zombie lemah.'},
+ mobil:{nama:'Mobil',icon:'🚗',max:235,boost:365,accel:190,turn:2.35,fuelUse:1,ram:1,crash:1,radius:30,scale:[96,52],seats:3,desc:'Seimbang: kecepatan, bodi, dan muat 3 penumpang regu.'},
+ pikap:{nama:'Pikap',icon:'🛻',max:185,boost:265,accel:145,turn:1.75,fuelUse:1.45,ram:1.9,crash:.5,radius:36,scale:[120,62],seats:4,desc:'Lambat & boros, tapi tabrakannya menghancurkan gerombolan dan muat 4 penumpang.'},
+};
+function vehicleStats(car){return VEHICLE_KINDS[car.kind]||VEHICLE_KINDS.mobil}
 function buildCars(){
  const colors=['#b91c1c','#1d4ed8','#e5e7eb','#111827','#f59e0b','#047857','#7c3aed'];
+ const kinds=[...Array(22).fill('motor'),...Array(28).fill('mobil'),...Array(14).fill('pikap')];
+ for(let i=kinds.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[kinds[i],kinds[j]]=[kinds[j],kinds[i]]}
  for(let i=0;i<64;i++){
+  const kind=kinds[i],st=VEHICLE_KINDS[kind];
   const vertical=Math.random()<.5;
   const lane=irand(-5,5)*240+pick([-22,22]);
   const along=rand(-WORLD/2,WORLD/2);
   const x=vertical?lane:along,y=vertical?along:lane;
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:carTexture(pick(colors),'mobil'+i),transparent:true}));
-  s.scale.set(96,52,1);s.position.set(x,y,18);s.material.rotation=vertical?Math.PI/2+rand(-.12,.12):rand(-.12,.12);
+  s.scale.set(st.scale[0],st.scale[1],1);s.position.set(x,y,18);s.material.rotation=vertical?Math.PI/2+rand(-.12,.12):rand(-.12,.12);
   scene.add(s);
-  cars.push({id:i,x,y,angle:s.material.rotation,vel:0,fuel:rand(0,70),hp:rand(35,100),sprite:s,drivable:Math.random()<.55,light:null});
+  cars.push({id:i,kind,x,y,angle:s.material.rotation,vel:0,fuel:rand(0,70),hp:rand(35,100),sprite:s,drivable:Math.random()<.55,light:null,passengers:[],smokeT:0});
  }
 }
 /* V5: 4 jenis zombie spesial — tiap jenis memaksa cara melawan berbeda */
@@ -1163,9 +1174,9 @@ function updatePlayer(dt){
    if(Math.abs(diff)>2.35){ // input berlawanan: rem, lalu mundur
     car.vel-= (car.vel>8?340:150)*dt;
    }else{
-    const turn=2.35*clamp(Math.abs(car.vel)/130,.28,1);
+    const vst=vehicleStats(car);const turn=vst.turn*clamp(Math.abs(car.vel)/130,.28,1);
     car.angle+=clamp(diff,-turn*dt,turn*dt);
-    car.vel+=(wantRun?265:175)*dt*(1-Math.abs(diff)*.45);
+    car.vel+=vst.accel*(wantRun?1.5:1)*dt*(1-Math.abs(diff)*.45);
     if(Math.abs(car.vel)>95&&Math.abs(diff)>.85){ // drift
      skidTimer-=dt;dustTimer-=dt;
      if(skidTimer<=0){AudioSys.play('skid');skidTimer=.34;S.noise=Math.min(100,S.noise+9)}
@@ -1174,13 +1185,13 @@ function updatePlayer(dt){
     }
    }
   }else car.vel*=Math.pow(.30,dt); // gesekan: mobil meluncur lalu berhenti
-  car.vel=clamp(car.vel,-115,wantRun?365:235);
+  const vst2=vehicleStats(car);car.vel=clamp(car.vel,-vst2.max*.45,wantRun?vst2.boost:vst2.max);
   if(Math.abs(car.vel)<3&&len<=.12)car.vel=0;
   moving=Math.abs(car.vel)>6;
   const nx=p.x+Math.cos(car.angle)*car.vel*dt,ny=p.y+Math.sin(car.angle)*car.vel*dt;
-  if(moving&&collide(nx,ny,30)){
+  if(moving&&collide(nx,ny,vehicleStats(car).radius)){
    if(Math.abs(car.vel)>88){
-    const dmg=Math.round(Math.abs(car.vel)/9);car.hp=Math.max(0,car.hp-dmg);
+    const dmg=Math.round(Math.abs(car.vel)/9*vehicleStats(car).crash);car.hp=Math.max(0,car.hp-dmg);
     p.hp=Math.max(1,p.hp-dmg*.22);AudioSys.play('crash');shake(9);S.noise=100;
     for(let i=0;i<7;i++)spawnDust(nx,ny,44+i*6,'rgba(150,150,150,');
     if(performance.now()-crashToastAt>2600){crashToastAt=performance.now();
@@ -1192,17 +1203,18 @@ function updatePlayer(dt){
   car.x=p.x;car.y=p.y;car.sprite.position.set(car.x,car.y,18);car.sprite.material.rotation=car.angle;
   carHeadlight(car);
   if(moving){
-   car.fuel=Math.max(0,car.fuel-dt*(.35+Math.abs(car.vel)/300));
+   car.fuel=Math.max(0,car.fuel-dt*(.35+Math.abs(car.vel)/300)*vehicleStats(car).fuelUse);
    S.tutorialMoved=(S.tutorialMoved||0)+Math.abs(car.vel)*dt;
    if(car.fuel<=0){toast('Bensin mobil habis!');exitCar()}
    for(const z of zombies)if(z.alive&&dist(p,z)<54&&Math.abs(car.vel)>78){
-    damageZombie(z,34+Math.abs(car.vel)*.30,true,Math.cos(car.angle)*car.vel*1.15,Math.sin(car.angle)*car.vel*1.15);
+    damageZombie(z,(34+Math.abs(car.vel)*.30)*vehicleStats(car).ram,true,Math.cos(car.angle)*car.vel*1.15,Math.sin(car.angle)*car.vel*1.15);
     shake(3.2);car.vel*=.90;car.hp=Math.max(0,car.hp-1.4);
    }
   }
   AudioSys.setEngine(moving||len>.12,Math.abs(car.vel)/20);
   const sp=$('speedo');sp.style.display='block';
-  sp.innerHTML=`<b>${Math.round(Math.abs(car.vel)*.36)}</b> km/jam<br>⛽ ${Math.round(car.fuel)}% · Bodi ${Math.round(car.hp)}%<br><small>HINDAR = klakson</small>`;
+  sp.innerHTML=`${vehicleStats(car).icon} <b>${Math.round(Math.abs(car.vel)*.36)}</b> km/jam<br>⛽ ${Math.round(car.fuel)}% · Bodi ${Math.round(car.hp)}%${car.passengers&&car.passengers.length?' · 👥 '+car.passengers.length:''}<br><small>HINDAR = klakson · tombol Kendaraan = servis</small>`;
+  if(car.hp<35&&moving){car.smokeT=(car.smokeT||0)-dt;if(car.smokeT<=0){car.smokeT=.16;spawnDust(car.x+Math.cos(car.angle)*30,car.y+Math.sin(car.angle)*30+14,40,'rgba(70,70,70,')}} // V11 bodi rusak berasap
   lookX=Math.cos(car.angle)*car.vel*.42;lookY=Math.sin(car.angle)*car.vel*.42;
  }else{
   $('speedo').style.display='none';
@@ -1751,6 +1763,7 @@ function npcUse(npc,kat){
 }
 function npcAct(npc,dt){
  if(!npc.alive||!npc.present)return;
+ if(npc.riding){npc.x=S.player.x;npc.y=S.player.y;return} // V11 penumpang ikut kendaraan, tidak jalan sendiri
  npc.food=Math.max(0,npc.food-dt*.10);npc.water=Math.max(0,npc.water-dt*.14);
  const p=S.player,d=dist(p,npc);
  const danger=zombies.filter(z=>z.alive&&Math.hypot(z.x-npc.x,z.y-npc.y)<170);
@@ -1878,17 +1891,62 @@ function interact(){
  if(!S.started||S.paused)return;const p=S.player;
  if(p.inCar){exitCar();return}
  const car=nearest(cars,86,c=>c.drivable&&c.fuel>2);
+ const wreck=nearest(cars,86);
  const b=nearest(buildings,120,b=>Math.hypot(b.door.x-p.x,b.door.y-p.y)<130);
  if(car&&(!b||dist(p,car)<70)){enterCar(car);return}
+ if(wreck&&(!b||dist(p,wreck)<70)){openCarPanel(wreck);return} // V11 kendaraan rusak/kering: servis dulu
  if(b)lootBuilding(b);
- else toast('Tidak ada yang bisa digeledah di dekat sini. Dekati pintu bangunan atau mobil.');
+ else toast('Tidak ada yang bisa digeledah di dekat sini. Dekati pintu bangunan atau kendaraan.');
 }
-function enterCar(car){S.flags.droveCar=1;S.player.inCar=car;car.vel=0;S.player.vx=0;S.player.vy=0;
+function enterCar(car){S.flags.droveCar=1;const st=vehicleStats(car);S.player.inCar=car;car.vel=0;S.player.vx=0;S.player.vy=0;
+ // V11: regu pengikut di dekatmu ikut naik jadi penumpang (mereka manusia biasa, tidak tahu Sistem)
+ car.passengers=[];
+ for(const n of npcs){if(car.passengers.length>=st.seats)break;
+  if(n.alive&&n.present&&n.following&&dist(S.player,n)<300){car.passengers.push(n);n.riding=true;
+   if(n.sprite)n.sprite.visible=false;if(n.ring)n.ring.visible=false}}
  AudioSys.play('door');setTimeout(()=>AudioSys.play('carStart'),180);
- toast(`Kamu masuk mobil. Bensin ${Math.round(car.fuel)}%, bodi ${Math.round(car.hp)}%. Joystick = setir+gas, arah berlawanan = rem/mundur, LARI = ngebut, HINDAR = klakson, GELEDAH = turun.`,5600);updateHUD()}
-function exitCar(){const p=S.player;if(p.inCar){const car=p.inCar;car.vel=0;if(car.light)car.light.visible=false;
+ toast(`${st.icon} Kamu naik ${st.nama}. Bensin ${Math.round(car.fuel)}%, bodi ${Math.round(car.hp)}%${car.passengers.length?`, ${car.passengers.length} regu ikut (${car.passengers.map(n=>n.name).join(', ')})`:''}. ${st.desc} Joystick = setir+gas, arah berlawanan = rem/mundur, LARI = ngebut, HINDAR = klakson, GELEDAH = turun.`,6200);updateHUD()}
+function exitCar(){const p=S.player;if(p.inCar){const car=p.inCar,st=vehicleStats(car);car.vel=0;if(car.light)car.light.visible=false;
  p.x=car.x-Math.sin(car.angle)*58;p.y=car.y+Math.cos(car.angle)*58;p.vx=0;p.vy=0;p.inCar=null;
- $('speedo').style.display='none';AudioSys.play('door');AudioSys.setEngine(false);toast('Kamu turun dari mobil.')}updateHUD()}
+ (car.passengers||[]).forEach((n,i)=>{n.riding=false;n.x=car.x-Math.sin(car.angle)*(58+i*26)+rand(-14,14);n.y=car.y+Math.cos(car.angle)*(58+i*26)+rand(-14,14);
+  if(n.sprite){n.sprite.visible=true;n.sprite.position.set(n.x,n.y,28)}if(n.ring){n.ring.visible=true;n.ring.position.set(n.x,n.y,2)}});
+ const turun=(car.passengers||[]).length;car.passengers=[];
+ $('speedo').style.display='none';AudioSys.play('door');AudioSys.setEngine(false);
+ toast(`Kamu turun dari ${st.nama}${turun?` bersama ${turun} regu`:''}.`)}updateHUD()}
+/* V11 panel kendaraan + servis nyata dari isi tas */
+function bagItemsWhere(fn){return Object.keys(S.player.bag).filter(id=>S.player.bag[id]>0&&ITEM_BY_ID[id]&&fn(ITEM_BY_ID[id]))}
+function serviceCar(car,mode){
+ if(!car)return false;const st=vehicleStats(car);
+ if(mode==='repair'){
+  if(car.hp>=100){toast(st.nama+' bodinya sudah mulus.');return false}
+  const ids=bagItemsWhere(it=>['Bahan','Alat'].includes(it.kategori));
+  if(!ids.length){toast('Tidak ada Bahan/Alat di tas untuk reparasi. Geledah gudang/kantor atau beli di Toko Sistem.');AudioSys.play('error');return false}
+  const id=ids[0];addBag(id,-1);car.hp=Math.min(100,car.hp+18);
+  if(car.hp>0)car.drivable=true;
+  AudioSys.play('loot');toast(`🔧 Reparasi pakai ${ITEM_BY_ID[id].nama}: bodi ${st.nama} jadi ${Math.round(car.hp)}%.`);
+ }else{
+  if(car.fuel>=100){toast('Tangki '+st.nama+' sudah penuh.');return false}
+  const ids=bagItemsWhere(it=>/Bensin Jeriken|Solar Jeriken/.test(it.nama));
+  if(!ids.length){toast('Tidak ada Bensin/Solar Jeriken di tas. Geledah gudang atau beli kategori Bahan di Toko Sistem.');AudioSys.play('error');return false}
+  const id=ids[0];addBag(id,-1);car.fuel=Math.min(100,car.fuel+45);
+  if(car.hp>0)car.drivable=true;
+  AudioSys.play('loot');toast(`⛽ Isi ${ITEM_BY_ID[id].nama}: bensin ${st.nama} jadi ${Math.round(car.fuel)}%.`);
+ }
+ updateHUD();return true}
+function openCarPanel(car){
+ car=car||S.player.inCar||nearest(cars,150);
+ if(!car){toast('Tidak ada kendaraan di dekat sini. Titik kuning kecil di minimap = kendaraan.');return}
+ const st=vehicleStats(car);
+ const bahan=bagItemsWhere(it=>['Bahan','Alat'].includes(it.kategori)).reduce((a,id)=>a+S.player.bag[id],0);
+ const jeriken=bagItemsWhere(it=>/Bensin Jeriken|Solar Jeriken/.test(it.nama)).reduce((a,id)=>a+S.player.bag[id],0);
+ showInfo(`${st.icon} ${st.nama} — Kendaraan Hidup V11`,
+  `${st.desc}<br><br>⛽ Bensin <b>${Math.round(car.fuel)}%</b> · Bodi <b>${Math.round(car.hp)}%</b> · Kursi penumpang <b>${st.seats}</b>${car.passengers&&car.passengers.length?` · 👥 Naik: ${car.passengers.map(n=>n.name).join(', ')}`:''}<br>
+   Kecepatan maks ${Math.round(st.max*.36)} km/jam (ngebut ${Math.round(st.boost*.36)}), tabrak zombie ×${st.ram}, boros bensin ×${st.fuelUse}.<br><br>
+   <small>Di tasmu: ${bahan} Bahan/Alat untuk reparasi (+18 bodi per item), ${jeriken} jeriken bensin (+45 bensin per jeriken). Regu yang sedang mengikutimu otomatis naik saat kamu menyetir dan turun bersamamu.</small>`,
+  `<button class="btn gold" onclick="window.__game.serviceCarById(${car.id},'repair')">🔧 Reparasi Bodi (1 Bahan/Alat)</button>
+   <button class="btn gold" onclick="window.__game.serviceCarById(${car.id},'fuel')">⛽ Isi Bensin (1 Jeriken)</button>
+   ${S.player.inCar===car?`<button class="btn" onclick="window.__game.closeInfo();window.__game.exitCarNow()">Turun</button>`:(car.drivable&&car.fuel>2?`<button class="btn" onclick="window.__game.closeInfo();window.__game.enterCarById(${car.id})">${st.icon} Naik &amp; Setir</button>`:`<button class="btn" disabled>Tidak bisa jalan — servis dulu</button>`)}`);
+}
 function lootBuilding(b){
  AudioSys.play('door');
  if(b.loot<=0){toast(b.name+' sudah kosong. Tidak ada apa-apa lagi.');return}
@@ -1956,6 +2014,7 @@ function drawMinimap(){
   x.beginPath();x.moveTo(0,oy-i*240*scale);x.lineTo(W,oy-i*240*scale);x.stroke()}
  x.fillStyle='rgba(242,193,78,.75)';
  for(const d of DISTRICTS){x.beginPath();x.arc(ox+d[1]*scale,oy-d[2]*scale,3.4,0,7);x.fill()}
+ x.fillStyle='rgba(253,224,71,.85)';for(const c of cars)if(dist(S.player,c)<750){x.fillRect(ox+c.x*scale-2,oy-c.y*scale-2,4,4)} // V11 kendaraan
  x.fillStyle='#4ade80';
  for(const n of npcs)if(n.alive&&n.present){x.beginPath();x.arc(ox+n.x*scale,oy-n.y*scale,3,0,7);x.fill()}
  for(const z of zombies)if(z.alive&&dist(S.player,z)<700){
@@ -2432,6 +2491,7 @@ function openHelp(){
    🎬 <b>Animasi Hidup V6</b>: zombie tertatih & mencakar, semua karakter menghadap arah geraknya, yang mati jatuh (tidak hilang seketika), ayunan seranganmu terlihat, dodge meninggalkan bayangan, layar memerah saat kamu kena pukul / HP kritis.<br>
    🧟 <b>4 zombie spesial V5</b>: ⚡Pelari (cepat+menerjang) · 💣Bomber (meledak radius besar, kristal pasti — sulut dia di tengah gerombolan!) · ☣Peludah Asam (jaga jarak, proyektil infeksi) · 🦍Brute (raksasa, hantaman area, kristal pasti). Warna titik minimap membedakannya.<br>
    ☣ <b>Infeksi bertahap</b>: cakaran/ludah/ledakan menaikkan bar hijau yang terus naik — demam (stamina lambat) → menggigil (gerakan lambat) → kritis (HP terkuras). Obat biasa menekan −55, serum menyembuhkan total, dan survivor medis yang ikut + percaya padamu akan mengobatimu sendiri.<br>
+   🚗 <b>Kendaraan Hidup V11</b>: 64 kendaraan 3 jenis — 🏍 Motor lincah hemat tapi ringkih (1 penumpang), 🚗 Mobil seimbang (3 penumpang), 🛻 Pikap lambat boros tapi tabrakannya menghancurkan gerombolan (4 penumpang). Regu yang mengikutimu otomatis naik &amp; turun bersamamu. Tombol <b>Kendaraan</b> membuka panel servis: reparasi bodi pakai Bahan/Alat dari tas (+18/item), isi bensin dari Bensin/Solar Jeriken (+45/jeriken) — kendaraan hancur/kering bisa dihidupkan lagi. Bodi di bawah 35% berasap, titik kuning minimap = kendaraan.<br>
    🌆 <b>Kota Bernapas V10</b>: malam hari jendela gedung menyala acak seperti masih ada yang hidup di dalam, 14 gedung terbakar mengepulkan asap dengan bara berkedip, kabut tanah melayang saat fajar/malam, kawanan gagak menyeberang langit senja, abu beterbangan tertiup angin, dan kilat petir menyambar saat Badai/Hujan Darah (guntur menyusul).<br>
    🎨 Grafik V4 Senja Sinematik: tekstur foto CC0 ambientCG, matahari bergerak timur–barat, langit oranye saat senja, bayangan gedung memanjang, 121 lampu jalan menyala malam, zebra cross, trotoar, genangan memantulkan senja, kunang-kunang, vignette film, hujan miring tertiup angin.<br><br>
    <small>Oleh Khalid Talal Muhammad Zain Al-Ghunaim · Corinth Interactive · corinthinteractive@gmail.com</small>`);
@@ -2788,7 +2848,7 @@ function bindTouch(){
  hold('actDodge',dodgeRoll);
  hold('actSneak',()=>toggleSneak());
  $('btnSystem').onclick=openSystem;$('btnShop').onclick=()=>openShop();$('btnBag').onclick=openBag;
- $('btnQuest').onclick=openQuests;$('btnCamp').onclick=openCamp;$('btnEvent').onclick=()=>triggerEvent(true);
+ $('btnQuest').onclick=openQuests;$('btnCamp').onclick=openCamp;$('btnCar').onclick=()=>openCarPanel();$('btnEvent').onclick=()=>triggerEvent(true);
  $('btnSave').onclick=()=>saveGame();$('btnSet').onclick=openSettings;$('btnHelp').onclick=openHelp;
  $('infoClose').onclick=closeInfo;$('talkClose').onclick=closeTalk;$('chatSend').onclick=sendChat;
  $('npcVoice').onclick=()=>{S.flags.muteVoice=!S.flags.muteVoice;if(S.flags.muteVoice)Narrator.stop();$('npcVoice').textContent=S.flags.muteVoice?'🔇 Suara':'🔊 Suara';toast(S.flags.muteVoice?'🔇 Suara dimatikan.':'🔊 Suara dihidupkan.')};
@@ -2820,9 +2880,9 @@ function startGame(continueSave){
  else if(!continueSave)startChapter(0,false);
  setTimeout(()=>{if(S.started&&!$('intro').classList.contains('open'))toast('Ikuti titik hijau di minimap untuk bicara dengan survivor. Geledah bangunan di Jakarta Pusat.',5200)},900);
 }
-window.__game={testAI,closeInfo,openCamp,depositCamp,takeCampRation,buildBarricade,setCampOrder,replayChapter,replayChapterIdx,toggleVoice,absorbAll,lottery,forge,upgradeStorage,openShop,buy,useItem,equip,equipArmor,learn,sell,saveKey,setupServerKey,
+window.__game={testAI,closeInfo,openCamp,openCarPanel,serviceCarById:(id,mode)=>{const c=cars.find(x=>x.id===id);const ok=serviceCar(c,mode);if(ok)openCarPanel(c);return ok},enterCarById:id=>{const c=cars.find(x=>x.id===id);if(c)enterCar(c);return !!c},exitCarNow:()=>exitCar(),depositCamp,takeCampRation,buildBarricade,setCampOrder,replayChapter,replayChapterIdx,toggleVoice,absorbAll,lottery,forge,upgradeStorage,openShop,buy,useItem,equip,equipArmor,learn,sell,saveKey,setupServerKey,
  state:()=>({day:S.day,minute:S.minute,player:{x:S.player.x,y:S.player.y,hp:S.player.hp,level:S.player.level,points:S.player.points,kills:S.player.kills},
-  npcs:npcs.filter(n=>n.alive).length,zombies:zombies.filter(z=>z.alive).length,buildings:buildings.length,catalog:CATALOG.length,combo:combo.n,carSpeed:S.player.inCar?Math.round(S.player.inCar.vel||0):0,build:'SENJA-V10-KOTA-BERNAPAS',version:'v10.0',kamp:(()=>{const c=ensureCamp(),st=campStats();return{food:c.food,water:c.water,med:c.med,material:c.material,morale:c.morale,defense:c.defense,order:c.order,residents:st.residents,squad:st.squad,guards:st.guards,scavengers:st.scavengers,days:st.days,barricades:(window.__campBarricades||[]).filter(b=>b.visible).length,carry:npcs.reduce((a,n)=>a+(n.carry||0),0)}})(),anim:{corpses:corpses.length},
+  npcs:npcs.filter(n=>n.alive).length,zombies:zombies.filter(z=>z.alive).length,buildings:buildings.length,catalog:CATALOG.length,combo:combo.n,carSpeed:S.player.inCar?Math.round(S.player.inCar.vel||0):0,build:'SENJA-V11-KENDARAAN-HIDUP',version:'v11.0',kendaraan:(()=>{const c=S.player.inCar;return{total:cars.length,motor:cars.filter(x=>x.kind==='motor').length,mobil:cars.filter(x=>x.kind==='mobil').length,pikap:cars.filter(x=>x.kind==='pikap').length,naik:c?c.kind:null,penumpang:c?(c.passengers||[]).length:0,bensin:c?Math.round(c.fuel):null,bodi:c?Math.round(c.hp):null}})(),kamp:(()=>{const c=ensureCamp(),st=campStats();return{food:c.food,water:c.water,med:c.med,material:c.material,morale:c.morale,defense:c.defense,order:c.order,residents:st.residents,squad:st.squad,guards:st.guards,scavengers:st.scavengers,days:st.days,barricades:(window.__campBarricades||[]).filter(b=>b.visible).length,carry:npcs.reduce((a,n)=>a+(n.carry||0),0)}})(),anim:{corpses:corpses.length},
   cerita:{chapter:S.chapter,adegan:Object.keys(S.storySeen||{}).length,pointsPeak:S.pointsPeak||0,lokasi:CHAPTERS[S.chapter]?CHAPTERS[S.chapter].place:null,jarak:(()=>{const c=CHAPTERS[S.chapter],t=c?chapterTarget(c):null;return t?Math.round(Math.hypot(t.x-S.player.x,t.y-S.player.y)):null})()},
   kinds:Object.fromEntries(['biasa','pelari','bomber','peludah','brute'].map(k=>[k,zombies.filter(z=>z.alive&&z.kind===k).length])),
   infected:Math.round(S.player.infected),projectiles:projectiles.length,sembunyi:sneaking,deteksi:detectLevel,horde:{active:horde.active,total:horde.total,left:horde.left},grafik:{senja:Math.round(senjaLevel*100)/100,malam:Math.round(nightLevel*100)/100,lamps:(window.__lamps||[]).length,puddles:window.__puddleCount||0,shadows:(window.__bShadows||[]).length,jendela:atmo.windows.length,jendelaNyala:Math.round((atmo.winMats[0]?.opacity||0)*100)/100,asap:atmo.smoke.length,bara:atmo.embers.length,kabutTanah:atmo.fogPatches.length,gagak:atmo.crows.filter(c=>c.s.visible).length,kilat:atmo.lightning}}),
@@ -2843,6 +2903,18 @@ window.__game={testAI,closeInfo,openCamp,depositCamp,takeCampRation,buildBarrica
    if(hour!==undefined)S.minute=((hour*60)%1440+1440)%1440;updateWorld(0,true);updateAtmosphere(.016,S.minute/60);
    return window.__game.state().grafik},
   bolt:()=>{strikeLightning();return atmo.lightning},
+  vehicle:(kind)=>{const c=cars.find(x=>x.kind===kind)||cars[0];c.x=S.player.x+40;c.y=S.player.y;c.sprite.position.set(c.x,c.y,18);
+   c.drivable=true;c.fuel=Math.max(c.fuel,60);c.hp=Math.max(c.hp,60);enterCar(c);
+   return{kind:c.kind,penumpang:(c.passengers||[]).length,seats:vehicleStats(c).seats,max:vehicleStats(c).max}},
+  driveStep:(sec=2,boost=false)=>{const c=S.player.inCar;if(!c)return null;running=boost;
+   S.player.x=22;S.player.y=-1050;c.x=22;c.y=-1050;c.angle=Math.PI/2;c.vel=0;c.sprite.position.set(22,-1050,18); // jalur jalan vertikal kosong untuk tes
+   joyVec={x:Math.cos(c.angle),y:Math.sin(c.angle)};let top=0;
+   for(let t=0;t<sec;t+=.05){updatePlayer(.05);top=Math.max(top,Math.abs(c.vel||0))}
+   joyVec={x:0,y:0};running=false;return{top:Math.round(top),vel:Math.round(c.vel||0),bensin:Math.round(c.fuel),x:Math.round(S.player.x)}},
+  service:(mode)=>{const c=S.player.inCar||nearest(cars,9999);return{ok:serviceCar(c,mode),bensin:Math.round(c.fuel),bodi:Math.round(c.hp),drivable:c.drivable}},
+  giveItem:(nama)=>{const it=CATALOG.find(i=>i.nama===nama)||CATALOG.find(i=>i.nama.startsWith(nama));if(it)addBag(it.id,1);return it?it.nama:null},
+  wreck:()=>{const c=S.player.inCar||nearest(cars,9999);c.hp=10;c.fuel=0;c.drivable=false;return{kind:c.kind,bodi:c.hp,bensin:c.fuel}},
+  exitCar:()=>{exitCar();return{naik:!!S.player.inCar,riding:npcs.filter(n=>n.riding).length}},
   camp:(patch={})=>{Object.assign(ensureCamp(),patch);S.camp._v9=0;ensureCamp();updateCampVisuals();return window.__game.state().kamp},
   recruit:(n=2)=>{let made=0;for(const npc of npcs){if(made>=n)break;
     if(npc.alive&&npc.present&&!npc.squad){npc.trust=Math.max(npc.trust,40);npc.squad=true;npc.following=true;npc.order='kamp';made++}}
