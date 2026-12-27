@@ -320,11 +320,11 @@ function logoSVG(name,color,size){
 const GOODS=[
  {id:"elektronik",n:"Elektronik & Gadget",from:"Shenzhen, Tiongkok",usd:42,sell:890000,demand:820,icon:"▣"},
  {id:"tekstil",n:"Tekstil & Garmen",from:"Dhaka, Bangladesh",usd:6.5,sell:145000,demand:2400,icon:"▤"},
- {id:"kopi",n:"Kopi Arabika Ekspor",from:"Gayo, Indonesia → Rotterdam",usd:9.8,sell:265000,demand:1300,icon:"◉",exportOnly:true},
- {id:"sawit",n:"Minyak Sawit Olahan",from:"Riau → Mumbai, India",usd:11.2,sell:198000,demand:3100,icon:"◆",exportOnly:true},
+ {id:"kopi",n:"Kopi Arabika Ekspor",from:"Gayo, Indonesia",usd:9.8,sell:265000,demand:1300,icon:"◉",exportOnly:true},
+ {id:"sawit",n:"Minyak Sawit Olahan",from:"Riau, Indonesia",usd:11.2,sell:198000,demand:3100,icon:"◆",exportOnly:true},
  {id:"kosmetik",n:"Kosmetik & Skincare",from:"Seoul, Korea Selatan",usd:14,sell:320000,demand:960,icon:"✦"},
  {id:"mesin",n:"Mesin & Suku Cadang",from:"Osaka, Jepang",usd:120,sell:2450000,demand:210,icon:"⚙"},
- {id:"rempah",n:"Rempah Nusantara",from:"Maluku → Dubai, UEA",usd:18,sell:410000,demand:640,icon:"❋",exportOnly:true},
+ {id:"rempah",n:"Rempah Nusantara",from:"Maluku, Indonesia",usd:18,sell:410000,demand:640,icon:"❋",exportOnly:true},
  {id:"mainan",n:"Mainan & Hobi",from:"Guangzhou, Tiongkok",usd:4.2,sell:98000,demand:1750,icon:"♞"}
 ];
 const ASSETS=[
@@ -609,7 +609,7 @@ function drawLine(cv,data,color){
 }
 function drawCandles(cv){
  const ctx=cv.getContext&&cv.getContext("2d");if(!ctx)return;const W=cv.width=cv.offsetWidth*2,H=cv.height=cv.offsetHeight*2;
- ctx.clearRect(0,0,W,H);const h=S.stock.history.slice(-42);if(!h.length)return;
+ ctx.clearRect(0,0,W,H);const h=S.stock.history.slice(-60);if(!h.length)return;
  const mn=Math.min(...h.map(x=>x.l)),mx=Math.max(...h.map(x=>x.h)),pad=(mx-mn)*.12||1;
  const Y=v=>H-((v-mn+pad)/(mx-mn+2*pad))*H, bw=W/h.length;
  ctx.strokeStyle="rgba(140,175,225,.16)";
@@ -702,7 +702,7 @@ function viewDagang(){
   const buyCost=g.usd*S.kurs*(1+S.trade.tariff+dest.tariff)*fx.ship*(1-S.trade.supplierDisc);
   const sellPrice=g.sell*g.priceMul*dest.price*(g.exportOnly?fx.exportBonus*(1+S.trade.buyerBonus):1);
   const margin=(sellPrice-buyCost)/sellPrice*100;
-  return `<tr><td><b>${g.icon} ${g.n}</b><div class="small muted">${g.exportOnly?"Ekspor dari":"Impor dari"} ${g.from}</div></td>
+  return `<tr><td><b>${g.icon} ${g.n}</b><div class="small muted">${g.exportOnly?"Ekspor dari "+g.from+" → "+dest.flag+" "+dest.n:"Impor dari "+g.from}</div></td>
    <td><select class="sel dest" data-good="${g.id}" aria-label="Negara tujuan ${g.n}">${countryOptions(dest.id)}</select>
     <div class="small gold" data-dest-label="${g.id}">Tujuan: ${dest.flag} ${dest.n}</div>
     <div class="small muted">bea ${(dest.tariff*100).toFixed(0)}% · kirim ±${dest.shipDays} hari · risiko ${(dest.risk*100).toFixed(0)}%</div></td>
@@ -1128,6 +1128,7 @@ function migrateSave(){
  if(!S.stock.history||S.stock.history.length<10)S.stock.history=seedHistory(S.stock.price);
  if(S.stock.shares>=1e9)S.stock.shares=150e6; // skala kapitalisasi lama 10x kekayaan bersih
  for(const g of S.trade.goods){if(g.lastSold===undefined)g.lastSold=null;
+  const base=GOODS.find(x=>x.id===g.id);if(base)g.from=base.from; // rute lama di save tidak boleh bertabrakan dgn negara tujuan
   if(!g.dest)g.dest=g.exportOnly?"nl":"id";}
 }
 function startApp(){
