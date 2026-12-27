@@ -217,6 +217,14 @@ footer.credits a{color:var(--gold2)}
 .ship-item{border:1px solid var(--line2);border-radius:13px;padding:11px 13px;margin-bottom:9px;background:rgba(255,255,255,.03);font-size:13.5px;line-height:1.55}
 .risk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:9px}
 .risk-chip{border:1px solid var(--line2);border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.03);font-size:12.5px;line-height:1.6;min-width:0}
+.formula{border:1px solid rgba(212,175,55,.45);border-radius:13px;padding:11px 13px;background:rgba(212,175,55,.07);font-size:13px;line-height:1.75;margin:11px 0;overflow-wrap:anywhere}
+.formula b{color:var(--gold2)}
+.warnbox{border:1px solid #a34a56;background:rgba(124,39,51,.22);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.6;margin:10px 0}
+.equip-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:11px}
+.equip-actions .btn{padding:11px 6px;font-size:13.5px;line-height:1.35}
+.maint-row{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:8px}
+.maint-row .btn{padding:9px 4px;font-size:12.5px}
+.maint-row .btn.sel{background:linear-gradient(180deg,#f6dd8a,#d4af37);color:#241a02;font-weight:800}
 </style>
 </head>
 <body>
@@ -450,6 +458,73 @@ function defaultEnergy(){
   fuel:{id:"fuel",n:"Bensin (BBM)",icon:"⛽",unit:"liter",base:180000,level:1,stock:950000,reserve:null,price:12400,cost:8900,workers:35,safety:78,env:58,prodToday:0,soldToday:0,dest:"id"}
  };
 }
+/* Peralatan & faktor produksi: ton/liter per hari = hasil rumus, bukan angka tetap */
+const ENERGY_EQUIP={
+ coal:{equipName:"armada excavator + dump truck",unitName:"armada",unitCap:128,units:8,broken:1,cond:78,age:6,operators:36,opPerUnit:5,
+  supply:94,supplyName:"listrik & solar tambang",grade:97,gradeName:"kualitas kalori batu bara",quota:950,weatherSens:1,
+  buyCost:18e9,repairCost:3.5e9,maintBase:180e6,quotaCost:9e9,supplyCost:4e9},
+ nickel:{equipName:"line smelter nikel",unitName:"line smelter",unitCap:4.5,units:3,broken:0,cond:72,age:8,operators:26,opPerUnit:10,
+  supply:92,supplyName:"listrik smelter & pasokan bijih",grade:95,gradeName:"kadar nikel bijih",quota:13,weatherSens:.6,
+  buyCost:65e9,repairCost:12e9,maintBase:420e6,quotaCost:14e9,supplyCost:7e9},
+ fuel:{equipName:"unit kilang bensin",unitName:"unit kilang",unitCap:76000,units:4,broken:1,cond:80,age:11,operators:40,opPerUnit:11,
+  supply:95,supplyName:"minyak mentah & listrik kilang",grade:98,gradeName:"kualitas minyak mentah",quota:260000,weatherSens:.35,
+  buyCost:55e9,repairCost:10e9,maintBase:380e6,quotaCost:11e9,supplyCost:6e9}};
+const MAINT_LEVELS=[{n:"Rendah",costMul:.4,condDelta:-.38,breakMul:2.6},{n:"Standar",costMul:1,condDelta:-.06,breakMul:1},{n:"Tinggi",costMul:1.9,condDelta:.24,breakMul:.3}];
+function ensureEnergyEquip(e){
+ const cfg=ENERGY_EQUIP[e.id];if(!cfg)return e;
+ if(!e.equip){
+  const extra=Math.max(0,(e.level||1)-1);
+  e.equip={units:cfg.units+extra*(e.id==="coal"?2:1),broken:cfg.broken,cond:cfg.cond,age:cfg.age,
+   operators:cfg.operators+extra*6,supply:cfg.supply,grade:cfg.grade,
+   quota:Math.round(cfg.quota*(1+extra*.55)),maint:1,weather:{label:"Cerah",f:.98}};
+  e.workers=e.equip.operators+2;
+ }
+ if(!Array.isArray(e.prodHist)||e.prodHist.length<30){
+  const now=prodCalc(e).prod;const hist=[];
+  for(let i=0;i<30;i++)hist.push(Math.round(now*rnd(.84,1.05)));
+  e.prodHist=hist;
+ }
+ return e;
+}
+function prodCalc(e){
+ const cfg=ENERGY_EQUIP[e.id];
+ if(!cfg||!e.equip)return {prod:e.prodToday||0,raw:e.prodToday||0,working:0,capBase:0,factors:{},bottlenecks:[],unitCost:e.cost,fixedDaily:0,opNeed:0};
+ const q=e.equip,working=Math.max(0,q.units-q.broken),capBase=working*cfg.unitCap;
+ const opNeed=q.units*cfg.opPerUnit,opRatio=opNeed?Math.min(1,q.operators/opNeed):1;
+ const f={
+  cond:.55+.45*clamp(q.cond,0,100)/100,
+  operator:.45+.55*opRatio,
+  supply:clamp(q.supply,35,100)/100,
+  grade:clamp(q.grade,50,105)/100,
+  weather:1-(1-(q.weather?.f??.98))*cfg.weatherSens,
+  safety:.82+.18*clamp(e.safety,0,100)/100,
+  exec:(typeof S!=="undefined"&&S&&S.executives)?execFactor("energy"):1};
+ let raw=capBase;for(const k in f)raw*=f[k];
+ const quotaF=raw>0?Math.min(1,q.quota/raw):1;
+ let prod=raw*quotaF;
+ if(e.reserve!=null)prod=Math.min(prod,e.reserve);
+ const maint=MAINT_LEVELS[q.maint]||MAINT_LEVELS[1];
+ const unitCost=Math.round(e.cost*(1+(100-q.cond)/220+q.maint*.035+(q.supply<85?.06:0)));
+ const fixedDaily=Math.round(cfg.maintBase*maint.costMul*q.units/8+q.operators*450000);
+ const bottlenecks=[];
+ if(q.broken>0)bottlenecks.push(`${q.broken} ${cfg.unitName} rusak — kapasitas hilang ${fmtN(q.broken*cfg.unitCap)} ${e.unit}/hari sebelum faktor lain. Perbaiki/overhaul untuk menghidupkannya.`);
+ if(opRatio<.92)bottlenecks.push(`Operator terampil kurang: ${q.operators} dari kebutuhan ${opNeed} orang. Tambah operator agar alat tidak menganggur.`);
+ if(q.cond<65)bottlenecks.push(`Kondisi peralatan ${Math.round(q.cond)}/100 — alat tua/aus menekan produksi dan rawan rusak. Naikkan perawatan atau overhaul.`);
+ if(q.supply<88)bottlenecks.push(`Pasokan ${cfg.supplyName} hanya ${Math.round(q.supply)}% — produksi tersendat. Amankan kontrak pasokan.`);
+ if(q.grade<92)bottlenecks.push(`${cfg.gradeName} rendah (${Math.round(q.grade)}%) — hasil per ton bahan turun.`);
+ if(f.weather<.92)bottlenecks.push(`Cuaca ${q.weather.label.toLowerCase()} menekan operasi hari ini (faktor ×${f.weather.toFixed(2)}).`);
+ if(e.safety<55)bottlenecks.push(`Keselamatan ${Math.round(e.safety)}/100 — operasi diperlambat dan risiko kecelakaan naik.`);
+ if(quotaF<1)bottlenecks.push(`Kuota izin ${fmtN(q.quota)} ${e.unit}/hari tercapai — produksi di atas itu tidak boleh jalan. Urus kenaikan kuota/izin.`);
+ if(f.exec<.9)bottlenecks.push(`Direktur Tambang & Energi lemah/kosong (faktor ×${f.exec.toFixed(2)}) — pecat & ganti random di Kantor & Direksi.`);
+ return {prod:Math.round(prod),raw,working,capBase,opNeed,opRatio,factors:f,quotaF,unitCost,fixedDaily,bottlenecks};
+}
+function energySummaryText(){
+ return ["coal","nickel","fuel"].map(k=>{const e=S.energy[k];ensureEnergyEquip(e);const c=prodCalc(e),q=e.equip,cfg=ENERGY_EQUIP[k];
+  return `${e.n}: produksi rumus ${fmtN(c.prod)} ${e.unit}/hari dari ${c.working}/${q.units} ${cfg.unitName} jalan (${q.broken} rusak, kondisi ${Math.round(q.cond)}/100, umur ±${q.age.toFixed(1)} tahun), `+
+  `operator ${q.operators}/${c.opNeed}, pasokan ${cfg.supplyName} ${Math.round(q.supply)}%, ${cfg.gradeName} ${Math.round(q.grade)}%, cuaca ${q.weather.label}, kuota izin ${fmtN(q.quota)} ${e.unit}/hari, `+
+  `biaya ${fmtRp(c.unitCost)}/${e.unit} + tetap ${fmtRp(c.fixedDaily)}/hari, stok ${fmtN(e.stock)} ${e.unit}, harga dunia ${fmtRp(e.price)}/${e.unit}`+
+  (c.bottlenecks.length?`, bottleneck: ${c.bottlenecks[0]}`:"");}).join("; ")+".";
+}
 const NEWS_T=[
  ["Analis menaikkan rekomendasi {co} setelah volume marketplace tumbuh.","good"],
  ["Rumor akuisisi mengangkat sentimen saham {co} di sesi pagi.","good"],
@@ -639,13 +714,29 @@ function advanceDay(){
  // produksi inti: tambang batu bara, tambang/smelter nikel, kilang bensin
  let energyRev=0,energyCost=0;
  if(S.energy){
-  const eFac=execFactor("energy");
   for(const key of ["coal","nickel","fuel"]){
-   const e=S.energy[key];
-   let prod=e.base*e.level*eFac*rnd(.9,1.08)*(e.safety<45?.82:1);
+   const e=S.energy[key];ensureEnergyEquip(e);const q=e.equip,cfg=ENERGY_EQUIP[key],maint=MAINT_LEVELS[q.maint]||MAINT_LEVELS[1];
+   // cuaca hari ini
+   const wr=Math.random();
+   q.weather=wr<.52?{label:"Cerah",f:.99}:wr<.74?{label:"Berawan",f:.97}:wr<.9?{label:"Hujan",f:.9}:wr<.97?{label:"Hujan lebat",f:.8}:{label:"Badai",f:.68};
+   // alat menua, kondisi berubah oleh perawatan; perawatan rendah = rusak acak
+   q.age+=1/365;
+   q.cond=clamp(q.cond+maint.condDelta-q.age*.012+rnd(-.12,.12),22,99);
+   q.supply=clamp(q.supply+rnd(-1.6,1.25),42,100);
+   q.grade=clamp(q.grade+rnd(-.5,.45),68,104);
+   const workingBefore=Math.max(0,q.units-q.broken);
+   const breakChance=workingBefore*((100-q.cond)/100)*.011*maint.breakMul;
+   if(workingBefore>1&&Math.random()<breakChance){
+    q.broken++;q.cond=clamp(q.cond-4,22,99);
+    addNews(`🔧 ${cfg.unitName[0].toUpperCase()+cfg.unitName.slice(1)} ${e.n} rusak! Kini ${q.broken} dari ${q.units} ${cfg.unitName} berhenti — produksi ${e.n} turun sampai diperbaiki. Perawatan saat ini: ${maint.n}.`,"bad");
+    toast(`Peralatan ${e.n} rusak — produksi turun!`);
+   }
+   const calc=prodCalc(e);
+   let prod=calc.prod;
    if(e.reserve!=null){prod=Math.min(prod,e.reserve);e.reserve-=prod;}
    prod=Math.round(prod);e.prodToday=prod;e.stock+=prod;
-   energyCost+=prod*e.cost;
+   e.prodHist.push(prod);e.prodHist=e.prodHist.slice(-30);
+   energyCost+=prod*calc.unitCost+calc.fixedDaily;
    const sellFrac=key==="fuel"?.7:key==="coal"?.62:.45;
    let domestic=Math.min(e.stock,Math.round(prod*sellFrac*fx.demand));
    if(key==="nickel"&&S.nickelEmbargo>0)domestic=Math.round(domestic*.4);
@@ -799,10 +890,11 @@ function viewDasbor(){
   ${kpi("Kepemilikanmu",S.stock.playerPct.toFixed(1)+"%",`Publik ${S.stock.publicPct.toFixed(1)}% · ${fmtN(S.stock.shares)} lembar`)}
   ${kpi("Karyawan & moral",fmtN(S.employees)+" orang",`Moral ${Math.round(S.morale)}/100 · reputasi ${Math.round(S.reputation)}/100`)}
   <div class="card c12 goldline"><h3>⛏️ Produksi Inti: Batu Bara · Nikel · Bensin</h3>
-   <p class="hint">Perusahaanmu produsen batu bara, nikel, dan bensin. Harga dunia bergerak tiap hari dan dipengaruhi perang, resesi, dan inflasi.</p>
+   <p class="hint">Ton/liter per hari <b>tergantung peralatan, operator, pasokan, kualitas bahan, cuaca, keselamatan, kuota izin, dan direktur</b> — rumus terbukanya di tab Tambang & Energi. Harga dunia bergerak tiap hari kena perang, resesi, inflasi.</p>
    <div class="good-stats" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr))">
-   ${["coal","nickel","fuel"].map(k=>{const e=S.energy[k];return `<div>${e.icon} <b style="float:none">${e.n}</b><br>
-    Produksi <b>${fmtN(e.prodToday)} ${e.unit}/hari</b><br>Stok gudang <b>${fmtN(e.stock)} ${e.unit}</b><br>
+   ${["coal","nickel","fuel"].map(k=>{const e=S.energy[k];ensureEnergyEquip(e);const c=prodCalc(e);return `<div>${e.icon} <b style="float:none">${e.n}</b><br>
+    Produksi rumus <b>${fmtN(c.prod)} ${e.unit}/hari</b><br>${c.working}/${e.equip.units} ${ENERGY_EQUIP[k].unitName} jalan · kondisi ${Math.round(e.equip.cond)}/100<br>
+    Stok gudang <b>${fmtN(e.stock)} ${e.unit}</b><br>
     Harga dunia <b>${fmtRp(e.price)}/${e.unit}</b></div>`;}).join("")}
    </div>
    <div class="rowbtns"><button class="btn small gold" data-go="energi">Kelola Tambang & Kilang</button>
@@ -910,7 +1002,7 @@ function viewDagang(){
   const defQty=k==="fuel"?100000:k==="coal"?1200:18;
   const q=energyQuote(e,defQty,dest);
   return `<div class="good-card"><h4>${e.icon} ${e.n} <span class="tag good">PRODUKSI SENDIRI</span></h4>
-   <div class="small muted">Hasil ${k==="fuel"?"kilang bensin":k==="nickel"?"tambang & smelter nikel":"tambang batu bara"} ${esc(S.company)} · produksi ${fmtN(e.prodToday)} ${e.unit}/hari</div>
+   <div class="small muted">Hasil ${k==="fuel"?"kilang bensin":k==="nickel"?"tambang & smelter nikel":"tambang batu bara"} ${esc(S.company)} · produksi rumus ${fmtN((ensureEnergyEquip(e),prodCalc(e).prod))} ${e.unit}/hari (${prodCalc(e).working}/${e.equip.units} ${ENERGY_EQUIP[k].unitName} jalan)</div>
    <div class="good-stats">
     <span>Stok gudang <b>${fmtN(e.stock)} ${e.unit}</b></span>
     <span>Harga dunia <b>${fmtRp(e.price)}/${e.unit}</b></span>
@@ -962,38 +1054,73 @@ function shipmentsHTML(){
 }
 function viewEnergi(){
  const cards=["coal","nickel","fuel"].map(k=>{
-  const e=S.energy[k];
-  const margin=(e.price-e.cost)/e.price*100;
+  const e=S.energy[k];ensureEnergyEquip(e);const cfg=ENERGY_EQUIP[k],q=e.equip,c=prodCalc(e),f=c.factors;
+  const margin=(e.price-c.unitCost)/e.price*100;
   const expandCost=e.level*22e9;
+  const exec=execOf("energy");
   return `<div class="good-card"><h4>${e.icon} ${e.n}</h4>
-   <div class="small muted">${k==="coal"?"Tambang batu bara":k==="nickel"?"Tambang & smelter nikel":"Kilang & depo bensin (BBM)"} · level ${e.level} · ${e.workers} pekerja khusus</div>
+   <div class="small muted">${k==="coal"?"Tambang batu bara":k==="nickel"?"Tambang & smelter nikel":"Kilang & depo bensin (BBM)"} · level ${e.level} · cuaca hari ini ${q.weather.label}</div>
+   <div class="formula">🧮 <b>Rumus produksi ${e.n} hari ini</b><br>
+    Kapasitas dasar <b>${fmtN(c.capBase)} ${e.unit}/hari</b> (${c.working} ${cfg.unitName} jalan × ${fmtN(cfg.unitCap)} ${e.unit})<br>
+    × kondisi alat <b>×${f.cond.toFixed(2)}</b> (${Math.round(q.cond)}/100, umur ±${q.age.toFixed(1)} thn)
+    × operator <b>×${f.operator.toFixed(2)}</b> (${q.operators}/${c.opNeed} orang)<br>
+    × pasokan <b>×${f.supply.toFixed(2)}</b> (${cfg.supplyName} ${Math.round(q.supply)}%)
+    × ${cfg.gradeName} <b>×${f.grade.toFixed(2)}</b> (${Math.round(q.grade)}%)<br>
+    × cuaca <b>×${f.weather.toFixed(2)}</b> (${q.weather.label})
+    × keselamatan <b>×${f.safety.toFixed(2)}</b> (${Math.round(e.safety)}/100)
+    × direktur <b>×${f.exec.toFixed(2)}</b> (${exec&&exec.person?esc(exec.person.n):"jabatan kosong"})<br>
+    ${c.quotaF<1?`× kuota izin <b>×${c.quotaF.toFixed(2)}</b> (maks ${fmtN(q.quota)} ${e.unit}/hari)<br>`:`Kuota izin ${fmtN(q.quota)} ${e.unit}/hari — belum tercapai.<br>`}
+    = <b style="font-size:16px">${fmtN(c.prod)} ${e.unit}/hari</b> <span class="muted">(kemarin tercatat ${fmtN(e.prodToday)} ${e.unit})</span></div>
+   ${c.bottlenecks.length?`<div class="warnbox">⚠️ <b>Bottleneck produksi:</b><br>${c.bottlenecks.map(b=>"• "+esc(b)).join("<br>")}</div>`:`<div class="okbox" style="margin:10px 0">✅ Tidak ada bottleneck besar — peralatan, operator, dan pasokan sehat.</div>`}
    <div class="good-stats">
-    <span>Produksi <b>${fmtN(e.prodToday)} ${e.unit}/hari</b></span>
-    <span>Terjual domestik <b>${fmtN(e.soldToday)} ${e.unit}/hari</b></span>
+    <span>Peralatan <b>${q.units} ${cfg.unitName}</b></span>
+    <span>Rusak <b>${q.broken} ${cfg.unitName}</b></span>
+    <span>Kondisi alat <b>${Math.round(q.cond)}/100</b></span>
+    <span>Umur alat <b>±${q.age.toFixed(1)} tahun</b></span>
+    <span>Operator terampil <b>${q.operators}/${c.opNeed}</b></span>
+    <span>Pasokan <b>${Math.round(q.supply)}%</b></span>
+    <span>${cfg.gradeName} <b>${Math.round(q.grade)}%</b></span>
+    <span>Kuota izin <b>${fmtN(q.quota)} ${e.unit}/hari</b></span>
     <span>Stok gudang <b>${fmtN(e.stock)} ${e.unit}</b></span>
-    <span>${e.reserve!=null?"Cadangan":"Kapasitas kilang"} <b>${e.reserve!=null?fmtN(e.reserve)+" "+e.unit:fmtN(e.base*e.level)+" liter/hari"}</b></span>
+    <span>${e.reserve!=null?"Cadangan":"Kapasitas kilang"} <b>${e.reserve!=null?fmtN(e.reserve)+" "+e.unit:fmtN(c.capBase)+" liter/hari"}</b></span>
     <span>Harga dunia <b>${fmtRp(e.price)}/${e.unit}</b></span>
-    <span>Biaya produksi <b>${fmtRp(e.cost)}/${e.unit}</b></span>
+    <span>Biaya produksi <b>${fmtRp(c.unitCost)}/${e.unit}</b></span>
+    <span>Biaya tetap alat+operator <b>${fmtRp(c.fixedDaily)}/hari</b></span>
     <span>Margin <b class="${margin>=0?"up":"down"}">${margin.toFixed(0)}%</b></span>
+    <span>Terjual domestik <b>${fmtN(e.soldToday)} ${e.unit}/hari</b></span>
     <span>Nilai stok <b>${fmtRp(e.stock*e.price)}</b></span>
    </div>
+   <label class="f">Grafik produksi 30 hari (${e.unit}/hari)</label>
+   <canvas class="mini prodChart" data-k="${k}"></canvas>
    <label class="f">Keselamatan kerja ${Math.round(e.safety)}/100</label>
    <div class="bar ${e.safety<45?"red":"green"}"><i style="width:${e.safety}%"></i></div>
    <label class="f" style="margin-top:9px">Lingkungan ${Math.round(e.env)}/100</label>
    <div class="bar ${e.env<42?"red":"blue"}"><i style="width:${e.env}%"></i></div>
+   <label class="f" style="margin-top:11px">Perawatan peralatan: ${MAINT_LEVELS[q.maint].n} (biaya ${fmtRp(cfg.maintBase*MAINT_LEVELS[q.maint].costMul*q.units/8)}/hari)</label>
+   <div class="maint-row">${MAINT_LEVELS.map((m,i)=>`<button class="btn small maintEnergy ${i===q.maint?"sel":""}" data-k="${k}" data-maint="${i}">Perawatan ${m.n}</button>`).join("")}</div>
+   <p class="small muted">Perawatan rendah menghemat biaya tetapi kondisi alat jatuh dan kerusakan acak naik. Perawatan tinggi memulihkan kondisi.</p>
    ${k==="nickel"&&S.nickelEmbargo>0?`<p class="small down">🚫 Embargo nikel aktif ${S.nickelEmbargo} hari — ekspor nikel ke luar negeri diblokir.</p>`:""}
    ${k==="fuel"?`<p class="small muted">Harga bensin domestik diatur pemerintah (maks Rp13.500/liter + subsidi); ekspor mengikuti harga dunia.</p>`:""}
-   <div class="rowbtns" style="margin-top:12px">
-    <button class="btn small gold expandEnergy" data-k="${k}">Ekspansi (${fmtRp(expandCost)})</button>
-    <button class="btn small safetyEnergy" data-k="${k}">Keselamatan (Rp6 M)</button>
-    <button class="btn small ghost envEnergy" data-k="${k}">Lingkungan (Rp5 M)</button>
+   <div class="equip-actions">
+    <button class="btn gold buyEquip" data-k="${k}">🛠️ Beli ${cfg.unitName} baru<br><span class="small">${fmtRp(cfg.buyCost)} · +${fmtN(cfg.unitCap)} ${e.unit}/hari dasar, butuh +${cfg.opPerUnit} operator</span></button>
+    <button class="btn repairEquip" data-k="${k}">🔧 ${q.broken>0?"Perbaiki 1 "+cfg.unitName+" rusak":"Overhaul semua alat"}<br><span class="small">${fmtRp(cfg.repairCost)}${q.broken>0?" · alat jalan lagi":" · kondisi naik"}</span></button>
+    <button class="btn hireOps" data-k="${k}">👷 Tambah 5 operator terampil<br><span class="small">Rp750 jt rekrut+latih</span></button>
+    <button class="btn supplyEnergy" data-k="${k}">⚡ Amankan pasokan<br><span class="small">${fmtRp(cfg.supplyCost)} · ${cfg.supplyName} naik</span></button>
+    <button class="btn quotaEnergy" data-k="${k}">📜 Urus kuota/izin +20%<br><span class="small">${fmtRp(cfg.quotaCost)}</span></button>
+    <button class="btn expandEnergy" data-k="${k}">🏗️ Ekspansi level ${e.level+1}<br><span class="small">${fmtRp(expandCost)} · alat + kuota naik</span></button>
+    <button class="btn safetyEnergy" data-k="${k}">🦺 Keselamatan (Rp6 M)</button>
+    <button class="btn ghost envEnergy" data-k="${k}">🌿 Lingkungan (Rp5 M)</button>
+   </div>
+   <div class="rowbtns" style="margin-top:10px">
     <button class="btn small" data-go="dagang">Ekspor ${e.n}</button>
+    <button class="btn small" data-go="kantor">Pecat/Ganti Direktur Tambang</button>
    </div></div>`;}).join("");
  return `<div class="grid"><div class="c12">${macroBanner()}</div>
  <div class="card c12 goldline"><h3>⛏️ Tambang & Energi — Batu Bara, Nikel, Bensin</h3>
-  <p class="hint">Lini produksi inti ${esc(S.company)}. Hasil produksi masuk gudang: sebagian terjual otomatis ke pasar domestik,
-  sisanya kamu putuskan sendiri — ekspor manual ke negara pilihan di tab Impor–Ekspor, atau tahan stok menunggu harga dunia naik.
-  Direktur Tambang & Energi yang kamu angkat memengaruhi produksi; pecat dan ganti orangnya di tab Kantor & Direksi.</p>
+  <p class="hint">Berapa ton/liter per hari <b>tergantung peralatan dan faktor produksi</b>: jumlah & kondisi alat, umur, perawatan,
+  operator terampil, listrik/bahan bakar & pasokan bahan, cadangan & kualitas bijih/minyak, cuaca, keselamatan, izin/kuota, dan direktur Tambang & Energi.
+  Rumusnya terbuka di tiap kartu — beli alat, perbaiki yang rusak, tambah operator, atau naikkan perawatan, dan angkanya berubah sungguhan.
+  Hasil masuk gudang: sebagian terjual domestik, sisanya kamu ekspor manual di tab Impor–Ekspor.</p>
   <div class="good-grid">${cards}</div>
   <div class="rowbtns" style="margin-top:14px">
    <button class="btn small gold inviteRole" data-name="Li Jian" data-role="Pembeli batu bara Tiongkok" data-persona="memburu volume besar, sensitif harga dan jadwal kapal">Bicara Pembeli Batu Bara Tiongkok</button>
@@ -1253,9 +1380,8 @@ function companyContext(){
  `Ojek online ${fmtN(S.ride.drivers)} driver, potongan ${(S.ride.take*100).toFixed(0)}%, insentif ${fmtRp(S.ride.incentive)}/bulan, rating ${S.ride.rating.toFixed(2)}. `+
  (last?`Laba hari terakhir ${fmtRp(last.profit)}, pendapatan ${fmtRp(last.revenue)}. `:"")+
  `Negara ekspor utama: ${[...new Set(S.trade.goods.map(g=>goodDest(g).n))].join(", ")}. `+
- `Produksi inti: batu bara ${fmtN(S.energy.coal.prodToday)} ton/hari (harga dunia ${fmtRp(S.energy.coal.price)}/ton, stok ${fmtN(S.energy.coal.stock)} ton), `+
- `nikel ${fmtN(S.energy.nickel.prodToday)} ton/hari (${fmtRp(S.energy.nickel.price)}/ton, stok ${fmtN(S.energy.nickel.stock)} ton${S.nickelEmbargo>0?", SEDANG EMBARGO":""}), `+
- `bensin ${fmtN(S.energy.fuel.prodToday)} liter/hari (${fmtRp(S.energy.fuel.price)}/liter, stok ${fmtN(S.energy.fuel.stock)} liter). `+
+ `Produksi inti tergantung peralatan & faktor produksi — `+energySummaryText()+` `+
+ (S.nickelEmbargo>0?`Nikel SEDANG EMBARGO ${S.nickelEmbargo} hari. `:"")+
  `Direksi: ${(S.executives||[]).map(e=>e.title+"="+(e.person?e.person.n+" ("+e.person.personality+", kinerja "+Math.round(e.person.performance)+")":"KOSONG")).join("; ")}. `+
  `Pengiriman ekspor berjalan: ${(S.shipments||[]).length}.`;
 }
@@ -1540,6 +1666,7 @@ function render(){
  $("#main").innerHTML=(views[tab]||viewDasbor)();
  const sc=$("#stockChart");if(sc)drawCandles(sc);
  const pc=$("#pnlChart");if(pc)drawLine(pc,S.pnl.slice(-30).map(x=>x.profit/1e9),"#35d99a");
+ $$(".prodChart").forEach(cv=>{const e=S.energy[cv.dataset.k];ensureEnergyEquip(e);drawLine(cv,e.prodHist.slice(-30),"#f3d67b");});
  $$("[data-go]").forEach(b=>b.onclick=()=>{tab=b.dataset.go;render();window.scrollTo({top:0,behavior:"smooth"});});
  $$("[data-floor]").forEach(el=>el.onclick=()=>{selFloor=+el.dataset.floor;
   if(tab!=="kantor")tab="kantor";render();});
@@ -1656,11 +1783,50 @@ function render(){
    gross:Math.round(q.gross),fees:Math.round(q.fees),revenue:Math.round(q.net),risk:dest.risk});
   addNews(`⬆ EKSPOR ${e.n.toUpperCase()}: ${fmtN(qty)} ${e.unit} diberangkatkan ${q.mode==="kapal"?"dengan kapal":"dengan truk"} ke ${dest.flag} ${dest.n}. Tiba ±${q.days} hari, pembayaran ${fmtRp(q.net)} saat tiba.`,"good");
   save(true);render();toast("Ekspor "+e.n+" ke "+dest.n+" berangkat! Tiba "+q.days+" hari, terima "+fmtRp(q.net)+".");});
- $$(".expandEnergy").forEach(b=>b.onclick=()=>{const e=S.energy[b.dataset.k],cost=e.level*22e9;
+ $$(".expandEnergy").forEach(b=>b.onclick=()=>{const e=S.energy[b.dataset.k],cfg=ENERGY_EQUIP[e.id],cost=e.level*22e9;ensureEnergyEquip(e);
   if(S.cash<cost)return toast("Kas tidak cukup ekspansi "+e.n+".");
-  S.cash-=cost;e.level++;e.workers+=ri(6,14);S.employees+=ri(4,10);
-  addNews(`⛏️ Ekspansi ${e.n} level ${e.level}: kapasitas produksi naik.`,"good");
-  save(true);render();toast(e.n+" naik level "+e.level+". Produksi bertambah.");});
+  const before=prodCalc(e).prod;S.cash-=cost;e.level++;
+  const addUnits=e.id==="coal"?2:1;e.equip.units+=addUnits;e.equip.quota=Math.round(e.equip.quota*1.35);
+  e.equip.operators+=addUnits*cfg.opPerUnit;e.workers+=addUnits*cfg.opPerUnit;S.employees+=addUnits*cfg.opPerUnit;
+  e.prodToday=prodCalc(e).prod;
+  addNews(`⛏️ Ekspansi ${e.n} level ${e.level}: +${addUnits} ${cfg.unitName}, operator dan kuota izin naik. Produksi rumus ${fmtN(before)} → ${fmtN(e.prodToday)} ${e.unit}/hari.`,"good");
+  save(true);render();toast(e.n+" naik level "+e.level+": produksi "+fmtN(before)+" → "+fmtN(e.prodToday)+" "+e.unit+"/hari.");});
+ $$(".buyEquip").forEach(b=>b.onclick=()=>{const e=S.energy[b.dataset.k],cfg=ENERGY_EQUIP[e.id];ensureEnergyEquip(e);
+  if(S.cash<cfg.buyCost)return toast("Kas tidak cukup membeli "+cfg.unitName+" "+e.n+".");
+  const before=prodCalc(e).prod;S.cash-=cfg.buyCost;
+  e.equip.cond=Math.round((e.equip.cond*e.equip.units+96)/(e.equip.units+1));
+  e.equip.age=Math.max(1,e.equip.age*e.equip.units/(e.equip.units+1));
+  e.equip.units++;e.prodToday=prodCalc(e).prod;
+  addNews(`🛠️ ${S.company} membeli ${cfg.unitName} baru untuk ${e.n} (${fmtRp(cfg.buyCost)}). Kini ${e.equip.units} ${cfg.unitName}, produksi rumus ${fmtN(before)} → ${fmtN(e.prodToday)} ${e.unit}/hari. Butuh ${cfg.opPerUnit} operator tambahan agar penuh.`,"good");
+  save(true);render();toast(cfg.unitName+" baru jalan: produksi "+fmtN(before)+" → "+fmtN(e.prodToday)+" "+e.unit+"/hari.");});
+ $$(".repairEquip").forEach(b=>b.onclick=()=>{const e=S.energy[b.dataset.k],cfg=ENERGY_EQUIP[e.id];ensureEnergyEquip(e);
+  if(S.cash<cfg.repairCost)return toast("Kas tidak cukup perbaikan "+e.n+".");
+  const before=prodCalc(e).prod;S.cash-=cfg.repairCost;
+  if(e.equip.broken>0){e.equip.broken--;e.equip.cond=clamp(e.equip.cond+5,0,98);}
+  else e.equip.cond=clamp(e.equip.cond+13,0,98);
+  e.prodToday=prodCalc(e).prod;
+  addNews(`🔧 Perbaikan/overhaul ${e.n} selesai (${fmtRp(cfg.repairCost)}): ${e.equip.units-e.equip.broken}/${e.equip.units} ${cfg.unitName} jalan, kondisi ${Math.round(e.equip.cond)}/100, produksi rumus ${fmtN(before)} → ${fmtN(e.prodToday)} ${e.unit}/hari.`,"good");
+  save(true);render();toast("Peralatan "+e.n+" diperbaiki: "+fmtN(before)+" → "+fmtN(e.prodToday)+" "+e.unit+"/hari.");});
+ $$(".hireOps").forEach(b=>b.onclick=()=>{const e=S.energy[b.dataset.k];ensureEnergyEquip(e);
+  if(S.cash<750e6)return toast("Kas tidak cukup merekrut operator.");
+  const before=prodCalc(e).prod;S.cash-=750e6;e.equip.operators+=5;e.workers+=5;S.employees+=5;
+  e.prodToday=prodCalc(e).prod;
+  addNews(`👷 5 operator terampil baru bergabung di operasi ${e.n} (kini ${e.equip.operators}/${prodCalc(e).opNeed}). Produksi rumus ${fmtN(before)} → ${fmtN(e.prodToday)} ${e.unit}/hari.`,"good");
+  save(true);render();toast("Operator "+e.n+" bertambah: produksi "+fmtN(before)+" → "+fmtN(e.prodToday)+" "+e.unit+"/hari.");});
+ $$(".maintEnergy").forEach(b=>b.onclick=()=>{const e=S.energy[b.dataset.k];ensureEnergyEquip(e);
+  e.equip.maint=+b.dataset.maint;save(true);render();
+  toast("Perawatan "+e.n+": "+MAINT_LEVELS[e.equip.maint].n+" — biaya & kondisi alat berubah mulai hari ini.");});
+ $$(".supplyEnergy").forEach(b=>b.onclick=()=>{const e=S.energy[b.dataset.k],cfg=ENERGY_EQUIP[e.id];ensureEnergyEquip(e);
+  if(S.cash<cfg.supplyCost)return toast("Kas tidak cukup mengamankan pasokan "+e.n+".");
+  const before=prodCalc(e).prod;S.cash-=cfg.supplyCost;e.equip.supply=clamp(e.equip.supply+9,0,100);
+  e.prodToday=prodCalc(e).prod;
+  addNews(`⚡ Kontrak pasokan ${cfg.supplyName} untuk ${e.n} diamankan (${fmtRp(cfg.supplyCost)}): pasokan ${Math.round(e.equip.supply)}%, produksi rumus ${fmtN(before)} → ${fmtN(e.prodToday)} ${e.unit}/hari.`,"good");
+  save(true);render();toast("Pasokan "+e.n+" aman: "+fmtN(before)+" → "+fmtN(e.prodToday)+" "+e.unit+"/hari.");});
+ $$(".quotaEnergy").forEach(b=>b.onclick=()=>{const e=S.energy[b.dataset.k],cfg=ENERGY_EQUIP[e.id];ensureEnergyEquip(e);
+  if(S.cash<cfg.quotaCost)return toast("Kas tidak cukup mengurus kuota/izin "+e.n+".");
+  S.cash-=cfg.quotaCost;e.equip.quota=Math.round(e.equip.quota*1.2);e.prodToday=prodCalc(e).prod;
+  addNews(`📜 Kuota izin produksi ${e.n} naik 20% menjadi ${fmtN(e.equip.quota)} ${e.unit}/hari (${fmtRp(cfg.quotaCost)}).`,"good");
+  save(true);render();toast("Kuota "+e.n+" naik ke "+fmtN(e.equip.quota)+" "+e.unit+"/hari.");});
  $$(".safetyEnergy").forEach(b=>b.onclick=()=>{const e=S.energy[b.dataset.k];
   if(S.cash<6e9)return toast("Kas tidak cukup.");
   S.cash-=6e9;e.safety=clamp(e.safety+14,0,98);S.morale=clamp(S.morale+3,5,100);
@@ -1736,6 +1902,7 @@ function migrateSave(){S.customContacts=S.customContacts||[];S.rooms=S.rooms||[]
   S.executives.push({slot:r.slot,division:r.division,title:r.title,person:randomPerson()});
  S.energy=S.energy||defaultEnergy();
  for(const k of ["coal","nickel","fuel"])if(!S.energy[k])S.energy[k]=defaultEnergy()[k];
+ for(const k of ["coal","nickel","fuel"]){ensureEnergyEquip(S.energy[k]);if(!S.energy[k].prodToday)S.energy[k].prodToday=prodCalc(S.energy[k]).prod;}
  S.shipments=S.shipments||[];S.firedLog=S.firedLog||[];S.removedContacts=S.removedContacts||[];
  S.totalDays=S.totalDays||0;S.nickelEmbargo=S.nickelEmbargo||0;
  ensureRooms();
@@ -1746,6 +1913,7 @@ function migrateSave(){S.customContacts=S.customContacts||[];S.rooms=S.rooms||[]
   if(!g.dest)g.dest=g.exportOnly?"nl":"id";}
 }
 function startApp(){
+ if(S.energy)for(const k of ["coal","nickel","fuel"]){ensureEnergyEquip(S.energy[k]);if(!S.energy[k].prodToday)S.energy[k].prodToday=prodCalc(S.energy[k]).prod;}
  $("#setup").style.display="none";$("#app").style.display="block";$("#daybar").style.display="flex";
  if(!S.news.length)addNews(`${S.company} resmi melantai di Bursa Efek Indonesia. ${S.ceo} memegang 90% saham, publik 10%. Kantor pusat lantai 21–23, Jakarta, dengan 100 karyawan.`,"good");
  render();
