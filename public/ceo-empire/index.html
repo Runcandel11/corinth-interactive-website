@@ -225,6 +225,11 @@ footer.credits a{color:var(--gold2)}
 .maint-row{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:8px}
 .maint-row .btn{padding:9px 4px;font-size:12.5px}
 .maint-row .btn.sel{background:linear-gradient(180deg,#f6dd8a,#d4af37);color:#241a02;font-weight:800}
+.msg,.ship-item,.news-item,.chip,.contact,.proposal,.hint,.card p,.card td,.exec-card,.good-card{overflow-wrap:anywhere;word-break:break-word}
+.modal-back{position:fixed;inset:0;background:rgba(3,8,20,.72);z-index:120;display:flex;align-items:center;justify-content:center;padding:18px}
+.modal-box{width:min(440px,100%);border:1px solid var(--gold);border-radius:18px;padding:20px;background:linear-gradient(170deg,#17335e,#0a1c36);box-shadow:var(--shadow);color:var(--cream);overflow-wrap:anywhere}
+.modal-box h3{margin:0 0 10px;font-size:18px}.modal-box p{line-height:1.65;font-size:14.5px;color:#dbe7fa;white-space:pre-line}
+.modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
 </style>
 </head>
 <body>
@@ -307,6 +312,9 @@ function fmtRp(v){const s=v<0?"−":"";v=Math.abs(v);
  if(v>=1e6)return s+"Rp"+(v/1e6).toFixed(0)+" jt";
  return s+"Rp"+Math.round(v).toLocaleString("id-ID");}
 const fmtN=v=>Math.round(v).toLocaleString("id-ID");
+const fmtUnitRp=v=>(v<0?"−":"")+"Rp"+Math.round(Math.abs(v)).toLocaleString("id-ID"); // harga per unit eksak, satu sumber kebenaran
+function severanceOf(pr){const mult=2+Math.min(10,(pr.tenureMonths||0)/6);
+ return {mult,amount:Math.round(pr.salary*mult)};}
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 /* ---------- Avatar prosedural (SVG) ---------- */
@@ -522,7 +530,7 @@ function energySummaryText(){
  return ["coal","nickel","fuel"].map(k=>{const e=S.energy[k];ensureEnergyEquip(e);const c=prodCalc(e),q=e.equip,cfg=ENERGY_EQUIP[k];
   return `${e.n}: produksi rumus ${fmtN(c.prod)} ${e.unit}/hari dari ${c.working}/${q.units} ${cfg.unitName} jalan (${q.broken} rusak, kondisi ${Math.round(q.cond)}/100, umur ±${q.age.toFixed(1)} tahun), `+
   `operator ${q.operators}/${c.opNeed}, pasokan ${cfg.supplyName} ${Math.round(q.supply)}%, ${cfg.gradeName} ${Math.round(q.grade)}%, cuaca ${q.weather.label}, kuota izin ${fmtN(q.quota)} ${e.unit}/hari, `+
-  `biaya ${fmtRp(c.unitCost)}/${e.unit} + tetap ${fmtRp(c.fixedDaily)}/hari, stok ${fmtN(e.stock)} ${e.unit}, harga dunia ${fmtRp(e.price)}/${e.unit}`+
+  `biaya ${fmtUnitRp(c.unitCost)}/${e.unit} + tetap ${fmtRp(c.fixedDaily)}/hari, stok ${fmtN(e.stock)} ${e.unit}, harga dunia ${fmtUnitRp(e.price)}/${e.unit}`+
   (c.bottlenecks.length?`, bottleneck: ${c.bottlenecks[0]}`:"");}).join("; ")+".";
 }
 const NEWS_T=[
@@ -571,6 +579,22 @@ function save(silent){try{if(S&&typeof pendingProposal!=="undefined")S.pendingPr
 function loadSave(){try{const r=localStorage.getItem(SAVE_KEY);return r?JSON.parse(r):null}catch(e){return null}}
 function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");
  clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("show"),3200);}
+function confirmModal(title,text,confirmLabel,onYes){
+ closeConfirmModal();
+ const back=document.createElement("div");back.className="modal-back";back.id="confirmModal";
+ back.innerHTML=`<div class="modal-box" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+  <h3>${esc(title)}</h3><p>${esc(text)}</p>
+  <div class="modal-actions">
+   <button class="btn ghost" id="confirmNo">Batal</button>
+   <button class="btn gold" id="confirmYes">${esc(confirmLabel||"Ya, Lanjutkan")}</button>
+  </div></div>`;
+ document.body.appendChild(back);
+ back.querySelector("#confirmNo").onclick=closeConfirmModal;
+ back.onclick=e=>{if(e.target===back)closeConfirmModal();};
+ back.querySelector("#confirmYes").onclick=()=>{closeConfirmModal();onYes&&onYes();};
+ const yes=back.querySelector("#confirmYes");if(yes)yes.focus();
+}
+function closeConfirmModal(){const m=document.querySelector("#confirmModal");if(m)m.remove();}
 function addNews(text,kind){S.news.unshift({day:S.day,month:S.month,year:S.year,text,kind:kind||"info"});
  S.news=S.news.slice(0,40);}
 function dateStr(){const m=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
@@ -896,7 +920,7 @@ function viewDasbor(){
    ${["coal","nickel","fuel"].map(k=>{const e=S.energy[k];ensureEnergyEquip(e);const c=prodCalc(e);return `<div>${e.icon} <b style="float:none">${e.n}</b><br>
     Produksi rumus <b>${fmtN(c.prod)} ${e.unit}/hari</b><br>${c.working}/${e.equip.units} ${ENERGY_EQUIP[k].unitName} jalan · kondisi ${Math.round(e.equip.cond)}/100<br>
     Stok gudang <b>${fmtN(e.stock)} ${e.unit}</b><br>
-    Harga dunia <b>${fmtRp(e.price)}/${e.unit}</b></div>`;}).join("")}
+    Harga dunia <b>${fmtUnitRp(e.price)}/${e.unit}</b></div>`;}).join("")}
    </div>
    <div class="rowbtns"><button class="btn small gold" data-go="energi">Kelola Tambang & Kilang</button>
    <button class="btn small" data-go="dagang">Ekspor Batu Bara / Nikel / Bensin</button></div></div>
@@ -979,9 +1003,9 @@ function viewDagang(){
    <div class="good-stats">
     <span>Stok <b>${fmtN(g.stock)} unit</b></span>
     <span>Jual otomatis <b>${g.lastSold==null?"—":fmtN(g.lastSold)+"/hari"}</b></span>
-    <span>Modal impor <b>${fmtRp(buyCost)}/unit</b></span>
-    <span>Harga ekspor <b>${fmtRp(q.sellPrice)}/unit</b></span>
-    <span>Margin <b class="${margin>=0?"up":"down"}">${margin.toFixed(0)}%</b></span>
+    <span>Modal impor <b>${fmtUnitRp(buyCost)}/unit</b></span>
+    <span>Harga ekspor <b>${fmtUnitRp(q.sellPrice)}/unit</b></span>
+    <span>Margin <b class="${margin>=0?"up":"down"}">${margin.toFixed(1)}%</b></span>
     <span>Risiko negara <b>${(dest.risk*100).toFixed(0)}%</b></span>
    </div>
    <div class="small ${g.stock<=0?"down":"muted"}">${esc(g.note||"")}</div>
@@ -991,8 +1015,8 @@ function viewDagang(){
     <div class="small gold" data-dest-label="${g.id}">Tujuan: ${dest.flag} ${dest.n} · bea ${(dest.tariff*100).toFixed(0)}% · ${dest.id==="id"?"truk":"kapal"} ±${dest.shipDays} hari</div>
     <label class="f">Jumlah (unit) untuk impor / ekspor</label>
     <input class="txt qty" data-qty="${g.id}" type="number" min="1" value="${g.demand*3}">
-    <div class="small muted">Ekspor ${fmtN(g.demand*3)} unit ke ${dest.n}: terima ±<b class="gold">${fmtRp(q.net)}</b> saat tiba
-     (kotor ${fmtRp(q.gross)}, bea+ongkir ${fmtRp(q.fees)}, tiba ${q.days} hari).</div>
+    <div class="small muted" data-quote-good="${g.id}">Ekspor ${fmtN(g.demand*3)} unit ke ${dest.n}: terima ±<b class="gold">${fmtRp(q.net)}</b> saat tiba
+     (kotor ${fmtRp(q.gross)}, bea+ongkir ${fmtRp(q.fees)}, tiba ${q.days} hari). Impor jumlah ini: bayar ±<b>${fmtRp(buyCost*g.demand*3)}</b>.</div>
    </div>
    <div class="good-actions">
     <button class="btn impor buyGood" data-good="${g.id}">⬇ IMPOR<br><span class="small">beli stok masuk</span></button>
@@ -1006,9 +1030,10 @@ function viewDagang(){
    <div class="small muted">Hasil ${k==="fuel"?"kilang bensin":k==="nickel"?"tambang & smelter nikel":"tambang batu bara"} ${esc(S.company)} · produksi rumus ${fmtN((ensureEnergyEquip(e),prodCalc(e).prod))} ${e.unit}/hari (${prodCalc(e).working}/${e.equip.units} ${ENERGY_EQUIP[k].unitName} jalan)</div>
    <div class="good-stats">
     <span>Stok gudang <b>${fmtN(e.stock)} ${e.unit}</b></span>
-    <span>Harga dunia <b>${fmtRp(e.price)}/${e.unit}</b></span>
-    <span>Biaya produksi <b>${fmtRp(e.cost)}/${e.unit}</b></span>
-    <span>Margin <b class="${e.price>=e.cost?"up":"down"}">${((e.price-e.cost)/e.price*100).toFixed(0)}%</b></span>
+    <span>Harga dunia <b>${fmtUnitRp(e.price)}/${e.unit}</b></span>
+    <span>Biaya produksi <b>${fmtUnitRp(prodCalc(e).unitCost)}/${e.unit}</b></span>
+    <span>Margin <b class="${e.price>=prodCalc(e).unitCost?"up":"down"}">${((e.price-prodCalc(e).unitCost)/e.price*100).toFixed(1)}%</b></span>
+    <span>Nilai stok <b>${fmtRp(e.stock*e.price)}</b> (${fmtN(e.stock)} × ${fmtUnitRp(e.price)})</span>
    </div>
    ${k==="nickel"&&S.nickelEmbargo>0?`<div class="small down">🚫 Embargo nikel ${S.nickelEmbargo} hari — ekspor luar negeri diblokir.</div>`:""}
    <div class="qtyrow">
@@ -1017,7 +1042,7 @@ function viewDagang(){
     <div class="small gold">Tujuan: ${dest.flag} ${dest.n} · bea ${(dest.tariff*100).toFixed(0)}% · ${dest.id==="id"?"truk":"kapal"} ±${dest.shipDays} hari</div>
     <label class="f">Jumlah ekspor (${e.unit})</label>
     <input class="txt qtyEnergy" data-qty-energy="${k}" type="number" min="1" value="${defQty}">
-    <div class="small muted">Ekspor ${fmtN(defQty)} ${e.unit} ke ${dest.n}: terima ±<b class="gold">${fmtRp(q.net)}</b> saat tiba
+    <div class="small muted" data-quote-energy="${k}">Ekspor ${fmtN(defQty)} ${e.unit} ke ${dest.n}: terima ±<b class="gold">${fmtRp(q.net)}</b> saat tiba
      (kotor ${fmtRp(q.gross)}, bea+ongkir ${fmtRp(q.fees)}, tiba ${q.days} hari).</div>
    </div>
    <div class="good-actions" style="grid-template-columns:1fr">
@@ -1056,7 +1081,7 @@ function shipmentsHTML(){
 function viewEnergi(){
  const cards=["coal","nickel","fuel"].map(k=>{
   const e=S.energy[k];ensureEnergyEquip(e);const cfg=ENERGY_EQUIP[k],q=e.equip,c=prodCalc(e),f=c.factors;
-  const margin=(e.price-c.unitCost)/e.price*100;
+  const margin=(e.price-c.unitCost)/e.price*100; // harga, biaya, margin, nilai stok: satu sumber e.price & c.unitCost
   const expandCost=e.level*22e9;
   const exec=execOf("energy");
   return `<div class="good-card"><h4>${e.icon} ${e.n}</h4>
@@ -1084,12 +1109,12 @@ function viewEnergi(){
     <span>Kuota izin <b>${fmtN(q.quota)} ${e.unit}/hari</b></span>
     <span>Stok gudang <b>${fmtN(e.stock)} ${e.unit}</b></span>
     <span>${e.reserve!=null?"Cadangan":"Kapasitas kilang"} <b>${e.reserve!=null?fmtN(e.reserve)+" "+e.unit:fmtN(c.capBase)+" liter/hari"}</b></span>
-    <span>Harga dunia <b>${fmtRp(e.price)}/${e.unit}</b></span>
-    <span>Biaya produksi <b>${fmtRp(c.unitCost)}/${e.unit}</b></span>
+    <span>Harga dunia <b>${fmtUnitRp(e.price)}/${e.unit}</b></span>
+    <span>Biaya produksi <b>${fmtUnitRp(c.unitCost)}/${e.unit}</b></span>
     <span>Biaya tetap alat+operator <b>${fmtRp(c.fixedDaily)}/hari</b></span>
-    <span>Margin <b class="${margin>=0?"up":"down"}">${margin.toFixed(0)}%</b></span>
+    <span>Margin <b class="${margin>=0?"up":"down"}">${margin.toFixed(1)}%</b></span>
     <span>Terjual domestik <b>${fmtN(e.soldToday)} ${e.unit}/hari</b></span>
-    <span>Nilai stok <b>${fmtRp(e.stock*e.price)}</b></span>
+    <span>Nilai stok <b>${fmtRp(e.stock*e.price)}</b> (${fmtN(e.stock)} × ${fmtUnitRp(e.price)})</span>
    </div>
    <label class="f">Grafik produksi 30 hari (${e.unit}/hari)</label>
    <canvas class="mini prodChart" data-k="${k}"></canvas>
@@ -1139,16 +1164,17 @@ function execHTML(){
    <p class="hint" style="margin-top:10px">Divisi ini pincang tanpa pemimpin (kinerja −20%). Rekrut orang baru nama & kepribadian random.</p>
    <div class="rowbtns"><button class="btn gold hireExec" data-slot="${e.slot}">🎲 Rekrut Orang Random</button></div></div>`;
   const pr=e.person;
-  const severance=Math.round(pr.salary*(2+Math.min(10,pr.tenureMonths/6)));
+  const sev=severanceOf(pr),severance=sev.amount;
   return `<div class="exec-card"><div class="exec-head">${avaHTML(pr,44)}
    <div><div class="nm">${esc(pr.n)}</div><div class="small muted">${esc(e.title)} · umur ${pr.age}</div>
    <span class="pers">${esc(pr.personality)}</span></div></div>
    <div class="good-stats">
     <span>Kinerja <b>${Math.round(pr.performance)}/100</b></span>
     <span>Loyalitas <b>${Math.round(pr.loyalty)}/100</b></span>
-    <span>Gaji <b>${fmtRp(pr.salary)}/bln</b></span>
+    <span>Gaji <b>${fmtUnitRp(pr.salary)}/bln</b></span>
     <span>Masa kerja <b>${pr.tenureMonths} bulan</b></span>
-    <span>Pesangon bila dipecat <b>${fmtRp(severance)}</b></span>
+    <span>Pesangon bila dipecat <b>${fmtUnitRp(severance)}</b></span>
+    <span>Rumus pesangon <b>${fmtUnitRp(pr.salary)} × ${sev.mult.toFixed(2)}×</b> (2 + masa kerja ${pr.tenureMonths}/6)</span>
     <span>Efek divisi <b>×${execFactor(e.division).toFixed(2)}</b></span>
    </div>
    <p class="small muted">${esc(pr.persona)}.</p>
@@ -1320,7 +1346,19 @@ function ensureRooms(){
     hist:h.map(m=>({who:m.who==="me"?"me":c.id,text:m.text}))});}
   if(!S.rooms.length)S.rooms.push({id:"room-investor",name:"Berdua: "+CONTACTS[0].n,members:["investor"],fav:true,hist:[]});
  }
- S.rooms.forEach(r=>{r.members=(r.members||[]).filter(id=>contactById(id));r.hist=r.hist||[];});
+ // bersihkan kontak yatim: anggota ruangan, relasi, dan kartu usulan yang orangnya sudah tidak ada
+ const validIds=new Set(allContacts().map(c=>c.id));
+ S.rooms.forEach(r=>{const before=(r.members||[]).length;
+  r.members=[...new Set((r.members||[]).filter(id=>validIds.has(id)))];r.hist=r.hist||[];
+  r.hist.forEach(m=>{if(m.who!=="me"&&!validIds.has(m.who)&&!m.whoName)m.whoName="Mantan peserta";});
+  if(r.members.length)r.keepEmpty=false;
+  if(r.members.length&&r.members.length!==before)r.name=r.members.length===1?"Berdua: "+contactById(r.members[0]).n
+   :r.members.map(id=>contactById(id).n).join(" + ");});
+ S.rooms=S.rooms.filter(r=>r.members.length>0||r.keepEmpty);
+ if(!S.rooms.length)S.rooms.push({id:"room-investor",name:"Berdua: "+CONTACTS[0].n,members:["investor"],fav:true,hist:[]});
+ for(const id of Object.keys(S.relations||{}))if(!validIds.has(id))delete S.relations[id];
+ if(pendingProposal&&pendingProposal.contact&&!validIds.has(pendingProposal.contact)&&!pendingProposal.contactName)
+  pendingProposal.contactName="Mitra negosiasi";
  if(!S.rooms.find(r=>r.id===S.activeRoomId))S.activeRoomId=S.rooms[0].id;
 }
 function activeRoom(){ensureRooms();return S.rooms.find(r=>r.id===S.activeRoomId)||S.rooms[0];}
@@ -1368,7 +1406,7 @@ function viewNegosiasi(){
   </div>
   <div id="chatLog" style="margin-top:12px">${hist.length?hist.map(m=>{
     const sp=m.who==="me"?null:contactById(m.who);
-    return `<div class="msg ${m.who==="me"?"me":"them"}"><div class="who">${m.who==="me"?esc(S.ceo)+" (CEO)":esc(sp?sp.n:m.who)}</div>${esc(m.text)}</div>`;}).join("")
+    return `<div class="msg ${m.who==="me"?"me":"them"}"><div class="who">${m.who==="me"?esc(S.ceo)+" (CEO)":esc(sp?sp.n:(m.whoName||"Mantan peserta"))}</div>${esc(m.text)}</div>`;}).join("")
    :members.map(c=>`<div class="msg them"><div class="who">${esc(c.n)}</div>${esc(openingLine(c))}</div>`).join("")}</div>
   <div id="proposalBox">${pendingProposal&&pendingProposal.room===room.id?proposalHTML():""}</div>
   <div class="chat-input">
@@ -1578,9 +1616,9 @@ async function sendChat(){
   lines.push({who:proposal.contact,text:`Soal uang, kita baru saja sepakat — beri saya ${dealCooldownLeft(proposal.contact)} hari lagi sebelum kesepakatan dana berikutnya. Sistem perusahaanmu juga menahan cap harian. Kita bisa tetap bicara soal lain.`});
   proposal=null;
  }
- for(const l of lines)room.hist.push(l);
+ for(const l of lines)room.hist.push({...l,whoName:contactById(l.who)?.n||l.who});
  room.hist=room.hist.slice(-60);
- pendingProposal=proposal?{...proposal,room:room.id}:null;
+ pendingProposal=proposal?{...proposal,room:room.id,contactName:contactById(proposal.contact)?.n||null}:null;
  if(/berantem|perang|ancam|hancur/i.test(text))S.sentiment=clamp(S.sentiment-2,2,98);
  chatBusy=false;save(true);render();
  const st=$("#aiStatus");
@@ -1590,7 +1628,7 @@ async function sendChat(){
 }
 function applyDeal(){
  const p=pendingProposal;if(!p)return;
- const c=contactById(p.contact)||{n:"Mitra negosiasi"};
+ const c=contactById(p.contact)||{n:p.contactName||"Mitra negosiasi"};
  ensureDealGate();
  if(["custom","investor","loan"].includes(p.type)&&dealCooldownLeft(p.contact)>0){
   toast(c.n+" masih cooldown "+dealCooldownLeft(p.contact)+" hari — kesepakatan uang dari kontak yang sama ditahan sistem.");
@@ -1672,9 +1710,15 @@ function hireExecutive(slot,quiet){
 function fireExecutive(slot,replace){
  const e=(S.executives||[]).find(x=>x.slot===slot);
  if(!e||!e.person)return toast("Jabatan itu sudah kosong.");
- const pr=e.person;
- const severance=Math.round(pr.salary*(2+Math.min(10,pr.tenureMonths/6)));
- if(typeof confirm==="function"&&!confirm(`Pecat ${pr.n} (${e.title}, ${pr.personality})?\nPesangon ${fmtRp(severance)}. Moral karyawan dan berita akan terpengaruh.`))return;
+ const pr=e.person,sev=severanceOf(pr);
+ confirmModal((replace?"Pecat & Ganti ":"Pecat ")+pr.n+"?",
+  `${pr.n} (${e.title}, ${pr.personality}) akan diberhentikan.\nPesangon ${fmtUnitRp(sev.amount)} = gaji ${fmtUnitRp(pr.salary)} × ${sev.mult.toFixed(2)}× (2 + masa kerja ${pr.tenureMonths}/6).\nMoral karyawan dan berita akan terpengaruh.${replace?" Pengganti nama & kepribadian random langsung direkrut.":""}`,
+  replace?"Ya, Pecat & Ganti":"Ya, Pecat",()=>doFireExecutive(slot,replace));
+}
+function doFireExecutive(slot,replace){
+ const e=(S.executives||[]).find(x=>x.slot===slot);
+ if(!e||!e.person)return;
+ const pr=e.person,severance=severanceOf(pr).amount;
  S.cash-=severance;
  const angry=pr.loyalty<55||Math.random()<.45;
  addFiredContact(pr,e.title,angry);
@@ -1699,7 +1743,12 @@ function fireExecutive(slot,replace){
 function fireContact(id,replace){
  const c=contactById(id);if(!c)return;
  if(c.execSlot)return fireExecutive(c.execSlot,replace);
- if(typeof confirm==="function"&&!confirm((replace?"Pecat/buang ":"Buang ")+c.n+" ("+c.role+")"+(replace?" dan ganti orang baru nama & kepribadian random dengan peran yang sama?":" dari kontak negosiasi?")))return;
+ confirmModal((replace?"Pecat & Ganti ":"Buang ")+c.n+"?",
+  c.n+" ("+c.role+") akan "+(replace?"dipecat dan diganti orang baru nama & kepribadian random dengan peran yang sama.":"dibuang dari kontak negosiasi. Ia masih bisa diajak bicara sebagai mantan."),
+  replace?"Ya, Pecat & Ganti":"Ya, Buang",()=>doFireContact(id,replace));
+}
+function doFireContact(id,replace){
+ const c=contactById(id);if(!c)return;
  const angry=Math.random()<.5;
  if(c.custom)S.customContacts=(S.customContacts||[]).filter(x=>x.id!==id);
  else{S.removedContacts=S.removedContacts||[];if(!S.removedContacts.includes(id))S.removedContacts.push(id);}
@@ -1820,7 +1869,7 @@ function render(){
   toast(name+" ("+role+") masuk ruangan negosiasi.");
   const ct=$("#chatText");if(ct)ct.focus();});
  bind("#newRoomBtn",()=>{ensureRooms();
-  const room={id:"room-"+Date.now(),name:"Ruangan baru",members:[],fav:false,hist:[]};
+  const room={id:"room-"+Date.now(),name:"Ruangan baru",members:[],fav:false,hist:[],keepEmpty:true};
   S.rooms.push(room);S.activeRoomId=room.id;save(true);render();
   toast("Ruangan baru dibuat — undang siapa saja.");});
  bind("#favRoomBtn",()=>{const room=activeRoom();room.fav=!room.fav;save(true);render();});
@@ -1866,6 +1915,19 @@ function render(){
   save(true);render();toast("Ekspor "+g.n+" ke "+dest.n+" berangkat! Tiba "+q.days+" hari, terima "+fmtRp(q.net)+".");});
  $$(".destEnergy").forEach(sel=>sel.onchange=()=>{S.energy[sel.dataset.k].dest=sel.value;save(true);render();
   toast(S.energy[sel.dataset.k].n+" diarahkan ekspor ke "+country(sel.value).n);});
+ $$(".qty").forEach(inp=>inp.oninput=()=>{
+  const g=S.trade.goods.find(x=>x.id===inp.dataset.qty),dest=goodDest(g),fx2=macroFx();
+  const qty=Math.max(0,Math.floor(+inp.value||0));
+  const buyCost=g.usd*S.kurs*(1+S.trade.tariff+dest.tariff)*fx2.ship*(1-S.trade.supplierDisc);
+  const q=exportQuote(g,qty,dest);
+  const el=document.querySelector('[data-quote-good="'+g.id+'"]');
+  if(el)el.innerHTML=`Ekspor ${fmtN(qty)} unit ke ${dest.n}: terima ±<b class="gold">${fmtRp(q.net)}</b> saat tiba (kotor ${fmtRp(q.gross)}, bea+ongkir ${fmtRp(q.fees)}, tiba ${q.days} hari). Impor jumlah ini: bayar ±<b>${fmtRp(buyCost*qty)}</b>.`;});
+ $$(".qtyEnergy").forEach(inp=>inp.oninput=()=>{
+  const e=S.energy[inp.dataset.qtyEnergy],dest=country(e.dest||"cn");
+  const qty=Math.max(0,Math.floor(+inp.value||0));
+  const q=energyQuote(e,qty,dest);
+  const el=document.querySelector('[data-quote-energy="'+e.id+'"]');
+  if(el)el.innerHTML=`Ekspor ${fmtN(qty)} ${e.unit} ke ${dest.n}: terima ±<b class="gold">${fmtRp(q.net)}</b> saat tiba (kotor ${fmtRp(q.gross)}, bea+ongkir ${fmtRp(q.fees)}, tiba ${q.days} hari).`;});
  $$(".exportEnergy").forEach(b=>b.onclick=()=>{
   const e=S.energy[b.dataset.k],dest=country(e.dest||"cn");
   const inp=document.querySelector('[data-qty-energy="'+e.id+'"]');
@@ -1969,8 +2031,9 @@ function render(){
  bind("#loan",()=>{S.cash+=50e9;S.debt+=50e9;save(true);render();toast("Pinjaman Rp50 M cair.");});
  bind("#repay",()=>{const amt=Math.min(25e9,S.debt,S.cash);if(amt<=0)return toast("Tidak bisa membayar saat ini.");
   S.cash-=amt;S.debt-=amt;save(true);render();toast(`Membayar utang ${fmtRp(amt)}.`);});
- bind("#resetGame",()=>{if(confirm("Mulai perusahaan baru? Save sekarang dihapus.")){
-  localStorage.removeItem(SAVE_KEY);location.reload();}});
+ bind("#resetGame",()=>confirmModal("Mulai perusahaan baru?",
+  "Save perusahaan sekarang akan dihapus dan kamu memilih nama perusahaan, CEO, dan avatar lagi dari awal.",
+  "Ya, Hapus & Mulai Baru",()=>{localStorage.removeItem(SAVE_KEY);location.reload();}));
  bind("#chatSend",sendChat);
  const ct=$("#chatText");if(ct)ct.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendChat();}};
  bind("#acceptDeal",applyDeal);
