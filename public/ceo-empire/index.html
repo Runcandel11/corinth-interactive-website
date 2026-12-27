@@ -401,6 +401,56 @@ const CONTACTS=[
  {id:"rival",n:"Adrian Gunawan",role:"CEO pesaing — konglomerat ritel & logistik",persona:"sombong, kompetitif, suka perang harga dan perang kata; bisa diajak gencatan bila merasa terancam",kind:"rival",relation:35},
  {id:"union",n:"Dewi Lestari",role:"Ketua serikat karyawan perusahaanmu",persona:"idealistis, membela 100 karyawan; menuntut gaji layak dan kejelasan masa depan",kind:"union",relation:56}
 ];
+/* ---------- Rekening valas & aset simpan nilai ---------- */
+const FX_CURRENCIES=[
+ {id:"USD",n:"Dolar Amerika",sym:"$",rate:15850,vol:.004,interest:.045,spread:.008,dec:2},
+ {id:"EUR",n:"Euro",sym:"€",rate:17200,vol:.0045,interest:.03,spread:.008,dec:2},
+ {id:"SGD",n:"Dolar Singapura",sym:"S$",rate:11850,vol:.0035,interest:.032,spread:.008,dec:2},
+ {id:"CNY",n:"Yuan Tiongkok",sym:"¥",rate:2190,vol:.004,interest:.025,spread:.009,dec:2},
+ {id:"JPY",n:"Yen Jepang",sym:"¥",rate:102,vol:.005,interest:.005,spread:.008,dec:0},
+ {id:"GBP",n:"Pound Inggris",sym:"£",rate:20100,vol:.005,interest:.04,spread:.008,dec:2},
+ {id:"AUD",n:"Dolar Australia",sym:"A$",rate:10400,vol:.005,interest:.042,spread:.008,dec:2},
+ {id:"XAU",n:"Emas (gram)",sym:"g",rate:1385000,vol:.009,interest:0,spread:.015,dec:2},
+ {id:"BTC",n:"Kripto Mayor (BTC)",sym:"₿",rate:920000000,vol:.045,interest:0,spread:.01,dec:6}
+];
+const fxCfg=id=>FX_CURRENCIES.find(c=>c.id===id);
+function defaultFx(){return {balances:Object.fromEntries(FX_CURRENCIES.map(c=>[c.id,0])),
+ rates:Object.fromEntries(FX_CURRENCIES.map(c=>[c.id,c.rate])),hist:[0],frozen:{}};}
+function ensureFx(){if(!S.fx)S.fx=defaultFx();
+ S.fx.balances=S.fx.balances||{};S.fx.rates=S.fx.rates||{};S.fx.frozen=S.fx.frozen||{};S.fx.hist=S.fx.hist||[0];
+ for(const c of FX_CURRENCIES){if(S.fx.balances[c.id]==null)S.fx.balances[c.id]=0;
+  if(!S.fx.rates[c.id])S.fx.rates[c.id]=c.rate;}
+ S.fx.rates.USD=S.kurs; // satu sumber kebenaran USD/IDR
+ if(S.payCur===undefined)S.payCur="IDR";if(S.receiveFx===undefined)S.receiveFx=false;
+ return S.fx;}
+function fxRate(id){ensureFx();return id==="USD"?S.kurs:S.fx.rates[id];}
+function fxValueRp(id){ensureFx();return (S.fx.balances[id]||0)*fxRate(id);}
+function fxTotalRp(){ensureFx();return FX_CURRENCIES.reduce((a,c)=>a+fxValueRp(c.id),0);}
+function fmtFx(id,v){const c=fxCfg(id);return c.sym+" "+(+v).toLocaleString("id-ID",{minimumFractionDigits:c.dec,maximumFractionDigits:c.dec})+" "+id;}
+function fxFrozen(id){ensureFx();return (S.fx.frozen[id]||0)>0;}
+function convertToFx(id,rpAmount){ensureFx();const c=fxCfg(id);rpAmount=Math.floor(+rpAmount||0);
+ if(!c||rpAmount<=0)return {ok:false,msg:"Jumlah tidak valid."};
+ if(fxFrozen(id))return {ok:false,msg:"Rekening "+id+" sedang dibekukan sanksi "+S.fx.frozen[id]+" hari lagi."};
+ if(S.cash<rpAmount)return {ok:false,msg:"Kas rupiah tidak cukup."};
+ const buyRate=fxRate(id)*(1+c.spread),got=rpAmount/buyRate;
+ S.cash-=rpAmount;S.fx.balances[id]+=got;
+ addNews(`💱 ${S.company} menyimpan ${fmtRp(rpAmount)} ke rekening ${c.n} (${id}): dapat ${fmtFx(id,got)} pada kurs jual bank Rp${fmtN(buyRate)} (spread ${(c.spread*100).toFixed(1)}%).`,"info");
+ save(true);return {ok:true,got,rate:buyRate};}
+function convertToRp(id,frac){ensureFx();const c=fxCfg(id);frac=clamp(+frac||1,0,1);
+ const bal=S.fx.balances[id]||0;if(!c||bal<=0||frac<=0)return {ok:false,msg:"Saldo "+id+" kosong."};
+ if(fxFrozen(id))return {ok:false,msg:"Rekening "+id+" sedang dibekukan sanksi "+S.fx.frozen[id]+" hari lagi."};
+ const amt=bal*frac,sellRate=fxRate(id)*(1-c.spread),got=amt*sellRate;
+ S.fx.balances[id]-=amt;S.cash+=got;
+ addNews(`💱 ${S.company} menarik ${fmtFx(id,amt)} ke rupiah: masuk kas ${fmtRp(got)} pada kurs beli bank Rp${fmtN(sellRate)} (spread ${(c.spread*100).toFixed(1)}%).`,"info");
+ save(true);return {ok:true,got,amt,rate:sellRate};}
+function payWithFx(id,rpCost){ensureFx();if(id==="IDR"||!fxCfg(id))return false;
+ if(fxFrozen(id))return false;
+ const need=rpCost/fxRate(id)*1.002; // biaya transfer valas 0,2%
+ if((S.fx.balances[id]||0)<need)return false;
+ S.fx.balances[id]-=need;return true;}
+function fxSummaryText(){ensureFx();const parts=FX_CURRENCIES.filter(c=>(S.fx.balances[c.id]||0)>0)
+ .map(c=>c.id+" "+fmtFx(c.id,S.fx.balances[c.id])+" ("+fmtRp(fxValueRp(c.id))+")");
+ return parts.length?("Rekening valas total "+fmtRp(fxTotalRp())+": "+parts.join(", ")+"."):"Rekening valas kosong.";}
 const FLOORS=[
  {no:23,n:"Lantai Eksekutif & Investor",d:"Ruang CEO, dewan direksi, investor relations, ruang negosiasi.",share:.18},
  {no:22,n:"Impor–Ekspor & Logistik",d:"Trading, kepabeanan, gudang transit, dan rantai pasok global.",share:.34},
@@ -571,7 +621,7 @@ function newState(company,ceo,avatar,color){
   invest:{holdings:{},prices:Object.fromEntries(ASSETS.map(a=>[a.id,a.price]))},
   floors:{21:{level:1},22:{level:1},23:{level:1}},
   pnl:[],news:[],chats:{},customContacts:[],rooms:[],activeRoomId:null,relations:Object.fromEntries(CONTACTS.map(c=>[c.id,c.relation])),
-  executives:defaultExecutives(),energy:defaultEnergy(),shipments:[],firedLog:[],removedContacts:[],totalDays:0,nickelEmbargo:0,pendingProposal:null,dealGate:{dayKey:0,customUsed:0,cooldowns:{},installments:[]},
+  executives:defaultExecutives(),energy:defaultEnergy(),shipments:[],firedLog:[],removedContacts:[],totalDays:0,nickelEmbargo:0,pendingProposal:null,fx:defaultFx(),payCur:"IDR",receiveFx:false,dealGate:{dayKey:0,customUsed:0,cooldowns:{},installments:[]},
   lastReport:null,gameOver:false,boardTarget:260e9
  };
 }
@@ -604,8 +654,9 @@ function balanceSheet(){
  let inv=0;for(const a of ASSETS)inv+=(S.invest.holdings[a.id]||0)*S.invest.prices[a.id];
  let invt=0;for(const g of S.trade.goods)invt+=g.stock*g.usd*S.kurs; // persediaan dinilai harga pokok
  const fixed=45e9+(S.floors[21].level+S.floors[22].level+S.floors[23].level-3)*14e9; // kantor lt.21-23 + peralatan
- const assets=S.cash+invt+inv+fixed, liabilities=S.debt;
- return {cash:S.cash,inventory:invt,investments:inv,fixed,assets,liabilities,equity:assets-liabilities};
+ const fxv=fxTotalRp();
+ const assets=S.cash+invt+inv+fixed+fxv, liabilities=S.debt;
+ return {cash:S.cash,inventory:invt,investments:inv,fixed,fx:fxv,assets,liabilities,equity:assets-liabilities};
 }
 function netWorth(){return balanceSheet().equity;}
 function divRevenueEstimate(){
@@ -678,6 +729,26 @@ function advanceDay(){
  const fx=macroFx();
  // kurs & harga barang dunia
  S.kurs=clamp(S.kurs*rnd(.997,1.0035),13500,21000);
+ ensureFx();S.fx.rates.USD=S.kurs;
+ {const mids=(S.macro||[]).map(m=>m.id);
+  const fxAdj=(mids.includes("krisis_kurs")?.006:0)+(mids.includes("inflasi")?.003:0)
+   +(mids.includes("perang")?.002:0)-(mids.includes("investasi_asing")?.004:0)
+   -(mids.includes("boom")?.0015:0);
+  for(const c of FX_CURRENCIES){if(c.id==="USD")continue;
+   const haven=(c.id==="XAU"||c.id==="USD")&&mids.includes("perang")?.004:0;
+   S.fx.rates[c.id]=Math.max(c.rate*.25,S.fx.rates[c.id]*(1+rnd(-c.vol,c.vol)+fxAdj+haven));
+   if(c.interest>0&&(S.fx.balances[c.id]||0)>0)
+    S.fx.balances[c.id]*=(1+c.interest/360); // bunga deposito valas harian
+  }
+  if((S.fx.balances.USD||0)>0)S.fx.balances.USD*=(1+fxCfg("USD").interest/360);
+  for(const id in S.fx.frozen)if(S.fx.frozen[id]>0)S.fx.frozen[id]--;
+  if((mids.includes("embargo")||mids.includes("perang"))&&Math.random()<.02){
+   const cand=FX_CURRENCIES.filter(c=>(S.fx.balances[c.id]||0)>0&&!fxFrozen(c.id));
+   if(cand.length){const c=pick(cand);S.fx.frozen[c.id]=ri(5,10);
+    addNews(`🧊 Rekening ${c.n} (${c.id}) ${S.company} DIBEKUKAN sanksi ${S.fx.frozen[c.id]} hari — saldo ${fmtFx(c.id,S.fx.balances[c.id])} tidak bisa ditarik/dipakai sementara.`,"bad");
+    toast("Rekening "+c.id+" dibekukan sanksi!");}}
+  S.fx.hist.push(Math.round(fxTotalRp()));S.fx.hist=S.fx.hist.slice(-60);
+ }
  for(const g of S.trade.goods)g.priceMul=clamp(g.priceMul*rnd(.97,1.032)* (fx.goods>1?1.004:1),.55,2.1);
  for(const a of ASSETS)S.invest.prices[a.id]=Math.max(a.price*.08,
    S.invest.prices[a.id]*(1+rnd(-a.vol,a.vol)+(S.sentiment-50)/9000));
@@ -690,8 +761,12 @@ function advanceDay(){
    let pay=sh.revenue;
    if(Math.random()<sh.risk*.3){pay=Math.round(pay*.65);
     addNews(`⚠️ Pengiriman ${sh.name} ke ${sh.destName} bermasalah di perjalanan — hanya 65% pembayaran diterima (${fmtRp(pay)}).`,"bad");}
-   else addNews(`🚢 Ekspor tiba: ${fmtN(sh.qty)} ${sh.unit} ${sh.name} sampai di ${sh.destName}. Pembayaran ${fmtRp(pay)} masuk kas.`,"good");
-   S.cash+=pay;shipmentRev+=pay;sh.done=true;
+   if(sh.cur&&fxCfg(sh.cur)&&!fxFrozen(sh.cur)){ensureFx();const got=pay/fxRate(sh.cur);
+     S.fx.balances[sh.cur]+=got;
+     addNews(`🚢 Ekspor tiba: ${fmtN(sh.qty)} ${sh.unit} ${sh.name} sampai di ${sh.destName}. Pembayaran diterima sebagai valas ${fmtFx(sh.cur,got)} (setara ${fmtRp(pay)}) ke rekening ${sh.cur}.`,"good");}
+   else{addNews(`🚢 Ekspor tiba: ${fmtN(sh.qty)} ${sh.unit} ${sh.name} sampai di ${sh.destName}. Pembayaran ${fmtRp(pay)} masuk kas.`,"good");
+     S.cash+=pay;}
+   shipmentRev+=pay;sh.done=true;
   }
  }
  S.shipments=S.shipments.filter(sh=>!sh.done);
@@ -844,7 +919,7 @@ function advanceDay(){
 
 /* ---------- Render ---------- */
 const TABS=[["dasbor","Dasbor"],["kantor","Kantor & Direksi"],["energi","Tambang & Energi"],["dagang","Impor–Ekspor"],["market","Marketplace"],
- ["ojek","Ojek Online"],["investasi","Investasi"],["saham","Saham"],["negosiasi","Ruang Negosiasi"],["laporan","Laporan"]];
+ ["ojek","Ojek Online"],["keuangan","Keuangan & Valas"],["investasi","Investasi"],["saham","Saham"],["negosiasi","Ruang Negosiasi"],["laporan","Laporan"]];
 function stockChange(){const h=S.stock.history;if(h.length<2)return 0;
  return (S.stock.price-h[h.length-2].c)/h[h.length-2].c*100;}
 function renderTop(){
@@ -856,7 +931,7 @@ function renderTop(){
   <span class="pill">Kas <b>${fmtRp(S.cash)}</b></span>
   <span class="pill">Saham <b>Rp${fmtN(S.stock.price)}</b> <span class="${ch>=0?"up":"down"}">${ch>=0?"▲":"▼"} ${Math.abs(ch).toFixed(1)}%</span></span>
   <span class="pill">Milikmu <b>${S.stock.playerPct.toFixed(1)}%</b></span>
-  <span class="pill">Karyawan <b>${fmtN(S.employees)}</b></span>`;
+  <span class="pill">Karyawan <b>${fmtN(S.employees)}</b></span>${fxTotalRp()>0?`<span class="pill">Valas <b>${fmtRp(fxTotalRp())}</b></span>`:""}`;
  $("#dayWhen").innerHTML=`<b>${dateStr()}</b> · USD/IDR ${fmtN(S.kurs)}`;
  $("#tabs").innerHTML=TABS.map(([id,n])=>`<button class="tab ${tab===id?"sel":""}" data-tab="${id}">${n}</button>`).join("");
  $$("#tabs .tab").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render();});
@@ -1052,7 +1127,7 @@ function viewDagang(){
  <div class="card c12 goldline"><h3>⬇⬆ Impor–Ekspor — Kamu yang Memutuskan</h3>
   <p class="hint">Tiap barang punya dua aksi jelas: <b>IMPOR</b> membeli stok masuk, <b>EKSPOR</b> mengirim stokmu ke negara tujuan pilihanmu.
   Ekspor mengurangi stok sekarang, kapal/truk berjalan, dan pembayaran masuk kas <b>saat tiba</b> sesudah lama kirim negara itu.
-  Penjualan harian otomatis tetap jalan di latar. Kurs USD/IDR <b>${fmtN(S.kurs)}</b>, bea dasar Indonesia ${(S.trade.tariff*100).toFixed(0)}%.
+  Penjualan harian otomatis tetap jalan di latar. Kurs USD/IDR <b>${fmtN(S.kurs)}</b>, bea dasar Indonesia ${(S.trade.tariff*100).toFixed(0)}%. Impor dibayar memakai <b>${S.payCur==="IDR"?"kas rupiah":"rekening "+S.payCur}</b> (atur di tab Keuangan & Valas)${S.receiveFx?"; pembayaran ekspor diterima sebagai valas negara tujuan":""}.
   ${S.trade.supplierDisc!==0?`Penyesuaian impor dari negosiasi ${S.trade.supplierDisc>0?"diskon":"premium"} ${Math.abs(S.trade.supplierDisc*100).toFixed(0)}%.`:""}
   ${S.trade.buyerBonus!==0?`Penyesuaian ekspor dari negosiasi ${S.trade.buyerBonus>0?"+":""}${(S.trade.buyerBonus*100).toFixed(0)}%.`:""}</p>
   <h3 style="margin:14px 0 10px">⛏️ Ekspor Produksi Sendiri: Batu Bara · Nikel · Bensin</h3>
@@ -1231,6 +1306,52 @@ function viewOjek(){
    .map(([n,p])=>`<tr><td>${n}</td><td class="num">${fmtN(S.ride.drivers*p)} driver</td>
    <td class="num">${fmtN(S.ride.orders*p)} order</td></tr>`).join("")}</table></div></div>`;
 }
+function viewKeuangan(){ensureFx();
+ const cards=FX_CURRENCIES.map(c=>{const bal=S.fx.balances[c.id]||0,rate=fxRate(c.id),val=bal*rate;
+  const frozen=fxFrozen(c.id);
+  return `<div class="good-card"><h4>${c.id} — ${c.n}</h4>
+   <div class="good-stats">
+    <span>Saldo <b>${fmtFx(c.id,bal)}</b></span>
+    <span>Kurs tengah <b>Rp${fmtN(rate)}</b></span>
+    <span>Nilai rupiah <b class="gold">${fmtRp(val)}</b></span>
+    <span>Bunga deposito <b>${c.interest?(c.interest*100).toFixed(1)+"%/tahun":"—"}</b></span>
+    <span>Spread bank <b>${(c.spread*100).toFixed(1)}%</b> (jual Rp${fmtN(rate*(1+c.spread))} · beli Rp${fmtN(rate*(1-c.spread))})</span>
+   </div>
+   ${frozen?`<div class="small down">🧊 Dibekukan sanksi ${S.fx.frozen[c.id]} hari lagi — tidak bisa ditarik/dipakai.</div>`:""}
+   <div class="qtyrow"><label class="f">Simpan dari kas rupiah (Rp)</label>
+    <input class="txt fxAmt" data-fx="${c.id}" type="number" min="0" value="10000000000"></div>
+   <div class="good-actions">
+    <button type="button" class="btn ekspor fxSave" data-fx="${c.id}">💱 SIMPAN KE ${c.id}</button>
+    <button type="button" class="btn impor fxWithdraw" data-fx="${c.id}" data-frac="1">TARIK SEMUA KE RUPIAH</button>
+   </div>
+   <div class="rowbtns" style="margin-top:7px"><button type="button" class="btn small ghost fxWithdraw" data-fx="${c.id}" data-frac="0.5">Tarik ½ ke Rupiah</button></div>
+  </div>`;}).join("");
+ return `<div class="grid"><div class="card c12 goldline"><h3>💱 Keuangan & Rekening Valas</h3>
+  <p class="hint">Simpan uang perusahaan di <b>dolar, euro, dolar Singapura, yuan, yen, pound, dolar Australia, emas, dan kripto</b>.
+  Konversi dari kas rupiah memakai kurs hidup + spread bank. Nilai rupiah saldo bergerak tiap hari ikut kurs dan makro —
+  krisis mata uang/perang membuat valas & emas menguat terhadap rupiah, investasi asing membuat rupiah menguat.
+  Saldo valas berbunga deposito, bisa ditarik kembali ke rupiah, dan bisa dipakai langsung membayar impor serta utang.
+  Risiko: sanksi/embargo bisa membekukan satu rekening beberapa hari.</p>
+  <div class="good-stats" style="margin-bottom:10px">
+   <span>Kas rupiah <b>${fmtRp(S.cash)}</b></span>
+   <span>Total valas <b class="gold">${fmtRp(fxTotalRp())}</b></span>
+   <span>Utang <b>${fmtRp(S.debt)}</b></span>
+   <span>USD/IDR <b>${fmtN(S.kurs)}</b></span></div>
+  <canvas class="mini" id="fxChart"></canvas>
+  <p class="small muted">Grafik nilai total rekening valas (Rp miliar, 60 hari terakhir).</p>
+  <div class="qtyrow" style="max-width:520px">
+   <label class="f">Bayar impor memakai</label>
+   <select class="sel" id="payCurSel">
+    <option value="IDR" ${S.payCur==="IDR"?"selected":""}>Kas Rupiah</option>
+    ${FX_CURRENCIES.map(c=>`<option value="${c.id}" ${S.payCur===c.id?"selected":""}>Rekening ${c.id} — saldo ${fmtFx(c.id,S.fx.balances[c.id]||0)}</option>`).join("")}
+   </select>
+   <label class="f" style="margin-top:10px"><input type="checkbox" id="receiveFxChk" ${S.receiveFx?"checked":""}> Terima pembayaran ekspor sebagai valas negara tujuan (USD/EUR/SGD/CNY/JPY/GBP/AUD bila tersedia)</label>
+  </div>
+  <div class="rowbtns" style="margin:12px 0">
+   <button type="button" class="btn small gold" id="repayFx">Bayar Utang Rp25 M Pakai USD</button>
+   <button type="button" class="btn small" data-go="dagang">Ke Impor–Ekspor</button></div>
+  <div class="good-grid">${cards}</div></div></div>`;
+}
 function viewInvestasi(){
  const rows=ASSETS.map(a=>{const p=S.invest.prices[a.id],h=S.invest.holdings[a.id]||0;
   const ch=(p/a.price-1)*100;
@@ -1281,7 +1402,8 @@ function viewLaporan(){
   <tr><td>Target dewan (tahunan)</td><td class="num">${fmtRp(S.boardTarget)}</td></tr>
   ${S.lastReport?`<tr><td>Laporan bulan ${S.lastReport.month}/${S.lastReport.year}</td><td class="num">${fmtRp(S.lastReport.profit)}</td></tr>`:""}</table></div>
  <div class="card c6"><h3>Neraca</h3><table>
-  <tr><td>Kas</td><td class="num">${fmtRp(S.cash)}</td></tr>
+  <tr><td>Kas rupiah</td><td class="num">${fmtRp(S.cash)}</td></tr>
+  <tr><td>Rekening valas & emas/kripto</td><td class="num">${fmtRp(bs.fx||0)}</td></tr>
   <tr><td>Persediaan barang dagang</td><td class="num">${fmtRp(stockInv)}</td></tr>
   <tr><td>Portofolio investasi</td><td class="num">${fmtRp(inv)}</td></tr>
   <tr><td>Aset tetap (kantor lantai 21–23 & peralatan)</td><td class="num">${fmtRp(bs.fixed)}</td></tr>
@@ -1533,9 +1655,10 @@ function proposalHTML(){
     :`Dikredit sekarang <b>${fmtRp(creditNow)}</b>${creditNow<p.amount?` — sisanya ${fmtRp(p.amount-creditNow)} <b>tertahan cap</b>, tidak masuk kas hari ini`:""}.`);
  }
  return `<div class="proposal" style="margin-top:12px"><b>Usulan kesepakatan (divalidasi sistem):</b><br>${esc(p.text)}${gate}
- <div class="rowbtns" style="margin-top:10px">
-  <button class="btn gold small" id="acceptDeal">Terapkan Kesepakatan</button>
-  <button class="btn ghost small" id="rejectDeal">Tolak, Lanjut Nego</button></div></div>`;
+ <p class="small muted" style="margin:10px 0 0">Belum ada uang/saham yang berubah. <b>Tolak</b> hanya menghapus kartu ini — kas, saham, cap, dan cooldown tidak berubah. <b>Terapkan</b> meminta konfirmasi dulu sebelum dieksekusi sekali.</p>
+ <div style="display:grid;gap:12px;margin-top:12px">
+  <button type="button" class="btn gold" id="acceptDeal" data-deal-action="accept" style="min-height:52px">✅ Terapkan Kesepakatan</button>
+  <button type="button" class="btn ghost" id="rejectDeal" data-deal-action="reject" style="min-height:52px">✕ Tolak, Lanjut Nego</button></div></div>`;
 }
 function companyContext(){
  const last=S.pnl[S.pnl.length-1];
@@ -1543,7 +1666,7 @@ function companyContext(){
  return `Perusahaan ${S.company} berbasis Jakarta, Indonesia. CEO ${S.ceo}. Tanggal ${dateStr()}. `+
  `Kas ${fmtRp(S.cash)}, utang ${fmtRp(S.debt)}, karyawan ${S.employees} di lantai 21-23, moral ${Math.round(S.morale)}/100, reputasi ${Math.round(S.reputation)}/100. `+
  `Saham Rp${fmtN(S.stock.price)}, kapitalisasi ${fmtRp(mcap())}, kepemilikan CEO ${S.stock.playerPct.toFixed(1)}%, publik ${S.stock.publicPct.toFixed(1)}%, sentimen ${Math.round(S.sentiment)}/100${S.stock.delisted?", SUDAH DELISTING":""}${S.stock.suspended>0?", sedang disuspensi":""}. `+
- `Kurs USD/IDR ${fmtN(S.kurs)}. Makro: ${macro}. `+
+ `Kurs USD/IDR ${fmtN(S.kurs)}. ${fxSummaryText()} Makro: ${macro}. `+
  `Marketplace ${fmtN(S.market.sellers)} seller, komisi ${(S.market.commission*100).toFixed(1)}%. `+
  `Ojek online ${fmtN(S.ride.drivers)} driver, potongan ${(S.ride.take*100).toFixed(0)}%, insentif ${fmtRp(S.ride.incentive)}/bulan, rating ${S.ride.rating.toFixed(2)}. `+
  (last?`Laba hari terakhir ${fmtRp(last.profit)}, pendapatan ${fmtRp(last.revenue)}. `:"")+
@@ -1721,7 +1844,22 @@ async function sendChat(){
   :"Koneksi AI gagal — peserta menjawab dengan dialog cadangan lokal (game tetap jalan).";
  const log=$("#chatLog");if(log)log.scrollTop=log.scrollHeight;
 }
+function rejectDeal(){ // HANYA menolak: tidak menyentuh kas/saham/cap/cooldown/installments
+ if(!pendingProposal)return;
+ pendingProposal=null;if(S)S.pendingProposal=null;
+ save(true);render();toast("Usulan ditolak. Tidak ada uang/saham yang berubah — lanjutkan negosiasimu.");}
+let applyingDeal=false;
+function confirmApplyDeal(){
+ const p=pendingProposal;if(!p)return;
+ confirmModal("Terapkan kesepakatan ini?",
+  p.text+"\n\nKesepakatan hanya diterapkan SEKALI sesudah kamu menekan tombol konfirmasi di bawah. Batal = tidak ada yang berubah.",
+  "Ya, Terapkan Sekali",()=>applyDeal());
+}
 function applyDeal(){
+ if(applyingDeal)return;applyingDeal=true;
+ try{return applyDealOnce();}finally{applyingDeal=false;}
+}
+function applyDealOnce(){
  const p=pendingProposal;if(!p)return;
  ensureRooms(); // kontak yatim: kartu gugur di sini, tidak bisa diterapkan
  if(!pendingProposal){toast("Kartu kesepakatan gugur: orangnya sudah tidak ada di kontak/ruangan.");save(true);render();return;}
@@ -1925,9 +2063,10 @@ function inviteNamedRole(name,role,persona){
 function render(){
  if(!S)return;renderTop();
  const views={dasbor:viewDasbor,kantor:viewKantor,dagang:viewDagang,market:viewMarket,
-  ojek:viewOjek,investasi:viewInvestasi,saham:viewSaham,negosiasi:viewNegosiasi,laporan:viewLaporan,energi:viewEnergi};
+  ojek:viewOjek,keuangan:viewKeuangan,investasi:viewInvestasi,saham:viewSaham,negosiasi:viewNegosiasi,laporan:viewLaporan,energi:viewEnergi};
  $("#main").innerHTML=(views[tab]||viewDasbor)();
  const sc=$("#stockChart");if(sc)drawCandles(sc);
+ const fxc=$("#fxChart");if(fxc)drawLine(fxc,(S.fx?.hist||[0]).slice(-60).map(x=>x/1e9),"#57b6ff");
  const pc=$("#pnlChart");if(pc)drawLine(pc,S.pnl.slice(-30).map(x=>x.profit/1e9),"#35d99a");
  $$(".prodChart").forEach(cv=>{const e=S.energy[cv.dataset.k];ensureEnergyEquip(e);drawLine(cv,e.prodHist.slice(-30),"#f3d67b");});
  $$("[data-go]").forEach(b=>b.onclick=()=>{tab=b.dataset.go;render();window.scrollTo({top:0,behavior:"smooth"});});
@@ -2017,7 +2156,16 @@ function render(){
   save(true);render();toast(`${g.n} → ${c.n}`);});
  const buyGood=(id,qty)=>{const g=S.trade.goods.find(x=>x.id===id),dest=goodDest(g),fx=macroFx();
   const unit=g.usd*S.kurs*(1+S.trade.tariff+dest.tariff)*fx.ship*(1-S.trade.supplierDisc);
-  const cost=unit*qty;if(S.cash<cost)return toast("Kas tidak cukup membeli stok.");
+  const cost=unit*qty;ensureFx();
+  const payCur=S.payCur||"IDR";
+  if(payCur!=="IDR"){
+   if(fxFrozen(payCur))return toast("Rekening "+payCur+" dibekukan sanksi — ganti cara bayar di tab Keuangan & Valas.");
+   if(fxValueRp(payCur)<cost*1.002)return toast("Saldo "+payCur+" tidak cukup ("+fmtRp(fxValueRp(payCur))+") untuk impor "+fmtRp(cost)+". Simpan valas dulu atau bayar rupiah.");
+   if(Math.random()<dest.risk*.35){payWithFx(payCur,cost*.35);addNews(`⚠️ Pengiriman ${g.n} ke ${dest.n} bermasalah di perjalanan — 35% nilai hilang (dibayar dari rekening ${payCur}).`,"bad");
+    save(true);render();return toast("Pengiriman bermasalah! Sebagian nilai hilang.");}
+   payWithFx(payCur,cost);g.stock+=qty;save(true);render();
+   return toast(`Membeli ${fmtN(qty)} unit ${g.n} seharga ${fmtRp(cost)} dibayar dari rekening ${payCur}. Sisa saldo ${fmtFx(payCur,S.fx.balances[payCur])}.`);}
+  if(S.cash<cost)return toast("Kas tidak cukup membeli stok.");
   if(Math.random()<dest.risk*.35){S.cash-=cost*.35;addNews(`⚠️ Pengiriman ${g.n} ke ${dest.n} bermasalah di perjalanan — 35% nilai hilang.`,"bad");
    save(true);render();return toast("Pengiriman bermasalah! Sebagian nilai hilang.");}
   S.cash-=cost;g.stock+=qty;save(true);render();toast(`Membeli ${fmtN(qty)} unit ${g.n} seharga ${fmtRp(cost)}.`);};
@@ -2031,7 +2179,7 @@ function render(){
   if(qty>g.stock)return toast("Stok "+g.n+" hanya "+fmtN(g.stock)+" unit — impor dulu atau kurangi jumlah ekspor.");
   const q=exportQuote(g,qty,dest);
   g.stock-=qty;S.shipments=S.shipments||[];
-  S.shipments.push({id:"ship-"+Date.now()+"-"+ri(100,999),kind:"good",itemId:g.id,name:g.n,unit:"unit",qty,
+  S.shipments.push({id:"ship-"+Date.now()+"-"+ri(100,999),kind:"good",itemId:g.id,name:g.n,unit:"unit",qty,cur:(S.receiveFx&&fxCfg(dest.cur))?dest.cur:null,
    destId:dest.id,destName:dest.n,destFlag:dest.flag,mode:q.mode,depart:dateStr(),daysLeft:q.days,
    gross:Math.round(q.gross),fees:Math.round(q.fees),revenue:Math.round(q.net),risk:dest.risk});
   addNews(`⬆ EKSPOR: ${fmtN(qty)} unit ${g.n} diberangkatkan ${q.mode==="kapal"?"dengan kapal":"dengan truk"} ke ${dest.flag} ${dest.n}. Tiba ±${q.days} hari, pembayaran ${fmtRp(q.net)} saat tiba.`,"good");
@@ -2059,7 +2207,7 @@ function render(){
   if(qty>e.stock)return toast("Stok "+e.n+" hanya "+fmtN(e.stock)+" "+e.unit+" — tunggu produksi atau kurangi jumlah.");
   const q=energyQuote(e,qty,dest);
   e.stock-=qty;S.shipments=S.shipments||[];
-  S.shipments.push({id:"ship-"+Date.now()+"-"+ri(100,999),kind:"energy",itemId:e.id,name:e.n,unit:e.unit,qty,
+  S.shipments.push({id:"ship-"+Date.now()+"-"+ri(100,999),kind:"energy",itemId:e.id,name:e.n,unit:e.unit,qty,cur:(S.receiveFx&&fxCfg(dest.cur))?dest.cur:null,
    destId:dest.id,destName:dest.n,destFlag:dest.flag,mode:q.mode,depart:dateStr(),daysLeft:q.days,
    gross:Math.round(q.gross),fees:Math.round(q.fees),revenue:Math.round(q.net),risk:dest.risk});
   addNews(`⬆ EKSPOR ${e.n.toUpperCase()}: ${fmtN(qty)} ${e.unit} diberangkatkan ${q.mode==="kapal"?"dengan kapal":"dengan truk"} ke ${dest.flag} ${dest.n}. Tiba ±${q.days} hari, pembayaran ${fmtRp(q.net)} saat tiba.`,"good");
@@ -2157,10 +2305,27 @@ function render(){
  bind("#resetGame",()=>confirmModal("Mulai perusahaan baru?",
   "Save perusahaan sekarang akan dihapus dan kamu memilih nama perusahaan, CEO, dan avatar lagi dari awal.",
   "Ya, Hapus & Mulai Baru",()=>{localStorage.removeItem(SAVE_KEY);location.reload();}));
+ $$(".fxSave").forEach(b=>b.onclick=()=>{const id=b.dataset.fx;
+  const inp=document.querySelector('.fxAmt[data-fx="'+id+'"]');
+  const r=convertToFx(id,+inp?.value||0);
+  if(!r.ok)return toast(r.msg);
+  save(true);render();toast("Tersimpan "+fmtFx(id,r.got)+" di rekening "+id+".");});
+ $$(".fxWithdraw").forEach(b=>b.onclick=()=>{const r=convertToRp(b.dataset.fx,+b.dataset.frac||1);
+  if(!r.ok)return toast(r.msg);
+  save(true);render();toast("Ditarik ke kas rupiah "+fmtRp(r.got)+".");});
+ const pcs=$("#payCurSel");if(pcs)pcs.onchange=()=>{S.payCur=pcs.value;save(true);render();
+  toast(pcs.value==="IDR"?"Impor dibayar kas rupiah.":"Impor akan dibayar dari rekening "+pcs.value+".");};
+ const rfc=$("#receiveFxChk");if(rfc)rfc.onchange=()=>{S.receiveFx=rfc.checked;save(true);render();
+  toast(rfc.checked?"Pembayaran ekspor diterima sebagai valas negara tujuan.":"Pembayaran ekspor diterima rupiah ke kas.");};
+ bind("#repayFx",()=>{ensureFx();const amt=Math.min(25e9,S.debt);
+  if(amt<=0)return toast("Tidak ada utang untuk dibayar.");
+  if(!payWithFx("USD",amt))return toast("Saldo USD tidak cukup ("+fmtFx("USD",S.fx.balances.USD)+") untuk membayar utang "+fmtRp(amt)+".");
+  S.debt-=amt;addNews(`💵 ${S.company} membayar utang ${fmtRp(amt)} langsung dari rekening USD. Sisa saldo ${fmtFx("USD",S.fx.balances.USD)}.`,"good");
+  save(true);render();toast("Utang dibayar "+fmtRp(amt)+" dari rekening USD.");});
  bind("#chatSend",sendChat);
  const ct=$("#chatText");if(ct)ct.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendChat();}};
- bind("#acceptDeal",applyDeal);
- bind("#rejectDeal",()=>{pendingProposal=null;save(true);render();toast("Usulan ditolak. Lanjutkan negosiasimu.");});
+ bind("#acceptDeal",confirmApplyDeal);
+ bind("#rejectDeal",rejectDeal);
  const log=$("#chatLog");if(log)log.scrollTop=log.scrollHeight;
 }
 /* ---------- Setup awal ---------- */
@@ -2186,7 +2351,7 @@ function migrateSave(){S.customContacts=S.customContacts||[];S.rooms=S.rooms||[]
  for(const k of ["coal","nickel","fuel"])if(!S.energy[k])S.energy[k]=defaultEnergy()[k];
  for(const k of ["coal","nickel","fuel"]){ensureEnergyEquip(S.energy[k]);if(!S.energy[k].prodToday)S.energy[k].prodToday=prodCalc(S.energy[k]).prod;}
  S.shipments=S.shipments||[];S.firedLog=S.firedLog||[];S.removedContacts=S.removedContacts||[];
- pendingProposal=S.pendingProposal||null;ensureDealGate();
+ pendingProposal=S.pendingProposal||null;ensureDealGate();ensureFx();
  S.totalDays=S.totalDays||0;S.nickelEmbargo=S.nickelEmbargo||0;
  ensureRooms();
  if(!S.stock.history||S.stock.history.length<10)S.stock.history=seedHistory(S.stock.price);
@@ -2196,7 +2361,7 @@ function migrateSave(){S.customContacts=S.customContacts||[];S.rooms=S.rooms||[]
   if(!g.dest)g.dest=g.exportOnly?"nl":"id";}
  save(true);
 }
-window.CEO_EMPIRE={applyDeal,sendChat,prodCalc,ensureEnergyEquip,customCapLeft,dealCooldownLeft,processInstallments,investorCooldownLeft,ensureDealGate,
+window.CEO_EMPIRE={applyDeal,rejectDeal,confirmApplyDeal,convertToFx,convertToRp,payWithFx,fxTotalRp,fxRate,ensureFx,sendChat,prodCalc,ensureEnergyEquip,customCapLeft,dealCooldownLeft,processInstallments,investorCooldownLeft,ensureDealGate,
  setPendingProposal:p=>{pendingProposal=p;save(true);render();},
  getPendingProposal:()=>pendingProposal};
 function startApp(){
