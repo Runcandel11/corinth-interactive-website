@@ -2020,6 +2020,27 @@ function fallbackReply(c,text){
   if(mood>52){const bertahap=/bertahap|cicil|angsur|tahap/.test(t);
    proposal={type:"custom",amount:10000000000,installments:bertahap?3:1,
     text:`${c.n} (${c.role}) sepakat bermitra dengan ${S.company}: suntikan dana/kerja sama senilai ${fmtRp(10000000000)} ${bertahap?"dibayar bertahap 3× per hari (tahap pertama sekarang, sisanya hari berikutnya)":"masuk kas"}, reputasi dan sentimen naik.`};}
+ }else if(c.kind==="government"){
+  // fallback pejabat harus nyambung: tangkap angka yang diminta CEO + peran pejabat
+  const mAmt=t.match(/(\d+(?:[.,]\d+)?)\s*(triliun|miliar|juta)/);
+  const asked=mAmt?parseFloat(mAmt[1].replace(",","."))*(mAmt[2]==="triliun"?1e12:mAmt[2]==="miliar"?1e9:1e6):0;
+  const wantsMoney=/suntikan|dana|hibah|anggaran|subsidi|bantuan|pinjaman|modal/.test(t);
+  const eksklusif=/eksklusif|pusat|cabang|markas|investasi|pabrik|kantor/.test(t);
+  if(wantsMoney&&asked>0){
+   const wajar=Math.min(asked,20000000000);
+   reply=`${fmtRp(asked)} itu bukan angka kecil, ${S.ceo}. Sebagai ${c.role}, saya tidak bisa menyetujui suntikan sebesar itu begitu saja — apalagi ${S.company} kasnya ${fmtRp(S.cash)} dan kapitalisasi pasarnya ${fmtRp(mcap())}. `+
+    (eksklusif?`Kalau Jakarta jadi pusat eksklusif cabang kalian, saya butuh komitmen tertulis: berapa lapangan kerja untuk warga Jakarta, berapa investasi riil yang masuk, dan program apa yang terlihat manfaatnya. `:"")+
+    (mood>50?`Yang realistis dari sisi saya: dukungan program bertahap senilai ${fmtRp(wajar)} lewat mekanisme resmi, dengan syarat laporan dan target yang bisa diaudit. Kalau kamu setuju, kita kunci itu dulu, sisanya dibahas bertahap.`
+     :`Tunjukkan dulu proposal resminya — rincian penggunaan dana, jaminan, dan manfaat untuk warga. Tanpa itu, saya tidak akan tanda tangan apa pun.`);
+   if(mood>50)proposal={type:"custom",amount:wajar,installments:3,
+    text:`${c.n} (${c.role}) menyetujui dukungan program bertahap ${fmtRp(wajar)} untuk ${S.company} lewat mekanisme resmi (cap kesepakatan harian berlaku), dengan syarat komitmen lapangan kerja dan laporan teraudit.`};
+  }else if(/izin|perizinan|lisensi/.test(t)){
+   reply=`Soal izin, ${S.ceo}: kelancaran perizinan ${S.company} sekarang ${Math.round(S.gov?S.gov.permit:60)}/100 dan kepercayaan pemerintah ${Math.round(S.gov?S.gov.trust:55)}/100. Berkas lengkap dan patuh aturan, saya bantu percepat. Ada yang mengganjal, sebutkan persisnya.`;
+  }else if(/pajak|ppn|bea/.test(t)){
+   reply=`Pajak bukan bahan tawar-menawar pribadi, ${S.ceo}. Kepatuhan pajak ${S.company} ${Math.round(S.gov?S.gov.taxCompliance:70)}/100. Kalau ada keberatan resmi, ajukan lewat jalur keberatan — saya pastikan diproses adil.`;
+  }else{
+   reply=`Saya catat usulanmu, ${S.ceo}. Sebagai ${c.role}, ukuran saya sederhana: manfaat untuk warga, kepatuhan ${S.company}, dan angka yang masuk akal — kas kalian ${fmtRp(S.cash)}, karyawan ${fmtN(S.employees)} orang. Sebutkan tawaran konkretnya: berapa nilainya, apa imbalannya untuk Jakarta/negara, dan kapan realisasinya.`;
+  }
  }else reply=`Saya dengarkan, ${S.ceo}. Sampaikan tawaran konkretmu.`;
  return {reply,proposal,online:false};
 }
@@ -2092,11 +2113,13 @@ async function sendChat(){
    return {parsed,lines:ls};
   };
   let lastErr=null;
-  for(let attempt=0;attempt<2&&!online;attempt++){
+  for(let attempt=0;attempt<3&&!online;attempt++){ if(attempt)await new Promise(r=>setTimeout(r,attempt*300));
    try{
-    const r=await fetch("https://corinthinteractive.my.id/senja-ai/chat",{method:"POST",
-     headers:{"Content-Type":"application/json"},
-     body:JSON.stringify({messages:[{role:"system",content:sys},...hist],max_tokens:1400,json:true})});
+    const ctl=new AbortController();const tmo=setTimeout(()=>ctl.abort(),45000);
+    let r;try{r=await fetch("https://corinthinteractive.my.id/senja-ai/chat",{method:"POST",
+     headers:{"Content-Type":"application/json"},signal:ctl.signal,
+     body:JSON.stringify({messages:[{role:"system",content:sys},...hist],max_tokens:1400,json:true})});}
+    finally{clearTimeout(tmo);}
     if(!r.ok)throw new Error("proxy "+r.status);
     const data=await r.json();
     const raw=data.choices?.[0]?.message?.content||data.choices?.[0]?.message?.reasoning_content||"";
@@ -2679,7 +2702,7 @@ function migrateSave(){S.customContacts=S.customContacts||[];S.rooms=S.rooms||[]
   if(!g.dest)g.dest=g.exportOnly?"nl":"id";}
  save(true);
 }
-window.CEO_EMPIRE={rangeStats,rangeCandles,STOCK_RANGES,sanitizeProposal,processInstallments,boostStock,boostPreview,triggerGovEvent,resolveGovEvent,ensureGov,GOV_EVENTS,BOOST_PROGRAMS,applyDeal,rejectDeal,confirmApplyDeal,convertToFx,convertToRp,payWithFx,fxTotalRp,fxRate,ensureFx,sendChat,prodCalc,ensureEnergyEquip,customCapLeft,dealCooldownLeft,investorCooldownLeft,ensureDealGate,
+window.CEO_EMPIRE={fallbackReply,rangeStats,rangeCandles,STOCK_RANGES,sanitizeProposal,processInstallments,boostStock,boostPreview,triggerGovEvent,resolveGovEvent,ensureGov,GOV_EVENTS,BOOST_PROGRAMS,applyDeal,rejectDeal,confirmApplyDeal,convertToFx,convertToRp,payWithFx,fxTotalRp,fxRate,ensureFx,sendChat,prodCalc,ensureEnergyEquip,customCapLeft,dealCooldownLeft,investorCooldownLeft,ensureDealGate,
  setPendingProposal:p=>{pendingProposal=p;save(true);render();},
  getPendingProposal:()=>pendingProposal};
 function startApp(){
