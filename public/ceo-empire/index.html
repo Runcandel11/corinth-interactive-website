@@ -83,7 +83,7 @@ input.txt:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.1
 .setup-note b{color:var(--cream)}
 
 /* ---------- APP ---------- */
-#app{display:none;max-width:1240px;margin:0 auto;padding:0 14px 90px}
+#app{display:none;max-width:1240px;margin:0 auto;padding:0 14px calc(150px + env(safe-area-inset-bottom))}
 header.top{position:sticky;top:0;z-index:40;margin:0 -14px;padding:10px 14px;
  background:linear-gradient(180deg,rgba(6,16,34,.97),rgba(6,16,34,.9));backdrop-filter:blur(10px);
  border-bottom:1px solid var(--line)}
@@ -107,7 +107,7 @@ main{padding-top:14px}
 .card.goldline:before{content:"";position:absolute;inset:0 0 auto 0;height:3px;border-radius:18px 18px 0 0;
  background:linear-gradient(90deg,transparent,var(--gold),transparent)}
 .c12{grid-column:span 12}.c8{grid-column:span 8}.c6{grid-column:span 6}.c4{grid-column:span 4}.c3{grid-column:span 3}
-@media(max-width:560px){.daybar .when{display:none}.daybar .btn{padding:11px 13px;font-size:13.5px}}
+@media(max-width:560px){.daybar .when{display:none}.daybar{flex-wrap:nowrap;gap:6px;padding-left:8px;padding-right:8px}.daybar .btn{padding:12px 4px;font-size:12.5px;flex:1 1 0;white-space:nowrap}#app{padding-bottom:calc(150px + env(safe-area-inset-bottom))}.toast{bottom:calc(104px + env(safe-area-inset-bottom));width:max-content}}
 @media(max-width:820px){.c8,.c6,.c4,.c3{grid-column:span 12}.c3.half{grid-column:span 6}}
 .card h3{margin:0 0 4px;font-size:15px;letter-spacing:.04em;color:var(--cream)}
 .card .hint{color:var(--muted);font-size:12.5px;margin:0 0 12px;line-height:1.55}
@@ -165,7 +165,7 @@ select.sel{padding:9px 11px;border-radius:10px;background:#0a1c36;color:var(--te
  background:rgba(4,12,26,.8);color:var(--text);font-size:15px;min-height:52px;outline:none}
 .chat-input textarea:focus{border-color:var(--gold)}
 .proposal{border:1px dashed var(--gold);border-radius:14px;padding:13px 15px;background:rgba(212,175,55,.08);font-size:14px;line-height:1.6}
-.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);z-index:90;
+.toast{position:fixed;left:50%;bottom:calc(118px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);z-index:90;
  background:linear-gradient(180deg,#17335e,#0c2144);border:1px solid var(--gold);color:var(--cream);
  padding:12px 20px;border-radius:14px;font-size:14px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -368,14 +368,23 @@ const NEWS_T=[
 /* ---------- State ---------- */
 let S=null, tab="dasbor", selFloor=23, selContact="investor", autoTimer=null, chatBusy=false;
 const SAVE_KEY="ceo-empire-save-v1";
+function seedHistory(endPrice){
+ const h=[];let p=endPrice*rnd(.82,.92);
+ for(let i=0;i<60;i++){const o=p;const drift=(endPrice-p)/Math.max(1,60-i)*.55;
+  const c=Math.max(60,o+drift+o*rnd(-.018,.018));
+  h.push({o,h:Math.max(o,c)*rnd(1,1.01),l:Math.min(o,c)*rnd(.99,1),c,
+   v:Math.round(150e6*.1*rnd(.004,.028))});p=c;}
+ const last=h[h.length-1];last.c=endPrice;last.h=Math.max(last.h,endPrice);last.l=Math.min(last.l,endPrice);
+ return h;
+}
 function newState(company,ceo,avatar,color){
  return {
   company,ceo,avatar,color,day:1,month:1,year:2027,
   cash:180e9,debt:60e9,employees:100,morale:72,salaryLevel:1,
   kurs:15850,sentiment:58,reputation:64,
-  stock:{price:1250,shares:1e9,playerPct:90,publicPct:10,history:[],suspended:0,delisted:false,lowDays:0,warn:0},
+  stock:{price:1250,shares:150e6,playerPct:90,publicPct:10,history:seedHistory(1250),suspended:0,delisted:false,lowDays:0,warn:0},
   trade:{tariff:.08,shipCost:.06,supplierDisc:0,buyerBonus:0,
-   goods:GOODS.map(g=>({...g,stock:ri(400,1600),priceMul:1}))},
+   goods:GOODS.map(g=>({...g,stock:Math.round(g.demand*rnd(16,26)),priceMul:1,lastSold:null,note:"Stok awal cukup untuk ±3 minggu penjualan."}))},
   market:{sellers:12400,visitors:860000,commission:.07,promo:0,trust:71},
   ride:{drivers:8500,fare:14500,take:.2,incentive:18000,rating:4.72,orders:0},
   invest:{holdings:{},prices:Object.fromEntries(ASSETS.map(a=>[a.id,a.price]))},
@@ -393,9 +402,14 @@ function addNews(text,kind){S.news.unshift({day:S.day,month:S.month,year:S.year,
 function dateStr(){const m=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
  return `${S.day} ${m[S.month-1]} ${S.year}`;}
 function mcap(){return S.stock.price*S.stock.shares;}
-function netWorth(){let inv=0;for(const a of ASSETS)inv+=(S.invest.holdings[a.id]||0)*S.invest.prices[a.id];
- let invt=0;for(const g of S.trade.goods)invt+=g.stock*g.sell*.7;
- return S.cash-S.debt+inv+invt;}
+function balanceSheet(){
+ let inv=0;for(const a of ASSETS)inv+=(S.invest.holdings[a.id]||0)*S.invest.prices[a.id];
+ let invt=0;for(const g of S.trade.goods)invt+=g.stock*g.usd*S.kurs; // persediaan dinilai harga pokok
+ const fixed=45e9+(S.floors[21].level+S.floors[22].level+S.floors[23].level-3)*14e9; // kantor lt.21-23 + peralatan
+ const assets=S.cash+invt+inv+fixed, liabilities=S.debt;
+ return {cash:S.cash,inventory:invt,investments:inv,fixed,assets,liabilities,equity:assets-liabilities};
+}
+function netWorth(){return balanceSheet().equity;}
 function divRevenueEstimate(){
  const t=S.trade.goods.reduce((s,g)=>s+Math.min(g.stock,g.demand*rnd(.7,1.05))*g.sell,0);
  const mk=S.market.visitors*(0.021+S.market.trust/9000)*(1+S.market.promo/4e9)*185000*S.market.commission;
@@ -422,6 +436,7 @@ const COUNTRIES=[
  {id:"gb",n:"Inggris",flag:"🇬🇧",demand:.95,price:1.26,tariff:.1,ship:25,shipDays:31,risk:.12,rel:69,cur:"GBP"}
 ];
 const country=id=>COUNTRIES.find(c=>c.id===id)||COUNTRIES[0];
+const goodDest=g=>country(g.dest||(g.exportOnly?"nl":"id")); // satu sumber kebenaran negara tujuan
 /* ---------- Makroekonomi hidup ---------- */
 const MACRO_EVENTS=[
  {id:"resesi_id",n:"Resesi Indonesia",d:"Ekonomi Indonesia kontraksi dua kuartal. Daya beli jatuh, permintaan marketplace dan ojek melemah, saham tertekan.",days:75,fx:{demand:.72,stock:-.16,sentiment:-14,kurs:.04}},
@@ -471,10 +486,21 @@ function advanceDay(){
  const est=divRevenueEstimate();
  let tradeRev=0,tradeCost=0;
  for(const g of S.trade.goods){
-  const dest=country(g.dest||(g.exportOnly?"nl":"id"));
-  const sold=Math.min(g.stock,Math.round(g.demand*rnd(.55,1.05)*fx.demand*(g.exportOnly?fx.exportDemand:1)*dest.demand));
-  g.stock-=sold;
+  const dest=goodDest(g);
   const price=g.sell*g.priceMul*dest.price*(g.exportOnly?fx.exportBonus*(1+S.trade.buyerBonus):1);
+  const unitCost=g.usd*S.kurs*(1+S.trade.tariff+dest.tariff)*(1-S.trade.supplierDisc)*.92;
+  // elastisitas: harga jual jauh di atas harga pasar menekan permintaan; margin negatif ditahan
+  const priceRatio=price/(g.sell*dest.price);
+  const elasticity=clamp(1.55-priceRatio*.55,.12,1.15);
+  const wanted=Math.round(g.demand*rnd(.55,1.0)*fx.demand*(g.exportOnly?fx.exportDemand:1)*dest.demand*elasticity);
+  const sold=g.stock<=0?0:Math.min(g.stock,wanted);
+  g.stock-=sold;
+  g.note=g.stock<=0?"Stok habis — beli stok lagi agar penjualan jalan."
+   :sold===0?"Tidak ada penjualan: permintaan "+dest.n+" sedang sangat rendah."
+   :priceRatio>1.3?"Penjualan tertekan: harga jual kemahalan dibanding pasar "+dest.n+"."
+   :price<unitCost?"Margin negatif di "+dest.n+" — penjualan tetap jalan tetapi merugi; ganti negara tujuan atau nego harga."
+   :dest.demand<.9?"Permintaan "+dest.n+" relatif kecil; negara berpermintaan besar menjual lebih cepat."
+   :"Penjualan sehat di "+dest.n+".";
   tradeRev+=sold*price;
   tradeCost+=sold*g.usd*S.kurs*(1+S.trade.tariff+dest.tariff)*(1-S.trade.supplierDisc)*.92;
   g.lastSold=sold;
@@ -587,10 +613,14 @@ function drawCandles(cv){
  const mn=Math.min(...h.map(x=>x.l)),mx=Math.max(...h.map(x=>x.h)),pad=(mx-mn)*.12||1;
  const Y=v=>H-((v-mn+pad)/(mx-mn+2*pad))*H, bw=W/h.length;
  ctx.strokeStyle="rgba(140,175,225,.16)";
- for(let i=1;i<5;i++){ctx.beginPath();ctx.moveTo(0,H*i/5);ctx.lineTo(W,H*i/5);ctx.stroke();
-  ctx.fillStyle="#9db1cc";ctx.font="20px sans-serif";
-  ctx.fillText(fmtN(mx-(mx-mn)*i/5),8,H*i/5-6);}
- h.forEach((c,i)=>{const x=i*bw+bw*.22,w=bw*.56,up=c.c>=c.o;
+ ctx.font="600 21px sans-serif";
+ for(let i=0;i<=4;i++){const y=H*i/4;ctx.beginPath();ctx.moveTo(86,y);ctx.lineTo(W,y);ctx.stroke();
+  ctx.fillStyle="#c7d6ee";ctx.fillText("Rp"+fmtN(mx-(mx-mn)*i/4),6,Math.max(22,y-6));}
+ ctx.fillStyle="#9db1cc";ctx.fillText(h.length+" hari terakhir",92,H-8);
+ const lastC=h[h.length-1].c;ctx.strokeStyle="rgba(243,214,123,.55)";ctx.setLineDash([7,7]);
+ ctx.beginPath();ctx.moveTo(86,Y(lastC));ctx.lineTo(W,Y(lastC));ctx.stroke();ctx.setLineDash([]);
+ ctx.fillStyle="#f3d67b";ctx.fillText("Rp"+fmtN(lastC),W-118,Math.max(22,Y(lastC)-8));
+ h.forEach((c,i)=>{const x=86+i*(W-86)/h.length+2,w=Math.max(3,(W-86)/h.length*.56),up=c.c>=c.o;
   ctx.strokeStyle=up?"#35d99a":"#ff6b6b";ctx.fillStyle=up?"#35d99a":"#ff6b6b";ctx.lineWidth=2;
   ctx.beginPath();ctx.moveTo(x+w/2,Y(c.h));ctx.lineTo(x+w/2,Y(c.l));ctx.stroke();
   const y1=Y(Math.max(c.o,c.c)),y2=Y(Math.min(c.o,c.c));
@@ -668,25 +698,27 @@ function countryOptions(sel){return COUNTRIES.map(c=>`<option value="${c.id}" ${
 function viewDagang(){
  const fx=macroFx();
  const rows=S.trade.goods.map(g=>{
-  const dest=country(g.dest||(g.exportOnly?"nl":"id"));
+  const dest=goodDest(g);
   const buyCost=g.usd*S.kurs*(1+S.trade.tariff+dest.tariff)*fx.ship*(1-S.trade.supplierDisc);
   const sellPrice=g.sell*g.priceMul*dest.price*(g.exportOnly?fx.exportBonus*(1+S.trade.buyerBonus):1);
   const margin=(sellPrice-buyCost)/sellPrice*100;
   return `<tr><td><b>${g.icon} ${g.n}</b><div class="small muted">${g.exportOnly?"Ekspor dari":"Impor dari"} ${g.from}</div></td>
-   <td><select class="sel dest" data-good="${g.id}">${countryOptions(dest.id)}</select>
+   <td><select class="sel dest" data-good="${g.id}" aria-label="Negara tujuan ${g.n}">${countryOptions(dest.id)}</select>
+    <div class="small gold" data-dest-label="${g.id}">Tujuan: ${dest.flag} ${dest.n}</div>
     <div class="small muted">bea ${(dest.tariff*100).toFixed(0)}% · kirim ±${dest.shipDays} hari · risiko ${(dest.risk*100).toFixed(0)}%</div></td>
-   <td class="num">${fmtN(g.stock)}<div class="small muted">jual ${fmtN(g.lastSold||0)}/hari</div></td>
+   <td class="num">${fmtN(g.stock)}<div class="small muted">${g.lastSold==null?"belum ada penjualan (hari pertama)":"jual "+fmtN(g.lastSold)+"/hari"}</div>
+    <div class="small ${g.stock<=0?"down":"muted"}" style="max-width:210px;white-space:normal">${esc(g.note||"")}</div></td>
    <td class="num">${fmtRp(buyCost)}<div class="small muted">harga jual ${fmtRp(sellPrice)}</div></td>
    <td class="num ${margin>=0?"up":"down"}">${margin.toFixed(0)}%</td>
-   <td><div class="rowbtns"><button class="btn small buyGood" data-good="${g.id}">Beli 500</button>
-   <button class="btn small ghost buyGood5" data-good="${g.id}">Beli 2.500</button></div></td></tr>`;}).join("");
+   <td><div class="rowbtns"><button class="btn small buyGood" data-good="${g.id}">Beli ${fmtN(g.demand*5)}</button>
+   <button class="btn small ghost buyGood5" data-good="${g.id}">Beli ${fmtN(g.demand*20)}</button></div></td></tr>`;}).join("");
  return `<div class="grid"><div class="c12">${macroBanner()}</div>
  <div class="card c12 goldline"><h3>Impor–Ekspor Barang — Pilih Negara Tujuanmu</h3>
   <p class="hint">Perusahaan berbasis di <b>Jakarta, Indonesia</b>. Untuk tiap barang, pilih negara tujuan ekspor / pasar penjualan:
   permintaan, harga, bea masuk, ongkir, lama kirim, dan risiko tiap negara berbeda — pilihanmu mengubah margin sungguhan.
   Kurs USD/IDR saat ini <b>${fmtN(S.kurs)}</b>, bea dasar Indonesia ${(S.trade.tariff*100).toFixed(0)}%.
-  ${S.trade.supplierDisc>0?`Diskon pemasok aktif ${(S.trade.supplierDisc*100).toFixed(0)}%.`:""}
-  ${S.trade.buyerBonus>0?`Bonus harga pembeli ekspor ${(S.trade.buyerBonus*100).toFixed(0)}%.`:""}</p>
+  ${S.trade.supplierDisc!==0?`Penyesuaian harga impor dari negosiasi ${S.trade.supplierDisc>0?"diskon":"premium yang kamu bayar"} ${Math.abs(S.trade.supplierDisc*100).toFixed(0)}%.`:""}
+  ${S.trade.buyerBonus!==0?`Penyesuaian harga ekspor dari negosiasi ${S.trade.buyerBonus>0?"+":""}${(S.trade.buyerBonus*100).toFixed(0)}% (${S.trade.buyerBonus>0?"premium pembeli":"diskon yang kamu berikan"}).`:""}</p>
   <div style="overflow-x:auto"><table><tr><th>Barang</th><th>Negara tujuan</th><th class="num">Stok</th>
   <th class="num">Modal/unit</th><th class="num">Margin</th><th>Aksi</th></tr>${rows}</table></div>
   <div class="rowbtns" style="margin-top:14px">
@@ -781,8 +813,7 @@ function viewSaham(){
 }
 function viewLaporan(){
  const m=S.pnl.slice(-30),rev=m.reduce((a,b)=>a+b.revenue,0),pr=m.reduce((a,b)=>a+b.profit,0);
- let inv=0;for(const a of ASSETS)inv+=(S.invest.holdings[a.id]||0)*S.invest.prices[a.id];
- let stockInv=0;for(const g of S.trade.goods)stockInv+=g.stock*g.sell*.7;
+ const bs=balanceSheet(),inv=bs.investments,stockInv=bs.inventory;
  return `<div class="grid">
  <div class="card c6 goldline"><h3>Laba–Rugi 30 Hari Terakhir</h3>
   <canvas class="mini" id="pnlChart"></canvas>
@@ -794,8 +825,10 @@ function viewLaporan(){
   <tr><td>Kas</td><td class="num">${fmtRp(S.cash)}</td></tr>
   <tr><td>Persediaan barang dagang</td><td class="num">${fmtRp(stockInv)}</td></tr>
   <tr><td>Portofolio investasi</td><td class="num">${fmtRp(inv)}</td></tr>
-  <tr><td>Utang bank</td><td class="num down">${fmtRp(S.debt)}</td></tr>
-  <tr><td><b>Kekayaan bersih</b></td><td class="num"><b>${fmtRp(netWorth())}</b></td></tr>
+  <tr><td>Aset tetap (kantor lantai 21–23 & peralatan)</td><td class="num">${fmtRp(bs.fixed)}</td></tr>
+  <tr><td><b>Total aset</b></td><td class="num"><b>${fmtRp(bs.assets)}</b></td></tr>
+  <tr><td>Utang bank (total kewajiban)</td><td class="num down">${fmtRp(bs.liabilities)}</td></tr>
+  <tr><td><b>Ekuitas = aset − kewajiban</b></td><td class="num"><b>${fmtRp(bs.equity)}</b></td></tr>
   <tr><td>Kapitalisasi pasar saham</td><td class="num">${fmtRp(mcap())}</td></tr>
   <tr><td>Nilai saham milikmu (${S.stock.playerPct.toFixed(1)}%)</td><td class="num gold">${fmtRp(mcap()*S.stock.playerPct/100)}</td></tr></table>
   <div class="rowbtns" style="margin-top:12px">
@@ -856,13 +889,17 @@ function companyContext(){
  `Marketplace ${fmtN(S.market.sellers)} seller, komisi ${(S.market.commission*100).toFixed(1)}%. `+
  `Ojek online ${fmtN(S.ride.drivers)} driver, potongan ${(S.ride.take*100).toFixed(0)}%, insentif ${fmtRp(S.ride.incentive)}/bulan, rating ${S.ride.rating.toFixed(2)}. `+
  (last?`Laba hari terakhir ${fmtRp(last.profit)}, pendapatan ${fmtRp(last.revenue)}. `:"")+
- `Negara ekspor utama: ${[...new Set(S.trade.goods.map(g=>country(g.dest||"id").n))].join(", ")}.`;
+ `Negara ekspor utama: ${[...new Set(S.trade.goods.map(g=>goodDest(g).n))].join(", ")}.`;
 }
 function fallbackReply(c,text){
  const t=text.toLowerCase();
  const hostile=/berantem|perang|hancur|ancam|bodoh|tolol|diam|pergi|musuh|bunuh|serang/.test(t);
  const sweet=/tolong|mohon|terima kasih|mitra|bersama|percaya|janji|komitmen|jangka panjang|win.win|menguntungkan/.test(t);
  const numbers=(t.match(/\d+([.,]\d+)?/g)||[]).map(x=>parseFloat(x.replace(",",".")));
+ const pctAsked=numbers.find(n=>n>0&&n<=40);
+ const frac=pctAsked?clamp(pctAsked/100,.01,.15):null;
+ const wantsDiscount=/diskon|potongan|turun(kan)? harga|harga turun|lebih murah|kurangi harga/.test(t);
+ const wantsPremium=/premium|naik(kan)? harga|harga naik|lebih mahal|bayar lebih|harga tinggi/.test(t);
  let mood=S.relations[c.id]+(sweet?7:0)-(hostile?16:0)+rnd(-4,5);
  S.relations[c.id]=clamp(mood,0,100);
  let reply,proposal=null;
@@ -873,16 +910,18 @@ function fallbackReply(c,text){
   S.sentiment=clamp(S.sentiment-3,2,98);}
  else if(c.kind==="investor"){
   reply=`Angkanya saya dengar: kas ${fmtRp(S.cash)}, saham Rp${fmtN(S.stock.price)}. ${sweet?"Komitmen jangka panjangmu saya hargai.":"Tapi saya butuh bukti, bukan janji."} Saya bisa masuk sebagai investor strategis bila valuasinya masuk akal.`;
-  if(mood>52)proposal={type:"investor",amount:75e9,equity:4,text:`${c.n} menyuntik ${fmtRp(75e9)} ke kas perusahaan, mengambil 4% saham dari porsimu (dilusi). Sentimen pasar naik.`};
+  if(mood>52){const amt=Math.round(mcap()*.04*1.08);proposal={type:"investor",amount:amt,equity:4,text:`${c.n} menyuntik ${fmtRp(amt)} ke kas perusahaan (valuasi pasar ${fmtRp(mcap())}), mengambil 4% saham dari porsimu (dilusi). Sentimen pasar naik.`};}
  }else if(c.kind==="bank"){
   reply=`Arus kas ${S.company} saya nilai dari data, bukan kata-kata. Utangmu ${fmtRp(S.debt)}. ${mood>50?"Fasilitas tambahan bisa saya ajukan ke komite kredit.":"Perbaiki dulu arus kasmu sebelum minta kredit lagi."}`;
   if(mood>50)proposal={type:"loan",amount:60e9,text:`Bank memberi kredit ${fmtRp(60e9)} (kas dan utang sama-sama naik), bunga mengikuti suku bunga Indonesia.`};
  }else if(c.kind==="supplier"){
   reply=`Harga dari Shenzhen tergantung volume dan ketepatan bayar. ${sweet?"Karena kamu mitra lama, saya bisa beri potongan khusus.":"Tawar tanpa volume besar sulit saya kabulkan."}`;
-  if(mood>52)proposal={type:"supplier",amount:.08,text:`Li Wei memberi diskon harga impor 8% untuk semua barang, berlaku seterusnya selama hubungan baik.`};
+  if(mood>52&&wantsPremium&&!wantsDiscount)proposal={type:"supplier",amount:-(frac||.05),text:`Kamu membayar premium ${Math.round((frac||.05)*100)}% di atas harga impor demi prioritas pasokan Li Wei — biaya impor NAIK, bukan diskon.`};
+  else if(mood>52)proposal={type:"supplier",amount:frac||.08,text:`Li Wei memberi diskon harga impor ${Math.round((frac||.08)*100)}% untuk semua barang — biaya impor TURUN.`};
  }else if(c.kind==="buyer"){
   reply=`Dubai membayar premium untuk kualitas konsisten. Kopi dan rempah Indonesia sedang dicari. ${sweet?"Kemitraan jangka panjang seperti ini yang saya cari.":"Tapi sertifikasi dan jadwal kirim harus jelas."}`;
-  if(mood>52)proposal={type:"buyer",amount:.1,text:`Fatima mengontrak pembelian ekspor: harga jual barang ekspor naik 10%.`};
+  if(mood>52&&wantsDiscount&&!wantsPremium)proposal={type:"buyer",amount:-(frac||.07),text:`Kamu memberi diskon ${Math.round((frac||.07)*100)}% ke Fatima — harga jual ekspor TURUN demi volume kontrak yang lebih besar.`};
+  else if(mood>52)proposal={type:"buyer",amount:frac||.1,text:`Fatima membayar premium ${Math.round((frac||.1)*100)}%: harga jual barang ekspor NAIK ${Math.round((frac||.1)*100)}%.`};
  }else if(c.kind==="driver"){
   reply=`Driver tidak makan janji, ${S.ceo}. Insentif sekarang ${fmtRp(S.ride.incentive)} dan potongan ${(S.ride.take*100).toFixed(0)}%. ${sweet?"Kalau kamu serius membela kami, saya redam rencana mogok.":"Kalau tidak ada perubahan, kami turun ke jalan."}`;
   if(mood>50)proposal={type:"driver",amount:8000,text:`Kesepakatan driver: insentif naik Rp8.000/bulan per driver, moral dan jumlah driver naik, rencana mogok batal.`};
@@ -919,7 +958,9 @@ async function sendChat(){
    `Balas HANYA JSON valid: {"reply":"jawabanmu 2-5 kalimat Bahasa Indonesia, sebut angka nyata bila relevan",`+
    `"mood":-20..20 perubahan hubungan,"proposal":null atau {"type":"investor|loan|supplier|buyer|driver|seller|regulator|rival|union",`+
    `"amount":angka,"equity":angka persen bila investor,"text":"ringkasan kesepakatan yang kamu tawarkan"}}. `+
-   `Proposal hanya bila kamu benar-benar mau sepakat; amount dalam rupiah untuk investor/loan, pecahan 0-0.15 untuk supplier/buyer/union, 1 untuk lainnya.`;
+   `Proposal hanya bila kamu benar-benar mau sepakat; amount dalam rupiah untuk investor/loan (wajar terhadap kapitalisasi pasar), pecahan untuk supplier/buyer/union. `+
+   `ARAH HARGA WAJIB BENAR: supplier amount POSITIF = diskon (biaya impor turun), NEGATIF = CEO membayar premium (biaya naik). `+
+   `buyer amount POSITIF = premium pembeli (harga jual ekspor naik), NEGATIF = CEO memberi diskon (harga jual turun). Jangan terbalik.`;
   const r=await fetch("https://corinthinteractive.my.id/senja-ai/chat",{method:"POST",
    headers:{"Content-Type":"application/json"},
    body:JSON.stringify({messages:[{role:"system",content:sys},...hist],max_tokens:520,json:true})});
@@ -933,9 +974,11 @@ async function sendChat(){
   let proposal=null;
   if(parsed.proposal&&parsed.proposal.type){
    const p=parsed.proposal;
-   proposal={type:String(p.type),amount:clamp(+p.amount||0,0,4e11),
+   proposal={type:String(p.type),amount:clamp(+p.amount||0,-4e11,4e11),
     equity:clamp(+p.equity||0,0,15),text:String(p.text||"Kesepakatan yang ditawarkan.").slice(0,320)};
-   if(["supplier","buyer","union"].includes(proposal.type))proposal.amount=clamp(proposal.amount,0,.15);
+   if(["supplier","buyer","union"].includes(proposal.type)){
+    if(Math.abs(proposal.amount)>1)proposal.amount/=100; // AI kadang menulis 10 maksudnya 10%
+    proposal.amount=clamp(proposal.amount,-.15,.15);}
    if(proposal.type==="investor"&&proposal.amount<5e9)proposal=null;
   }
   result={reply:String(parsed.reply).slice(0,1400),proposal,online:true};
@@ -959,10 +1002,14 @@ function applyDeal(){
   S.sentiment=clamp(S.sentiment+9,2,98);S.stock.price*=1.045;
   msg=`${c.n} menyuntik ${fmtRp(p.amount)}. Porsimu kini ${S.stock.playerPct.toFixed(1)}%.`;}
  else if(p.type==="loan"){S.cash+=p.amount;S.debt+=p.amount;msg=`Kredit ${fmtRp(p.amount)} cair dari bank.`;}
- else if(p.type==="supplier"){S.trade.supplierDisc=clamp(S.trade.supplierDisc+(p.amount||.08),0,.3);
-  msg=`Diskon impor total kini ${(S.trade.supplierDisc*100).toFixed(0)}%.`;}
- else if(p.type==="buyer"){S.trade.buyerBonus=clamp(S.trade.buyerBonus+(p.amount||.1),0,.35);
-  msg=`Bonus harga ekspor total kini ${(S.trade.buyerBonus*100).toFixed(0)}%.`;}
+ else if(p.type==="supplier"){const amt=p.amount||.08;
+  S.trade.supplierDisc=clamp(S.trade.supplierDisc+amt,-.2,.3);
+  msg=amt>=0?`Diskon impor berlaku: biaya impor turun, total diskon ${(S.trade.supplierDisc*100).toFixed(0)}%.`
+   :`Premium pemasok berlaku: biaya impor NAIK ${Math.abs(Math.round(amt*100))}% demi prioritas pasokan.`;}
+ else if(p.type==="buyer"){const amt=p.amount||.1;
+  S.trade.buyerBonus=clamp(S.trade.buyerBonus+amt,-.25,.35);
+  msg=amt>=0?`Premium pembeli berlaku: harga jual ekspor NAIK, total +${(S.trade.buyerBonus*100).toFixed(0)}%.`
+   :`Diskon ke pembeli berlaku: harga jual ekspor TURUN ${Math.abs(Math.round(amt*100))}% demi volume.`;}
  else if(p.type==="driver"){S.ride.incentive+=8000;S.ride.drivers=Math.round(S.ride.drivers*1.06);
   S.ride.rating=clamp(S.ride.rating+.06,3.4,5);msg="Driver menerima kesepakatan. Jumlah dan rating naik.";}
  else if(p.type==="seller"){S.market.sellers=Math.round(S.market.sellers*1.08);
@@ -971,7 +1018,7 @@ function applyDeal(){
   S.trade.tariff=Math.max(.02,S.trade.tariff-.015);msg="Hubungan regulator membaik, bea dasar turun.";}
  else if(p.type==="rival"){S.sentiment=clamp(S.sentiment+7,2,98);S.reputation=clamp(S.reputation+4,5,99);
   msg="Gencatan perang harga disepakati. Pasar bernapas lega.";}
- else if(p.type==="union"){S.salaryLevel=clamp(S.salaryLevel+(p.amount||.1),.7,1.9);
+ else if(p.type==="union"){S.salaryLevel=clamp(S.salaryLevel+Math.abs(p.amount||.1),.7,1.9);
   S.morale=clamp(S.morale+16,5,100);msg="Serikat menerima. Moral karyawan melonjak.";}
  else msg="Kesepakatan diterapkan.";
  S.relations[p.contact]=clamp(S.relations[p.contact]+8,0,100);
@@ -1008,14 +1055,14 @@ function render(){
   g.dest=sel.value;const c=country(sel.value);
   addNews(`${g.n} kini diarahkan ke ${c.flag} ${c.n} (bea ${(c.tariff*100).toFixed(0)}%, kirim ±${c.shipDays} hari).`);
   save(true);render();toast(`${g.n} → ${c.n}`);});
- const buyGood=(id,qty)=>{const g=S.trade.goods.find(x=>x.id===id),dest=country(g.dest||"id"),fx=macroFx();
+ const buyGood=(id,qty)=>{const g=S.trade.goods.find(x=>x.id===id),dest=goodDest(g),fx=macroFx();
   const unit=g.usd*S.kurs*(1+S.trade.tariff+dest.tariff)*fx.ship*(1-S.trade.supplierDisc);
   const cost=unit*qty;if(S.cash<cost)return toast("Kas tidak cukup membeli stok.");
   if(Math.random()<dest.risk*.35){S.cash-=cost*.35;addNews(`⚠️ Pengiriman ${g.n} ke ${dest.n} bermasalah di perjalanan — 35% nilai hilang.`,"bad");
    save(true);render();return toast("Pengiriman bermasalah! Sebagian nilai hilang.");}
   S.cash-=cost;g.stock+=qty;save(true);render();toast(`Membeli ${fmtN(qty)} unit ${g.n} seharga ${fmtRp(cost)}.`);};
- $$(".buyGood").forEach(b=>b.onclick=()=>buyGood(b.dataset.good,500));
- $$(".buyGood5").forEach(b=>b.onclick=()=>buyGood(b.dataset.good,2500));
+ $$(".buyGood").forEach(b=>b.onclick=()=>{const g=S.trade.goods.find(x=>x.id===b.dataset.good);buyGood(b.dataset.good,g.demand*5);});
+ $$(".buyGood5").forEach(b=>b.onclick=()=>{const g=S.trade.goods.find(x=>x.id===b.dataset.good);buyGood(b.dataset.good,g.demand*20);});
  const com=$("#commission");if(com){com.oninput=()=>$("#comVal").textContent=(com.value*100).toFixed(1)+"%";
   com.onchange=()=>{S.market.commission=+com.value;save(true);render();};}
  const promo=$("#promo");if(promo){promo.oninput=()=>$("#promoVal").textContent=fmtRp(+promo.value);
@@ -1075,7 +1122,13 @@ function renderSetup(){
  const sv=loadSave();
  $("#continueBox").innerHTML=sv?`<button class="btn" id="continueBtn" style="width:100%;margin-top:12px">
   Lanjutkan: ${esc(sv.company)} — ${esc(sv.ceo)} (${sv.day}/${sv.month}/${sv.year})</button>`:"";
- const cb=$("#continueBtn");if(cb)cb.onclick=()=>{S=sv;S.macro=S.macro||[];startApp();};
+ const cb=$("#continueBtn");if(cb)cb.onclick=()=>{S=sv;S.macro=S.macro||[];migrateSave();startApp();};
+}
+function migrateSave(){
+ if(!S.stock.history||S.stock.history.length<10)S.stock.history=seedHistory(S.stock.price);
+ if(S.stock.shares>=1e9)S.stock.shares=150e6; // skala kapitalisasi lama 10x kekayaan bersih
+ for(const g of S.trade.goods){if(g.lastSold===undefined)g.lastSold=null;
+  if(!g.dest)g.dest=g.exportOnly?"nl":"id";}
 }
 function startApp(){
  $("#setup").style.display="none";$("#app").style.display="block";$("#daybar").style.display="flex";
