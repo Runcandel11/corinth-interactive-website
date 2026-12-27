@@ -164,6 +164,20 @@ select.sel{padding:9px 11px;border-radius:10px;background:#0a1c36;color:var(--te
 .chat-input textarea{flex:1;resize:none;padding:13px 14px;border-radius:14px;border:1px solid var(--line2);
  background:rgba(4,12,26,.8);color:var(--text);font-size:15px;min-height:52px;outline:none}
 .chat-input textarea:focus{border-color:var(--gold)}
+.invite-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.invite-grid .full{grid-column:1/-1}
+@media(max-width:560px){.invite-grid{grid-template-columns:1fr}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--gold);border-radius:999px;padding:5px 6px 5px 5px;background:rgba(212,175,55,.10);font-size:13px;font-weight:600}
+.chip button{border:0;background:rgba(255,255,255,.12);color:var(--text);border-radius:999px;width:24px;height:24px;cursor:pointer}
+.ava{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;color:#fff;font-weight:800;font-size:13px;flex:0 0 auto;border:2px solid rgba(255,255,255,.35)}
+.contact .ava{margin-bottom:7px}
+.roomlist{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.roomlist button{border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--text);border-radius:999px;padding:8px 13px;cursor:pointer;font-weight:600}
+.roomlist button.sel{border-color:var(--gold);background:rgba(212,175,55,.16)}
+.minirow{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}
+.minirow button{flex:1;border:1px solid var(--line2);background:rgba(255,255,255,.05);color:var(--gold);border-radius:9px;padding:7px 4px;cursor:pointer;font-weight:700;font-size:12px}
+#chatText{min-height:58px;font-size:16px}
 .proposal{border:1px dashed var(--gold);border-radius:14px;padding:13px 15px;background:rgba(212,175,55,.08);font-size:14px;line-height:1.6}
 .toast{position:fixed;left:50%;bottom:calc(118px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);z-index:90;
  background:linear-gradient(180deg,#17335e,#0c2144);border:1px solid var(--gold);color:var(--cream);
@@ -389,7 +403,7 @@ function newState(company,ceo,avatar,color){
   ride:{drivers:8500,fare:14500,take:.2,incentive:18000,rating:4.72,orders:0},
   invest:{holdings:{},prices:Object.fromEntries(ASSETS.map(a=>[a.id,a.price]))},
   floors:{21:{level:1},22:{level:1},23:{level:1}},
-  pnl:[],news:[],chats:{},relations:Object.fromEntries(CONTACTS.map(c=>[c.id,c.relation])),
+  pnl:[],news:[],chats:{},customContacts:[],rooms:[],activeRoomId:null,relations:Object.fromEntries(CONTACTS.map(c=>[c.id,c.relation])),
   lastReport:null,gameOver:false,boardTarget:260e9
  };
 }
@@ -570,7 +584,7 @@ function advanceDay(){
 
 /* ---------- Render ---------- */
 const TABS=[["dasbor","Dasbor"],["kantor","Kantor 21–23"],["dagang","Impor–Ekspor"],["market","Marketplace"],
- ["ojek","Ojek Online"],["investasi","Investasi"],["saham","Saham"],["negosiasi","Negosiasi AI"],["laporan","Laporan"]];
+ ["ojek","Ojek Online"],["investasi","Investasi"],["saham","Saham"],["negosiasi","Ruang Negosiasi"],["laporan","Laporan"]];
 function stockChange(){const h=S.stock.history;if(h.length<2)return 0;
  return (S.stock.price-h[h.length-2].c)/h[h.length-2].c*100;}
 function renderTop(){
@@ -840,23 +854,71 @@ function viewLaporan(){
 
 /* ---------- Negosiasi AI ketik bebas ---------- */
 let pendingProposal=null;
-function contact(){return CONTACTS.find(c=>c.id===selContact)||CONTACTS[0];}
+function allContacts(){return CONTACTS.concat(S.customContacts||[]);}
+function contactById(id){return allContacts().find(c=>c.id===id);}
+function contact(){return contactById(selContact)||CONTACTS[0];}
+function avaColor(name){let h=0;for(const ch of String(name))h=(h*31+ch.charCodeAt(0))%360;return `hsl(${h} 55% 38%)`;}
+function avaHTML(c,size){const ini=String(c.n||"?").trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase();
+ return `<span class="ava" style="background:${avaColor(c.n)};${size?`width:${size}px;height:${size}px;`:""}">${esc(ini)}</span>`;}
+function ensureRooms(){
+ if(!Array.isArray(S.customContacts))S.customContacts=[];
+ if(!Array.isArray(S.rooms))S.rooms=[];
+ for(const c of S.customContacts)if(S.relations[c.id]===undefined)S.relations[c.id]=50;
+ if(!S.rooms.length){
+  // migrasi chat lama per tokoh menjadi ruangan berdua
+  for(const c of CONTACTS){const h=(S.chats||{})[c.id];
+   if(h&&h.length)S.rooms.push({id:"room-"+c.id,name:"Berdua: "+c.n,members:[c.id],fav:false,
+    hist:h.map(m=>({who:m.who==="me"?"me":c.id,text:m.text}))});}
+  if(!S.rooms.length)S.rooms.push({id:"room-investor",name:"Berdua: "+CONTACTS[0].n,members:["investor"],fav:true,hist:[]});
+ }
+ S.rooms.forEach(r=>{r.members=(r.members||[]).filter(id=>contactById(id));r.hist=r.hist||[];});
+ if(!S.rooms.find(r=>r.id===S.activeRoomId))S.activeRoomId=S.rooms[0].id;
+}
+function activeRoom(){ensureRooms();return S.rooms.find(r=>r.id===S.activeRoomId)||S.rooms[0];}
+function roomTitle(r){return r.name||r.members.map(id=>contactById(id)?.n).filter(Boolean).join(", ");}
 function viewNegosiasi(){
- const c=contact(),hist=S.chats[c.id]||[];
+ ensureRooms();const room=activeRoom();
+ const members=room.members.map(contactById).filter(Boolean);
+ const hist=room.hist||[];
  return `<div class="grid">
- <div class="card c12 goldline"><h3>Ruang Negosiasi — Ketik Sendiri, Tanpa Pilihan</h3>
-  <p class="hint">Pilih tokoh, lalu ketik kata-katamu sendiri: bujuk, tawar keras, ancam, bahkan ajak berantem.
-  Tokoh AI mengingat konteks dan angka perusahaanmu yang nyata. Kesepakatan hanya berlaku bila sistem game memvalidasinya.</p>
-  <div class="contacts">${CONTACTS.map(x=>`<button class="contact ${x.id===selContact?"sel":""}" data-contact="${x.id}">
-   <div class="nm">${esc(x.n)}</div><div class="rl">${esc(x.role)}</div>
-   <div class="small gold" style="margin-top:6px">Hubungan ${Math.round(S.relations[x.id])}/100</div></button>`).join("")}</div></div>
- <div class="card c12"><h3>${esc(c.n)}</h3><p class="hint">${esc(c.role)} · sifat: ${esc(c.persona)}</p>
-  <div id="chatLog">${hist.length?hist.map(m=>`<div class="msg ${m.who==="me"?"me":"them"}">
-   <div class="who">${m.who==="me"?esc(S.ceo)+" (CEO)":esc(c.n)}</div>${esc(m.text)}</div>`).join("")
-   :`<div class="msg them"><div class="who">${esc(c.n)}</div>${esc(openingLine(c))}</div>`}</div>
-  <div id="proposalBox">${pendingProposal&&pendingProposal.contact===c.id?proposalHTML():""}</div>
+ <div class="card c12 goldline"><h3>🚪 Ruang Negosiasi — Bicara ke Siapa Saja</h3>
+  <p class="hint">Undang <b>siapa pun</b> ke ruangan ini: menteri, CEO pesaing, preman pelabuhan, selebriti, ketua partai,
+  wartawan, hacker, raja minyak, bahkan keluarga. Ketik sendiri nama dan perannya, lalu negosiasi dengan kata-katamu sendiri —
+  bujuk, tawar keras, ancam, berantem. Undang banyak orang sekaligus untuk rapat meja bundar; mereka saling menanggapi.
+  Kesepakatan hanya berlaku bila sistem game memvalidasinya.</p>
+  <div class="invite-grid">
+   <input class="txt" id="invName" maxlength="40" placeholder="Nama orangnya — cth. Pak Mahmud" autocomplete="off">
+   <input class="txt" id="invRole" maxlength="80" placeholder="Peran/jabatan bebas — cth. Menteri Perdagangan" autocomplete="off">
+   <input class="txt full" id="invPersona" maxlength="160" placeholder="Sifat & keperluan (opsional) — cth. keras soal tarif, mau investasi pelabuhan" autocomplete="off">
+  </div>
+  <div class="rowbtns" style="margin-top:11px">
+   <button class="btn gold" id="inviteBtn">➕ Undang &amp; Masukkan ke Ruangan</button>
+   <button class="btn ghost" id="newRoomBtn">Ruangan Baru</button>
+  </div>
+  <div class="roomlist">${S.rooms.map(r=>`<button data-room="${r.id}" class="${r.id===room.id?"sel":""}">${r.fav?"⭐ ":""}${esc(roomTitle(r))} (${r.members.length})</button>`).join("")}</div>
+ </div>
+ <div class="card c12"><h3>Kontak — ketuk untuk bicara berdua, ➕ untuk undang ke ruangan aktif</h3>
+  <div class="contacts">${allContacts().map(x=>`<div>
+   <button class="contact ${room.members.includes(x.id)?"sel":""}" data-contact="${x.id}" style="width:100%">
+   ${avaHTML(x)}<div class="nm">${esc(x.n)}</div><div class="rl">${esc(x.role)}</div>
+   <div class="small gold" style="margin-top:6px">Hubungan ${Math.round(S.relations[x.id]??50)}/100${x.custom?" · undanganmu":""}</div></button>
+   <div class="minirow"><button data-add="${x.id}">➕ Ke Ruangan</button>
+   ${x.custom?`<button data-delcontact="${x.id}">Hapus</button>`:""}</div></div>`).join("")}</div></div>
+ <div class="card c12"><h3>${esc(roomTitle(room))}</h3>
+  <p class="hint">Peserta di ruangan (${members.length}):</p>
+  <div class="chips">${members.map(c=>`<span class="chip">${avaHTML(c,28)} ${esc(c.n)} <span class="muted small">${esc(c.role)}</span>
+   <button data-remove="${c.id}" title="Keluarkan dari ruangan">✕</button></span>`).join("")||'<span class="muted">Ruangan kosong — undang seseorang di atas.</span>'}</div>
+  <div class="rowbtns">
+   <button class="btn ghost small" id="favRoomBtn">${room.fav?"⭐ Ruangan Favorit":"☆ Jadikan Favorit"}</button>
+   <button class="btn ghost small" id="delRoomBtn">Hapus Ruangan Ini</button>
+  </div>
+  <div id="chatLog" style="margin-top:12px">${hist.length?hist.map(m=>{
+    const sp=m.who==="me"?null:contactById(m.who);
+    return `<div class="msg ${m.who==="me"?"me":"them"}"><div class="who">${m.who==="me"?esc(S.ceo)+" (CEO)":esc(sp?sp.n:m.who)}</div>${esc(m.text)}</div>`;}).join("")
+   :members.map(c=>`<div class="msg them"><div class="who">${esc(c.n)}</div>${esc(openingLine(c))}</div>`).join("")}</div>
+  <div id="proposalBox">${pendingProposal&&pendingProposal.room===room.id?proposalHTML():""}</div>
   <div class="chat-input">
-   <textarea id="chatText" placeholder="Ketik negosiasimu ke ${esc(c.n)}… contoh: Saya tawarkan kemitraan eksklusif, tapi harga harus turun 15% dan pembayaran 30 hari."></textarea>
+   <textarea id="chatText" placeholder="Ketik kata-katamu ke ruangan ini… contoh: Bapak/Ibu sekalian, saya tawarkan kemitraan eksklusif, tapi harga harus turun 15%."></textarea>
    <button class="btn gold" id="chatSend">Kirim</button></div>
   <p class="small muted" id="aiStatus">AI negosiasi tersambung lewat server Corinth — kamu tidak perlu API key.</p></div></div>`;
 }
@@ -870,7 +932,7 @@ function openingLine(c){
   regulator:`${S.ceo}, terima kasih sudah datang. Kami memantau ${S.company} — perdagangan, bursa, dan perlindungan konsumen. Ada yang ingin Anda sampaikan?`,
   rival:`${S.ceo}. Berani juga kamu menghubungiku. ${S.company} sedang saya tekan di semua lini. Mau menyerah, atau mau perang?`,
   union:`${S.ceo}, ${fmtN(S.employees)} karyawan di lantai 21–23 menitipkan suara mereka ke saya. Moral kami ${Math.round(S.morale)} dari 100. Saya dengarkan.`};
- return base[c.kind]||`Halo ${S.ceo}, apa yang ingin Anda negosiasikan?`;
+ return base[c.kind]||`Halo ${S.ceo}, saya ${c.n}, ${c.role}. ${c.persona?c.persona+". ":""}Saya dengarkan — apa yang ingin Anda bicarakan dengan saya soal ${S.company}?`;
 }
 function proposalHTML(){
  const p=pendingProposal;
@@ -938,64 +1000,92 @@ function fallbackReply(c,text){
  }else if(c.kind==="union"){
   reply=`${fmtN(S.employees)} karyawan menunggu bukti, bukan pidato. Moral kami ${Math.round(S.morale)}. ${sweet?"Kalau gaji dan kepastian kerja membaik, kami berjuang untuk perusahaan ini.":"Jangan salahkan kami bila mogok terjadi."}`;
   if(mood>52)proposal={type:"union",amount:.1,text:`Kesepakatan serikat: pengali gaji naik 10%, moral karyawan melonjak, produktivitas naik.`};
+ }else if(c.kind==="custom"){
+  reply=`Sebagai ${c.role}, saya menilai ${S.company} dari bukti: kas ${fmtRp(S.cash)}, saham Rp${fmtN(S.stock.price)}, reputasi ${Math.round(S.reputation)}/100. ${sweet?"Sikapmu membuat saya mau membuka pintu kerja sama.":"Yakinkan saya dengan tawaran konkret, bukan sekadar kata-kata."} ${c.persona?("Catatan saya: "+c.persona+"."):""}`;
+  if(mood>52)proposal={type:"custom",amount:10000000000,text:`${c.n} (${c.role}) sepakat bermitra dengan ${S.company}: suntikan dana/kerja sama senilai ${fmtRp(10000000000)} masuk kas, reputasi dan sentimen naik.`};
  }else reply=`Saya dengarkan, ${S.ceo}. Sampaikan tawaran konkretmu.`;
  return {reply,proposal,online:false};
+}
+function sanitizeProposal(p){
+ if(!p||!p.type)return null;
+ const types=["investor","loan","supplier","buyer","driver","seller","regulator","rival","union","custom"];
+ if(!types.includes(String(p.type)))return null;
+ const prop={type:String(p.type),amount:clamp(+p.amount||0,-4e11,4e11),
+  equity:clamp(+p.equity||0,0,15),text:String(p.text||"Kesepakatan yang ditawarkan.").slice(0,320),
+  contact:p.contact?String(p.contact):null};
+ if(["supplier","buyer","union"].includes(prop.type)){
+  if(Math.abs(prop.amount)>1)prop.amount/=100;
+  prop.amount=clamp(prop.amount,-.15,.15);}
+ if(prop.type==="custom")prop.amount=clamp(prop.amount,-20000000000,20000000000);
+ if(prop.type==="investor"&&prop.amount<5e9)return null;
+ return prop;
 }
 async function sendChat(){
  const ta=$("#chatText"),text=(ta.value||"").trim();
  if(!text||chatBusy)return;
- const c=contact();
- S.chats[c.id]=S.chats[c.id]||[];
- S.chats[c.id].push({who:"me",text});ta.value="";chatBusy=true;render();
- const status=$("#aiStatus");if(status)status.textContent=c.n+" sedang berpikir…";
- let result=null;
+ ensureRooms();const room=activeRoom();
+ const members=room.members.map(contactById).filter(Boolean);
+ if(!members.length)return toast("Ruangan kosong — undang seseorang dulu.");
+ room.hist.push({who:"me",text});ta.value="";chatBusy=true;render();
+ const status=$("#aiStatus");if(status)status.textContent=members.map(c=>c.n).join(", ")+" sedang berpikir…";
+ let lines=null,proposal=null,online=false;
  try{
-  const hist=S.chats[c.id].slice(-8).map(m=>({role:m.who==="me"?"user":"assistant",content:m.text}));
-  const sys=`Kamu berperan sebagai ${c.n}, ${c.role}, dalam game tycoon CEO Indonesia. Sifat: ${c.persona}. `+
-   `Hubungan dengan CEO ${Math.round(S.relations[c.id])}/100. ${companyContext()} `+
-   `Pemain mengetik bebas: bisa membujuk, menawar keras, mengancam, atau mengajak berantem — tanggapi sesuai sifatmu, `+
-   `boleh marah, tersinggung, tertawa, atau luluh bila argumennya kuat dan angkanya masuk akal. Jangan mengarang uang di luar konteks. `+
-   `Balas HANYA JSON valid: {"reply":"jawabanmu 2-5 kalimat Bahasa Indonesia, sebut angka nyata bila relevan",`+
-   `"mood":-20..20 perubahan hubungan,"proposal":null atau {"type":"investor|loan|supplier|buyer|driver|seller|regulator|rival|union",`+
-   `"amount":angka,"equity":angka persen bila investor,"text":"ringkasan kesepakatan yang kamu tawarkan"}}. `+
-   `Proposal hanya bila kamu benar-benar mau sepakat; amount dalam rupiah untuk investor/loan (wajar terhadap kapitalisasi pasar), pecahan untuk supplier/buyer/union. `+
+  const hist=room.hist.slice(-10).map(m=>({role:m.who==="me"?"user":"assistant",
+   content:(m.who==="me"?S.ceo+" (CEO)":(contactById(m.who)?.n||m.who))+": "+m.text}));
+  const roster=members.map(c=>`- id "${c.id}": ${c.n}, ${c.role}. Sifat: ${c.persona}. Hubungan dengan CEO ${Math.round(S.relations[c.id]??50)}/100.`).join("\n");
+  const sys=`Kamu memerankan SEMUA peserta Ruang Negosiasi lantai 23 dalam game tycoon CEO Indonesia. Peserta:\n${roster}\n`+
+   `${companyContext()} `+
+   `CEO mengetik bebas ke ruangan: bisa membujuk, menawar keras, mengancam, mengajak berantem, atau bicara ke satu orang tertentu. `+
+   `Tiap peserta menanggapi sesuai peran dan sifatnya, BOLEH saling menyanggah, berdebat, beraliansi, atau membela CEO bila argumennya kuat. `+
+   `Tokoh undangan bebas (menteri, preman, selebriti, siapa pun) tetap berperan persis seperti peran/sifat yang tertulis. Jangan mengarang uang di luar konteks. `+
+   `Balas HANYA JSON valid: {"lines":[{"speaker":"id peserta","text":"ucapannya 1-4 kalimat Bahasa Indonesia, sebut angka nyata bila relevan"}],`+
+   `"mood":{"id peserta":perubahan hubungan -20..20},"proposal":null atau {"type":"investor|loan|supplier|buyer|driver|seller|regulator|rival|union|custom",`+
+   `"contact":"id peserta yang menawarkan","amount":angka,"equity":angka persen bila investor,"text":"ringkasan kesepakatan"}}. `+
+   `lines berisi 1-${Math.min(4,members.length)} ucapan dari peserta berbeda yang paling relevan. `+
+   `Proposal hanya bila ada yang benar-benar mau sepakat; amount rupiah untuk investor/loan/custom (wajar, custom maks Rp20 M), pecahan untuk supplier/buyer/union. `+
    `ARAH HARGA WAJIB BENAR: supplier amount POSITIF = diskon (biaya impor turun), NEGATIF = CEO membayar premium (biaya naik). `+
    `buyer amount POSITIF = premium pembeli (harga jual ekspor naik), NEGATIF = CEO memberi diskon (harga jual turun). Jangan terbalik.`;
   const r=await fetch("https://corinthinteractive.my.id/senja-ai/chat",{method:"POST",
    headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({messages:[{role:"system",content:sys},...hist],max_tokens:520,json:true})});
+   body:JSON.stringify({messages:[{role:"system",content:sys},...hist],max_tokens:760,json:true})});
   if(!r.ok)throw new Error("proxy "+r.status);
   const data=await r.json();
   const raw=data.choices?.[0]?.message?.content||"";
   const m=raw.match(/\{[\s\S]*\}/);if(!m)throw new Error("bukan json");
   const parsed=JSON.parse(m[0]);
-  if(!parsed.reply)throw new Error("kosong");
-  S.relations[c.id]=clamp(S.relations[c.id]+clamp(+parsed.mood||0,-20,20),0,100);
-  let proposal=null;
-  if(parsed.proposal&&parsed.proposal.type){
-   const p=parsed.proposal;
-   proposal={type:String(p.type),amount:clamp(+p.amount||0,-4e11,4e11),
-    equity:clamp(+p.equity||0,0,15),text:String(p.text||"Kesepakatan yang ditawarkan.").slice(0,320)};
-   if(["supplier","buyer","union"].includes(proposal.type)){
-    if(Math.abs(proposal.amount)>1)proposal.amount/=100; // AI kadang menulis 10 maksudnya 10%
-    proposal.amount=clamp(proposal.amount,-.15,.15);}
-   if(proposal.type==="investor"&&proposal.amount<5e9)proposal=null;
+  const valid=new Set(members.map(c=>c.id));
+  lines=(Array.isArray(parsed.lines)?parsed.lines:[])
+   .filter(l=>l&&l.text).slice(0,4)
+   .map(l=>({who:valid.has(l.speaker)?l.speaker:members[0].id,text:String(l.text).slice(0,1200)}));
+  if(!lines.length&&parsed.reply)lines=[{who:members[0].id,text:String(parsed.reply).slice(0,1200)}];
+  if(!lines.length)throw new Error("kosong");
+  if(parsed.mood&&typeof parsed.mood==="object")
+   for(const [id,d] of Object.entries(parsed.mood))
+    if(valid.has(id)&&isFinite(+d))S.relations[id]=clamp((S.relations[id]??50)+clamp(+d,-20,20),0,100);
+  proposal=sanitizeProposal(parsed.proposal);
+  if(proposal&&!valid.has(proposal.contact))proposal.contact=members[0].id;
+  online=true;
+ }catch(e){
+  lines=[];proposal=null;
+  for(const c of members.slice(0,4)){
+   const fb=fallbackReply(c,text);
+   lines.push({who:c.id,text:fb.reply});
+   if(!proposal&&fb.proposal)proposal={...fb.proposal,contact:c.id};
   }
-  result={reply:String(parsed.reply).slice(0,1400),proposal,online:true};
- }catch(e){result=fallbackReply(c,text);}
- S.chats[c.id].push({who:"them",text:result.reply});
- S.chats[c.id]=S.chats[c.id].slice(-40);
- pendingProposal=result.proposal?{...result.proposal,contact:c.id}:null;
+ }
+ for(const l of lines)room.hist.push(l);
+ room.hist=room.hist.slice(-60);
+ pendingProposal=proposal?{...proposal,room:room.id}:null;
  if(/berantem|perang|ancam|hancur/i.test(text))S.sentiment=clamp(S.sentiment-2,2,98);
  chatBusy=false;save(true);render();
  const st=$("#aiStatus");
- if(st)st.textContent=result.online?"AI negosiasi tersambung — jawaban hidup dari tokohnya."
-  :"Koneksi AI gagal — tokoh menjawab dengan dialog cadangan lokal (game tetap jalan).";
+ if(st)st.textContent=online?"AI negosiasi tersambung — jawaban hidup dari peserta ruangan."
+  :"Koneksi AI gagal — peserta menjawab dengan dialog cadangan lokal (game tetap jalan).";
  const log=$("#chatLog");if(log)log.scrollTop=log.scrollHeight;
 }
 function applyDeal(){
  const p=pendingProposal;if(!p)return;
- const c=CONTACTS.find(x=>x.id===p.contact);
+ const c=contactById(p.contact)||{n:"Mitra negosiasi"};
  let msg="";
  if(p.type==="investor"){const eq=p.equity||4;S.cash+=p.amount;
   S.stock.playerPct=Math.max(5,S.stock.playerPct-eq);S.stock.publicPct=100-S.stock.playerPct;
@@ -1020,8 +1110,11 @@ function applyDeal(){
   msg="Gencatan perang harga disepakati. Pasar bernapas lega.";}
  else if(p.type==="union"){S.salaryLevel=clamp(S.salaryLevel+Math.abs(p.amount||.1),.7,1.9);
   S.morale=clamp(S.morale+16,5,100);msg="Serikat menerima. Moral karyawan melonjak.";}
+ else if(p.type==="custom"){const amt=clamp(p.amount||0,-20000000000,20000000000);
+  S.cash+=amt;S.reputation=clamp(S.reputation+3,5,99);S.sentiment=clamp(S.sentiment+3,2,98);
+  msg=`Kesepakatan dengan ${c.n} berlaku: kas ${amt>=0?"+":""}${fmtRp(amt)}, reputasi naik.`;}
  else msg="Kesepakatan diterapkan.";
- S.relations[p.contact]=clamp(S.relations[p.contact]+8,0,100);
+ if(p.contact)S.relations[p.contact]=clamp((S.relations[p.contact]??50)+8,0,100);
  addNews(`🤝 Kesepakatan dengan ${c.n}: ${p.text}`,"good");
  pendingProposal=null;save(true);render();toast(msg);
 }
@@ -1037,10 +1130,56 @@ function render(){
  $$("[data-go]").forEach(b=>b.onclick=()=>{tab=b.dataset.go;render();window.scrollTo({top:0,behavior:"smooth"});});
  $$("[data-floor]").forEach(el=>el.onclick=()=>{selFloor=+el.dataset.floor;
   if(tab!=="kantor")tab="kantor";render();});
- $$("[data-contact]").forEach(b=>b.onclick=()=>{selContact=b.dataset.contact;pendingProposal=null;render();
-  const log=$("#chatLog");if(log)log.scrollTop=log.scrollHeight;});
  const bind=(id,fn)=>{const el=$(id);if(el)el.onclick=fn;};
- bind("#upgradeFloor",()=>{const cost=S.floors[selFloor].level*18e9;
+ $$("[data-contact]").forEach(b=>b.onclick=()=>{selContact=b.dataset.contact;pendingProposal=null;ensureRooms();
+  let room=S.rooms.find(r=>r.members.length===1&&r.members[0]===selContact);
+  if(!room){const c=contactById(selContact);room={id:"room-"+selContact+"-"+Date.now(),name:"Berdua: "+c.n,members:[selContact],fav:false,hist:[]};S.rooms.push(room);}
+  S.activeRoomId=room.id;save(true);render();
+  const log=$("#chatLog");if(log)log.scrollTop=log.scrollHeight;});
+ $$("[data-add]").forEach(b=>b.onclick=()=>{ensureRooms();const room=activeRoom();const id=b.dataset.add;
+  if(room.members.includes(id))return toast(contactById(id).n+" sudah di ruangan.");
+  if(room.members.length>=8)return toast("Ruangan penuh (maks 8 peserta).");
+  room.members.push(id);room.name=room.members.map(x=>contactById(x).n).join(" + ");
+  room.hist.push({who:id,text:openingLine(contactById(id))});
+  pendingProposal=null;save(true);render();toast(contactById(id).n+" masuk ruangan.");});
+ $$("[data-remove]").forEach(b=>b.onclick=()=>{const room=activeRoom();
+  room.members=room.members.filter(id=>id!==b.dataset.remove);
+  if(room.members.length>1)room.name=room.members.map(x=>contactById(x).n).join(" + ");
+  else if(room.members.length===1)room.name="Berdua: "+contactById(room.members[0]).n;
+  pendingProposal=null;save(true);render();});
+ $$("[data-room]").forEach(b=>b.onclick=()=>{S.activeRoomId=b.dataset.room;pendingProposal=null;save(true);render();
+  const log=$("#chatLog");if(log)log.scrollTop=log.scrollHeight;});
+ $$("[data-delcontact]").forEach(b=>b.onclick=()=>{const id=b.dataset.delcontact;
+  S.customContacts=(S.customContacts||[]).filter(c=>c.id!==id);
+  S.rooms.forEach(r=>r.members=r.members.filter(x=>x!==id));delete S.relations[id];
+  pendingProposal=null;save(true);render();toast("Kontak undangan dihapus.");});
+ bind("#inviteBtn",()=>{const name=($("#invName").value||"").trim(),role=($("#invRole").value||"").trim(),
+   persona=($("#invPersona").value||"").trim();
+  if(name.length<2)return toast("Isi nama orangnya dulu, bos.");
+  if(role.length<2)return toast("Isi peran/jabatannya dulu, bos — bebas apa saja.");
+  ensureRooms();
+  const c={id:"custom-"+Date.now(),n:name.slice(0,40),role:role.slice(0,80),
+   persona:(persona||"berkepribadian kuat sesuai perannya; menilai CEO dari bukti dan angka").slice(0,160),
+   kind:"custom",custom:true,relation:50};
+  S.customContacts.push(c);S.relations[c.id]=50;
+  const room=activeRoom();
+  if(room.members.length>=8)return toast("Ruangan penuh — buat ruangan baru dulu.");
+  if(!room.members.includes(c.id))room.members.push(c.id);
+  room.name=room.members.length===1?"Berdua: "+c.n:room.members.map(x=>contactById(x).n).join(" + ");
+  room.hist.push({who:c.id,text:openingLine(c)});
+  pendingProposal=null;save(true);render();
+  toast(name+" ("+role+") masuk ruangan negosiasi.");
+  const ct=$("#chatText");if(ct)ct.focus();});
+ bind("#newRoomBtn",()=>{ensureRooms();
+  const room={id:"room-"+Date.now(),name:"Ruangan baru",members:[],fav:false,hist:[]};
+  S.rooms.push(room);S.activeRoomId=room.id;pendingProposal=null;save(true);render();
+  toast("Ruangan baru dibuat — undang siapa saja.");});
+ bind("#favRoomBtn",()=>{const room=activeRoom();room.fav=!room.fav;save(true);render();});
+ bind("#delRoomBtn",()=>{ensureRooms();
+  S.rooms=S.rooms.filter(r=>r.id!==S.activeRoomId);
+  if(!S.rooms.length)S.rooms.push({id:"room-investor",name:"Berdua: "+CONTACTS[0].n,members:["investor"],fav:true,hist:[]});
+  S.activeRoomId=S.rooms[0].id;pendingProposal=null;save(true);render();toast("Ruangan dihapus.");});
+  bind("#upgradeFloor",()=>{const cost=S.floors[selFloor].level*18e9;
   if(S.cash<cost)return toast("Kas tidak cukup untuk renovasi.");
   S.cash-=cost;S.floors[selFloor].level++;S.morale=clamp(S.morale+5,5,100);
   S.reputation=clamp(S.reputation+3,5,99);save(true);render();toast(`Lantai ${selFloor} direnovasi ke level ${S.floors[selFloor].level}.`);});
@@ -1124,7 +1263,7 @@ function renderSetup(){
   Lanjutkan: ${esc(sv.company)} — ${esc(sv.ceo)} (${sv.day}/${sv.month}/${sv.year})</button>`:"";
  const cb=$("#continueBtn");if(cb)cb.onclick=()=>{S=sv;S.macro=S.macro||[];migrateSave();startApp();};
 }
-function migrateSave(){
+function migrateSave(){S.customContacts=S.customContacts||[];S.rooms=S.rooms||[];ensureRooms();
  if(!S.stock.history||S.stock.history.length<10)S.stock.history=seedHistory(S.stock.price);
  if(S.stock.shares>=1e9)S.stock.shares=150e6; // skala kapitalisasi lama 10x kekayaan bersih
  for(const g of S.trade.goods){if(g.lastSold===undefined)g.lastSold=null;
