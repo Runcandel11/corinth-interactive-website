@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<!-- SENJA-V15-BURUAN-HIDUP: rantai bunuh beruntun (jendela 6 dtk, radius 750), pengali poin x1,0-x3,0, bonus tonggak 5/10/15/20, rekor tersimpan), 3 Kontrak Harian Sistem berganti tiap hari (bunuh/spesial/elite/kristal/geledah/rakit, hadiah poin+kristal, bonus sapu bersih), Zombie Elite berkala (HP x2,8, brute x1,8, kristal pasti tier+1, cincin emas, penanda minimap emas di tepi), faucet rakit-jual ditutup (harga hasil rakit di bawah biaya bahan termurah). V14 wajah kota + V13 gerakan tetap. -->
 <!-- SENJA-V14-WAJAH-KOTA: jalanan kota Indonesia hidup — 34 warung tenda (WARTEG/WARKOP/WARUNG MADURA), 28 gerobak bakso/mie ayam, 22 halte angkot, 14 pos ronda, 18 baliho, 40 tumpukan sampah/kardus, tiang listrik + kabel melengkung antar tiang, lampu warung menyala hangat saat malam, marka jalan (garis tepi + putus-putus tengah) di semua jalan, prop padat bisa ditabrak/dihindari (tidak tembus), penempatan seed tetap + audit tumpang-tindih 0 (gedung/pintu/jalan/kamp/sungai), culling jarak hemat HP. V13 gerakan + V12 rakit tetap. -->
 <!-- SENJA-V13-GERAKAN-HIDUP: langkah pemain/NPC/zombie terikat jarak tempuh nyata (kaki tidak meluncur, berhenti = pose diam), zombie sekarat MERANGKAK (lambat, rebah, tetap mencakar), zombie bangkit dari tanah saat muncul dekat/horde, jejak kaki memudar (pemain, pengikut, zombie pemburu; lebih lama saat hujan), recoil kena pukul zombie+NPC, NPC diam menoleh/meregang/kerja membungkuk di kamp, kendaraan miring saat belok + getar mesin + asap knalpot, squash mendarat dodge, animasi pakai item. V12 rakit + V11 kendaraan tetap. -->
 <!-- SENJA-V12-RAKIT-MASAK: 8 resep rakit nyata dari isi tas (perban darurat, molotov botol lempar area api, jebakan paku 3x picu, masakan kamp buff regen 120 dtk, peluru rakitan +18, obor minyak cahaya malam 180 dtk, ransel tambahan +10 slot, serum kampung sembuh total), panel Rakit tombol atas, hasil rakit dipakai dari Ruang, jebakan+buff+obor+zona api hidup di loop, save/load total rakit+jebakan. V11 kendaraan + V10 atmosfer tetap. -->
@@ -67,6 +68,7 @@ canvas{display:block}
 .act:active{background:rgba(242,193,78,.85);color:#241a08}
 .act.on{background:rgba(56,189,248,.85);color:#082f49;border-color:#7dd3fc}
 #eyeHud{font-size:11.5px;font-weight:800;margin:2px 0 3px;white-space:nowrap;color:#a7f3d0}
+#chainHud{font-size:11.5px;font-weight:900;margin:0 0 3px;white-space:nowrap;color:#fdba74;display:none;text-shadow:0 1px 6px rgba(249,115,22,.55)}
 #joy{left:16px;bottom:calc(env(safe-area-inset-bottom) + 18px);width:124px;height:124px;border-radius:50%;border:2px solid rgba(255,255,255,.25);background:rgba(10,16,13,.45);pointer-events:auto;touch-action:none}
 #stick{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9b0,#b97f16);transform:translate(-50%,-50%);box-shadow:0 6px 16px rgba(0,0,0,.5)}
 .modal{position:fixed;inset:0;z-index:30;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45)}
@@ -114,9 +116,10 @@ max-width:92vw;display:none;box-shadow:0 14px 40px rgba(0,0,0,.5)}
 
 <div class="hud" id="topbar">
   <div class="panel" id="status">
-    <h1>SENJA TERAKHIR <small>v14.0</small></h1>
+    <h1>SENJA TERAKHIR <small>v15.0</small></h1>
     <div id="clock">Hari 1 · 07:00 · Cerah</div>
     <div id="eyeHud">👁 Tidak terlihat</div>
+    <div id="chainHud"></div>
     <div class="bar" id="hp"><i style="width:100%"></i></div>
     <div class="bar" id="food"><i style="width:82%"></i></div>
     <div class="bar" id="water"><i style="width:78%"></i></div>
@@ -242,14 +245,14 @@ function buildCatalog(){
   SKILL_BOOKS.forEach((s,i)=>addItem('skill'+i,'Buku Skill: '+s,'Skill Book',RARITIES[2+(i%4)][0],300+i*90,{skill:s},'📖','Pelajari skill '+s));
   POTIONS.forEach((s,i)=>addItem('potion'+i,s,'Ramuan Evolusi',RARITIES[2+(i%4)][0],180+i*70,{hp:20+i*4,stam:30,attr:pick(['str','agi','vit','int'])},'🧪','Ramuan sistem rahasia'));
   // V12 hasil rakit: barang manusia biasa, NPC pun paham barang ini
-  addItem('craft_perban','Perban Darurat Rakitan','Hasil Rakit','Umum',25,{craft:'perban'},'🩹','Rakit sendiri: HP +35, infeksi −80.');
-  addItem('craft_molotov','Molotov Botol','Hasil Rakit','Langka',90,{craft:'molotov'},'🍾','Lempar ke gerombolan: api area 150, bakar 90 + zona api 4 detik.');
-  addItem('craft_jebakan','Jebakan Paku','Hasil Rakit','Umum',60,{craft:'jebakan'},'🪤','Pasang di kaki: zombie yang menginjak kena 70 + melambat. 3× picu.');
-  addItem('craft_masakan','Masakan Kamp Hangat','Hasil Rakit','Langka',70,{craft:'masakan'},'🍲','Kenyang +70, HP +25, regen HP+stamina 120 detik.');
-  addItem('craft_peluru','Peluru Rakitan ×18','Hasil Rakit','Umum',55,{craft:'peluru'},'▮','Pakai: amunisi +18.');
-  addItem('craft_obor','Obor Minyak','Hasil Rakit','Umum',40,{craft:'obor'},'🔥','Cahaya malam mengikutimu 180 detik, zombie lebih sulit menyergap.');
-  addItem('craft_ransel','Ransel Tambahan','Hasil Rakit','Epik',220,{craft:'ransel'},'🎒','Pakai: ruang penyimpanan +10 slot permanen.');
-  addItem('craft_serum','Serum Kampung','Hasil Rakit','Epik',200,{craft:'serum'},'💉','Infeksi sembuh total + HP +20. Resep dukun kampung + obat kota.');
+  addItem('craft_perban','Perban Darurat Rakitan','Hasil Rakit','Umum',18,{craft:'perban'},'🩹','Rakit sendiri: HP +35, infeksi −80.');
+  addItem('craft_molotov','Molotov Botol','Hasil Rakit','Langka',45,{craft:'molotov'},'🍾','Lempar ke gerombolan: api area 150, bakar 90 + zona api 4 detik.');
+  addItem('craft_jebakan','Jebakan Paku','Hasil Rakit','Umum',50,{craft:'jebakan'},'🪤','Pasang di kaki: zombie yang menginjak kena 70 + melambat. 3× picu.');
+  addItem('craft_masakan','Masakan Kamp Hangat','Hasil Rakit','Langka',50,{craft:'masakan'},'🍲','Kenyang +70, HP +25, regen HP+stamina 120 detik.');
+  addItem('craft_peluru','Peluru Rakitan ×18','Hasil Rakit','Umum',35,{craft:'peluru'},'▮','Pakai: amunisi +18.');
+  addItem('craft_obor','Obor Minyak','Hasil Rakit','Umum',35,{craft:'obor'},'🔥','Cahaya malam mengikutimu 180 detik, zombie lebih sulit menyergap.');
+  addItem('craft_ransel','Ransel Tambahan','Hasil Rakit','Epik',90,{craft:'ransel'},'🎒','Pakai: ruang penyimpanan +10 slot permanen.');
+  addItem('craft_serum','Serum Kampung','Hasil Rakit','Epik',55,{craft:'serum'},'💉','Infeksi sembuh total + HP +20. Resep dukun kampung + obat kota.');
 }
 buildCatalog();
 
@@ -1329,6 +1332,83 @@ const dodge={t:0,cd:0,dx:1,dy:0};const combo={n:0,t:0};
 const corpses=[];let atkAnim={t:0,dir:1,gun:false},hurtFlash=0,ghostTimer=0; // V6 animasi
 const footprints=[];let playerStride=0,lastPrintStride=0,printSide=1,landT=0,useAnimT=0; // V13 gerakan hidup
 let sneaking=false,detectLevel=0;const horde={active:false,total:0,left:0,warnedDay:0,doneDay:0}; // V8 sembunyi & horde
+/* ============ V15 BURUAN HIDUP: rantai bunuh + kontrak harian + zombie elite ============ */
+const hunt={chain:0,chainT:0,chainBest:0,eliteTimer:90,contracts:[],contractDay:0,contractDoneTotal:0};
+function chainMult(){return 1+Math.min(Math.max(hunt.chain-2,0),16)*.125} // V15b QA: rantai 3 mulai naik, 18+=x3,0
+function updateChainHud(){const e=$('chainHud');if(!e)return;
+ if(hunt.chain>=2&&hunt.chainT>0){e.style.display='block';
+  e.textContent='🔥 RANTAI ×'+hunt.chain+' · poin ×'+chainMult().toFixed(1).replace('.',',')+' · '+'▮'.repeat(Math.max(1,Math.round(hunt.chainT)))}
+ else e.style.display='none'}
+function registerKill(z){ // dipanggil killZombie hanya untuk kill pemain
+ if(dist(S.player,z)>750){bumpContract('kills');if(z.kind&&z.kind!=='biasa')bumpContract('special');
+  if(z.elite)bumpContract('elite');return 1} // V15b QA: kill jauh (jebakan ditinggal) tidak memelihara rantai
+ hunt.chain=hunt.chainT>0?hunt.chain+1:1;hunt.chainT=6;
+ hunt.chainBest=Math.max(hunt.chainBest,hunt.chain);
+ const tonggak={5:25,10:60,15:120,20:200}[hunt.chain];
+ if(tonggak){S.player.points+=tonggak;S.pointsPeak=Math.max(S.pointsPeak||0,S.player.points);AudioSys.play('combo');
+  toast('🔥 RANTAI ×'+hunt.chain+'! Bonus +'+tonggak+' poin. Jangan berhenti!',4200)}
+ bumpContract('kills');if(z.kind&&z.kind!=='biasa')bumpContract('special');
+ if(z.elite)bumpContract('elite');
+ updateChainHud();return chainMult()}
+const CONTRACT_POOL=[
+ {type:'kills',icon:'🧟',text:d=>'Bunuh '+(12+d*2)+' zombie',target:d=>12+d*2,reward:d=>160+d*25},
+ {type:'special',icon:'⚡',text:()=>'Bunuh 3 zombie spesial',target:()=>3,reward:()=>200},
+ {type:'elite',icon:'👑',text:()=>'Tumbangkan 1 Zombie Elite',target:()=>1,reward:()=>300,kristal:true},
+ {type:'crystal',icon:'◆',text:()=>'Kumpulkan 5 kristal inti',target:()=>5,reward:()=>220},
+ {type:'loot',icon:'🎒',text:()=>'Geledah 5 bangunan',target:()=>5,reward:()=>160},
+ {type:'craft',icon:'🔨',text:()=>'Rakit 3 barang',target:()=>3,reward:()=>180}];
+function ensureContracts(){if(hunt.contractDay===S.day&&hunt.contracts.length)return hunt.contracts;
+ const rng=seeded('kontrak-hari-'+S.day),pool=[...CONTRACT_POOL],pilih=[];
+ while(pilih.length<3&&pool.length)pilih.push(pool.splice(Math.floor(rng()*pool.length),1)[0]);
+ hunt.contracts=pilih.map(c=>({type:c.type,icon:c.icon,text:c.text(S.day),target:c.target(S.day),
+  reward:c.reward(S.day),kristal:!!c.kristal,progress:0,done:false}));
+ hunt.contractDay=S.day;return hunt.contracts}
+function bumpContract(type,n=1){ensureContracts();let berubah=false;
+ for(const c of hunt.contracts){if(c.done||c.type!==type)continue;
+  c.progress=Math.min(c.target,c.progress+n);berubah=true;
+  if(c.progress>=c.target){c.done=true;hunt.contractDoneTotal++;
+   S.player.points+=c.reward;S.pointsPeak=Math.max(S.pointsPeak||0,S.player.points);let ekstra='';
+   if(c.kristal){const el=pick(CRYSTAL_ELEMENTS),tier=clamp(2+Math.floor(S.day/2),2,9);
+    addBag('crystal_'+el[0]+'_'+tier,1);ekstra=' + Kristal '+el[0]+' T'+tier}
+   AudioSys.play('levelup');
+   sysMsg('KONTRAK SELESAI: '+c.text+'. +'+c.reward+' poin'+ekstra+'.');
+   if(hunt.contracts.every(x=>x.done)){S.player.points+=200;
+    const el=pick(CRYSTAL_ELEMENTS),tier=clamp(3+Math.floor(S.day/2),3,9);
+    addBag('crystal_'+el[0]+'_'+tier,1);
+    sysMsg('SAPU BERSIH! 3 kontrak hari ini tuntas. Bonus +200 poin + Kristal '+el[0]+' T'+tier+'. Kontrak baru besok pagi.')}}}
+ if(berubah)updateHUD()}
+function spawnElite(){const p=S.player;
+ const kind=pick(['biasa','biasa','pelari','peludah','brute']);
+ spawnZombies(1,kind);const z=zombies[zombies.length-1];
+ const a=rand(0,Math.PI*2),r=rand(560,700); // V15b QA: tepi minimap, belum aggro
+ z.x=clamp(p.x+Math.cos(a)*r,-WORLD/2+40,WORLD/2-40);
+ z.y=clamp(p.y+Math.sin(a)*r,-WORLD/2+40,WORLD/2-40);
+ z.elite=true;z.tier=Math.min(z.tier,2);z.hp*=(kind==='brute'?1.8:2.8);z.maxhp=z.hp;z.dmg*=1.35;z.speed*=1.12;z.rise=.85;z.eliteAge=0; // V15b QA: brute jangan x8 HP
+ z.baseScale*=1.28;z.sprite.scale.set(z.baseScale,z.baseScale*1.5,1);
+ z.sprite.position.set(z.x,z.y,26);z.sprite.material.opacity=.25;
+ z.tint=0xffd700;z.sprite.material.color.setHex(0xffd700);
+ z.ring=new THREE.Mesh(new THREE.RingGeometry(30,36,40),
+  new THREE.MeshBasicMaterial({color:0xf2c14e,transparent:true,opacity:.9,side:THREE.DoubleSide}));
+ z.ring.position.set(z.x,z.y,3);scene.add(z.ring);
+ AudioSys.play('zombie');shake(3);
+ toast('👑 ZOMBIE ELITE '+(ZKIND[kind].nama.replace('Zombie ','')||'').toUpperCase()+
+  ' muncul di '+arahMataAngin(z.x-p.x,z.y-p.y)+'! Ikuti penanda emas di minimap — kristal tier tinggi menanti.',6500);
+ return z}
+function updateHunt(dt){
+ if(hunt.chainT>0){hunt.chainT-=dt;
+  if(hunt.chainT<=0){if(hunt.chain>=5)toast('🔥 Rantai ×'+hunt.chain+' berakhir. Rekor: ×'+hunt.chainBest+'.',3200);
+   hunt.chain=0}
+  if(frame%6===0)updateChainHud()}
+ for(const z of zombies)if(z.elite&&z.ring){z.ring.visible=z.alive;
+  if(z.alive){z.ring.position.set(z.x,z.y,3);z.eliteAge=(z.eliteAge||0)+dt;
+   if(dist(S.player,z)<700)z.state='chase'; // V15b elite memburu, tidak diam jauh
+   if(z.eliteAge>240&&dist(S.player,z)>900){z.alive=false;scene.remove(z.sprite);scene.remove(z.ring);
+    if(z.hpBg)scene.remove(z.hpBg);if(z.hpFg)scene.remove(z.hpFg);
+    toast('👑 Zombie Elite menghilang ke kegelapan… buruan berikutnya akan datang.',4200)}
+   const pu=1+Math.sin(performance.now()*.006)*.14;z.ring.scale.set(pu,pu,1)}}
+ hunt.eliteTimer-=dt;
+ if(hunt.eliteTimer<=0){hunt.eliteTimer=rand(140,200);
+  if(S.started&&!horde.active&&!zombies.some(z=>z.alive&&z.elite))spawnElite()}}
 function toggleSneak(force){const p=S.player;if(p.inCar){toast('Tidak bisa sembunyi di dalam mobil.');return sneaking}
  sneaking=force!==undefined?!!force:!sneaking;if(sneaking)running=false;
  const b=$('actSneak');if(b)b.classList.toggle('on',sneaking);
@@ -1713,20 +1793,24 @@ function dropSprite(x,y,color,scale=30){
  s.scale.set(scale,scale,1);s.position.set(x,y,42);scene.add(s);return s;
 }
 function killZombie(z,byPlayer){
- z.alive=false;z.sprite.material.color.setHex(z.tint||0xffffff);startCorpse(z.sprite,z.face||1);spawnBlood(z.x,z.y+20,12,'#7f1d1d');if(z.hpBg)scene.remove(z.hpBg);if(z.hpFg)scene.remove(z.hpFg);
+ z.alive=false;z.sprite.material.color.setHex(z.tint||0xffffff);startCorpse(z.sprite,z.face||1);spawnBlood(z.x,z.y+20,12,'#7f1d1d');if(z.hpBg)scene.remove(z.hpBg);if(z.hpFg)scene.remove(z.hpFg);if(z.ring)scene.remove(z.ring);
  const p=S.player;
  if(!byPlayer)return; // HANYA protagonis yang dapat drop sistem. NPC manusia normal tidak.
  p.kills++;const km=ZKIND[z.kind]||ZKIND.biasa;
- const exp=Math.round((14+z.tier*22)*km.exp);gainExp(exp);
- const pts=Math.round((irand(4,12)+z.tier*14)*km.pts);p.points+=pts;
+ const mult=registerKill(z); // V15 rantai bunuh
+ const exp=Math.round((14+z.tier*22)*km.exp*(1+(mult-1)/2)*(z.elite?2:1));gainExp(exp);
+ const pts=Math.round((irand(4,12)+z.tier*14)*km.pts*mult*(z.elite?3:1));p.points+=pts;
  let msgs=[`+${exp} EXP`,`+${pts} poin`];
+ if(hunt.chain>=3)msgs.push('🔥 rantai ×'+hunt.chain+' (poin ×'+mult.toFixed(1).replace('.',',')+')');
+ if(z.elite)msgs.push('👑 ELITE TUMBANG');
  // drop kristal inti
- const crystalChance=z.kind==='bomber'||z.kind==='brute'?1:([.34,.62,.9,1][z.tier]||.3);
+ const crystalChance=z.elite||z.kind==='bomber'||z.kind==='brute'?1:([.34,.62,.9,1][z.tier]||.3); // V15 elite pasti kristal
  if(Math.random()<crystalChance){
-  const tier=clamp(z.tier+1+(Math.random()<.12?1:0),1,9);
+  const tier=Math.min(clamp(z.tier+1+(z.elite?1:0)+(Math.random()<.12?1:0),1,9),z.elite?4:9); // V15 elite tier+1, cap T4
   const id=`crystal_${z.element}_${tier}`;addBag(id,1);
   drops.push({x:z.x,y:z.y,item:id,sprite:dropSprite(z.x,z.y,CRYSTAL_ELEMENTS.find(e=>e[0]===z.element)[1],38),taken:false,auto:true});
   msgs.push(`◆ Kristal ${z.element} T${tier}`);
+  bumpContract('crystal'); // V15
   AudioSys.play('crystal');
  }
  // drop item orb
@@ -1737,7 +1821,7 @@ function killZombie(z,byPlayer){
   msgs.push('Drop: '+item.nama);
  }
  if(z.boss){S.bossKilled=(S.bossKilled||0)+1;checkChapter();const item=pick(CATALOG.filter(i=>i.rarity==='Legendaris'||i.rarity==='Mitos'));addBag(item.id,1);msgs.push('★ DROP BOSS: '+item.nama);sysMsg('Zombie raja tumbang! '+item.nama+' masuk ruang penyimpanan.')}
- sysMsg((z.kind&&z.kind!=='biasa'?ZKIND[z.kind].nama+' tumbang. ':'Zombie tumbang. ')+msgs.join(' · '));
+ sysMsg((z.elite?'👑 Zombie Elite tumbang! ':z.kind&&z.kind!=='biasa'?ZKIND[z.kind].nama+' tumbang. ':'Zombie tumbang. ')+msgs.join(' · '));
  checkQuests();checkChapter();updateHUD();
 }
 function gainExp(n){
@@ -2326,7 +2410,7 @@ function craftItem(rid){
  const r=RECIPES.find(x=>x.id===rid);if(!r)return false;
  if(!canCraft(r)){toast('Bahan kurang untuk '+r.nama+'. Geledah bangunan atau beli di Toko Sistem.');AudioSys.play('error');return false}
  for(const [kat,n] of r.bahan)consumeCat(kat,n);
- addBag(r.hasil,r.n);S.craftTotal=(S.craftTotal||0)+1;
+ addBag(r.hasil,r.n);S.craftTotal=(S.craftTotal||0)+1;bumpContract('craft'); // V15
  AudioSys.play('loot');setTimeout(()=>AudioSys.play('click'),120);
  toast(`🔨 Rakit selesai: ${r.nama} masuk Ruang Penyimpanan. (total rakit ${S.craftTotal})`,4200);
  openCraft();updateHUD();return true}
@@ -2394,7 +2478,7 @@ function updateCraft(dt){
 function lootBuilding(b){
  AudioSys.play('door');
  if(b.loot<=0){toast(b.name+' sudah kosong. Tidak ada apa-apa lagi.');return}
- b.loot--;S.lootTotal=(S.lootTotal||0)+1;AudioSys.play('loot');checkChapter();
+ b.loot--;S.lootTotal=(S.lootTotal||0)+1;AudioSys.play('loot');checkChapter();bumpContract('loot'); // V15
  const pools={rs:['Obat','Minuman','Makanan'],toko:['Makanan','Minuman','Alat'],gudang:['Bahan','Alat','Amunisi'],
   polisi:['Senjata Api','Amunisi','Armor'],mall:['Makanan','Minuman','Armor','Alat'],sekolah:['Makanan','Alat','Obat'],
   kantor:['Alat','Bahan','Minuman'],rumah:['Makanan','Minuman','Obat','Bahan']};
@@ -2436,7 +2520,10 @@ function updateHUD(){
  const cdist=ct?Math.round(Math.hypot(ct.x-p.x,ct.y-p.y)):0;
  const carah=ct?arahMataAngin(ct.x-p.x,ct.y-p.y):'';
  $('objective').innerHTML=(ch?`<b>${ch.title}</b><br>${ch.goal} <b>(${Math.min(chapterProgress(ch),ch.target)}/${ch.target})</b><br>`+(ct?`<small>📍 ${ch.place} · ${cdist} m ke ${carah}${S.storySeen&&S.storySeen[S.chapter]?' · adegan ✓':''}</small><br>`:''):'<b>Mode bebas:</b> bangun kembali Indonesia.<br>')
-  +(q?`<small>Misi sampingan: ${q.text} (${q.progress}/${q.target}) · ${q.reward} poin</small>`:'');
+  +(q?`<small>Misi sampingan: ${q.text} (${q.progress}/${q.target}) · ${q.reward} poin</small><br>`:'')
+  +(()=>{const cs=ensureContracts(),c=cs.find(x=>!x.done);
+    return c?`<small>🎯 Kontrak harian ${cs.filter(x=>x.done).length}/3: ${c.icon} ${c.text} (${c.progress}/${c.target}) · +${c.reward} poin</small>`
+            :`<small>🎯 Kontrak harian 3/3 tuntas — sapu bersih! Kontrak baru besok.</small>`})();
  // prompt konteks
  const npc=nearest(npcs,96,n=>n.alive&&n.present);
  const b=nearest(buildings,120,b=>Math.hypot(b.door.x-p.x,b.door.y-p.y)<130);
@@ -2464,6 +2551,11 @@ function drawMinimap(){
  for(const z of zombies)if(z.alive&&dist(S.player,z)<700){
   x.fillStyle=z.boss?'#fb7185':z.kind==='pelari'?'#fb923c':z.kind==='bomber'?(frame%30<15?'#facc15':'#fff7d6'):z.kind==='peludah'?'#84cc16':z.kind==='brute'?'#c084fc':'#ef4444';
   x.beginPath();x.arc(ox+z.x*scale,oy-z.y*scale,z.boss?7:z.horde?4.6+Math.sin(frame*.2)*1.2:z.kind==='brute'?5.4:z.tier>=2?4:2.6,0,7);x.fill()}
+ for(const z of zombies)if(z.alive&&z.elite){ // V15 penanda elite: mahkota emas, menempel tepi bila jauh
+  const mx=clamp(ox+z.x*scale,14,W-14),my=clamp(oy-z.y*scale,14,H-14),pr=8+Math.sin(frame*.18)*2;
+  x.strokeStyle='#ffffff';x.lineWidth=4.6;x.beginPath();x.arc(mx,my,pr,0,7);x.stroke();
+  x.strokeStyle='#ffd700';x.lineWidth=2.6;x.beginPath();x.arc(mx,my,pr,0,7);x.stroke();
+  x.fillStyle='#ffd700';x.font='bold 12px system-ui';x.textAlign='center';x.fillText('👑',mx,my+4)}
  const _ch=CHAPTERS[S.chapter],_ct=_ch?chapterTarget(_ch):null; // V7 penanda emas lokasi chapter
  if(_ct){const mx=clamp(ox+_ct.x*scale,15,W-15),my=clamp(oy-_ct.y*scale,15,H-15),pr=7+Math.sin(frame*.12)*2.4;
   x.strokeStyle='#f2c14e';x.lineWidth=2.6;x.beginPath();x.arc(mx,my,pr+4,0,7);x.stroke();
@@ -2518,7 +2610,10 @@ function openSystem(){
    Kekuatan ${p.str} · Kelincahan ${p.agi} · Vitalitas ${p.vit} · Kecerdasan ${p.int}<br>
    Poin sistem <b>${fmt(p.points)}</b> · Zombie dibunuh ${p.kills} · Elemen ${p.element||'belum terkunci'}<br>
    Skill: ${p.skills.length?p.skills.join(', '):'belum ada'}<br>
-   Kecurigaan NPC ${Math.round(p.suspicion)}% — jangan keluarkan barang dari ruang kosong di depan mereka.`,
+   Kecurigaan NPC ${Math.round(p.suspicion)}% — jangan keluarkan barang dari ruang kosong di depan mereka.<br><br>
+   <b>🎯 Kontrak Harian (hari ${S.day})</b> — tuntas 3/3 = bonus sapu bersih +200 poin + kristal:<br>
+   ${ensureContracts().map(c=>(c.done?'✅':'⬜')+' '+c.icon+' '+c.text+' ('+c.progress+'/'+c.target+') · +'+c.reward+' poin'+(c.kristal?' + kristal':'')).join('<br>')}<br>
+   <small>🔥 Rekor rantai bunuh: ×${hunt.chainBest} · kontrak tuntas total: ${hunt.contractDoneTotal} · Zombie Elite muncul berkala — ikuti 👑 emas di minimap.</small>`, 
   `<div class="row" style="flex-wrap:wrap">
     <button class="btn gold" onclick="window.__game.absorbAll()">Serap Semua Kristal (${crystals.length} jenis)</button>
     <button class="btn" onclick="window.__game.lottery()">Undian Sistem — 120 poin</button>
@@ -2872,7 +2967,7 @@ function resolveEvent(label,risk,result){
 }
 /* ============ SAVE / SETTINGS / BANTUAN ============ */
 function saveGame(silent=false){
- const data={craftTotal:S.craftTotal||0,traps:traps.map(t=>({x:t.x,y:t.y,charges:t.charges})),camp:ensureCamp(),hordeDoneDay:horde.doneDay,hordeWarnedDay:horde.warnedDay,chapter:S.chapter,lootTotal:S.lootTotal,talkTotal:S.talkTotal,bossKilled:S.bossKilled,storySeen:S.storySeen,pointsPeak:S.pointsPeak,tutorialStep:S.tutorialStep,muteVoice:!!S.flags.muteVoice,day:S.day,minute:S.minute,weather:S.weather,player:{...S.player,inCar:null},quests:S.quests,
+ const data={hunt:{chainBest:hunt.chainBest,contracts:hunt.contracts,contractDay:hunt.contractDay,contractDoneTotal:hunt.contractDoneTotal,eliteTimer:hunt.eliteTimer},craftTotal:S.craftTotal||0,traps:traps.map(t=>({x:t.x,y:t.y,charges:t.charges})),camp:ensureCamp(),hordeDoneDay:horde.doneDay,hordeWarnedDay:horde.warnedDay,chapter:S.chapter,lootTotal:S.lootTotal,talkTotal:S.talkTotal,bossKilled:S.bossKilled,storySeen:S.storySeen,pointsPeak:S.pointsPeak,tutorialStep:S.tutorialStep,muteVoice:!!S.flags.muteVoice,day:S.day,minute:S.minute,weather:S.weather,player:{...S.player,inCar:null},quests:S.quests,
   npcs:npcs.map(n=>({id:n.id,name:n.name,x:n.x,y:n.y,hp:n.hp,food:n.food,water:n.water,trust:n.trust,alive:n.alive,present:n.present,inv:n.inv,memory:n.memory,following:n.following,squad:n.squad,order:n.order,resident:n.resident,job:n.job,carry:n.carry,carryKind:n.carryKind})),
   buildings:buildings.map(b=>b.loot)};
  localStorage.setItem('senja_terakhir_save',JSON.stringify(data));
@@ -2882,6 +2977,8 @@ function loadGame(){
  try{
   const d=JSON.parse(localStorage.getItem('senja_terakhir_save'));if(!d)return false;
   S.craftTotal=d.craftTotal||0;
+  if(d.hunt){hunt.chainBest=d.hunt.chainBest||0;hunt.contracts=d.hunt.contracts||[];
+   hunt.contractDay=d.hunt.contractDay||0;hunt.contractDoneTotal=d.hunt.contractDoneTotal||0;hunt.eliteTimer=d.hunt.eliteTimer||90} // V15
   for(const t of traps)scene.remove(t.sprite);traps=[];
   for(const st of d.traps||[]){const sp=glowSprite(st.x,st.y,'#a8a29e',64);traps.push({x:st.x,y:st.y,charges:st.charges||3,sprite:sp})}
   S.camp=d.camp||null;ensureCamp();updateCampVisuals();
@@ -2942,6 +3039,7 @@ function openHelp(){
    ☣ <b>Infeksi bertahap</b>: cakaran/ludah/ledakan menaikkan bar hijau yang terus naik — demam (stamina lambat) → menggigil (gerakan lambat) → kritis (HP terkuras). Obat biasa menekan −55, serum menyembuhkan total, dan survivor medis yang ikut + percaya padamu akan mengobatimu sendiri.<br>
    🏙 <b>Wajah Kota Indonesia V14</b>: jalanan kini punya 34 warung tenda (WARTEG/WARKOP/WARUNG MADURA), 28 gerobak bakso &amp; mie ayam, 22 halte angkot, 14 pos ronda berkentongan, 18 baliho, tiang listrik berkabel melengkung, tumpukan sampah/kardus, dan marka jalan di semua aspal. Malam hari lampu warung/gerobak/pos menyala hangat — titik aman untuk berhenti. Warung dan gerobak itu padat: tidak bisa ditembus, bisa jadi perlindungan dari gerombolan.<br>
    🏃 <b>Gerakan Hidup V13</b>: langkah semua orang seirama jarak tempuh, zombie sekarat <b>merangkak</b> mengejarmu, zombie bangkit dari tanah, <b>jejak kaki</b> tertinggal di tanah (awet saat hujan — bisa melacak &amp; dilacak), NPC diam menoleh/meregang/kerja membungkuk, kendaraan miring saat belok dan berasap knalpot. Memakai item dari Ruang kini menutup panel: makan cepat di tengah kejaran!<br>
+   👑 <b>Buruan Hidup V15</b>: bunuh beruntun tanpa jeda 6 detik = <b>Rantai</b> pengali poin sampai ×3,0 (+bonus di rantai 5/10/15/20). Tiap hari <b>3 Kontrak Harian</b> Sistem berganti (lihat panel Sistem &amp; panel misi) — tuntas semua = bonus sapu bersih. <b>Zombie Elite</b> bercincin emas muncul berkala: HP 3× lipat, tapi kristal tier tinggi pasti jatuh — ikuti 👑 di minimap.<br>
    🔨 <b>Rakit &amp; Masak V12</b>: tombol <b>Rakit</b> mengubah isi tas jadi 8 alat nyata — 🩹 perban darurat ×2, 🍾 molotov lempar (api area + zona bakar), 🪤 jebakan paku 3× picu, 🍲 masakan kamp (regen 120 detik), ▮ peluru rakitan +18, 🔥 obor minyak 180 detik, 🎒 ransel +10 slot, 💉 serum kampung sembuh total. Bahan termurah dipakai dulu, hasil rakit dipakai dari Ruang.<br>
    🚗 <b>Kendaraan Hidup V11</b>: 64 kendaraan 3 jenis — 🏍 Motor lincah hemat tapi ringkih (1 penumpang), 🚗 Mobil seimbang (3 penumpang), 🛻 Pikap lambat boros tapi tabrakannya menghancurkan gerombolan (4 penumpang). Regu yang mengikutimu otomatis naik &amp; turun bersamamu. Tombol <b>Kendaraan</b> membuka panel servis: reparasi bodi pakai Bahan/Alat dari tas (+18/item), isi bensin dari Bensin/Solar Jeriken (+45/jeriken) — kendaraan hancur/kering bisa dihidupkan lagi. Bodi di bawah 35% berasap, titik kuning minimap = kendaraan.<br>
    🌆 <b>Kota Bernapas V10</b>: malam hari jendela gedung menyala acak seperti masih ada yang hidup di dalam, 14 gedung terbakar mengepulkan asap dengan bara berkedip, kabut tanah melayang saat fajar/malam, kawanan gagak menyeberang langit senja, abu beterbangan tertiup angin, dan kilat petir menyambar saat Badai/Hujan Darah (guntur menyusul).<br>
@@ -3220,7 +3318,8 @@ function updateWorld(dt,force){
  S.minute+=dt*1.15; // 1 hari game ≈ 21 menit nyata
  if(S.minute>=1440){S.minute-=1440;S.day++;sysMsg('Hari '+S.day+' dimulai. Zombie berevolusi, harga barang mewah naik.');
   for(const b of buildings)if(Math.random()<.3)b.loot=Math.min(6,b.loot+1);
-  spawnZombies(12);checkChapter();campDaily(); // V7 chapter + V9 sarapan kamp
+  spawnZombies(12);checkChapter();campDaily();ensureContracts(); // V7 chapter + V9 sarapan kamp + V15 kontrak baru
+  sysMsg('Kontrak harian baru: '+hunt.contracts.map(c=>c.icon+' '+c.text).join(' · '));
  }
  const hour=S.minute/60;
  // V4 siklus matahari sungguhan: terbit 05:30, terbenam 19:00, puncak senja oranye ±17:48
@@ -3278,7 +3377,7 @@ function loop(){
  requestAnimationFrame(loop);
  const now=performance.now();let dt=Math.min(.05,(now-lastTime)/1000);lastTime=now;frame++;
  if(S.started&&!S.paused){
-  updatePlayer(dt);updateZombies(dt);updateProjectiles(dt);updateFX(dt);updateFootprints(dt);updateCorpses(dt);updateCraft(dt);updateTutorial(dt);if(frame%15===0)updateStory();
+  updatePlayer(dt);updateZombies(dt);updateProjectiles(dt);updateFX(dt);updateFootprints(dt);updateCorpses(dt);updateCraft(dt);updateHunt(dt);updateTutorial(dt);if(frame%15===0)updateStory();
   for(const npc of npcs)npcAct(npc,dt);
   updateWorld(dt);
   if(frame%12===0)updateHUD();
@@ -3325,6 +3424,7 @@ function startGame(continueSave){
  if(continueSave&&loadGame())toast('Save dimuat. Selamat datang kembali ke kota mati.');
  else{
   S.chapter=0;S.lootTotal=0;S.talkTotal=0;S.bossKilled=0;S.tutorialStep=-1;S.tutorialMoved=0;S.storySeen={};S.pointsPeak=0;
+  hunt.chain=0;hunt.chainT=0;hunt.chainBest=0;hunt.contracts=[];hunt.contractDay=0;hunt.contractDoneTotal=0;hunt.eliteTimer=90; // V15 game baru = buruan baru
   // bekal awal sistem
   const starter=CATALOG.filter(i=>['Makanan','Minuman','Obat'].includes(i.kategori)&&i.rarity==='Umum');
   for(let i=0;i<6;i++)addBag(pick(starter).id,1);
@@ -3332,14 +3432,14 @@ function startGame(continueSave){
   const knife=CATALOG.find(i=>i.nama.startsWith('Golok'));addBag(knife.id,1);S.player.weapon=knife.id;S.player.weaponDmg=knife.efek.dmg;
   sysMsg('Sistem Evolusi terikat. Hanya kamu yang bisa melihatnya. Bunuh zombie, kumpulkan kristal, jangan sampai NPC curiga.');
  }
- ensureNPCSprites();updateHUD();
+ ensureNPCSprites();ensureContracts();updateHUD(); // V15 kontrak hari ini siap
  if(!continueSave&&!new URLSearchParams(location.search).has('autostart'))showIntro();
  else if(!continueSave)startChapter(0,false);
  setTimeout(()=>{if(S.started&&!$('intro').classList.contains('open'))toast('Ikuti titik hijau di minimap untuk bicara dengan survivor. Geledah bangunan di Jakarta Pusat.',5200)},900);
 }
 window.__game={testAI,closeInfo,openCamp,openCraft,craftItem,useCraft,openCarPanel,serviceCarById:(id,mode)=>{const c=cars.find(x=>x.id===id);const ok=serviceCar(c,mode);if(ok)openCarPanel(c);return ok},enterCarById:id=>{const c=cars.find(x=>x.id===id);if(c)enterCar(c);return !!c},exitCarNow:()=>exitCar(),depositCamp,takeCampRation,buildBarricade,setCampOrder,replayChapter,replayChapterIdx,toggleVoice,absorbAll,lottery,forge,upgradeStorage,openShop,buy,useItem,equip,equipArmor,learn,sell,saveKey,setupServerKey,
  state:()=>({day:S.day,minute:S.minute,player:{x:S.player.x,y:S.player.y,hp:S.player.hp,level:S.player.level,points:S.player.points,kills:S.player.kills},
-  npcs:npcs.filter(n=>n.alive).length,zombies:zombies.filter(z=>z.alive).length,buildings:buildings.length,catalog:CATALOG.length,combo:combo.n,carSpeed:S.player.inCar?Math.round(S.player.inCar.vel||0):0,build:'SENJA-V14-WAJAH-KOTA',version:'v14.0',rakit:{resep:RECIPES.length,total:S.craftTotal||0,jebakan:traps.length,zonaApi:fireZones.length,buffMasak:Math.ceil(buffMasak),obor:Math.ceil(oborTimer)},kendaraan:(()=>{const c=S.player.inCar;return{total:cars.length,motor:cars.filter(x=>x.kind==='motor').length,mobil:cars.filter(x=>x.kind==='mobil').length,pikap:cars.filter(x=>x.kind==='pikap').length,naik:c?c.kind:null,penumpang:c?(c.passengers||[]).length:0,bensin:c?Math.round(c.fuel):null,bodi:c?Math.round(c.hp):null}})(),kamp:(()=>{const c=ensureCamp(),st=campStats();return{food:c.food,water:c.water,med:c.med,material:c.material,morale:c.morale,defense:c.defense,order:c.order,residents:st.residents,squad:st.squad,guards:st.guards,scavengers:st.scavengers,days:st.days,barricades:(window.__campBarricades||[]).filter(b=>b.visible).length,carry:npcs.reduce((a,n)=>a+(n.carry||0),0)}})(),anim:{corpses:corpses.length,jejak:footprints.length,merangkak:zombies.filter(z=>z.alive&&z.crawl).length,bangkit:zombies.filter(z=>z.alive&&z.rise>0).length,stride:Math.round(playerStride)},
+  npcs:npcs.filter(n=>n.alive).length,zombies:zombies.filter(z=>z.alive).length,buildings:buildings.length,catalog:CATALOG.length,combo:combo.n,carSpeed:S.player.inCar?Math.round(S.player.inCar.vel||0):0,build:'SENJA-V15-BURUAN-HIDUP',version:'v15.0',buruan:{rantai:hunt.chain,pengali:Math.round(chainMult()*10)/10,rekor:hunt.chainBest,elite:zombies.filter(z=>z.alive&&z.elite).length,kontrak:ensureContracts().map(c=>({type:c.type,progress:c.progress,target:c.target,done:c.done,reward:c.reward})),kontrakTuntasTotal:hunt.contractDoneTotal},rakit:{resep:RECIPES.length,total:S.craftTotal||0,jebakan:traps.length,zonaApi:fireZones.length,buffMasak:Math.ceil(buffMasak),obor:Math.ceil(oborTimer)},kendaraan:(()=>{const c=S.player.inCar;return{total:cars.length,motor:cars.filter(x=>x.kind==='motor').length,mobil:cars.filter(x=>x.kind==='mobil').length,pikap:cars.filter(x=>x.kind==='pikap').length,naik:c?c.kind:null,penumpang:c?(c.passengers||[]).length:0,bensin:c?Math.round(c.fuel):null,bodi:c?Math.round(c.hp):null}})(),kamp:(()=>{const c=ensureCamp(),st=campStats();return{food:c.food,water:c.water,med:c.med,material:c.material,morale:c.morale,defense:c.defense,order:c.order,residents:st.residents,squad:st.squad,guards:st.guards,scavengers:st.scavengers,days:st.days,barricades:(window.__campBarricades||[]).filter(b=>b.visible).length,carry:npcs.reduce((a,n)=>a+(n.carry||0),0)}})(),anim:{corpses:corpses.length,jejak:footprints.length,merangkak:zombies.filter(z=>z.alive&&z.crawl).length,bangkit:zombies.filter(z=>z.alive&&z.rise>0).length,stride:Math.round(playerStride)},
   cerita:{chapter:S.chapter,adegan:Object.keys(S.storySeen||{}).length,pointsPeak:S.pointsPeak||0,lokasi:CHAPTERS[S.chapter]?CHAPTERS[S.chapter].place:null,jarak:(()=>{const c=CHAPTERS[S.chapter],t=c?chapterTarget(c):null;return t?Math.round(Math.hypot(t.x-S.player.x,t.y-S.player.y)):null})()},
   kinds:Object.fromEntries(['biasa','pelari','bomber','peludah','brute'].map(k=>[k,zombies.filter(z=>z.alive&&z.kind===k).length])),
   infected:Math.round(S.player.infected),projectiles:projectiles.length,sembunyi:sneaking,deteksi:detectLevel,horde:{active:horde.active,total:horde.total,left:horde.left},grafik:{senja:Math.round(senjaLevel*100)/100,malam:Math.round(nightLevel*100)/100,lamps:(window.__lamps||[]).length,puddles:window.__puddleCount||0,shadows:(window.__bShadows||[]).length,jendela:atmo.windows.length,jendelaNyala:Math.round((atmo.winMats[0]?.opacity||0)*100)/100,asap:atmo.smoke.length,bara:atmo.embers.length,kabutTanah:atmo.fogPatches.length,gagak:atmo.crows.filter(c=>c.s.visible).length,kilat:atmo.lightning,kota:streetAudit()}}),
@@ -3354,7 +3454,7 @@ window.__game={testAI,closeInfo,openCamp,openCraft,craftItem,useCraft,openCarPan
   story:()=>({chapter:S.chapter,tutorialStep:S.tutorialStep,adegan:{...S.storySeen},pointsPeak:S.pointsPeak,progress:CHAPTERS[S.chapter]?chapterProgress(CHAPTERS[S.chapter]):null}),
   gotoChapter:i=>{startChapter(i,false);return S.chapter},
   arrive:()=>{const c=CHAPTERS[S.chapter],t=c?chapterTarget(c):null;if(t){S.player.x=t.x;S.player.y=t.y}updateStory();return{adegan:!!S.storySeen[S.chapter],points:S.player.points}},
-  purge:()=>{let n=0;for(const z of zombies)if(z.alive&&!z.horde){z.alive=false;scene.remove(z.sprite);if(z.hpBg)scene.remove(z.hpBg);if(z.hpFg)scene.remove(z.hpFg);n++}updateEye();return n},
+  purge:()=>{let n=0;for(const z of zombies)if(z.alive&&!z.horde){z.alive=false;scene.remove(z.sprite);if(z.hpBg)scene.remove(z.hpBg);if(z.hpFg)scene.remove(z.hpFg);if(z.ring)scene.remove(z.ring);n++}updateEye();return n},
   sneak:v=>toggleSneak(v),horde:n=>startHorde(n),slayHorde:()=>{for(const z of[...zombies])if(z.alive&&z.horde)damageZombie(z,99999,true);checkHorde();return{...horde,points:S.player.points}},hordeInfo:()=>({...horde,alive:zombies.filter(z=>z.alive&&z.horde).length}),
   atmo:(hour,weather)=>{if(weather){S.weather=weather;S.rain=/Hujan|Badai/.test(weather)?1:0;rainPoints.visible=!!S.rain}
    if(hour!==undefined)S.minute=((hour*60)%1440+1440)%1440;updateWorld(0,true);updateAtmosphere(.016,S.minute/60);
@@ -3371,6 +3471,20 @@ window.__game={testAI,closeInfo,openCamp,openCraft,craftItem,useCraft,openCarPan
   service:(mode)=>{const c=S.player.inCar||nearest(cars,9999);return{ok:serviceCar(c,mode),bensin:Math.round(c.fuel),bodi:Math.round(c.hp),drivable:c.drivable}},
   giveCat:(kat,n=1)=>{const pool=CATALOG.filter(i=>i.kategori===kat&&i.rarity==='Umum');for(let i=0;i<n;i++)addBag(pick(pool).id,1);return bagCatCount(kat)},
   craft:(rid)=>craftItem(rid),useCraft:(id)=>useCraft(id),
+  elite:()=>{const z=spawnElite();return{kind:z.kind,hp:Math.round(z.hp),x:Math.round(z.x),y:Math.round(z.y),jarak:Math.round(dist(S.player,z))}},
+  slayElite:()=>{const z=zombies.find(z=>z.alive&&z.elite);if(!z)return null;
+   const pts0=S.player.points;damageZombie(z,999999,true);
+   return{hidup:z.alive,poinNaik:S.player.points-pts0,rantai:hunt.chain,
+    kontrakElite:(hunt.contracts.find(c=>c.type==='elite')||{}).done??null}},
+  chainTest:(n=6)=>{const pts0=S.player.points;
+   for(let i=0;i<n;i++){spawnZombies(1,'biasa');const z=zombies[zombies.length-1];
+    z.x=S.player.x+70;z.y=S.player.y;damageZombie(z,999999,true)}
+   return{rantai:hunt.chain,pengali:chainMult(),rekor:hunt.chainBest,poinNaik:S.player.points-pts0,
+    hud:$('chainHud').textContent,hudTampil:$('chainHud').style.display}},
+  contractInfo:()=>ensureContracts().map(c=>({...c})),
+  sellValue:(id)=>Math.max(1,Math.round(ITEM_BY_ID[id].harga*.3)),
+  recipeCost:(rid)=>{const r=RECIPES.find(x=>x.id===rid);
+   return r.bahan.reduce((a,[kat,n])=>a+n*Math.min(...CATALOG.filter(i=>i.kategori===kat).map(i=>i.harga)),0)},
   craftStep:(sec=1)=>{for(let t=0;t<sec;t+=.05){frame++;updateZombies(.05);updateCraft(.05)}return window.__game.state().rakit},
   giveItem:(nama)=>{const it=CATALOG.find(i=>i.nama===nama)||CATALOG.find(i=>i.nama.startsWith(nama));if(it)addBag(it.id,1);return it?it.nama:null},
   wreck:()=>{const c=S.player.inCar||nearest(cars,9999);c.hp=10;c.fuel=0;c.drivable=false;return{kind:c.kind,bodi:c.hp,bensin:c.fuel}},
