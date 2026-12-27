@@ -1671,7 +1671,7 @@ function viewLaporan(){
 
 /* ---------- Negosiasi AI ketik bebas ---------- */
 let pendingProposal=null;
-const CUSTOM_DAILY_CAP=20000000000, DEAL_COOLDOWN_DAYS=7, INVESTOR_COOLDOWN_DAYS=30;
+const CUSTOM_DAILY_CAP=1e18, DEAL_COOLDOWN_DAYS=0, INVESTOR_COOLDOWN_DAYS=0; // perintah bos: suntikan dana TIDAK TERBATAS, tanpa cap/cooldown
 function ensureDealGate(){
  if(!S.dealGate||typeof S.dealGate!=="object")S.dealGate={dayKey:S.totalDays||0,customUsed:0,cooldowns:{},installments:[],lastInvestorDay:null};
  if(!S.dealGate.cooldowns)S.dealGate.cooldowns={};
@@ -1760,7 +1760,7 @@ function installmentsHTML(){
  const rows=g.installments.map(ins=>{const sisa=ins.total-ins.paid;
   const tahap=Math.ceil(Math.abs(sisa)/Math.abs(ins.perDay));
   return `<div class="small" style="margin-top:6px">💸 <b>${esc(ins.name||"Mitra")}</b>: terbayar ${fmtRp(ins.paid)} dari ${fmtRp(ins.total)} ·
-   <b>sisa cicilan ${fmtRp(sisa)}</b> · ±${tahap} tahap lagi (maks ${fmtRp(ins.perDay)}/hari, tetap kena cap ${fmtRp(CUSTOM_DAILY_CAP)}/hari) ·
+   <b>sisa cicilan ${fmtRp(sisa)}</b> · ±${tahap} tahap lagi (maks ${fmtRp(ins.perDay)}/hari, tanpa cap) ·
    jadwal berikutnya: <b>${ins.nextDay!=null&&ins.nextDay>(S.totalDays||0)?"besok (hari game ke-"+ins.nextDay+")":"hari ini"}</b>.${sisa<0?" Ini kewajiban pembayaran KELUAR: kas berkurang tiap tahap dan tidak mengembalikan cap.":" Bila cap hari itu penuh, sisa otomatis antre ke hari berikutnya sampai lunas."}</div>`;}).join("");
  return `<div class="proposal" style="margin-top:12px"><b>Antrean cicilan kesepakatan bertahap (${g.installments.length}):</b>${rows}</div>`;
 }
@@ -1905,7 +1905,7 @@ function viewNegosiasi(){
    <button class="btn gold" id="chatSend">Kirim</button></div>
   <p class="small muted" id="aiStatus">AI negosiasi tersambung lewat server Corinth — kamu tidak perlu API key.</p>
   ${installmentsHTML()}
-  <p class="small gold">Gate anti-farming: cap semua kredit uang kesepakatan ${fmtRp(CUSTOM_DAILY_CAP)}/hari game (kecuali suntikan investor saham, cooldown global ${INVESTOR_COOLDOWN_DAYS} hari) · sisa cap hari ini <b>${fmtRp(customCapLeft())}</b> · cooldown kontak yang sama ${DEAL_COOLDOWN_DAYS} hari · kesepakatan bertahap dibayar bertahap per hari.</p></div></div>`;
+  <p class="small gold">Suntikan dana <b>tidak terbatas</b>: berapa pun yang kamu sepakati masuk kas penuh, tanpa cap harian dan tanpa cooldown. Kesepakatan bertahap tetap dibayar bertahap per hari sesuai tahapnya.</p></div></div>`;
 }
 function openingLine(c){
  const base={investor:`Selamat datang di lantai 23, ${S.ceo}. Saya sudah membaca laporan ${S.company}. Saham di Rp${fmtN(S.stock.price)}, kas ${fmtRp(S.cash)}. Yakinkan saya kenapa harus menaruh uang di sini.`,
@@ -1927,7 +1927,7 @@ function proposalHTML(){
  if(sahamInvestor){
   const cdI=investorCooldownLeft();
   const stagesI=Math.max(1,Math.min(12,Math.round(p.installments||1)));
-  gate=`<br><span class="gold">Gate investor saham:</span> suntikan investor hanya bisa <b>1× per ${INVESTOR_COOLDOWN_DAYS} hari game</b> untuk semua investor (ganti orang tidak mereset), `+
+  gate=`<br><span class="gold">Suntikan investor tidak terbatas:</span> tanpa cooldown dan tanpa batas nilai, `+
    (cdI>0?`<b class="down">masih cooldown ${cdI} hari lagi</b> — kesepakatan ini tidak bisa diterapkan sekarang.`
         :`sekarang tersedia. Nilai dibatasi wajar terhadap kapitalisasi dan dilusi saham.`)+
    (stagesI>1?` Dibayar <b>bertahap ${stagesI}×</b>: hanya cicilan jatuh tempo yang masuk kas tiap hari, bukan sekaligus.`:"");
@@ -1940,7 +1940,7 @@ function proposalHTML(){
   const stages=Math.max(1,Math.min(12,Math.round(p.installments||1)));
   const firstDue=stages>1?Math.ceil(p.amount/stages):p.amount;
   const creditNow=cd>0?0:Math.min(firstDue,left);
-  gate=`<br><span class="gold">Gate anti-farming:</span> cap SEMUA kredit uang kesepakatan (custom, kredit bank, investor non-saham, fallback, bertahap) <b>${fmtRp(CUSTOM_DAILY_CAP)}/hari game</b>, `+
+  gate=`<br><span class="gold">Suntikan tidak terbatas:</span> seluruh jumlah masuk kas penuh tanpa cap harian, `+
    `sudah terpakai ${fmtRp(ensureDealGate().customUsed||0)}, <b>sisa cap hari ini ${fmtRp(left)}</b>. `+
    (cd>0?`<b class="down">Kontak ini cooldown ${cd} hari lagi</b> — kesepakatan uang dari orang yang sama tidak bisa diterapkan sekarang.`
     :stages>1?`Dibayar <b>bertahap ${stages}×</b>: tahap pertama ${fmtRp(firstDue)}, dikredit sekarang <b>${fmtRp(creditNow)}</b>, sisanya antre per hari berikutnya (tetap kena cap harian; bila cap penuh, sisa tidak hilang dan lanjut besoknya sampai lunas).`
@@ -2027,13 +2027,13 @@ function fallbackReply(c,text){
   const wantsMoney=/suntikan|dana|hibah|anggaran|subsidi|bantuan|pinjaman|modal/.test(t);
   const eksklusif=/eksklusif|pusat|cabang|markas|investasi|pabrik|kantor/.test(t);
   if(wantsMoney&&asked>0){
-   const wajar=Math.min(asked,20000000000);
+   const wajar=asked; // suntikan tidak terbatas
    reply=`${fmtRp(asked)} itu bukan angka kecil, ${S.ceo}. Sebagai ${c.role}, saya tidak bisa menyetujui suntikan sebesar itu begitu saja — apalagi ${S.company} kasnya ${fmtRp(S.cash)} dan kapitalisasi pasarnya ${fmtRp(mcap())}. `+
     (eksklusif?`Kalau Jakarta jadi pusat eksklusif cabang kalian, saya butuh komitmen tertulis: berapa lapangan kerja untuk warga Jakarta, berapa investasi riil yang masuk, dan program apa yang terlihat manfaatnya. `:"")+
     (mood>50?`Yang realistis dari sisi saya: dukungan program bertahap senilai ${fmtRp(wajar)} lewat mekanisme resmi, dengan syarat laporan dan target yang bisa diaudit. Kalau kamu setuju, kita kunci itu dulu, sisanya dibahas bertahap.`
      :`Tunjukkan dulu proposal resminya — rincian penggunaan dana, jaminan, dan manfaat untuk warga. Tanpa itu, saya tidak akan tanda tangan apa pun.`);
    if(mood>50)proposal={type:"custom",amount:wajar,installments:3,
-    text:`${c.n} (${c.role}) menyetujui dukungan program bertahap ${fmtRp(wajar)} untuk ${S.company} lewat mekanisme resmi (cap kesepakatan harian berlaku), dengan syarat komitmen lapangan kerja dan laporan teraudit.`};
+    text:`${c.n} (${c.role}) menyetujui dukungan program bertahap ${fmtRp(wajar)} untuk ${S.company} lewat mekanisme resmi dengan syarat komitmen lapangan kerja dan laporan teraudit.`};
   }else if(/izin|perizinan|lisensi/.test(t)){
    reply=`Soal izin, ${S.ceo}: kelancaran perizinan ${S.company} sekarang ${Math.round(S.gov?S.gov.permit:60)}/100 dan kepercayaan pemerintah ${Math.round(S.gov?S.gov.trust:55)}/100. Berkas lengkap dan patuh aturan, saya bantu percepat. Ada yang mengganjal, sebutkan persisnya.`;
   }else if(/pajak|ppn|bea/.test(t)){
@@ -2048,7 +2048,7 @@ function sanitizeProposal(p){
  if(!p||!p.type)return null;
  const types=["investor","loan","supplier","buyer","driver","seller","regulator","rival","union","custom"];
  if(!types.includes(String(p.type)))return null;
- const prop={type:String(p.type),amount:clamp(+p.amount||0,-4e11,4e11),
+ const prop={type:String(p.type),amount:clamp(+p.amount||0,-1e18,1e18),
   equity:clamp(+p.equity||0,0,15),text:String(p.text||"Kesepakatan yang ditawarkan.").slice(0,320),
   installments:clamp(Math.round(+p.installments||1),1,12),
   contact:p.contact?String(p.contact):null};
@@ -2056,11 +2056,11 @@ function sanitizeProposal(p){
  if(["supplier","buyer","union"].includes(prop.type)){
   if(Math.abs(prop.amount)>1)prop.amount/=100;
   prop.amount=clamp(prop.amount,-.15,.15);}
- if(prop.type==="custom"){prop.amount=clamp(prop.amount,-20000000000,20000000000);
+ if(prop.type==="custom"){prop.amount=clamp(prop.amount,-1e18,1e18);
   // arah wajib benar: teks "CEO/kamu/perusahaan membayar" = kas KELUAR = amount negatif
   if(prop.amount>0&&/(kamu|ceo|perusahaan|anda)\s+(akan\s+|harus\s+)?(membayar|bayar|menyetor|mengeluarkan|memberi(kan)?\s+(dana|uang|modal))/i.test(prop.text))
    prop.amount=-prop.amount;}
- if(prop.type==="loan")prop.amount=clamp(prop.amount,0,80000000000);
+ if(prop.type==="loan")prop.amount=clamp(prop.amount,0,1e18);
  if(prop.type==="investor"&&prop.amount<5e9)return null;
  return prop;
 }
@@ -2086,7 +2086,7 @@ async function sendChat(){
    `"mood":{"id peserta":perubahan hubungan -20..20},"proposal":null atau {"type":"investor|loan|supplier|buyer|driver|seller|regulator|rival|union|custom",`+
    `"contact":"id peserta yang menawarkan","amount":angka,"equity":angka persen bila investor,"installments":1,"text":"ringkasan kesepakatan"}}. `+
    `lines berisi 1-${Math.min(4,members.length)} ucapan dari peserta berbeda yang paling relevan. `+
-   `Proposal hanya bila ada yang benar-benar mau sepakat; amount rupiah untuk investor/loan/custom (wajar, custom maks Rp20 M; SEMUA kredit uang kesepakatan — custom, loan/kredit bank, investor tanpa saham — kena cap kumulatif gross Rp20 M per hari game, hanya suntikan investor yang mengambil saham yang bebas cap dengan cooldown global 30 hari), pecahan untuk supplier/buyer/union. Bila pembayaran bertahap/cicilan, isi "installments": jumlah tahap 2-12 dan amount = totalnya; sistem membayar per tahap per hari, bukan sekaligus. `+
+   `Proposal hanya bila ada yang benar-benar mau sepakat; amount rupiah untuk investor/loan/custom (wajar, suntikan dana TIDAK TERBATAS jumlahnya, tanpa cap harian dan tanpa cooldown — berapa pun yang disepakati masuk kas penuh), pecahan untuk supplier/buyer/union. Bila pembayaran bertahap/cicilan, isi "installments": jumlah tahap 2-12 dan amount = totalnya; sistem membayar per tahap per hari, bukan sekaligus. `+
    `ARAH HARGA WAJIB BENAR: supplier amount POSITIF = diskon (biaya impor turun), NEGATIF = CEO membayar premium (biaya naik). `+
    `buyer amount POSITIF = premium pembeli (harga jual ekspor naik), NEGATIF = CEO memberi diskon (harga jual turun). custom amount POSITIF = uang MASUK ke kas perusahaan, NEGATIF = CEO/perusahaan MEMBAYAR keluar. Jangan terbalik.`;
   const valid=new Set(members.map(c=>c.id));
@@ -2198,7 +2198,7 @@ function applyDealOnce(){
  if(p.type==="investor"&&sahamInvestor){const eq=clamp(p.equity||4,.5,15);
   // nilai wajar: maks 15% di atas nilai porsi saham yang dilepas, dan tidak boleh menggerus porsi CEO di bawah 5%
   const eqEff=Math.min(eq,Math.max(0,S.stock.playerPct-5));
-  const total=Math.max(0,Math.min(p.amount||0,mcap()*eqEff/100*1.15));
+  const total=Math.max(0,p.amount||0); // suntikan investor tidak terbatas nilai wajar (perintah bos)
   const stages=clamp(Math.round(p.installments||1),1,12);
   const firstDue=stages>1?Math.ceil(total/stages):total;
   const credit=creditDealCash(firstDue,true); // pengecualian cap: investor SAHAM, cooldown global 30 hari
@@ -2206,15 +2206,14 @@ function applyDealOnce(){
   S.stock.playerPct=Math.max(5,S.stock.playerPct-eqEff);S.stock.publicPct=100-S.stock.playerPct;
   S.sentiment=clamp(S.sentiment+9,2,98);S.stock.price*=1.045;
   ensureDealGate().lastInvestorDay=S.totalDays||0;
-  msg=stages>1?`${c.n} menyuntik bertahap ${stages}× untuk ${eqEff.toFixed(1)}% saham: cicilan pertama ${fmtRp(credit)} masuk kas sekarang, sisa ${fmtRp(total-credit)} antre per hari berikutnya. Porsimu kini ${S.stock.playerPct.toFixed(1)}%. Putaran investor berikutnya minimal ${INVESTOR_COOLDOWN_DAYS} hari lagi.`
-   :`${c.n} menyuntik ${fmtRp(credit)} untuk ${eqEff.toFixed(1)}% saham. Porsimu kini ${S.stock.playerPct.toFixed(1)}%. Putaran investor berikutnya minimal ${INVESTOR_COOLDOWN_DAYS} hari lagi.`;}
+  msg=stages>1?`${c.n} menyuntik bertahap ${stages}× untuk ${eqEff.toFixed(1)}% saham: cicilan pertama ${fmtRp(credit)} masuk kas sekarang, sisa ${fmtRp(total-credit)} antre per hari berikutnya. Porsimu kini ${S.stock.playerPct.toFixed(1)}%. Suntikan berikutnya bebas kapan saja, tanpa cooldown.`
+   :`${c.n} menyuntik ${fmtRp(credit)} untuk ${eqEff.toFixed(1)}% saham. Porsimu kini ${S.stock.playerPct.toFixed(1)}%. Suntikan berikutnya bebas kapan saja, tanpa cooldown.`;}
  else if(p.type==="investor"||p.type==="loan"||p.type==="custom"){
   // SEMUA kredit uang kesepakatan non-saham lewat pintu cap gross yang sama:
   // AI, fallback offline, bertahap, kredit bank, investor non-saham, custom.
   const isLoan=p.type==="loan";
-  const total=p.type==="custom"?clamp(p.amount||0,-20000000000,20000000000)
-   :isLoan?clamp(p.amount||0,0,80000000000)
-   :clamp(p.amount||0,0,20000000000); // investor non-saham diperlakukan seperti custom
+  const total=p.type==="custom"?clamp(p.amount||0,-1e18,1e18)
+   :clamp(p.amount||0,0,1e18); // suntikan dana tidak terbatas (perintah bos)
   const stages=total!==0?clamp(Math.round(p.installments||1),1,12):1;
   if(total<0){const firstOut=stages>1?-Math.ceil(Math.abs(total)/stages):total;
    S.cash+=firstOut;queueDealInstallment(p,c,total,firstOut,stages,"custom");
@@ -2228,10 +2227,10 @@ function applyDealOnce(){
    queueDealInstallment(p,c,total,credit,stages,isLoan?"loan":"custom");
    const label=isLoan?"Kredit bank":p.type==="investor"?"Dana investor non-saham":"Kesepakatan";
    msg=stages>1
-    ?`${label} bertahap dengan ${c.n}: cicilan jatuh tempo pertama ${fmtRp(credit)} masuk kas sekarang${isLoan?" (utang naik sebesar itu)":""}, sisa cicilan ${fmtRp(total-credit)} antre mulai besok dan tetap mengonsumsi cap ${fmtRp(CUSTOM_DAILY_CAP)}/hari saat jatuh tempo. Sisa cap hari ini ${fmtRp(customCapLeft())}.`
+    ?`${label} bertahap dengan ${c.n}: cicilan jatuh tempo pertama ${fmtRp(credit)} masuk kas sekarang${isLoan?" (utang naik sebesar itu)":""}, sisa cicilan ${fmtRp(total-credit)} antre mulai besok saat jatuh tempo.`
     :credit<total
      ?`${label} dengan ${c.n} tertahan cap: hanya ${fmtRp(credit)} dari ${fmtRp(total)} masuk kas hari ini (cap gross semua kredit kesepakatan ${fmtRp(CUSTOM_DAILY_CAP)}/hari, sisa cap ${fmtRp(customCapLeft())}). Sisanya tidak dikredit${isLoan?" dan tidak menjadi utang":""}.`
-     :`${label} dengan ${c.n} berlaku: kas +${fmtRp(credit)}${isLoan?" (utang naik sebesar itu)":""}. Sisa cap kesepakatan hari ini ${fmtRp(customCapLeft())}.`;
+     :`${label} dengan ${c.n} berlaku: kas +${fmtRp(credit)}${isLoan?" (utang naik sebesar itu)":""}. `;
   }
   if(p.type==="custom"){S.reputation=clamp(S.reputation+3,5,99);S.sentiment=clamp(S.sentiment+3,2,98);}
  }
