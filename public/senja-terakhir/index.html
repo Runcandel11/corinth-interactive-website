@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<!-- SENJA-V16-RADIO-SENJA: Radio Senja berkala (16 siaran kota nyata, banner+dubbing gaya radio, efek kecil stok/moral/kepercayaan, log di Jurnal), 10 event Pilihan Hidup sekali per save berkonsekuensi nyata (stok kamp/moral/poin/kristal tier<=3/penyergapan/trust), siaran epilog sesudah tamat. V15 buruan + V14 wajah kota tetap. -->
 <!-- SENJA-V15-BURUAN-HIDUP: rantai bunuh beruntun (jendela 6 dtk, radius 750), pengali poin x1,0-x3,0, bonus tonggak 5/10/15/20, rekor tersimpan), 3 Kontrak Harian Sistem berganti tiap hari (bunuh/spesial/elite/kristal/geledah/rakit, hadiah poin+kristal, bonus sapu bersih), Zombie Elite berkala (HP x2,8, brute x1,8, kristal pasti tier+1, cincin emas, penanda minimap emas di tepi), faucet rakit-jual ditutup (harga hasil rakit di bawah biaya bahan termurah). V14 wajah kota + V13 gerakan tetap. -->
 <!-- SENJA-V14-WAJAH-KOTA: jalanan kota Indonesia hidup — 34 warung tenda (WARTEG/WARKOP/WARUNG MADURA), 28 gerobak bakso/mie ayam, 22 halte angkot, 14 pos ronda, 18 baliho, 40 tumpukan sampah/kardus, tiang listrik + kabel melengkung antar tiang, lampu warung menyala hangat saat malam, marka jalan (garis tepi + putus-putus tengah) di semua jalan, prop padat bisa ditabrak/dihindari (tidak tembus), penempatan seed tetap + audit tumpang-tindih 0 (gedung/pintu/jalan/kamp/sungai), culling jarak hemat HP. V13 gerakan + V12 rakit tetap. -->
 <!-- SENJA-V13-GERAKAN-HIDUP: langkah pemain/NPC/zombie terikat jarak tempuh nyata (kaki tidak meluncur, berhenti = pose diam), zombie sekarat MERANGKAK (lambat, rebah, tetap mencakar), zombie bangkit dari tanah saat muncul dekat/horde, jejak kaki memudar (pemain, pengikut, zombie pemburu; lebih lama saat hujan), recoil kena pukul zombie+NPC, NPC diam menoleh/meregang/kerja membungkuk di kamp, kendaraan miring saat belok + getar mesin + asap knalpot, squash mendarat dodge, animasi pakai item. V12 rakit + V11 kendaraan tetap. -->
@@ -116,7 +117,7 @@ max-width:92vw;display:none;box-shadow:0 14px 40px rgba(0,0,0,.5)}
 
 <div class="hud" id="topbar">
   <div class="panel" id="status">
-    <h1>SENJA TERAKHIR <small>v15.0</small></h1>
+    <h1>SENJA TERAKHIR <small>v16.0</small></h1>
     <div id="clock">Hari 1 · 07:00 · Cerah</div>
     <div id="eyeHud">👁 Tidak terlihat</div>
     <div id="chainHud"></div>
@@ -2967,7 +2968,7 @@ function resolveEvent(label,risk,result){
 }
 /* ============ SAVE / SETTINGS / BANTUAN ============ */
 function saveGame(silent=false){
- const data={hunt:{chainBest:hunt.chainBest,contracts:hunt.contracts,contractDay:hunt.contractDay,contractDoneTotal:hunt.contractDoneTotal,eliteTimer:hunt.eliteTimer},craftTotal:S.craftTotal||0,traps:traps.map(t=>({x:t.x,y:t.y,charges:t.charges})),camp:ensureCamp(),hordeDoneDay:horde.doneDay,hordeWarnedDay:horde.warnedDay,chapter:S.chapter,lootTotal:S.lootTotal,talkTotal:S.talkTotal,bossKilled:S.bossKilled,storySeen:S.storySeen,pointsPeak:S.pointsPeak,tutorialStep:S.tutorialStep,muteVoice:!!S.flags.muteVoice,day:S.day,minute:S.minute,weather:S.weather,player:{...S.player,inCar:null},quests:S.quests,
+ const data={radio:{timer:radio.timer,choiceTimer:radio.choiceTimer,heard:radio.heard,log:radio.log,choicesDone:radio.choicesDone,lastIdx:radio.lastIdx},hunt:{chainBest:hunt.chainBest,contracts:hunt.contracts,contractDay:hunt.contractDay,contractDoneTotal:hunt.contractDoneTotal,eliteTimer:hunt.eliteTimer},craftTotal:S.craftTotal||0,traps:traps.map(t=>({x:t.x,y:t.y,charges:t.charges})),camp:ensureCamp(),hordeDoneDay:horde.doneDay,hordeWarnedDay:horde.warnedDay,chapter:S.chapter,lootTotal:S.lootTotal,talkTotal:S.talkTotal,bossKilled:S.bossKilled,storySeen:S.storySeen,pointsPeak:S.pointsPeak,tutorialStep:S.tutorialStep,muteVoice:!!S.flags.muteVoice,day:S.day,minute:S.minute,weather:S.weather,player:{...S.player,inCar:null},quests:S.quests,
   npcs:npcs.map(n=>({id:n.id,name:n.name,x:n.x,y:n.y,hp:n.hp,food:n.food,water:n.water,trust:n.trust,alive:n.alive,present:n.present,inv:n.inv,memory:n.memory,following:n.following,squad:n.squad,order:n.order,resident:n.resident,job:n.job,carry:n.carry,carryKind:n.carryKind})),
   buildings:buildings.map(b=>b.loot)};
  localStorage.setItem('senja_terakhir_save',JSON.stringify(data));
@@ -2977,6 +2978,9 @@ function loadGame(){
  try{
   const d=JSON.parse(localStorage.getItem('senja_terakhir_save'));if(!d)return false;
   S.craftTotal=d.craftTotal||0;
+  if(d.radio){radio.timer=clamp(+d.radio.timer||110,30,220);radio.choiceTimer=clamp(+d.radio.choiceTimer||230,30,9999);
+   radio.heard=d.radio.heard||0;radio.log=Array.isArray(d.radio.log)?d.radio.log.slice(0,12):[];
+   radio.choicesDone=d.radio.choicesDone||{};radio.lastIdx=(d.radio.lastIdx===undefined?-1:d.radio.lastIdx);radio.pendingChoice=null} // V16
   if(d.hunt){hunt.chainBest=d.hunt.chainBest||0;hunt.contracts=d.hunt.contracts||[];
    hunt.contractDay=d.hunt.contractDay||0;hunt.contractDoneTotal=d.hunt.contractDoneTotal||0;hunt.eliteTimer=d.hunt.eliteTimer||90} // V15
   for(const t of traps)scene.remove(t.sprite);traps=[];
@@ -3039,6 +3043,7 @@ function openHelp(){
    ☣ <b>Infeksi bertahap</b>: cakaran/ludah/ledakan menaikkan bar hijau yang terus naik — demam (stamina lambat) → menggigil (gerakan lambat) → kritis (HP terkuras). Obat biasa menekan −55, serum menyembuhkan total, dan survivor medis yang ikut + percaya padamu akan mengobatimu sendiri.<br>
    🏙 <b>Wajah Kota Indonesia V14</b>: jalanan kini punya 34 warung tenda (WARTEG/WARKOP/WARUNG MADURA), 28 gerobak bakso &amp; mie ayam, 22 halte angkot, 14 pos ronda berkentongan, 18 baliho, tiang listrik berkabel melengkung, tumpukan sampah/kardus, dan marka jalan di semua aspal. Malam hari lampu warung/gerobak/pos menyala hangat — titik aman untuk berhenti. Warung dan gerobak itu padat: tidak bisa ditembus, bisa jadi perlindungan dari gerombolan.<br>
    🏃 <b>Gerakan Hidup V13</b>: langkah semua orang seirama jarak tempuh, zombie sekarat <b>merangkak</b> mengejarmu, zombie bangkit dari tanah, <b>jejak kaki</b> tertinggal di tanah (awet saat hujan — bisa melacak &amp; dilacak), NPC diam menoleh/meregang/kerja membungkuk, kendaraan miring saat belok dan berasap knalpot. Memakai item dari Ruang kini menutup panel: makan cepat di tengah kejaran!<br>
+   📻 <b>Radio Senja &amp; Pilihan Hidup V16</b>: radio berkala mengabarkan kota-kota Indonesia yang masih bertahan (banner + dubbing penyiar, efek kecil ke stok/moral kamp, log di Jurnal Cerita tombol Misi). Sesekali muncul <b>Pilihan Hidup</b> — 10 keputusan cerita sekali per save dengan konsekuensi nyata: stok kamp, moral, kepercayaan warga, kristal, sampai penyergapan zombie. Pilihan berbayar stok hanya bisa diambil bila stok kamp cukup.<br>
    👑 <b>Buruan Hidup V15</b>: bunuh beruntun tanpa jeda 6 detik = <b>Rantai</b> pengali poin sampai ×3,0 (+bonus di rantai 5/10/15/20). Tiap hari <b>3 Kontrak Harian</b> Sistem berganti (lihat panel Sistem &amp; panel misi) — tuntas semua = bonus sapu bersih. <b>Zombie Elite</b> bercincin emas muncul berkala: HP 3× lipat, tapi kristal tier tinggi pasti jatuh — ikuti 👑 di minimap.<br>
    🔨 <b>Rakit &amp; Masak V12</b>: tombol <b>Rakit</b> mengubah isi tas jadi 8 alat nyata — 🩹 perban darurat ×2, 🍾 molotov lempar (api area + zona bakar), 🪤 jebakan paku 3× picu, 🍲 masakan kamp (regen 120 detik), ▮ peluru rakitan +18, 🔥 obor minyak 180 detik, 🎒 ransel +10 slot, 💉 serum kampung sembuh total. Bahan termurah dipakai dulu, hasil rakit dipakai dari Ruang.<br>
    🚗 <b>Kendaraan Hidup V11</b>: 64 kendaraan 3 jenis — 🏍 Motor lincah hemat tapi ringkih (1 penumpang), 🚗 Mobil seimbang (3 penumpang), 🛻 Pikap lambat boros tapi tabrakannya menghancurkan gerombolan (4 penumpang). Regu yang mengikutimu otomatis naik &amp; turun bersamamu. Tombol <b>Kendaraan</b> membuka panel servis: reparasi bodi pakai Bahan/Alat dari tas (+18/item), isi bensin dari Bensin/Solar Jeriken (+45/jeriken) — kendaraan hancur/kering bisa dihidupkan lagi. Bodi di bawah 35% berasap, titik kuning minimap = kendaraan.<br>
@@ -3055,6 +3060,8 @@ function openQuests(){
  showInfo('📖 Jurnal Cerita — 12 Chapter',
   jurnal+`<br><br><b>Misi sampingan Sistem:</b><br>`+
   S.quests.map(q=>`${q.done?'✅':'⬜'} ${q.text} (${Math.min(q.progress,q.target)}/${q.target}) — hadiah ${q.reward} poin`).join('<br>')+
+  `<br><br><b>📻 Radio Senja</b> — ${radio.heard} siaran terdengar · Pilihan Hidup tercatat ${Object.keys(radio.choicesDone).length}/${STORY_CHOICES.length}:<br>`+
+  (radio.log.length?radio.log.slice(0,5).map(l=>`<small>Hari ${l.day} ${l.jam} · <b>${l.kota}</b> — ${l.hasil.replace(/</g,'&lt;')}</small>`).join('<br>'):'<small>Belum ada siaran. Radio Senja mengudara berkala sesudah tutorial.</small>')+
   `<br><br><small>Cerita dan misi hanya terlihat olehmu. NPC tidak tahu sistem ini.</small>`,
   `<button class="btn gold" onclick="window.__game.replayChapter()">🔊 Putar Narasi Chapter Ini</button>
    <button class="btn" onclick="window.__game.toggleVoice()">${S.flags.muteVoice?'🔇 Suara: Mati':'🔊 Suara: Hidup'}</button>`);
@@ -3095,6 +3102,18 @@ const Narrator={
      u.onend=()=>onend&&onend();u.onerror=()=>onend&&onend();
      speechSynthesis.speak(u);
    }catch(e){onend&&onend()}
+ },
+ speakRadio(text){ // V16 dubbing siaran radio: nada penyiar, beda dari narator
+   if(typeof S!=='undefined'&&S.flags&&S.flags.muteVoice)return;
+   try{
+     if(!('speechSynthesis' in window))return;
+     if(!this.voice)this.pick();
+     speechSynthesis.cancel();
+     const u=new SpeechSynthesisUtterance(text);
+     if(this.voice)u.voice=this.voice;
+     u.lang='id-ID';u.rate=1.02;u.pitch=1.08;u.volume=.95;
+     speechSynthesis.speak(u);
+   }catch(e){}
  },
  stop(){try{speechSynthesis.cancel()}catch(e){}}
 };
@@ -3264,6 +3283,168 @@ function updateStory(){
  }
  if(frame%120===0)checkChapter(); // level/hari/poin berubah tanpa event bunuh/geledah/bicara
 }
+
+/* ============ V16 RADIO SENJA & PILIHAN HIDUP (cerita) ============ */
+const radio={timer:110,choiceTimer:230,heard:0,log:[],choicesDone:{},pendingChoice:null,lastIdx:-1};
+function radioReady(){ // V16 QA: jangan tabrak modal/tutorial/narasi chapter
+ return S.started&&!S.paused&&(S.chapter>0||S.tutorialStep>=6)
+  &&!$('intro').classList.contains('open')&&!$('infoModal').classList.contains('open')
+  &&!$('eventModal').classList.contains('open')&&!($('talkModal')&&$('talkModal').classList.contains('open'))
+  &&Date.now()>=(S._storyHoldUntil||0);
+}
+function campDelta(d){const c=ensureCamp(); // V16 QA: clamp manual, ensureCamp tidak clamp sesudah _v9
+ for(const k of['food','water','med','material'])if(d[k])c[k]=clamp(c[k]+d[k],0,999);
+ if(d.morale)c.morale=clamp(c.morale+d.morale,0,100);return c}
+function trustResidents(n){for(const x of npcs)if(x.alive&&x.present&&x.resident)x.trust=clamp(x.trust+n,-100,100)}
+function giveCrystal(tier){const id=`crystal_${pick(CRYSTAL_ELEMENTS)[0]}_${clamp(tier,1,3)}`;
+ if(!ITEM_BY_ID[id])return null;addBag(id,1);return ITEM_BY_ID[id].nama}
+function ambushPlayer(n){ // V16 QA: spawnZombies lahir di sekitar (0,0) — reposisi mengelilingi pemain
+ if(horde.active)return 0;
+ const alive=zombies.filter(z=>z.alive).length;const m=Math.max(0,Math.min(n,90-alive));if(!m)return 0;
+ spawnZombies(m);
+ for(const z of zombies.slice(-m)){const a=rand(0,Math.PI*2),r=rand(300,430);
+  z.x=clamp(S.player.x+Math.cos(a)*r,-1150,1150);z.y=clamp(S.player.y+Math.sin(a)*r,-1150,1150);
+  z.tx=S.player.x;z.ty=S.player.y;z.state='chase';z.rise=.85;z.sprite.material.opacity=.25;
+  z.sprite.position.set(z.x,z.y,26);if(z.hpBg)z.hpBg.position.set(z.x,z.y+52,90);if(z.hpFg)z.hpFg.position.set(z.x,z.y+52,91)}
+ return m}
+const BROADCASTS=[ // V16 QA: efek kecil, mayoritas berita/moral — bukan faucet AFK
+ {kota:'Surabaya',teks:'Radio Senja, Surabaya memanggil. Pasar Turi masih berdiri. Anak Pasar membuka jalur dagang beras untuk kamp yang tidak menembak duluan.',hasil:'Kabar jalur dagang menenangkan warga kamp. Moral +4.',fx:()=>campDelta({morale:4})},
+ {kota:'Bandung',teks:'Dari Bandung: dokter di Hasan Sadikin membagikan cara membuat perban dari kain bersih. Siapa pun yang mendengar, catat dan ajarkan ke kampmu.',hasil:'Warga belajar teknik perban darurat. Obat kamp +2.',fx:()=>campDelta({med:2})},
+ {kota:'Medan',teks:'Medan melaporkan gerombolan besar bergerak menjauhi kota, mengikuti suara kereta yang dibunyikan sukarelawan. Untuk malam ini, jalanan lebih sepi.',hasil:'Jalanan terasa lebih aman malam ini. Moral +3.',fx:()=>campDelta({morale:3})},
+ {kota:'Semarang',teks:'Simpang Lima, Semarang: hujan darah berhenti. Air sumur kembali jernih. Kami menyaring untuk tiga kamp tetangga, ambil bagianmu bila lewat.',hasil:'Kabar air bersih menyebar. Air kamp +2.',fx:()=>campDelta({water:2})},
+ {kota:'Makassar',teks:'Pelabuhan Makassar: kapal terakhir menunda berangkat. Kaptennya berkata, Indonesia belum selesai, jadi ia belum pergi.',hasil:'Harapan kecil menyala di kamp. Moral +5, kepercayaan warga +1.',fx:()=>{campDelta({morale:5});trustResidents(1)}},
+ {kota:'Yogyakarta',teks:'Malioboro memanggil. Lampu jalan kami nyalakan satu jam tiap senja, supaya yang tersesat tahu arah pulang. Jangan tembak lampu kami.',hasil:'Warga kamp ikut menyalakan lampu senja. Moral +3.',fx:()=>campDelta({morale:3})},
+ {kota:'Denpasar',teks:'Renon, Denpasar: kebun singkong kamp kami panen. Kami tukar bibit dengan garam dan obat. Fajar masih milik manusia.',hasil:'Bibit singkong sampai ke kamp lewat kurir. Makanan kamp +2.',fx:()=>campDelta({food:2})},
+ {kota:'Pontianak',teks:'Sungai Kapuas: perahu dagang terakhir bulan ini berangkat ke hulu membawa paku, seng, dan kawat. Barikade kalian, perkuat sebelum malam.',hasil:'Warga meniru cara barikade Kapuas. Bahan kamp +2.',fx:()=>campDelta({material:2})},
+ {kota:'Jakarta',teks:'Jakarta Pusat, ini Radio Senja. Gudang beras masih memberi makan orang. Siapa pun yang menjaga kampnya tetap manusia, kalian tidak sendirian.',hasil:'Warga kamp mendengar namanya disebut. Moral +4, kepercayaan +1.',fx:()=>{campDelta({morale:4});trustResidents(1)}},
+ {kota:'Palembang',teks:'Palembang: jembatan Ampera kami jaga bergantian. Zombie tidak menyeberang malam ini. Tidurlah, Indonesia. Kami yang berjaga.',hasil:'Kabar jembatan aman membuat warga berani tidur. Moral +3.',fx:()=>campDelta({morale:3})},
+ {kota:'Bogor',teks:'Kebun Raya Bogor: kristal di dada zombie berdenyut lebih keras saat senja. Pemburu kristal, hati-hati. Yang kalian buru juga memburu kalian.',hasil:'Peringatan dicatat Sistem. +10 poin sistem.',fx:()=>{S.player.points+=10}},
+ {kota:'Malang',teks:'Malang memanggil: stok kami menipis, tapi kami menolak menjarah kamp tetangga. Kalau kami jatuh, kami jatuh sebagai manusia.',hasil:'Keteguhan Malang menular. Moral +4.',fx:()=>campDelta({morale:4})},
+ {kota:'Manado',teks:'Manado: perahu nelayan membawa ikan kering untuk kamp pesisir. Laut masih memberi, asal kita tidak saling membunuh di darat.',hasil:'Ikan kering kiriman pesisir tiba. Makanan kamp +1, air +1.',fx:()=>campDelta({food:1,water:1})},
+ {kota:'Jakarta',tamat:true,teks:'Radio Senja, siaran fajar pertama. Raja Zombie tumbang. Di Jakarta, orang-orang keluar dari gudang dan menangis melihat matahari.',hasil:'Fajar pertama dirayakan kamp. Moral +8, kepercayaan +1.',fx:()=>{campDelta({morale:8});trustResidents(1)}},
+ {kota:'Surabaya',tamat:true,teks:'Surabaya: Anak Pasar menurunkan senjata dan membuka pasar untuk semua kamp. Harga pertama yang mereka tulis: satu senyuman.',hasil:'Jalur dagang terbuka lebar. Makanan +2, bahan +2.',fx:()=>campDelta({food:2,material:2})},
+ {kota:'Bandung',tamat:true,teks:'Bandung: rumah sakit membuka lagi pintunya. Dokter berkata, sekarang kita obati yang hidup, dan kuburkan yang mati dengan hormat.',hasil:'Obat kiriman Bandung tiba. Obat kamp +3, moral +4.',fx:()=>campDelta({med:3,morale:4})},
+];
+function playBroadcast(forceIdx){
+ const pool=BROADCASTS.map((b,i)=>({b,i})).filter(({b})=>S.chapter>=CHAPTERS.length?!b.tamat||true:!b.tamat);
+ let pickB=pool[irand(0,pool.length-1)];
+ if(forceIdx!==undefined&&BROADCASTS[forceIdx])pickB={b:BROADCASTS[forceIdx],i:forceIdx};
+ else if(pool.length>1){let guard=0;while(pickB.i===radio.lastIdx&&guard++<8)pickB=pool[irand(0,pool.length-1)]}
+ const b=pickB.b;radio.lastIdx=pickB.i;radio.heard++;
+ try{b.fx()}catch(e){}
+ const jam=String(Math.floor(S.minute/60)).padStart(2,'0')+':'+String(Math.floor(S.minute%60)).padStart(2,'0');
+ radio.log.unshift({day:S.day,jam,kota:b.kota,teks:b.teks,hasil:b.hasil});
+ radio.log=radio.log.slice(0,12); // V16 QA: cap log
+ AudioSys.play('system');
+ showChapterBanner(`<b>📻 Radio Senja — ${b.kota}</b><br>“${b.teks}”<br><b>${b.hasil}</b>`,11000);
+ Narrator.speakRadio(b.teks);
+ S.log.unshift('📻 '+b.kota+': '+b.hasil);S.log=S.log.slice(0,30);
+ if(b.hasil.includes('poin sistem')){S.pointsPeak=Math.max(S.pointsPeak||0,S.player.points);checkChapter()}
+ updateHUD();
+ return b;
+}
+const STORY_CHOICES=[ // sekali per save; hadiah dibatasi, kristal tier<=3 (V16 QA)
+ {id:'kurir-bocah',title:'Kurir Bocah dari Bekasi',body:'Bocah 14 tahun tiba di pagar kamp membawa surat dan perut kosong. Ia mengaku kurir antar-kamp, tapi tidak ada yang mengenalnya. Warga menatapmu menunggu keputusan.',
+  choices:[
+   {label:'Beri makan dan tempat tidur di kamp',hint:'Makanan kamp −2 · moral +6 · kepercayaan +3',cost:{food:2},fx:()=>{campDelta({food:-2,morale:6});trustResidents(3);return 'Bocah itu tidur nyenyak pertama kali dalam sebulan. Pagi harinya ia menunjukkan jalan pintas antar-kamp. +40 poin sistem.'},pts:40},
+   {label:'Interogasi dulu, beri makan di luar pagar',hint:'Makanan kamp −1 · moral +1',cost:{food:1},fx:()=>{campDelta({food:-1,morale:1});return 'Ia menjawab semua pertanyaan dengan benar, lalu pergi sebelum fajar. Suratnya asli: kamp Bekasi masih hidup. +25 poin sistem.'},pts:25},
+   {label:'Usir — kamp tidak menampung orang asing',hint:'Moral −6 · kepercayaan −3',fx:()=>{campDelta({morale:-6});trustResidents(-3);return 'Bocah itu pergi tanpa menoleh. Malamnya tidak ada warga yang berani menatapmu.'},pts:0}]},
+ {id:'gudang-obat',title:'Gudang Obat Terkunci',body:'Pencari kamp menemukan gudang obat terkunci rantai di tepi kota. Membukanya berisik dan lama. Meninggalkannya berarti kamp tetangga yang akan mengambilnya.',
+  choices:[
+   {label:'Dobrak sekarang, terima risikonya',hint:'Obat kamp +4 · penyergapan 5 zombie',fx:()=>{campDelta({med:4});const n=ambushPlayer(5);return 'Rantai putus, obat diamankan — dan suara besi memanggil '+n+' zombie ke arahmu! +50 poin sistem.'},pts:50},
+   {label:'Tandai lokasi, kembali dengan regu besok',hint:'Obat kamp +2 · bahan +1',fx:()=>{campDelta({med:2,material:1});return 'Regu mengambil separuh isi gudang dengan aman. Sisanya sudah diambil kamp tetangga.'},pts:20},
+   {label:'Biarkan untuk kamp tetangga',hint:'Moral +4 · kepercayaan +2',fx:()=>{campDelta({morale:4});trustResidents(2);return 'Kamp tetangga mengirim ucapan terima kasih lewat radio. Nama kampmu disebut dengan hormat.'},pts:15}]},
+ {id:'pengkhianat-bisik',title:'Bisik-bisik Pengkhianat',body:'Dua warga melapor: seseorang di kamp menjual kabar tentang "orang yang bisa membuat makanan muncul dari udara". Rahasia Sistemmu mulai bocor. Tidak ada bukti siapa pelakunya.',
+  choices:[
+   {label:'Kumpulkan semua warga, bicara terbuka tanpa menuduh',hint:'Moral +5 · kepercayaan +2',fx:()=>{campDelta({morale:5});trustResidents(2);return 'Kamu bicara sebagai pemimpin, bukan hakim. Bisik-bisik berhenti. Siapa pun pelakunya, ia tahu kamp ini bersatu.'},pts:35},
+   {label:'Selidiki diam-diam, awasi yang paling licik',hint:'Kepercayaan −2 · +60 poin sistem',fx:()=>{trustResidents(-2);return 'Kamu menemukan jejak tukar-menukar rahasia dan memutusnya. Warga merasa diawasi, tapi rahasiamu aman. +60 poin sistem.'},pts:60},
+   {label:'Abaikan — kabar akan mati sendiri',hint:'Moral −4 · penyergapan 4 zombie',fx:()=>{campDelta({morale:-4});const n=ambushPlayer(4);return 'Kabar itu tidak mati. Ia sampai ke telinga yang salah, dan '+n+' zombie diarahkan ke kampmu malam ini.'},pts:0}]},
+ {id:'sumur-kering',title:'Sumur Kamp Mengering',body:'Sumur kamp tinggal lumpur. Sumber air terdekat dipegang faksi kecil yang meminta bayaran bahan bangunan. Warga mulai mengantre dengan ember kosong.',
+  choices:[
+   {label:'Bayar bahan, ambil air untuk seminggu',hint:'Bahan kamp −3 · air +6',cost:{material:3},fx:()=>{campDelta({material:-3,water:6});return 'Air mengalir lagi. Faksi itu bahkan memberi diskon untuk kamp yang membayar jujur.'},pts:20},
+   {label:'Gali sumur baru bersama warga',hint:'Moral +5 · air +3 · bahan +1',fx:()=>{campDelta({morale:5,water:3,material:1});return 'Seharian menggali, dan air memancar di sore hari. Warga bersorak seperti menang perang.'},pts:35},
+   {label:'Ration ketat, tunggu hujan',hint:'Air −2 · moral −5',fx:()=>{campDelta({water:-2,morale:-5});return 'Hujan tidak datang tiga hari. Warga bertahan, tapi kepercayaan pada kepemimpinanmu retak.'},pts:0}]},
+ {id:'radio-misterius',title:'Frekuensi Misterius',body:'Radio menangkap frekuensi baru: suara perempuan membacakan koordinat gudang perbekalan, lalu berkata, "Untuk yang bisa mendengar Sistem." Jantungmu berhenti sedetik. Ia tahu.',
+  choices:[
+   {label:'Datangi koordinatnya sendirian',hint:'Kristal tier 2 · penyergapan 4 zombie',fx:()=>{const k=giveCrystal(2);const n=ambushPlayer(4);return 'Gudang itu nyata — dan dijaga '+n+' zombie. Di dalamnya: '+(k||'perbekalan')+'. Suara itu tidak pernah muncul lagi. +55 poin sistem.'},pts:55},
+   {label:'Balas lewat radio, tanya siapa dia',hint:'+45 poin sistem · moral +2',fx:()=>{campDelta({morale:2});return 'Ia hanya menjawab: "Kamu tidak sendirian." Lalu frekuensi mati. Warga tidak tahu apa-apa. +45 poin sistem.'},pts:45},
+   {label:'Matikan radio, jangan pernah jawab',hint:'Moral −2',fx:()=>{campDelta({morale:-2});return 'Kamu memilih aman. Tapi tiap senja, kamu tetap memutar frekuensi itu sebentar.'},pts:0}]},
+ {id:'panen-terakhir',title:'Panen Terakhir Warung',body:'Pemilik warung tua di luar kamp menawarkan seluruh stok berasnya: ia akan pindah ke kamp anaknya dan tidak mau beras itu jatuh ke penjarah. Ia meminta obat untuk perjalanan.',
+  choices:[
+   {label:'Tukar obat dengan seluruh berasnya',hint:'Obat kamp −2 · makanan +6',cost:{med:2},fx:()=>{campDelta({med:-2,food:6});return 'Warung itu tutup dengan bermartabat. Berasnya memberi makan kamp berminggu-minggu.'},pts:30},
+   {label:'Ajak ia tinggal di kamp sekalian',hint:'Makanan +4 · moral +6 · kepercayaan +2',fx:()=>{campDelta({food:4,morale:6});trustResidents(2);return 'Ia menangis, lalu membuka warung kecil di dalam kamp. Sup buatannya jadi legenda.'},pts:40},
+   {label:'Tolak — stok obat kamp tidak boleh berkurang',hint:'Moral −3',fx:()=>{campDelta({morale:-3});return 'Ia mengangguk paham dan pergi mendorong gerobak. Warga menonton dalam diam.'},pts:0}]},
+ {id:'anak-pasar-datang',title:'Utusan Anak Pasar',body:'Utusan Anak Pasar Surabaya datang tanpa senjata: faksinya ingin perjanjian dagang resmi dengan kampmu. Sebagian warga curiga ini jebakan.',
+  choices:[
+   {label:'Terima perjanjian dagang',hint:'Makanan +3 · bahan +2 · moral +3',fx:()=>{campDelta({food:3,material:2,morale:3});return 'Karavan pertama tiba seminggu kemudian. Pasar Turi dan kampmu kini saling menjaga.'},pts:45},
+   {label:'Terima dengan syarat: mereka kirim duluan',hint:'Bahan +3 · kepercayaan −1',fx:()=>{campDelta({material:3});trustResidents(-1);return 'Mereka mengirim duluan, membuktikan niat baik. Warga tetap waspada, tapi bahan tiba.'},pts:30},
+   {label:'Tolak mentah-mentah',hint:'Moral −3 · penyergapan 3 zombie',fx:()=>{campDelta({morale:-3});const n=ambushPlayer(3);return 'Utusan itu pergi tersinggung. Malamnya '+n+' zombie "kebetulan" diarahkan ke jalan kampmu.'},pts:0}]},
+ {id:'generator-mati',title:'Generator Kamp Mati',body:'Generator kamp mati total di tengah malam. Tanpa lampu, pagar gelap dan warga panik. Perajin kamp bisa memperbaikinya — butuh bahan dan waktu, atau kamu cari generator pengganti di luar.',
+  choices:[
+   {label:'Perbaiki dengan bahan kamp',hint:'Bahan kamp −3 · moral +5',cost:{material:3},fx:()=>{campDelta({material:-3,morale:5});return 'Lampu menyala lagi sebelum tengah malam. Warga bersorak pelan agar tidak menarik zombie.'},pts:30},
+   {label:'Keluar malam ini juga cari pengganti',hint:'Bahan +4 · penyergapan 5 zombie',fx:()=>{campDelta({material:4});const n=ambushPlayer(5);return 'Kamu pulang membawa generator dan '+n+' zombie di belakangmu. Kamp menyala, dan kamu jadi legenda malam itu. +55 poin sistem.'},pts:55},
+   {label:'Malam tanpa lampu, jaga bergantian',hint:'Moral −4 · kepercayaan +2',fx:()=>{campDelta({morale:-4});trustResidents(2);return 'Malam gelap terlewati tanpa korban. Warga yang berjaga bersamamu kini percaya penuh padamu.'},pts:20}]},
+ {id:'surat-dari-medan',title:'Surat dari Medan',body:'Kurir membawa surat dari kamp Medan: mereka kekurangan obat dan menawarkan kristal hasil buruan mereka sebagai tukar. Perjalanan kurir pulang-pergi berbahaya.',
+  choices:[
+   {label:'Kirim obat, terima kristalnya',hint:'Obat kamp −3 · kristal tier 3',cost:{med:3},fx:()=>{campDelta({med:-3});const k=giveCrystal(3);return 'Kurir kembali selamat membawa '+(k||'kristal')+'. Medan mencatat utang budi pada kampmu. +40 poin sistem.'},pts:40},
+   {label:'Kirim separuh, simpan sisanya',hint:'Obat kamp −1 · moral +3',cost:{med:1},fx:()=>{campDelta({med:-1,morale:3});return 'Medan berterima kasih atas separuh yang jujur. Hubungan antar-kamp menguat.'},pts:25},
+   {label:'Tolak — obat kamp sendiri menipis',hint:'Moral −2',fx:()=>{campDelta({morale:-2});return 'Kurir pulang dengan tangan kosong. Radio Medan malam itu sunyi.'},pts:0}]},
+ {id:'fajar-atau-pergi',title:'Kapal Terakhir Makassar',body:'Kabar dari Makassar: kapal terakhir benar-benar akan berangkat. Warga kamp terbelah — sebagian ingin pergi, sebagian ingin membangun kembali Indonesia dari kamp ini. Mereka menunggu katamu.',
+  choices:[
+   {label:'"Kita tinggal. Indonesia dibangun dari sini."',hint:'Moral +8 · kepercayaan +3',fx:()=>{campDelta({morale:8});trustResidents(3);return 'Warga yang ragu akhirnya membongkar tasnya. Kamp ini rumah, bukan tempat singgah. +60 poin sistem.'},pts:60},
+   {label:'"Yang mau pergi, pergi dengan bekal kamp."',hint:'Makanan −3 · air −3 · moral +4',cost:{food:3,water:3},fx:()=>{campDelta({food:-3,water:-3,morale:4});return 'Perpisahan yang bermartabat. Yang tinggal bekerja dua kali lebih keras untuk membuktikan pilihan mereka.'},pts:40},
+   {label:'"Tidak ada yang pergi. Pagar ditutup."',hint:'Moral −7 · kepercayaan −4',fx:()=>{campDelta({morale:-7});trustResidents(-4);return 'Pagar memang tertutup, tapi hati warga ikut tertutup. Kamp aman dan dingin.'},pts:0}]},
+];
+function nextStoryChoice(){return STORY_CHOICES.find(c=>radio.choicesDone[c.id]===undefined)||null}
+function choiceAffordable(ch){if(!ch.cost)return true;const c=ensureCamp();
+ return Object.entries(ch.cost).every(([k,v])=>c[k]>=v)}
+function openStoryChoice(forceId){
+ const ev=forceId?STORY_CHOICES.find(c=>c.id===forceId):nextStoryChoice();
+ if(!ev||radio.choicesDone[ev.id]!==undefined)return false;
+ radio.pendingChoice=ev.id;S.paused=true;AudioSys.play('thunder');
+ $('evTitle').textContent='📖 '+ev.title;$('evBody').textContent=ev.body;
+ $('evChoices').innerHTML='';
+ ev.choices.forEach((ch,i)=>{
+  const b=document.createElement('button');b.className='choice';
+  const mampu=choiceAffordable(ch);
+  b.innerHTML=`${ch.label}<small>${ch.hint}${mampu?'':' · ⚠ stok kamp tidak cukup'}</small>`;
+  b.disabled=!mampu;if(!mampu)b.style.opacity=.45;
+  b.onclick=()=>resolveStoryChoice(ev.id,i);
+  $('evChoices').appendChild(b);
+ });
+ $('eventModal').classList.add('open');
+ Narrator.speak(ev.title+'. '+ev.body);
+ return true;
+}
+function resolveStoryChoice(id,idx){
+ const ev=STORY_CHOICES.find(c=>c.id===id);
+ $('eventModal').classList.remove('open');S.paused=false; // V16 QA: tutup dulu, efek sesudahnya
+ if(!ev||radio.choicesDone[id]!==undefined||radio.pendingChoice!==id)return false;
+ const ch=ev.choices[idx];if(!ch||!choiceAffordable(ch))return false;
+ radio.choicesDone[id]=idx;radio.pendingChoice=null;
+ try{saveGame(true)}catch(e){} // V16 QA: tandai+save sebelum efek, anti reload-reroll
+ let hasil='';
+ try{hasil=ch.fx()||''}catch(e){hasil='Keputusanmu tercatat.'}
+ if(ch.pts){S.player.points+=ch.pts;S.pointsPeak=Math.max(S.pointsPeak||0,S.player.points)}
+ AudioSys.play('levelup');
+ toast('📖 '+ev.title+' — '+hasil,7000);
+ S.log.unshift('📖 '+ev.title+': '+ch.label);S.log=S.log.slice(0,30);
+ radio.choiceTimer=rand(240,360);
+ updateHUD();checkChapter();
+ return true;
+}
+function updateRadio(dt){ // ditick dari updateWorld: beku saat pause/modal (V16 QA)
+ radio.timer-=dt;radio.choiceTimer-=dt;
+ if(radio.choiceTimer<0){
+  if(radioReady()&&nextStoryChoice()){openStoryChoice();return}
+  radio.choiceTimer=nextStoryChoice()?25:9999;
+ }
+ if(radio.timer<0){
+  if(radioReady()){playBroadcast();radio.timer=rand(140,220)}
+  else radio.timer=20;
+ }
+}
+
 function spawnBoss(){
  const a=rand(0,Math.PI*2);
  const boss={x:clamp(S.player.x+Math.cos(a)*420,-1150,1150),y:clamp(S.player.y+Math.sin(a)*420,-1150,1150),
@@ -3369,7 +3550,8 @@ function updateWorld(dt,force){
  }
  if(rainPoints.visible){const pos=rainPoints.geometry.attributes.position;
   for(let i=0;i<pos.count;i++){let y=pos.getY(i)-dt*540;let rx=pos.getX(i)-dt*150;if(y<-620)y=620;if(rx<-620)rx=620;pos.setY(i,y);pos.setX(i,rx)}pos.needsUpdate=true}
- S.eventTimer-=dt;if(S.eventTimer<0&&!S.paused)triggerEvent();
+ updateRadio(dt); // V16 radio + pilihan cerita
+ S.eventTimer-=dt;if(S.eventTimer<0&&!S.paused&&!$('eventModal').classList.contains('open'))triggerEvent();
  lifeTimer-=dt;if(lifeTimer<0){lifeTimer=rand(35,70);worldLifeTick()}
  saveTimer-=dt;if(saveTimer<0){saveTimer=45;saveGame(true)}
 }
@@ -3424,6 +3606,7 @@ function startGame(continueSave){
  if(continueSave&&loadGame())toast('Save dimuat. Selamat datang kembali ke kota mati.');
  else{
   S.chapter=0;S.lootTotal=0;S.talkTotal=0;S.bossKilled=0;S.tutorialStep=-1;S.tutorialMoved=0;S.storySeen={};S.pointsPeak=0;
+  radio.timer=110;radio.choiceTimer=230;radio.heard=0;radio.log=[];radio.choicesDone={};radio.pendingChoice=null;radio.lastIdx=-1; // V16 game baru = radio baru
   hunt.chain=0;hunt.chainT=0;hunt.chainBest=0;hunt.contracts=[];hunt.contractDay=0;hunt.contractDoneTotal=0;hunt.eliteTimer=90; // V15 game baru = buruan baru
   // bekal awal sistem
   const starter=CATALOG.filter(i=>['Makanan','Minuman','Obat'].includes(i.kategori)&&i.rarity==='Umum');
@@ -3439,8 +3622,8 @@ function startGame(continueSave){
 }
 window.__game={testAI,closeInfo,openCamp,openCraft,craftItem,useCraft,openCarPanel,serviceCarById:(id,mode)=>{const c=cars.find(x=>x.id===id);const ok=serviceCar(c,mode);if(ok)openCarPanel(c);return ok},enterCarById:id=>{const c=cars.find(x=>x.id===id);if(c)enterCar(c);return !!c},exitCarNow:()=>exitCar(),depositCamp,takeCampRation,buildBarricade,setCampOrder,replayChapter,replayChapterIdx,toggleVoice,absorbAll,lottery,forge,upgradeStorage,openShop,buy,useItem,equip,equipArmor,learn,sell,saveKey,setupServerKey,
  state:()=>({day:S.day,minute:S.minute,player:{x:S.player.x,y:S.player.y,hp:S.player.hp,level:S.player.level,points:S.player.points,kills:S.player.kills},
-  npcs:npcs.filter(n=>n.alive).length,zombies:zombies.filter(z=>z.alive).length,buildings:buildings.length,catalog:CATALOG.length,combo:combo.n,carSpeed:S.player.inCar?Math.round(S.player.inCar.vel||0):0,build:'SENJA-V15-BURUAN-HIDUP',version:'v15.0',buruan:{rantai:hunt.chain,pengali:Math.round(chainMult()*10)/10,rekor:hunt.chainBest,elite:zombies.filter(z=>z.alive&&z.elite).length,kontrak:ensureContracts().map(c=>({type:c.type,progress:c.progress,target:c.target,done:c.done,reward:c.reward})),kontrakTuntasTotal:hunt.contractDoneTotal},rakit:{resep:RECIPES.length,total:S.craftTotal||0,jebakan:traps.length,zonaApi:fireZones.length,buffMasak:Math.ceil(buffMasak),obor:Math.ceil(oborTimer)},kendaraan:(()=>{const c=S.player.inCar;return{total:cars.length,motor:cars.filter(x=>x.kind==='motor').length,mobil:cars.filter(x=>x.kind==='mobil').length,pikap:cars.filter(x=>x.kind==='pikap').length,naik:c?c.kind:null,penumpang:c?(c.passengers||[]).length:0,bensin:c?Math.round(c.fuel):null,bodi:c?Math.round(c.hp):null}})(),kamp:(()=>{const c=ensureCamp(),st=campStats();return{food:c.food,water:c.water,med:c.med,material:c.material,morale:c.morale,defense:c.defense,order:c.order,residents:st.residents,squad:st.squad,guards:st.guards,scavengers:st.scavengers,days:st.days,barricades:(window.__campBarricades||[]).filter(b=>b.visible).length,carry:npcs.reduce((a,n)=>a+(n.carry||0),0)}})(),anim:{corpses:corpses.length,jejak:footprints.length,merangkak:zombies.filter(z=>z.alive&&z.crawl).length,bangkit:zombies.filter(z=>z.alive&&z.rise>0).length,stride:Math.round(playerStride)},
-  cerita:{chapter:S.chapter,adegan:Object.keys(S.storySeen||{}).length,pointsPeak:S.pointsPeak||0,lokasi:CHAPTERS[S.chapter]?CHAPTERS[S.chapter].place:null,jarak:(()=>{const c=CHAPTERS[S.chapter],t=c?chapterTarget(c):null;return t?Math.round(Math.hypot(t.x-S.player.x,t.y-S.player.y)):null})()},
+  npcs:npcs.filter(n=>n.alive).length,zombies:zombies.filter(z=>z.alive).length,buildings:buildings.length,catalog:CATALOG.length,combo:combo.n,carSpeed:S.player.inCar?Math.round(S.player.inCar.vel||0):0,build:'SENJA-V16-RADIO-SENJA',version:'v16.0',buruan:{rantai:hunt.chain,pengali:Math.round(chainMult()*10)/10,rekor:hunt.chainBest,elite:zombies.filter(z=>z.alive&&z.elite).length,kontrak:ensureContracts().map(c=>({type:c.type,progress:c.progress,target:c.target,done:c.done,reward:c.reward})),kontrakTuntasTotal:hunt.contractDoneTotal},rakit:{resep:RECIPES.length,total:S.craftTotal||0,jebakan:traps.length,zonaApi:fireZones.length,buffMasak:Math.ceil(buffMasak),obor:Math.ceil(oborTimer)},kendaraan:(()=>{const c=S.player.inCar;return{total:cars.length,motor:cars.filter(x=>x.kind==='motor').length,mobil:cars.filter(x=>x.kind==='mobil').length,pikap:cars.filter(x=>x.kind==='pikap').length,naik:c?c.kind:null,penumpang:c?(c.passengers||[]).length:0,bensin:c?Math.round(c.fuel):null,bodi:c?Math.round(c.hp):null}})(),kamp:(()=>{const c=ensureCamp(),st=campStats();return{food:c.food,water:c.water,med:c.med,material:c.material,morale:c.morale,defense:c.defense,order:c.order,residents:st.residents,squad:st.squad,guards:st.guards,scavengers:st.scavengers,days:st.days,barricades:(window.__campBarricades||[]).filter(b=>b.visible).length,carry:npcs.reduce((a,n)=>a+(n.carry||0),0)}})(),anim:{corpses:corpses.length,jejak:footprints.length,merangkak:zombies.filter(z=>z.alive&&z.crawl).length,bangkit:zombies.filter(z=>z.alive&&z.rise>0).length,stride:Math.round(playerStride)},
+  cerita:{radio:{heard:radio.heard,log:radio.log.length,pilihan:Object.keys(radio.choicesDone).length,pilihanTotal:STORY_CHOICES.length,berikutnya:nextStoryChoice()?nextStoryChoice().id:null},chapter:S.chapter,adegan:Object.keys(S.storySeen||{}).length,pointsPeak:S.pointsPeak||0,lokasi:CHAPTERS[S.chapter]?CHAPTERS[S.chapter].place:null,jarak:(()=>{const c=CHAPTERS[S.chapter],t=c?chapterTarget(c):null;return t?Math.round(Math.hypot(t.x-S.player.x,t.y-S.player.y)):null})()},
   kinds:Object.fromEntries(['biasa','pelari','bomber','peludah','brute'].map(k=>[k,zombies.filter(z=>z.alive&&z.kind===k).length])),
   infected:Math.round(S.player.infected),projectiles:projectiles.length,sembunyi:sneaking,deteksi:detectLevel,horde:{active:horde.active,total:horde.total,left:horde.left},grafik:{senja:Math.round(senjaLevel*100)/100,malam:Math.round(nightLevel*100)/100,lamps:(window.__lamps||[]).length,puddles:window.__puddleCount||0,shadows:(window.__bShadows||[]).length,jendela:atmo.windows.length,jendelaNyala:Math.round((atmo.winMats[0]?.opacity||0)*100)/100,asap:atmo.smoke.length,bara:atmo.embers.length,kabutTanah:atmo.fogPatches.length,gagak:atmo.crows.filter(c=>c.s.visible).length,kilat:atmo.lightning,kota:streetAudit()}}),
  debug:{spawn:(kind,dx=130,dy=0)=>{spawnZombies(1,kind);const z=zombies[zombies.length-1];
@@ -3451,6 +3634,9 @@ window.__game={testAI,closeInfo,openCamp,openCraft,craftItem,useCraft,openCarPan
    return{corpses:corpses.length,rot:corpses.length?corpses[0].sprite.material.rotation:null}},
   faceInfo:()=>{const z=zombies.find(z=>z.alive&&z.face);const n=npcs.find(n=>n.alive&&n.face);
    return{zFace:z?z.face:null,zScaleX:z?Math.round(z.sprite.scale.x):null,nFace:n?n.face:null,corpses:corpses.length}},
+  radioNow:i=>{const b=playBroadcast(i);return{kota:b.kota,heard:radio.heard,log:radio.log.length}},
+  choiceNow:id=>openStoryChoice(id),
+  choiceInfo:()=>({done:{...radio.choicesDone},next:nextStoryChoice()?nextStoryChoice().id:null,pending:radio.pendingChoice,modal:$('eventModal').classList.contains('open')}),
   story:()=>({chapter:S.chapter,tutorialStep:S.tutorialStep,adegan:{...S.storySeen},pointsPeak:S.pointsPeak,progress:CHAPTERS[S.chapter]?chapterProgress(CHAPTERS[S.chapter]):null}),
   gotoChapter:i=>{startChapter(i,false);return S.chapter},
   arrive:()=>{const c=CHAPTERS[S.chapter],t=c?chapterTarget(c):null;if(t){S.player.x=t.x;S.player.y=t.y}updateStory();return{adegan:!!S.storySeen[S.chapter],points:S.player.points}},
