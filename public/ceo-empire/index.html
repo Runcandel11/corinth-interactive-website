@@ -201,7 +201,7 @@ footer.credits a{color:var(--gold2)}
 .good-card h4{margin:0 0 3px;font-size:16px;color:var(--cream)}
 .good-stats{display:grid;grid-template-columns:1fr 1fr;gap:7px 12px;margin:11px 0;font-size:13px}.good-stats>*{min-width:0;overflow-wrap:anywhere}.grid>*{min-width:0}.card{min-width:0;overflow:hidden}
 .good-stats b{color:var(--cream);float:right;font-variant-numeric:tabular-nums}
-.good-stats b.up{color:var(--green)} .good-stats b.down{color:var(--red)}
+.good-stats b.up{color:var(--green)} .good-stats b.down{color:var(--red)} .good-stats b.gold{color:var(--gold2)}
 .good-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
 .good-actions .btn{padding:14px 6px;font-size:15px;font-weight:800;letter-spacing:.03em}
 .btn.impor{background:linear-gradient(180deg,#2b6cb0,#17457c);border-color:#63b3ff;color:#eaf4ff}
@@ -1293,17 +1293,19 @@ function exportQuote(g,qty,dest){
  const fees=gross*(dest.tariff+dest.ship/400);
  return {sellPrice,gross,fees,net:gross-fees,days:dest.shipDays,mode:dest.id==="id"?"truk":"kapal"};
 }
+function importUnitCost(g,dest){const fx=macroFx();return g.usd*S.kurs*(1+S.trade.tariff+dest.tariff)*fx.ship*(1-S.trade.supplierDisc);}
 function goodInsight(g,dest){
  // insight dihitung LIVE dari negara tujuan saat ini — jangan pakai g.note lama
  // (g.note hanya diperbarui tick harian, jadi tertinggal saat tujuan diganti)
  const fx=macroFx();
  const price=g.sell*g.priceMul*dest.price*(g.exportOnly?fx.exportBonus*(1+S.trade.buyerBonus):1);
- // satu rumus dengan modal impor di kartu (buyCost): termasuk fx.ship, tanpa diskon .92
- const unitCost=g.usd*S.kurs*(1+S.trade.tariff+dest.tariff)*fx.ship*(1-S.trade.supplierDisc);
+ const unitCost=importUnitCost(g,dest); // satu sumber: kartu, insight, kutipan, eksekusi impor
  const priceRatio=price/(g.sell*dest.price);
  if(g.stock<=0)return "Stok habis — beli stok lagi agar penjualan ke "+dest.n+" jalan lagi.";
+ const marginPct=(price-unitCost)/price*100;
+ if(marginPct<-0.05){const sebab=fx.ship>1.05?"ongkir makro naik ×"+fx.ship.toFixed(2):dest.tariff>=.1?"bea "+dest.n+" "+(dest.tariff*100).toFixed(0)+"%":dest.price<.95?"harga pasar "+dest.n+" rendah":"modal impor/kurs tinggi";
+  return "RUGI di "+dest.n+" ("+marginPct.toFixed(1)+"%): harga impas "+fmtUnitRp(unitCost)+"/unit, sebab dominan "+sebab+". Jalan keluar: ganti negara tujuan, nego pemasok, atau naikkan harga jual.";}
  if(priceRatio>1.3)return "Penjualan tertekan: harga jual kemahalan dibanding pasar "+dest.n+".";
- if(price<unitCost)return "Margin negatif di "+dest.n+" — penjualan tetap jalan tetapi merugi; ganti negara tujuan atau nego harga.";
  if(dest.demand<.9)return "Permintaan "+dest.n+" relatif kecil; negara berpermintaan besar menjual lebih cepat.";
  return "Penjualan sehat di "+dest.n+".";
 }
@@ -1316,7 +1318,7 @@ function viewDagang(){
  const fx=macroFx();
  const goodCards=S.trade.goods.map(g=>{
   const dest=goodDest(g);
-  const buyCost=g.usd*S.kurs*(1+S.trade.tariff+dest.tariff)*fx.ship*(1-S.trade.supplierDisc);
+  const buyCost=importUnitCost(g,dest);
   const q=exportQuote(g,g.demand*3,dest);
   const margin=(q.sellPrice-buyCost)/q.sellPrice*100;
   return `<div class="good-card"><h4>${g.icon} ${g.n}</h4>
@@ -1326,10 +1328,10 @@ function viewDagang(){
     <span>Jual otomatis <b>${g.lastSold==null?"—":fmtN(g.lastSold)+"/hari"}</b></span>
     <span>Modal impor <b>${fmtUnitRp(buyCost)}/unit</b></span>
     <span>Harga ekspor <b>${fmtUnitRp(q.sellPrice)}/unit</b></span>
-    <span>Margin <b class="${margin>=0?"up":"down"}">${margin.toFixed(1)}%</b></span>
+    <span>Margin <b class="${margin<-0.05?"down":margin>0.05?"up":"gold"}">${margin.toFixed(1)}%${margin<-0.05?" RUGI":Math.abs(margin)<=0.05?" impas":""}</b></span>
     <span>Risiko negara <b>${(dest.risk*100).toFixed(0)}%</b></span>
    </div>
-   <div class="small ${g.stock<=0||margin<0?"down":"muted"}" data-insight-good="${g.id}">${esc(goodInsight(g,dest))}</div>
+   <div class="small ${g.stock<=0||margin<-0.05?"down":"muted"}" data-insight-good="${g.id}">${esc(goodInsight(g,dest))}</div>
    <div class="qtyrow">
     <label class="f">Negara tujuan ekspor</label>
     <select class="sel dest" data-good="${g.id}" aria-label="Negara tujuan ${g.n}">${countryOptions(dest.id)}</select>
@@ -1433,7 +1435,7 @@ function viewEnergi(){
     <span>Harga dunia <b>${fmtUnitRp(e.price)}/${e.unit}</b></span>
     <span>Biaya produksi <b>${fmtUnitRp(c.unitCost)}/${e.unit}</b></span>
     <span>Biaya tetap alat+operator <b>${fmtRp(c.fixedDaily)}/hari</b></span>
-    <span>Margin <b class="${margin>=0?"up":"down"}">${margin.toFixed(1)}%</b></span>
+    <span>Margin <b class="${margin<-0.05?"down":margin>0.05?"up":"gold"}">${margin.toFixed(1)}%${margin<-0.05?" RUGI":Math.abs(margin)<=0.05?" impas":""}</b></span>
     <span>Terjual domestik <b>${fmtN(e.soldToday)} ${e.unit}/hari</b></span>
     <span>Nilai stok <b>${fmtRp(e.stock*e.price)}</b> (${fmtN(e.stock)} × ${fmtUnitRp(e.price)})</span>
    </div>
@@ -2501,7 +2503,7 @@ function render(){
   addNews(`${g.n} kini diarahkan ke ${c.flag} ${c.n} (bea ${(c.tariff*100).toFixed(0)}%, kirim ±${c.shipDays} hari).`);
   save(true);render();toast(`${g.n} → ${c.n}`);});
  const buyGood=(id,qty)=>{const g=S.trade.goods.find(x=>x.id===id),dest=goodDest(g),fx=macroFx();
-  const unit=g.usd*S.kurs*(1+S.trade.tariff+dest.tariff)*fx.ship*(1-S.trade.supplierDisc);
+  const unit=importUnitCost(g,dest);
   const cost=unit*qty;ensureFx();
   const payCur=S.payCur||"IDR";
   if(payCur!=="IDR"){
@@ -2535,7 +2537,7 @@ function render(){
  $$(".qty").forEach(inp=>inp.oninput=()=>{
   const g=S.trade.goods.find(x=>x.id===inp.dataset.qty),dest=goodDest(g),fx2=macroFx();
   const qty=Math.max(0,Math.floor(+inp.value||0));
-  const buyCost=g.usd*S.kurs*(1+S.trade.tariff+dest.tariff)*fx2.ship*(1-S.trade.supplierDisc);
+  const buyCost=importUnitCost(g,dest);
   const q=exportQuote(g,qty,dest);
   const el=document.querySelector('[data-quote-good="'+g.id+'"]');
   if(el)el.innerHTML=`Ekspor ${fmtN(qty)} unit ke ${dest.n}: terima ±<b class="gold">${fmtRp(q.net)}</b> saat tiba (kotor ${fmtRp(q.gross)}, bea+ongkir ${fmtRp(q.fees)}, tiba ${q.days} hari). Impor jumlah ini: bayar ±<b>${fmtRp(buyCost*qty)}</b>.`;});
