@@ -2,6 +2,7 @@
 window.CORINTH_GAMES = [
   {
     id: "ceo-empire",
+    sembunyi: true,
     nama: "CEO EMPIRE: Corporate Throne",
     genre: "AI Corporate Tycoon",
     status: "live",
@@ -99,6 +100,7 @@ window.CORINTH_GAMES = [
   },
   {
     id: "path-of-eternity",
+    sembunyi: true,
     nama: "PATH OF ETERNITY – JALAN MENUJU KEABADIAN",
     genre: "Cultivation Idle RPG Xianxia",
     status: "live",
@@ -113,6 +115,7 @@ window.CORINTH_GAMES = [
   },
   {
     id: "leviathan-iv",
+    sembunyi: true,
     nama: "LEVIATHAN-IV: PENGUASA PELURU",
     genre: "Industrial Survival Economy RPG",
     status: "live",
@@ -127,6 +130,7 @@ window.CORINTH_GAMES = [
   },
   {
     id: "the-founder",
+    sembunyi: true,
     nama: "THE FOUNDER: GAME INDUSTRY TYCOON",
     genre: "Simulasi Tycoon Industri Game",
     status: "live",
@@ -141,6 +145,7 @@ window.CORINTH_GAMES = [
     },
   {
     id: "trayek",
+    sembunyi: true,
     nama: "TRAYEK: Juragan Angkot Nusantara",
     genre: "Minibus Tycoon Simulation",
     status: "live",
@@ -155,6 +160,7 @@ window.CORINTH_GAMES = [
   },
   {
     id: "pelabuhan",
+    sembunyi: true,
     nama: "PELABUHAN: Syahbandar Nusantara",
     genre: "Port Tycoon Simulation",
     status: "live",
@@ -169,6 +175,7 @@ window.CORINTH_GAMES = [
   },
   {
     id: "liga-nusantara",
+    sembunyi: true,
     nama: "LIGA NUSANTARA: Football Manager",
     genre: "Football Manager Simulation",
     status: "live",
@@ -183,6 +190,7 @@ window.CORINTH_GAMES = [
   },
   {
     id: "rumah-sakit",
+    sembunyi: true,
     nama: "RUMAH SAKIT NUSANTARA: Hospital Director",
     genre: "Hospital Management Simulation",
     status: "live",
@@ -197,6 +205,7 @@ window.CORINTH_GAMES = [
   },
   {
     id: "kota-nusantara",
+    sembunyi: true,
     nama: "KOTA NUSANTARA: Mayor",
     genre: "Mayor & City Budget Simulation",
     status: "live",

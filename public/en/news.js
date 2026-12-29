@@ -5,6 +5,7 @@ window.CORINTH_NEWS = [
     kategori: "Game Release",
     judul: "KOTA NUSANTARA: Mayor officially released",
     ringkas: "A weighty mayor simulation from Corinth Interactive is now live — 12 districts, taxes and budgets, 5 public services, 20 infrastructure projects, population and unemployment, debt and credit ratings, choice events, and elections every 4 years. Creator: Khalid Talal Muhammad Zain Al-Ghunaim. Indonesian & English, offline-first.",
+    sembunyi: true,
     tautan: "kota-nusantara.html"
   },
   {
@@ -12,6 +13,7 @@ window.CORINTH_NEWS = [
     kategori: "Game Release",
     judul: "RUMAH SAKIT NUSANTARA: Hospital Director officially released",
     ringkas: "A weighty hospital management simulation from Corinth Interactive is now live — 12 campaign cities, 8 departments from ER to ICU, doctors and nurses, patient queues and triage, outbreaks, medical research, pricing, overtime, and finances. Creator: Khalid Talal Muhammad Zain Al-Ghunaim. Indonesian & English, offline-first.",
+    sembunyi: true,
     tautan: "rumah-sakit.html"
   },
   {
@@ -19,6 +21,7 @@ window.CORINTH_NEWS = [
     kategori: "Game Release",
     judul: "LIGA NUSANTARA: Football Manager officially released",
     ringkas: "A weighty football manager simulation from Corinth Interactive is now live — 16 fictional Nusantara clubs, 288 aging players, transfers and AI bids, tactics and training, academy, finances and board confidence, the Nusantara Cup, season after season. Creator: Khalid Talal Muhammad Zain Al-Ghunaim. Indonesian & English, offline-first.",
+    sembunyi: true,
     tautan: "liga-nusantara.html"
   },
   {
@@ -26,6 +29,7 @@ window.CORINTH_NEWS = [
     kategori: "Game Release",
     judul: "PELABUHAN: Syahbandar Nusantara officially released",
     ringkas: "Indonesian port tycoon simulation from Corinth Interactive, free in your browser — start with one pinisi in Tanjung Priok, sail 12 Nusantara ports, read living cargo markets, lead crew who remember, age, and retire, weather storms, fulfil contracts, manage loans, and build your docks into a Grand Harbourmaster empire. Creator, director, designer, and producer: Khalid Talal Muhammad Zain Al-Ghunaim. Indonesian & English, phone and desktop, offline-capable.",
+    sembunyi: true,
     tautan: "pelabuhan.html"
   },
   {
@@ -33,6 +37,7 @@ window.CORINTH_NEWS = [
     kategori: "Game Release",
     judul: "TRAYEK: Juragan Angkot Nusantara resmi dirilis",
     ringkas: "An Indonesian minibus tycoon simulation from Corinth Interactive is now free to play in your browser — start as the driver of one used minibus on credit in Arunika City, run 15 districts and 14 routes, lead drivers and conductors who live, remember, age, and retire, balance setoran versus wages, fuel, installments, and fare wars against competitors, all the way to Legendary Boss with 60 vehicles. Creator, director, designer, and producer: Khalid Talal Muhammad Zain Al-Ghunaim. Indonesian & English, great on mobile and desktop, playable offline.",
+    sembunyi: true,
     tautan: "trayek.html"
   },
   {
@@ -40,6 +45,7 @@ window.CORINTH_NEWS = [
     kategori: "Game Release",
     judul: "THE FOUNDER: GAME INDUSTRY TYCOON resmi dirilis",
     ringkas: "Simulasi tycoon industri game 2D top-down dari Corinth Interactive kini dapat dimainkan di browser — dirikan studio Anda sendiri, rekrut karyawan, racik dan rilis game, kejar rating terbaik dan penghargaan Game of the Year, lalu bawa perusahaan melantai lewat IPO dan lakukan akuisisi studio lain untuk membangun kerajaan industri game Anda. Sutradara, desainer, dan produser: Khalid Talal Muhammad Zain Al-Ghunaim.",
+    sembunyi: true,
     tautan: "the-founder.html"
   },
   {
@@ -47,6 +53,7 @@ window.CORINTH_NEWS = [
     kategori: "Big Update",
     judul: "LEVIATHAN-IV BIG UPDATE v2: peta kapal hidup, perusahaan, perang faksi, dan boss monster",
     ringkas: "Update besar LEVIATHAN-IV: PENGUASA PELURU kini live — peta kapal interaktif lima dek dengan jam dan jadwal NPC, relasi yang lebih mendalam, mendirikan perusahaan sendiri, perang antarfaksi, pertarungan boss monster, serta pengembangan cerita, Gelang Neuro-Laouju, audio, dan visual. Save lama tetap terbawa. Dimainkan gratis di browser.",
+    sembunyi: true,
     tautan: "leviathan-iv.html"
   },
   {
@@ -54,6 +61,7 @@ window.CORINTH_NEWS = [
     kategori: "Game Release",
     judul: "LEVIATHAN-IV: PENGUASA PELURU resmi dirilis",
     ringkas: "Industrial survival economy RPG dari Corinth Interactive kini dapat dimainkan di browser — Anda adalah Xiao Yan (P-5094), pemulung Dek 5 bersaldo 6 Laouju di kapal selam raksasa Bahtera Leviathan-IV. Rakit lima grade amunisi, berdagang di pasar dinamis yang bisa krisis, dan bicara serta menawar langsung dengan mengetik bebas ke NPC yang hidup, mengingat, lahir, mati, dan berubah menjadi penjahat atau sekutu tergantung tindakan Anda. Progres sangat lambat dari Survival hingga Sovereign, dengan wajah NPC bergerak, lagu prosedural, dan beberapa ending.",
+    sembunyi: true,
     tautan: "leviathan-iv.html"
   },
   {
@@ -61,6 +69,7 @@ window.CORINTH_NEWS = [
     kategori: "Game Release",
     judul: "PATH OF ETERNITY – JALAN MENUJU KEABADIAN resmi dirilis",
     ringkas: "Cultivation idle RPG xianxia dari Corinth Interactive kini dapat dimainkan di browser — 16 realm × 10 sublevel, 200 sekte, 100 klan, 50 wilayah, 200 monster, 356 item, alchemy, blacksmith, companion, spiritual beast, tribulation, klan keluarga satu marga, perjalanan Bumi–Surga dengan proyeksi jiwa, serta event dan percabapan acak, dibalut 1.015 ilustrasi painterly (galeri 608). Top up manual melalui WhatsApp hingga Rp1.800.000.",
+    sembunyi: true,
     tautan: "path-of-eternity.html"
   },
   {

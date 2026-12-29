@@ -15,6 +15,7 @@
 window.CORINTH_GAMES = [
   {
     id: "ceo-empire",
+    sembunyi: true,
     nama: "CEO EMPIRE: Takhta Korporat",
     genre: "Tycoon Korporat AI",
     status: "live",
@@ -28,6 +29,7 @@ window.CORINTH_GAMES = [
   },
   {
     id: "senja-terakhir",
+    sembunyi: true,
     nama: "SENJA TERAKHIR: Kota Mati",
     genre: "Zombie Open World AI",
     status: "live",
@@ -125,6 +127,7 @@ window.CORINTH_GAMES = [
   },
   {
     id: "path-of-eternity",
+    sembunyi: true,
     nama: "PATH OF ETERNITY – JALAN MENUJU KEABADIAN",
     genre: "Cultivation Idle RPG Xianxia",
     status: "live",
@@ -139,6 +142,7 @@ window.CORINTH_GAMES = [
   },
   {
     id: "leviathan-iv",
+    sembunyi: true,
     nama: "LEVIATHAN-IV: PENGUASA PELURU",
     genre: "Industrial Survival Economy RPG",
     status: "live",
@@ -153,6 +157,7 @@ window.CORINTH_GAMES = [
   },
   {
     id: "the-founder",
+    sembunyi: true,
     nama: "THE FOUNDER: GAME INDUSTRY TYCOON",
     genre: "Simulasi Tycoon Industri Game",
     status: "live",
@@ -167,6 +172,7 @@ window.CORINTH_GAMES = [
     },
   {
     id: "trayek",
+    sembunyi: true,
     nama: "TRAYEK: Juragan Angkot Nusantara",
     genre: "Simulasi Tycoon Angkot",
     status: "live",
@@ -181,6 +187,7 @@ window.CORINTH_GAMES = [
   },
   {
     id: "pelabuhan",
+    sembunyi: true,
     nama: "PELABUHAN: Syahbandar Nusantara",
     genre: "Simulasi Tycoon Pelabuhan",
     status: "live",
@@ -195,6 +202,7 @@ window.CORINTH_GAMES = [
   },
   {
     id: "liga-nusantara",
+    sembunyi: true,
     nama: "LIGA NUSANTARA: Manajer Sepak Bola",
     genre: "Simulasi Manajer Sepak Bola",
     status: "live",
@@ -209,6 +217,7 @@ window.CORINTH_GAMES = [
   },
   {
     id: "rumah-sakit",
+    sembunyi: true,
     nama: "RUMAH SAKIT NUSANTARA: Direktur",
     genre: "Simulasi Manajemen Rumah Sakit",
     status: "live",
@@ -223,6 +232,7 @@ window.CORINTH_GAMES = [
   },
   {
     id: "kota-nusantara",
+    sembunyi: true,
     nama: "KOTA NUSANTARA: Wali Kota",
     genre: "Simulasi Wali Kota & Anggaran Kota",
     status: "live",

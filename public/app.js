@@ -75,7 +75,7 @@
   /* ---- Katalog game: kartu key art (beranda + halaman Game) ---- */
   var wadahGame = document.getElementById("daftar-game");
   if (wadahGame) {
-    (window.CORINTH_GAMES || []).forEach(function (g) {
+    (window.CORINTH_GAMES || []).filter(function (g) { return !g.sembunyi; }).forEach(function (g) {
       var live = g.status === "live" && g.link;
       var artikel = el("article", "kartu-game");
       artikel.id = "game-" + g.id;
@@ -126,7 +126,7 @@
                "Agustus","September","Oktober","November","Desember"];
   document.querySelectorAll("[data-berita]").forEach(function (wadah) {
     var batas = parseInt(wadah.getAttribute("data-berita"), 10) || 0;
-    var daftar = (window.CORINTH_NEWS || []).slice(0, batas || undefined);
+    var daftar = (window.CORINTH_NEWS || []).filter(function (b) { return !b.sembunyi; }).slice(0, batas || undefined);
     daftar.forEach(function (b) {
       var bagian = String(b.tanggal).split("-");
       var baris = el(b.tautan ? "a" : "article", "berita");
